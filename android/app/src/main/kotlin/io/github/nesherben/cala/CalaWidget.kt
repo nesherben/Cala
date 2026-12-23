@@ -7,10 +7,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import java.util.concurrent.Executors
 import kotlin.math.min
@@ -20,7 +23,7 @@ import kotlin.math.sqrt
  * Widget de inicio. Enseña la hora actual de la previsión que dejó guardada la
  * aplicación: ni arranca Flutter ni se conecta.
  */
-class CalaWidget : AppWidgetProvider() {
+open class CalaWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
@@ -41,6 +44,9 @@ class CalaWidget : AppWidgetProvider() {
     ) = redraw(context)
 
     override fun onDisabled(context: Context) {
+        // La alarma es de los dos widgets.
+        val manager = AppWidgetManager.getInstance(context)
+        if (providers.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }) return
         context.getSystemService(AlarmManager::class.java).cancel(hourIntent(context))
     }
 
@@ -53,17 +59,20 @@ class CalaWidget : AppWidgetProvider() {
     companion object {
         private const val ACTION_HOUR = "io.github.nesherben.cala.HOUR"
         private const val HOUR = 3_600_000L
+        private val providers = listOf(CalaWidget::class.java, ClockWidget::class.java)
         private val worker = Executors.newSingleThreadExecutor()
 
         fun updateAll(context: Context, done: () -> Unit) {
             worker.execute {
                 try {
                     val manager = AppWidgetManager.getInstance(context)
-                    val ids = manager
-                        ?.getAppWidgetIds(ComponentName(context, CalaWidget::class.java))
-                    if (ids != null && ids.isNotEmpty()) {
+                    val ids = providers.flatMap { provider ->
+                        manager?.getAppWidgetIds(ComponentName(context, provider))
+                            ?.map { it to (provider == ClockWidget::class.java) }.orEmpty()
+                    }
+                    if (ids.isNotEmpty()) {
                         val painter = WidgetPainter(context, System.currentTimeMillis())
-                        ids.forEach { show(context, manager, it, painter) }
+                        ids.forEach { (id, clock) -> show(context, manager!!, id, painter, clock) }
                         painter.saveSizes()
                         schedule(context, painter.nextChange)
                     }
@@ -83,17 +92,18 @@ class CalaWidget : AppWidgetProvider() {
             manager: AppWidgetManager,
             id: Int,
             painter: WidgetPainter,
+            clock: Boolean,
         ) {
             val options = manager.getAppWidgetOptions(id)
             try {
-                manager.updateAppWidget(id, views(context, options, painter, 1f))
+                manager.updateAppWidget(id, views(context, options, painter, 1f, clock))
             } catch (e: IllegalArgumentException) {
                 // El lanzador pide más de lo que Android deja enviar.
                 Log.w("Cala", "Widget demasiado grande", e)
-                manager.updateAppWidget(id, views(context, options, painter, .25f))
+                manager.updateAppWidget(id, views(context, options, painter, .25f, clock))
             } catch (e: OutOfMemoryError) {
                 Log.w("Cala", "Widget sin memoria", e)
-                manager.updateAppWidget(id, views(context, options, painter, .25f))
+                manager.updateAppWidget(id, views(context, options, painter, .25f, clock))
             }
         }
 
@@ -102,6 +112,7 @@ class CalaWidget : AppWidgetProvider() {
             options: Bundle,
             painter: WidgetPainter,
             share: Float,
+            clock: Boolean,
         ): RemoteViews {
             val screen = context.resources.displayMetrics
             // Android admite 1,5 pantallas en total; aquí, como mucho una.
@@ -112,13 +123,22 @@ class CalaWidget : AppWidgetProvider() {
             }
 
             fun view(width: Float, height: Float, detail: Float) =
-                RemoteViews(context.packageName, R.layout.cala_widget).apply {
+                RemoteViews(
+                    context.packageName,
+                    if (clock) R.layout.cala_clock else R.layout.cala_widget,
+                ).apply {
                     setImageViewBitmap(
                         android.R.id.background,
-                        painter.draw(width, height, detail),
+                        painter.draw(width, height, detail, clock),
                     )
                     setContentDescription(android.R.id.background, painter.description)
-                    setOnClickPendingIntent(android.R.id.background, openIntent(context))
+                    if (clock) {
+                        val box = painter.clockBox(width, height)
+                        placeClock(box, painter.clockColor, painter.clockGrid(box))
+                        setOnClickPendingIntent(R.id.clock_root, openIntent(context))
+                    } else {
+                        setOnClickPendingIntent(android.R.id.background, openIntent(context))
+                    }
                 }
 
             // Desde Android 12 el lanzador da los tamaños exactos que va a usar.
@@ -144,6 +164,17 @@ class CalaWidget : AppWidgetProvider() {
             return RemoteViews(view(wide, low, detail), view(narrow, tall, detail))
         }
 
+        private fun RemoteViews.placeClock(box: ClockBox, color: Int, grid: Bitmap) {
+            setViewPadding(R.id.clock_panel, box.left, box.top, 0, 0)
+            setTextViewTextSize(R.id.clock_time, TypedValue.COMPLEX_UNIT_PX, box.time)
+            setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_PX, box.date)
+            setViewVisibility(R.id.clock_date, if (box.date > 0) View.VISIBLE else View.GONE)
+            setTextColor(R.id.clock_time, color)
+            setImageViewBitmap(R.id.clock_grid, grid)
+            setViewPadding(R.id.clock_grid, box.left, box.top, 0, 0)
+            setTextColor(R.id.clock_date, color)
+        }
+
         private fun openIntent(context: Context) = PendingIntent.getActivity(
             context,
             0,
@@ -166,3 +197,6 @@ class CalaWidget : AppWidgetProvider() {
         }
     }
 }
+
+/** El mismo widget con la hora y la fecha del móvil. Comparte imágenes y alarma con el otro. */
+class ClockWidget : CalaWidget()

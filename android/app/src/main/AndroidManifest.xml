@@ -44,6 +44,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/cala_widget"/>
         </receiver>
+        <receiver
+            android:name=".ClockWidget"
+            android:exported="true"
+            android:label="Cala con reloj">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cala_clock"/>
+        </receiver>
         <!-- Presta a la otra aplicación la imagen que se comparte, y nada más. -->
         <provider
             android:name="androidx.core.content.FileProvider"

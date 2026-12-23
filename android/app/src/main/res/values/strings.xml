@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_description">El tiempo de tu ciudad en la cala, hora a hora</string>
+    <string name="clock_description">La hora, la fecha y el tiempo de tu ciudad sobre la cala</string>
 </resources>

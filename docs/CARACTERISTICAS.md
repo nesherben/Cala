@@ -55,6 +55,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Icono pixelado, pantalla de arranque, política de privacidad y ficha con capturas.
 
 ### C9. Widget de pantalla de inicio
+- Desde el 23-12-2026 hay un segundo widget con reloj, a petición del usuario (E4 de `FUNCIONES.md`).
 - Tamaño mínimo: 2 celdas de ancho × 1 de alto. Se puede estirar en las dos direcciones y se adapta a la cuadrícula.
 - Siempre con la escena de la hora actual. El contenido depende del espacio:
 

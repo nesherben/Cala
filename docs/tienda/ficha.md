@@ -17,7 +17,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - La luna, en su fase de esa noche.
 - Hasta cinco ciudades.
 - Comparte la escena como imagen.
-- Widget para la pantalla de inicio, desde 2×1.
+- Dos widgets para la pantalla de inicio, desde 2×1: el tiempo, y el tiempo con reloj y fecha.
 - Sin conexión, conserva la última previsión.
 - Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
 

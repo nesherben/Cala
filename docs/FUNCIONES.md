@@ -104,9 +104,16 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - El widget anota sus medidas y la app compone una imagen para ellas, una por hora: nada sale recortado ni ampliado de más. Los puntos miden lo mismo que en la app.
 - **Límite:** al cambiar el tamaño, hasta abrir la app se usa el formato más parecido, ajustado.
 
+### ☑ E4. Widget con reloj
+- **Se ve:** «Cala con reloj», un segundo widget con la hora y la fecha grandes, los grados y la ciudad encima, y las próximas horas en 4×2. Sin sitio, quita primero la fecha y luego la línea del tiempo.
+- La hora la mueve Android (`TextClock`), con el formato de 12 o 24 horas y el idioma del móvil. Sin permisos, sin alarmas exactas y sin despertar a la app. Sin previsión, el reloj sigue y se pide abrir Cala.
+- **Límite:** Android no deja usar la fuente de píxeles en un texto que se mueve solo. Se usa la monoespaciada del sistema, partida en puntos con una rejilla.
+- Es la hora del móvil, no la de la ciudad elegida.
+
 ## Fallos corregidos
 
 ### Dibujo nuevo
+- En los widgets de una fila, el pueblo tapaba parte de la luna y el velero asomaba bajo el nombre del cielo.
 - De las 23 a las 0, la escena pasaba en un segundo por todo el día anterior.
 - Con el sol poniéndose casi a medianoche, el cielo cambiaba de golpe a las 0.
 

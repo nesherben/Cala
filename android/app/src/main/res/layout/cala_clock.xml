@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La escena va dibujada en la imagen. La hora y la fecha son TextClock: las mueve
+     Android cada minuto, sin alarmas exactas ni despertar a la aplicación. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clock_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@android:id/background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Cala"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_preview" />
+
+    <LinearLayout
+        android:id="@+id/clock_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextClock
+            android:id="@+id/clock_time"
+            style="@style/ClockText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:textSize="48sp" />
+
+        <TextClock
+            android:id="@+id/clock_date"
+            style="@style/ClockText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEE d MMM"
+            android:format24Hour="EEE d MMM"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <!-- Rejilla que parte los números en puntos, como el dibujo. -->
+    <ImageView
+        android:id="@+id/clock_grid"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no" />
+</FrameLayout>

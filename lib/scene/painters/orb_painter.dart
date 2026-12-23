@@ -31,7 +31,9 @@ Glow? orbGlow(ToneBuffer b, SceneState s) {
   final y =
       b.horizon +
       3 -
-      math.sin(q * math.pi) * b.horizon * (wide ? .84 : .74) +
+      math.pow(math.sin(q * math.pi), wide ? .4 : 1) *
+          b.horizon *
+          (wide ? .84 : .74) +
       out * 22 * math.max(.42, b.unit);
   final light = moon ? _light(s.moonPhase) : 1.0;
   return (

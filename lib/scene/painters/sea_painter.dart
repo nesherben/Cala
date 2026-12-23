@@ -94,7 +94,11 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
 void paintBoats(ToneBuffer b, SceneState s, double seconds) {
   final k = b.unit, hy = b.horizon, depth = b.height - hy;
   // En los formatos apaisados, a la derecha de los números del widget.
-  final at = b.width > b.height * 1.5 ? .4 : .2;
+  final at = switch (b.width / b.height) {
+    > 2.6 => .56,
+    > 1.5 => .4,
+    _ => .2,
+  };
   final x = b.width * (at + math.sin(seconds * .05) * .06);
   final bob = math.sin(seconds * 1.6) > 0 ? 1.0 : 0.0;
   final y = hy + depth * .27 + bob, lean = math.sin(seconds * .8) * 1.2 * k;

@@ -5,10 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.text.TextPaint
@@ -110,7 +112,7 @@ class WidgetPainter(context: Context, private val now: Long) {
     }
 
     /** Con [detail] menor que 1 sale más pequeño y el lanzador lo amplía. */
-    fun draw(widthDp: Float, heightDp: Float, detail: Float = 1f): Bitmap {
+    fun draw(widthDp: Float, heightDp: Float, detail: Float = 1f, clock: Boolean = false): Bitmap {
         density = screenDensity * detail
         val w = max(1, dp(widthDp).toInt())
         val h = max(1, dp(heightDp).toInt())
@@ -124,13 +126,103 @@ class WidgetPainter(context: Context, private val now: Long) {
         val pixel = cell * detail
         val size = ceil(w / pixel - .01f).toInt() to ceil((h - nextHeight).toInt() / pixel - .01f).toInt()
         sizes += size
-        if (hour == null) {
+        if (clock) {
+            hour?.let {
+                drawScene(c, it, w, (h - nextHeight).toInt(), size, pixel)
+                shadeClock(c, w, h - nextHeight, widthDp, heightDp, detail)
+            }
+            drawClockLine(c, w, heightDp)
+            if (next && hour != null) drawNext(c, w, h, nextHeight)
+        } else if (hour == null) {
             drawMessage(c, w, h)
         } else {
             drawScene(c, hour, w, (h - nextHeight).toInt(), size, pixel)
             drawWeather(c, hour, w, h, widthDp, heightDp, nextHeight)
         }
         return rounded(out)
+    }
+
+    val clockColor get() = ink
+
+    /**
+     * Dónde van la hora y la fecha, en píxeles de pantalla: esos textos los escribe el
+     * lanzador encima de la imagen.
+     */
+    fun clockBox(widthDp: Float, heightDp: Float): ClockBox {
+        density = screenDensity
+        val next = heightDp >= 170 && widthDp >= 245 && hour != null
+        val low = heightDp < 130
+        // Bajo la hora queda sitio para la fecha y, si las hay, las próximas horas.
+        val below = if (next) heightDp * .42f else 0f
+        val top = clockTop(heightDp)
+        val date = if (heightDp >= 84) min(16f, heightDp * .15f) else 0f
+        val space = heightDp - below - top - date * 1.3f - 8f
+        // «00:00» mide unas 3,1 veces el alto de la letra.
+        val time = min(min(space / 1.15f, if (low) 54f else 60f), (widthDp - 24f) / 3.1f)
+        val used = time * 1.15f + date * 1.3f
+        val y = if (low) top + (heightDp - top - used - 6f).coerceAtLeast(0f) / 2 else top
+        // Sobre un borde de punto de la escena, para que la rejilla case con ella.
+        fun snap(v: Float) = (v / cell).roundToInt() * cell
+        return ClockBox(snap(dp(12f)), snap(dp(y)), dp(time), dp(date))
+    }
+
+    /** Líneas del color del fondo entre punto y punto, del tamaño de los números. */
+    fun clockGrid(box: ClockBox): Bitmap {
+        val w = max(1, (box.time * 3.05f).toInt())
+        val h = max(1, (box.time * 1.2f).toInt())
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val line = max(1, cell / 5).toFloat()
+        val paint = Paint().apply {
+            color = back
+            alpha = 120
+        }
+        val c = Canvas(out)
+        for (x in 0 until w step cell) c.drawRect(x.toFloat(), 0f, x + line, h.toFloat(), paint)
+        for (y in 0 until h step cell) c.drawRect(0f, y.toFloat(), w.toFloat(), y + line, paint)
+        return out
+    }
+
+    /** Sin sitio para la línea del tiempo, la hora ocupa todo el alto. */
+    private fun clockTop(heightDp: Float) = if (heightDp >= 60) 28f else 4f
+
+    /** Encima de la hora: los grados y la ciudad, o qué hay que hacer. */
+    private fun drawClockLine(c: Canvas, w: Int, heightDp: Float) {
+        if (clockTop(heightDp) < 20) return
+        // Sin crecer con la letra del sistema: el hueco es fijo.
+        val paint = textPaint(16f).apply { textSize = dp(16f) }
+        val text = when {
+            hour == null -> message!!
+            stale -> "${hour.getInt("temp")}° $staleShort"
+            else -> "${hour.getInt("temp")}° ${index!!.getString("city")}"
+        }
+        label(c, text, dp(12f), dp(8f) - paint.ascent(), w - dp(24f), paint)
+    }
+
+    /**
+     * Oscurece la escena tras los números, que no tienen contorno: el sol, la luna y las
+     * nubes son de su mismo color. En los anchos, solo por la izquierda.
+     */
+    private fun shadeClock(c: Canvas, w: Int, h: Float, widthDp: Float, heightDp: Float, detail: Float) {
+        val box = clockBox(widthDp, heightDp)
+        density = screenDensity * detail
+        fun shade(alpha: Int) = (back and 0xFFFFFF) or (alpha shl 24)
+        val paint = Paint()
+        if (widthDp >= 245) {
+            paint.shader = LinearGradient(
+                w * .3f, 0f, w * .68f, 0f, shade(150), shade(0), Shader.TileMode.CLAMP,
+            )
+            c.drawRect(0f, 0f, w.toFloat(), h, paint)
+            return
+        }
+        val top = box.top * detail
+        val bottom = min(h, top + (box.time * 1.2f + box.date * 1.3f) * detail)
+        val fade = dp(10f)
+        paint.shader = LinearGradient(
+            0f, top - fade, 0f, bottom + fade,
+            intArrayOf(shade(0), shade(185), shade(185), shade(0)),
+            floatArrayOf(0f, .15f, .85f, 1f), Shader.TileMode.CLAMP,
+        )
+        c.drawRect(0f, top - fade, w.toFloat(), min(h, bottom + fade), paint)
     }
 
     private fun drawMessage(c: Canvas, w: Int, h: Int) {
@@ -435,3 +527,6 @@ class WidgetPainter(context: Context, private val now: Long) {
         )
     }
 }
+
+/** Margen, altura y tamaños de letra del reloj, en píxeles. Sin sitio para la fecha, 0. */
+class ClockBox(val left: Int, val top: Int, val time: Float, val date: Float)

@@ -7,4 +7,17 @@
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/launch</item>
     </style>
+    <!-- Android no deja usar fuentes propias en los textos de un widget: la del sistema
+         más parecida, con sombra dura como el contorno de los demás textos. -->
+    <style name="ClockText">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:shadowColor">#CC0B1026</item>
+        <item name="android:shadowDx">3</item>
+        <item name="android:shadowDy">3</item>
+        <item name="android:shadowRadius">2</item>
+        <item name="android:textColor">#FFF6F0CF</item>
+    </style>
 </resources>
