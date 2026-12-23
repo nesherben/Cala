@@ -67,4 +67,5 @@ Antes de enviarlo, contrastar estas respuestas con las opciones exactas del form
 - `icono_512.png`: icono.
 - `captura_*.png`: capturas de móvil.
 - `grafico_1024x500.png`: gráfico de funciones.
-- `privacidad.html`: publicarla en una dirección pública y completar el correo.
+- `privacidad.html`: en español e inglés, para la app y la esfera. Publicarla en una dirección pública y completar el correo, que sale dos veces.
+- `reloj/`: ficha, icono y capturas de la esfera, que en Play es otra aplicación.

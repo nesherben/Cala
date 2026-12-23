@@ -35,7 +35,7 @@ Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app func
 
 ## Esfera del reloj
 - Compilar, desde `watchface/`: `../android/gradlew -p . assembleRelease` (APK) o `bundleRelease` (Play). Necesita `watchface/local.properties` con la ruta del SDK (`sdk.dir=...`).
-- En Play es **otra aplicación**, con su propia ficha y su identificador: `io.github.nesherben.cala.watchface`. Usa la misma clave de subida.
+- En Play es **otra aplicación**, con su propia ficha (`docs/tienda/reloj/ficha.md`) y su identificador: `io.github.nesherben.cala.watchface`. Usa la misma clave de subida.
 - Instalar en un reloj con depuración por wifi: `adb install watchface-release.apk`, y elegir «Cala» entre las esferas.
 - Ponerla con órdenes: `adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId io.github.nesherben.cala.watchface`.
 - Emulador: `emulator -avd cala_wear`. No tiene tiempo real; los cielos se vieron forzando los valores en una copia.
