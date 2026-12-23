@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('al cambiar el viento las nubes no saltan', () {
+  test('al cambiar el viento la nieve no salta', () {
     SceneParams at(double wind) => SceneParams(
       hour: 13,
       sky: SkyKind.partly,
@@ -22,8 +22,8 @@ void main() {
       state
         ..advance(at(60))
         ..windRun = state.windRun! + .062 * state.wind;
-      // La nube más rápida avanza recorrido / 14 × 1,5.
-      expect((state.run(300) - before) / 14 * 1.5, lessThan(2));
+      // Los copos se desvían recorrido × 0,2.
+      expect((state.run(300) - before) * .2, lessThan(1));
       expect(state.wind, greaterThan(wind));
     }
   });

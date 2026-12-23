@@ -80,7 +80,7 @@ class SceneState {
 
   /// Avance de cada imagen hacia el valor nuevo: la hora sigue al dedo y el
   /// tiempo cambia más despacio.
-  static const step = .16, weatherStep = .08;
+  static const step = .16, weatherStep = .07;
 
   /// 0 de día, 1 de noche.
   double get night {

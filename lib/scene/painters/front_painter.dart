@@ -31,9 +31,9 @@ const _cat = [
 ];
 
 /// Capa final: hierbas, pitas y el gato, del color del panel de debajo.
-void paintForeground(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+void paintForeground(ToneBuffer b, SceneState s, Noise noise) {
   final w = b.width, h = b.height, k = b.unit;
-  final breeze = math.sin(seconds * 1.1) * (.4 + s.wind / 30) * k;
+  final breeze = -.6 * k;
   double top(num x) =>
       h -
       (9 + noise.soft(x * .9 / k, 100) * 12) * k -
@@ -45,7 +45,7 @@ void paintForeground(ToneBuffer b, SceneState s, Noise noise, double seconds) {
       b.tones[y * w + x] = 0;
     }
   }
-  // Briznas: finas, torcidas y mecidas por el viento.
+  // Briznas: finas, torcidas y algo vencidas.
   final r = SceneRandom(2024);
   final blades = (w / k * .95).round();
   for (var i = 0; i < blades; i++) {
@@ -86,19 +86,18 @@ void paintForeground(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   b.disc(cx + 9 * k, cy + 9 * k, 30 * k, 13 * k, 0);
   final c = k * 1.3, y = cy - 25 * c;
   b.bitmap(_cat, cx, y, 0, k: c);
-  final tail = math.sin(seconds * 1.3);
   for (var j = 0.0; j < 1; j += .05) {
     final a = j * 2.4;
     b.rect(
       cx + (13 + math.sin(a) * 9) * c,
-      y + (20 - j * 13 + tail * j * j * 4) * c,
+      y + (20 - j * 14) * c,
       math.max(1, 2.4 * c),
       math.max(1, 2 * c),
       0,
     );
   }
-  // De noche se le ven los ojos, salvo cuando parpadea.
-  if (s.night > .4 && seconds % 5 > .2) {
+  // De noche se le ven los ojos.
+  if (s.night > .4) {
     b
       ..rect(cx + 3.4 * c, y + 5 * c, 1.6 * c, 1.6 * c, 1)
       ..rect(cx + 7.8 * c, y + 5 * c, 1.6 * c, 1.6 * c, 1);

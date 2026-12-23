@@ -102,7 +102,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v9';
+const _version = 'v10';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);

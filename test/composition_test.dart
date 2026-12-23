@@ -44,6 +44,58 @@ void main() {
     }
   });
 
+  test('solo se mueven el velero y la luz del faro', () {
+    SceneState at(double hour) => SceneState()
+      ..advance(
+        SceneParams(
+          hour: hour,
+          sky: SkyKind.partly,
+          cloud: 45,
+          windKmh: 30,
+          sunrise: 7.5,
+          sunset: 18.5,
+        ),
+        snap: true,
+      );
+    final e = SceneEngine(216, 278);
+    final day = at(13), night = at(1);
+    e.render(day, 0);
+    final before = [...e.pixels];
+    for (var t = 1.0; t < 60; t += 3.7) {
+      e.render(day, t);
+      for (var i = 0; i < before.length; i++) {
+        if (e.pixels[i] == before[i]) continue;
+        // El velero y su reflejo.
+        expect(i % 216, inInclusiveRange(12, 82));
+        expect(i ~/ 216, inInclusiveRange(150, 235));
+      }
+    }
+    // De noche, además, algo cambia arriba: el haz.
+    e.render(night, 0);
+    final dark = [...e.pixels.take(216 * 100)];
+    e.render(night, 2);
+    expect(e.pixels.take(216 * 100), isNot(dark));
+  });
+
+  test('las casas no cambian con la posición del sol', () {
+    LandLook look(double hour) => landLook(
+      SceneState()..advance(
+        SceneParams(
+          hour: hour,
+          sky: SkyKind.clear,
+          cloud: 0,
+          windKmh: 5,
+          sunrise: 7.5,
+          sunset: 18.5,
+        ),
+        snap: true,
+      ),
+    );
+    for (var hour = 9.0; hour < 17; hour++) {
+      expect(look(hour), look(13));
+    }
+  });
+
   test('se dibuja en cualquier formato y cielo', () {
     for (final (w, h) in _sizes) {
       final e = SceneEngine(w, h);

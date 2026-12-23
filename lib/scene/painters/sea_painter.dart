@@ -7,29 +7,23 @@ import '../tone_buffer.dart';
 import 'land_painter.dart';
 import 'orb_painter.dart';
 
-/// Capa 6: mar con vetas, el reflejo de lo que hay encima y el brillo del
+/// Capa 6: mar en calma con vetas, el reflejo de lo que hay encima y el brillo del
 /// astro en láminas. Lee del búfer lo ya pintado sobre el horizonte.
-void paintSea(
-  ToneBuffer b,
-  SceneState s,
-  Noise noise,
-  double seconds,
-  Glow? glow,
-) {
+void paintSea(ToneBuffer b, SceneState s, Noise noise, Glow? glow) {
   final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
   final tones = b.tones, depth = h - hy;
   final deep = lerp(.36, .18, s.night), swell = .3 + s.wind / 60 * .24;
   final mirror = lerp(.62, .42, math.max(s.rain, s.wind / 60));
   for (var y = hy; y < h; y++) {
     final d = (y - hy) / depth, row = y * w;
-    // Más cerca, las ondas son más anchas y rápidas.
+    // Más cerca, las ondas son más anchas.
     final sx = (1.5 - d * .8) / k, sy = (11 - d * 6) / k;
-    final drift = seconds * (1.6 + d * 3.4), v = y * sy;
+    final v = y * sy;
     final from = math.max(0, hy - 1 - ((y - hy) * 1.25).floor()) * w;
     final wave = 1 + d * 5 * k;
     for (var x = 0; x < w; x++) {
-      final a = noise.soft(x * sx + drift, v + seconds * .7);
-      final c = noise.soft(x * sx * 1.7 - drift * .8 + 77, v * 1.3 + 31);
+      final a = noise.soft(x * sx, v);
+      final c = noise.soft(x * sx * 1.7 + 77, v * 1.3 + 31);
       final n = a * .6 + c * .4 - .5;
       final rx = (x + n * wave * 4).round().clamp(0, w - 1);
       var tone = lerp(deep, tones[from + rx], mirror * (1 - d * .45));
@@ -43,15 +37,12 @@ void paintSea(
   for (var y = hy; y < h; y++) {
     final d = (y - hy) / depth;
     final half = (4 + 30 * math.pow(d, .8)) * k;
-    final sway = math.sin(y * .5 / k + seconds * 2) * (1 + d * 3) * k;
+    final sway = math.sin(y * .5 / k) * (1 + d * 3) * k;
     final x0 = (glow.x + sway - half).floor(), x1 = (glow.x + sway + half);
     for (var x = math.max(0, x0); x < math.min(w, x1); x++) {
       final off = (x - glow.x - sway).abs() / half;
       // Láminas: muy anchas y de una o dos filas de alto.
-      final n = noise.soft(
-        x * (3 - d * 1.6) / k + seconds * 3,
-        y * (24 - d * 13) / k - seconds * 5,
-      );
+      final n = noise.soft(x * (3 - d * 1.6) / k, y * (24 - d * 13) / k);
       if (n > .36 + off * off * .5 + d * .1 + (1 - glow.strength) * .4) {
         b.put(x, y, lerp(.7, 1, glow.strength));
       }
@@ -60,7 +51,7 @@ void paintSea(
 }
 
 /// Capa 7: rocas y espuma en la orilla, y el embarcadero.
-void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+void paintShore(ToneBuffer b, SceneState s, Noise noise) {
   final k = b.unit, hy = b.horizon;
   final rock = lerp(.17, .06, s.night), lit = lerp(.52, .24, s.night);
   final foam = lerp(.96, .62, s.night);
@@ -72,7 +63,7 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
       final n = noise.soft(x * 7 / k, y * 6 / k + 90);
       b.put(x, y, n > .6 ? lit : rock);
     }
-    final surge = noise.soft(x * 2.6 / k + seconds * 1.4, 10);
+    final surge = noise.soft(x * 2.6 / k, 10);
     if (surge > .4) b.put(x, bottom, foam);
     if (surge > .56) b.put(x, bottom + 1 + k, foam);
     if (surge > .66) b.put(x - 1, bottom + 3 * k, lerp(foam, .4, .4));
@@ -85,13 +76,24 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   for (var x = x0 + k; x < x1; x += 6 * k) {
     b.rect(x, y - 2 * k, math.max(1, 1.3 * k), 8 * k, .06);
     for (var j = 0; j < 5 * k; j += 2) {
-      b.put(x + math.sin(seconds * 2 + j) * 1.2, y + 7 * k + j, .14);
+      b.put(x + math.sin(j * 1.1) * 1.2, y + 7 * k + j, .14);
     }
   }
 }
 
-/// Capa 8: el velero, que se mece, y una barca amarrada.
-void paintBoats(ToneBuffer b, SceneState s, double seconds) {
+/// La barca amarrada, quieta.
+void paintDinghy(ToneBuffer b, SceneState s) {
+  final k = b.unit;
+  if (k < .5) return;
+  final rx = b.width * .47, ry = b.horizon + (b.height - b.horizon) * .2;
+  b
+    ..rect(rx - 7 * k, ry, 15 * k, 1.4 * k, lerp(.95, .5, s.night))
+    ..rect(rx - 5.5 * k, ry + 1.4 * k, 12 * k, 2 * k, .1)
+    ..rect(rx - 4 * k, ry + 5 * k, 9 * k, 1, .16);
+}
+
+/// Capa 8: el velero, que se mece.
+void paintBoat(ToneBuffer b, SceneState s, double seconds) {
   final k = b.unit, hy = b.horizon, depth = b.height - hy;
   // En los formatos apaisados, a la derecha de los números del widget.
   final at = switch (b.width / b.height) {
@@ -137,13 +139,6 @@ void paintBoats(ToneBuffer b, SceneState s, double seconds) {
     b.rect(x - half + wave * 3 * k, y + 6 * k + j, half * 1.5, 1, shade);
   }
   if (s.night > .5) b.put(x + lean, mast - 1, 1);
-
-  if (k < .5) return;
-  final rx = b.width * .47, ry = hy + depth * .2 - bob * .6;
-  b
-    ..rect(rx - 7 * k, ry, 15 * k, 1.4 * k, lerp(.95, .5, s.night))
-    ..rect(rx - 5.5 * k, ry + 1.4 * k, 12 * k, 2 * k, .1)
-    ..rect(rx - 4 * k, ry + 5 * k, 9 * k, 1, .16);
 }
 
 /// Haz giratorio del faro, de noche, con niebla o con lluvia.
@@ -176,7 +171,7 @@ void paintBeam(ToneBuffer b, SceneState s, Noise noise, double seconds) {
 }
 
 /// Niebla en bancos sobre todo lo anterior.
-void paintFog(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+void paintFog(ToneBuffer b, SceneState s, Noise noise) {
   if (s.fog <= .02) return;
   final hy = b.horizon, h = b.height, w = b.width, k = b.unit;
   for (var y = (hy * .3).toInt(); y < h; y++) {
@@ -186,7 +181,7 @@ void paintFog(ToneBuffer b, SceneState s, Noise noise, double seconds) {
         s.fog;
     for (var x = 0; x < w; x++) {
       final p = y * w + x;
-      final n = noise.soft((x * .5 + seconds * 2.4) / k, y * 1.9 / k);
+      final n = noise.soft(x * .5 / k, y * 1.9 / k);
       b.tones[p] = lerp(b.tones[p], .74, (a * (.3 + n)).clamp(0.0, .92));
     }
   }

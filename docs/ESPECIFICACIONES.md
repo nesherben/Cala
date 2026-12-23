@@ -320,7 +320,7 @@ Pesos: lluvia 0,85; nieve 0,80; niebla 0,75; tormenta 0,90.
 
 ### 7.3 Suavizado
 
-Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % hacia su valor nuevo; nubes, lluvia, nieve, niebla, tormenta y viento, un 8 %. De las 23 a las 0 la hora va por el camino corto. Lo comprueba `test/transition_test.dart`.
+Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % hacia su valor nuevo; nubes, lluvia, nieve, niebla, tormenta y viento, un 7 %. De las 23 a las 0 la hora va por el camino corto. Lo comprueba `test/transition_test.dart`.
 
 | Cielo | Nubes mínimas | Lluvia | Nieve | Niebla | Tormenta |
 |---|---|---|---|---|---|
@@ -331,6 +331,8 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 | resto | dato real | 0 | 0 | 0 | 0 |
 
 ### 7.4 Capas, en orden de dibujo
+
+**Desde el 23-12-2026, a petición del usuario, el paisaje está quieto.** Solo se mueven el velero, la luz del faro, la lluvia, la nieve y el rayo. Nubes, mar, hierba, gato y niebla no se animan, y la luz de las casas no cambia de lado. Esto prevalece sobre la lista de abajo.
 
 1. Cielo: degradado con ruido, más marcado con nubes.
 2. Estrellas: solo de noche y con menos del 80 % de nubes.

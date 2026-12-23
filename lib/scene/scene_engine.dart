@@ -31,11 +31,13 @@ class SceneEngine {
   SceneEngine(int width, int height)
     : _buffer = ToneBuffer(width, height),
       _land = ToneBuffer(width, height),
+      _base = ToneBuffer(width, height),
       pixels = Uint32List(width * height);
 
   static final _scenery = Scenery();
 
-  final ToneBuffer _buffer, _land;
+  final ToneBuffer _buffer, _land, _base;
+  Object? _drawn;
   LandLook? _look;
 
   /// Resultado en RGBA. Se reutiliza en cada imagen.
@@ -49,23 +51,17 @@ class SceneEngine {
     double seconds, {
     TemperatureLabel? temperature,
   }) {
-    final Scenery(:noise, :stars, :drops) = _scenery;
+    final Scenery(:noise, :drops) = _scenery;
     final b = _buffer;
-    final glow = orbGlow(b, state);
-    paintSky(b, state, noise, seconds);
-    paintStars(b, state, stars, seconds);
-    if (glow != null) paintOrb(b, state, glow);
-    paintClouds(b, state, _scenery, seconds);
-    paintLightning(b, state, noise, seconds);
-    paintGulls(b, state, seconds);
-    _copyLand(landLook(b, state, glow));
+    _paintBase(state);
+    b.tones.setAll(0, _base.tones);
+    // Solo se mueven el velero, la luz del faro y lo que cae del cielo.
+    paintLightning(b, state, _land, seconds);
     paintBeam(b, state, noise, seconds);
-    paintSea(b, state, noise, seconds, glow);
-    paintShore(b, state, noise, seconds);
-    paintBoats(b, state, seconds);
-    paintFog(b, state, noise, seconds);
+    paintBoat(b, state, seconds);
+    paintFog(b, state, noise);
     paintPrecipitation(b, state, drops, seconds);
-    paintForeground(b, state, noise, seconds);
+    paintForeground(b, state, noise);
     if (temperature case final t?) {
       paintTemperature(
         b,
@@ -82,12 +78,45 @@ class SceneEngine {
     return palette;
   }
 
-  void _copyLand(LandLook look) {
+  /// Lo que está quieto. Se guarda y solo se repite si cambian la hora o el
+  /// tiempo, así que casi siempre sale gratis.
+  void _paintBase(SceneState s) {
+    // Con menos decimales: el final de cada cambio ya no se ve.
+    int short(double v) => (v * 1000).round();
+    final now = (
+      short(s.hour),
+      short(s.sunrise),
+      short(s.sunset),
+      short(s.cloud),
+      short(s.cover),
+      short(s.rain),
+      short(s.snow),
+      short(s.fog),
+      short(s.storm),
+      (s.wind * 10).round(),
+      s.moonPhase,
+    );
+    if (now == _drawn) return;
+    _drawn = now;
+    final Scenery(:noise, :stars) = _scenery;
+    final b = _base, glow = orbGlow(b, s);
+    paintSky(b, s, noise);
+    paintStars(b, s, stars);
+    if (glow != null) paintOrb(b, s, glow);
+    paintClouds(b, s, _scenery);
+    paintGulls(b, s);
+    _copyLand(landLook(s), b);
+    paintSea(b, s, noise, glow);
+    paintShore(b, s, noise);
+    paintDinghy(b, s);
+  }
+
+  void _copyLand(LandLook look, ToneBuffer b) {
     if (look != _look) {
       paintLand(_land, look, _scenery.noise);
       _look = look;
     }
-    final from = _land.tones, to = _buffer.tones;
+    final from = _land.tones, to = b.tones;
     for (var i = 0, end = _buffer.horizon * width; i < end; i++) {
       if (from[i] >= 0) to[i] = from[i];
     }

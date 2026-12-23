@@ -91,12 +91,16 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ## Dibujo nuevo, a petición del usuario (23-12-2026)
 
 ### ☑ E1. Escena con más detalle
-- **Se ve:** islote con cara al sol y cara en sombra, acantilado con estratos y grietas, pueblo en bancales con tejados, ventanas y ermita, faro con balcón y linterna, embarcadero, barca, gaviotas, espigas y un gato mayor. El mar refleja lo que tiene encima.
-- Unos 225 píxeles de ancho en vez de 165; fueron 270 hasta que el usuario lo pidió un poco más pixelado. La tierra solo se vuelve a dibujar cuando cambia la luz.
+- **Se ve:** islote con una cara iluminada y otra en sombra, acantilado con estratos y grietas, pueblo en bancales con tejados, ventanas y ermita, faro con balcón y linterna, embarcadero, barca, gaviotas, espigas y un gato mayor. El mar refleja lo que tiene encima.
+- Unos 225 píxeles de ancho en vez de 165; fueron 270 hasta que el usuario lo pidió un poco más pixelado.
 - «En dibujo manda el prototipo» queda superado. Se han quitado las 30 imágenes de referencia, que comparaban con él.
 
+### ☑ E5. Paisaje quieto
+- A petición del usuario, solo se mueven el velero y la luz del faro, además de la lluvia, la nieve y el rayo. Antes, la luz de las fachadas seguía al sol y las casas parecían girar.
+- Lo quieto se dibuja una vez por hora o cielo: cada imagen cuesta unas cinco veces menos.
+
 ### ☑ E2. Todo cambia poco a poco
-- Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se van y las ventanas se encienden una a una.
+- Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se desvanecen y las ventanas se encienden una a una.
 - La temperatura rueda como un contador: hacia arriba si sube y hacia abajo si baja.
 - **Hecha cuando:** en todos los pares de cielos a cuatro horas, y en cada paso de una hora a la siguiente, ninguna zona de la imagen cambia de golpe.
 

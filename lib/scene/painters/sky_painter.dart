@@ -6,9 +6,8 @@ import '../scenery.dart';
 import '../tone_buffer.dart';
 
 /// Capa 1: degradado del cielo, con bancos de nubes cuanto más cubierto.
-void paintSky(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+void paintSky(ToneBuffer b, SceneState s, Noise noise) {
   final night = s.night, w = b.width, k = b.unit;
-  final drift = (seconds * .8 + s.run(seconds) / 9) / k;
   final heavy = smoothstep(.35, .95, s.cloud);
   final amount = .1 + heavy * .62, darken = heavy * .07;
   final sx = .55 / k, sy = 1.7 / k;
@@ -23,26 +22,25 @@ void paintSky(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     // Los bancos se aplastan hacia el horizonte.
     final reach = amount * (.55 + .45 * g);
     for (var x = 0; x < w; x++) {
-      final n = noise.soft((x + drift) * sx, v + heavy * 20);
+      final n = noise.soft(x * sx, v);
       b.tones[row + x] = (base + (n - .5) * reach - darken).clamp(0.0, .9);
     }
   }
 }
 
 /// Capa 2: estrellas, solo de noche y con pocas nubes.
-void paintStars(ToneBuffer b, SceneState s, List<Star> stars, double seconds) {
+void paintStars(ToneBuffer b, SceneState s, List<Star> stars) {
   final show = smoothstep(.3, .7, s.night);
   if (show <= 0 || s.cloud >= .8) return;
   final count = (stars.length * math.min(1, b.unit * 1.1)).round();
   for (final star in stars.take(count)) {
-    final twinkle = math.sin(seconds * 1.5 + star.z * 40);
-    if (star.z < s.cloud || twinkle < -.75) continue;
+    if (star.z < s.cloud) continue;
     final x = (star.x * b.width).floor();
     final y = (star.y * star.y * b.horizon * .85).floor();
     b.add(x, y, (star.z > .6 ? .9 : .55) * show);
     // Las más brillantes, con destello en cruz.
     if (star.z > .93 && b.unit > .55) {
-      final arm = twinkle > .3 ? 2 : 1;
+      final arm = star.z > .96 ? 2 : 1;
       for (var i = 1; i <= arm; i++) {
         final tone = (i == 1 ? .65 : .4) * show;
         b
@@ -55,21 +53,19 @@ void paintStars(ToneBuffer b, SceneState s, List<Star> stars, double seconds) {
   }
 }
 
-/// Capa 4: cúmulos, más y más rápidos con nubes y viento.
-void paintClouds(ToneBuffer b, SceneState s, Scenery scenery, double seconds) {
+/// Capa 4: cúmulos quietos, más cuantas más nubes.
+void paintClouds(ToneBuffer b, SceneState s, Scenery scenery) {
   final sprites = scenery.spritesFor(b.unit);
   // Las últimas aún se están formando: así ninguna aparece de golpe.
   final many = math.min(s.cloud * 13, scenery.clouds.length + 3.0);
   final wet = math.max(s.rain, s.snow * .6);
   final top = lerp(lerp(1, .74, wet), .46, s.night * .85);
   final low = lerp(lerp(.7, .4, wet), .2, s.night * .85);
-  final run = seconds * .5 + s.run(seconds) / 14;
   for (var i = 0; i < many && i < scenery.clouds.length; i++) {
     final c = scenery.clouds[i], solid = math.min(1.0, (many - i) / 3);
     final sprite = sprites[c.sprite];
     final span = b.width + sprite.width * 2;
-    final left = ((c.x * span + run * c.speed * b.unit) % span - sprite.width)
-        .round();
+    final left = (c.x * span - sprite.width).round();
     final y0 = (b.horizon * (.2 + c.y * .42)).round() - sprite.height ~/ 2;
     for (var y = 0; y < sprite.height; y++) {
       final py = y0 + y;
@@ -87,14 +83,30 @@ void paintClouds(ToneBuffer b, SceneState s, Scenery scenery, double seconds) {
 }
 
 /// Un rayo cada 7 s aproximadamente, sin destello de pantalla.
-void paintLightning(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+///
+/// Sale por detrás de [land].
+void paintLightning(
+  ToneBuffer b,
+  SceneState s,
+  ToneBuffer land,
+  double seconds,
+) {
   if (s.storm <= .5 || seconds % 7 >= .22) return;
   final t = seconds.toInt();
   final r = SceneRandom(t * 131 + 17);
   void bolt(double x, double y, double to, double width) {
     while (y < to) {
       final nx = x + r.range(-7, 7) * b.unit, ny = y + r.range(4, 11) * b.unit;
-      b.line(x, y, nx, math.min(ny, to), 1, thick: width);
+      final n = (math.min(ny, to) - y).ceil();
+      for (var i = 0; i <= n; i++) {
+        final py = (y + i).floor(), px = x + (nx - x) * i / math.max(1, n);
+        for (var j = 0; j < width; j++) {
+          final column = (px + j).floor().clamp(0, b.width - 1);
+          if (py < b.horizon && land.tones[py * b.width + column] < 0) {
+            b.put(column, py, 1);
+          }
+        }
+      }
       if (width > 1 && r.next() < .3) {
         bolt(nx, ny, math.min(to, ny + 34 * b.unit), 1);
       }
@@ -106,24 +118,20 @@ void paintLightning(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   bolt(b.width * r.range(.12, .5), b.horizon * .22, b.horizon * 1.0, 2);
 }
 
-/// Gaviotas a lo lejos, de día y sin lluvia. Cuando no toca, se van volando.
-void paintGulls(ToneBuffer b, SceneState s, double seconds) {
+/// Gaviotas a lo lejos, quietas. Se desvanecen de noche y con mal tiempo.
+void paintGulls(ToneBuffer b, SceneState s) {
   final away = smoothstep(.1, .8, s.night + s.rain + s.snow + s.fog);
   if (away >= 1 || b.unit < .5) return;
-  final cx = b.width * (.42 + .1 * math.sin(seconds * .05));
-  final cy = b.horizon * (.5 - away * .7);
-  for (final (x, y, phase) in const [
-    (0.0, 0.0, 0.0),
-    (13.0, -6.0, 1.7),
-    (22.0, 3.0, 3.1),
-    (-11.0, 7.0, 4.4),
+  final span = (3.2 * b.unit).round();
+  for (final (x, y, lift) in const [
+    (0.0, 0.0, .5),
+    (13.0, -6.0, .9),
+    (22.0, 3.0, .3),
+    (-11.0, 7.0, .7),
   ]) {
-    final px = cx + x * b.unit + math.sin(seconds * .3 + phase) * 4;
-    final py = cy + y * b.unit + math.cos(seconds * .4 + phase) * 2;
-    final up = math.sin(seconds * 5 + phase) > 0 ? 1.0 : 0.0;
-    final span = 3.2 * b.unit;
-    b
-      ..line(px - span, py - up * 1.5, px, py + 1, .12)
-      ..line(px, py + 1, px + span, py - up * 1.5, .12);
+    final px = b.width * .44 + x * b.unit, py = b.horizon * .5 + y * b.unit;
+    for (var i = -span; i <= span; i++) {
+      b.add(px + i, py - i.abs() * lift, -.5 * (1 - away));
+    }
   }
 }

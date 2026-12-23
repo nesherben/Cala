@@ -3,22 +3,21 @@ import 'dart:math' as math;
 import '../noise.dart';
 import '../scene_params.dart';
 import '../tone_buffer.dart';
-import 'orb_painter.dart';
 
 /// De qué depende el aspecto de la tierra. Mientras no cambia, se reutiliza lo
 /// ya dibujado.
 ///
-/// [side] es de dónde viene la luz: −1 por la izquierda, 1 por la derecha y 0
-/// desde arriba o sin luz directa. [lamps] va de 0 a 1 según se encienden.
-typedef LandLook = ({double night, double side, double snow, double lamps});
+/// [lamps] va de 0 a 1 según se encienden las ventanas.
+typedef LandLook = ({double night, double snow, double lamps});
 
-LandLook landLook(ToneBuffer b, SceneState s, Glow? light) {
+/// De dónde viene la luz, de −1 (izquierda) a 1. Es fija: si siguiera al sol,
+/// las casas parecerían girar.
+const _side = .7;
+
+LandLook landLook(SceneState s) {
   double steps(double v, int n) => (v * n).round() / n;
   return (
     night: steps(s.night, 24),
-    side: light == null
-        ? 0
-        : steps((light.x / b.width * 2 - 1) * smoothstep(0, .8, light.up), 10),
     snow: steps(s.snow, 12),
     lamps: steps(
       [
@@ -83,7 +82,7 @@ class _Land {
   final int hy;
 
   /// Relieve sin luz de lado: el de la propia piedra.
-  double get flat => 1 - look.side.abs();
+  static const flat = 1 - _side;
 
   double tone(double day, double dark) => lerp(day, dark, night);
 
@@ -118,7 +117,7 @@ class _Land {
         final a = noise.soft(spread * 4 / k + 90, y * .8 / k);
         final c = noise.soft((spread + 1.4 * k) * 4 / k + 90, y * .8 / k);
         final light =
-            (facing * .16 + (a - c) * 2.6) * look.side + (a - .5) * .7 * flat;
+            (facing * .16 + (a - c) * 2.6) * _side + (a - .5) * .7 * flat;
         final haze = smoothstep(.5, 1.1, down) * .1;
         b.put(
           x,
@@ -156,7 +155,7 @@ class _Land {
         final a = noise.soft(x * 5 / k + bend, y * 1.1 / k + 40);
         final c = noise.soft((x + 1.2 * k) * 5 / k + bend, y * 1.1 / k + 40);
         final layer = noise.soft(x * .5 / k, y * 6 / k + 200);
-        final light = (a - c) * 3.4 * look.side + (a - .5) * .9 * flat;
+        final light = (a - c) * 3.4 * _side + (a - .5) * .9 * flat;
         var v =
             tone(.42, .27) +
             light * tone(1, .6) +
@@ -188,7 +187,7 @@ class _Land {
       final layer = (t * 4.5) % 1;
       final half = (.8 + t * size * .24) * (.55 + layer * .6);
       for (var i = -half; i <= half; i++) {
-        final sun = i * look.side > half * .25 && layer > .35;
+        final sun = i * _side > half * .25 && layer > .35;
         final n = noise.at((x + i * 7).round(), (y * 11).round());
         b.put(
           x + i,
@@ -208,7 +207,7 @@ class _Land {
         b.put(
           x + i,
           base - size + y,
-          i * look.side > half * .3 ? tone(.3, .14) : tone(.07, .03),
+          i * _side > half * .3 ? tone(.3, .14) : tone(.07, .03),
         );
       }
     }
@@ -276,11 +275,10 @@ class _Land {
     final x = at * b.width, w = w0 * k, h = h0 * k;
     final base = ground(x + w / 2) + drop * k;
     final y = base - h, sideW = w * .3;
-    final left = look.side < 0;
-    // Fachada y costado, uno al sol y otro en sombra.
+    // Fachada al sol y costado en sombra.
     b
       ..rect(x, y, w, h, _wall)
-      ..rect(left ? x + w - sideW : x, y, sideW, h, _shade)
+      ..rect(x, y, sideW, h, _shade)
       ..rect(x - .5, base, w + 1, 1.5 * k, tone(.26, .1));
     if (kind == 0) {
       // Azotea con pretil y chimenea.
@@ -300,7 +298,7 @@ class _Land {
       }
       b.rect(x - 1.5 * k, y, w + 3 * k, 1, tone(.16, .06));
     }
-    final a = left ? x + 2 * k : x + sideW + 1.4 * k;
+    final a = x + sideW + 1.4 * k;
     _window(a, y + 3 * k);
     _window(a + 5 * k, y + 3 * k);
     b.rect(a + 1.4 * k, base - 5 * k, 2.8 * k, 5 * k, tone(.22, .1));
@@ -312,7 +310,7 @@ class _Land {
     final base = ground(x) + (drop + 4) * k, w = 13 * k, h = 14 * k;
     b.disc(x + w / 2, base - h, w * .42, 6.5 * k, tone(.34, .17));
     b.disc(
-      x + w / 2 + look.side * 2 * k,
+      x + w / 2 + _side * 2 * k,
       base - h - 1.5 * k,
       w * .18,
       3 * k,
@@ -322,7 +320,7 @@ class _Land {
       ..rect(x + w / 2 - .5, base - h - 10 * k, 1, 4 * k, tone(.12, .4))
       ..rect(x + w / 2 - 1.5 * k, base - h - 8.6 * k, 3 * k, 1, tone(.12, .4))
       ..rect(x, base - h, w, h, _wall)
-      ..rect(look.side < 0 ? x + w * .7 : x, base - h, w * .3, h, _shade)
+      ..rect(x, base - h, w * .3, h, _shade)
       ..rect(x - k, base - h, w + 2 * k, 1.4 * k, _wall)
       ..disc(x + w / 2, base - 4 * k, 2.2 * k, 3 * k, tone(.14, .06))
       ..rect(x + w / 2 - 2.2 * k, base - 4 * k, 4.4 * k, 4 * k, tone(.14, .06))
@@ -349,7 +347,7 @@ class _Land {
       final t = (y - top) / tower, half = (4.3 + t * 3) * k;
       final band = (t * 6).floor().isOdd;
       for (var x = -half; x <= half; x++) {
-        final round = x / half * look.side;
+        final round = x / half * _side;
         final v = band
             ? lerp(.17, .34, round * .5 + .5) * tone(1, .6)
             : (tone(.88, .6) + round * tone(.24, .2)).clamp(0.0, 1.0);

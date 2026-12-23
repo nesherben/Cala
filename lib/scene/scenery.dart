@@ -51,7 +51,7 @@ class CloudSprite {
   late final Float32List shade;
 }
 
-typedef Cloud = ({double x, double y, double speed, int sprite});
+typedef Cloud = ({double x, double y, int sprite});
 
 /// Todo lo aleatorio de la escena, sacado una sola vez.
 class Scenery {
@@ -63,12 +63,7 @@ class Scenery {
       [for (var i = 0; i < 150; i++) (x: r.next(), y: r.next(), z: r.next())],
       [
         for (var i = 0; i < 10; i++)
-          (
-            x: (i * .381 + .12) % 1,
-            y: r.next(),
-            speed: r.range(.7, 1.4),
-            sprite: i % 5,
-          ),
+          (x: (i * .381 + .12) % 1, y: r.next(), sprite: i % 5),
       ],
       [for (var i = 0; i < 190; i++) (a: r.next(), b: r.next(), c: r.next())],
     );
