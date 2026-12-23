@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/weather_failure.dart';
 import '../../data/geocoding_api.dart';
+import '../../domain/place.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
 import '../widgets/scene_theme.dart';
 import 'locate_button.dart';
+import 'your_places.dart';
 
 Future<void> showSearchSheet(BuildContext context) {
   final colors = SceneTheme.notifierOf(context);
@@ -38,9 +40,19 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
   String? _message;
   bool _loading = false;
 
+  /// Con la lista llena se enseña para quitar una, sin perder lo escrito.
+  bool _full = false, _writing = false;
+
+  /// La última que se ha quitado, por si hay que devolverla.
+  ({Place place, int index})? _removed;
+  late final HomeController _home = ref.read(homeProvider.notifier);
+  late final bool _startWriting = ref.read(homeProvider).places.length < 2;
+
   @override
   void dispose() {
     _wait?.cancel();
+    // Al cerrar ya no se puede deshacer.
+    if (_removed != null) unawaited(_home.tidy());
     super.dispose();
   }
 
@@ -49,10 +61,18 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     if (text.trim().length < 2) {
       _asked = '';
       setState(() {
+        _writing = _full = false;
         _found = const [];
         _message = null;
       });
       return;
+    }
+    if (!_writing || _full) {
+      setState(() {
+        _writing = true;
+        _full = false;
+        _message = null;
+      });
     }
     _wait = Timer(_pause, () => _search(text));
   }
@@ -60,7 +80,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
   Future<void> _search(String text) async {
     _wait?.cancel();
     final name = text.trim();
-    if (name.isEmpty || name == _asked) return;
+    if (name.length < 2 || name == _asked) return;
     _asked = name;
     setState(() => _message = 'Buscando');
     var found = const <CityMatch>[];
@@ -70,6 +90,8 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
       if (found.isEmpty) message = 'No encuentro esa ciudad.';
     } on WeatherFailure catch (e) {
       message = '${e.message}. Puedes usar tu ubicación.';
+    } catch (_) {
+      message = 'No he podido buscar. Prueba otra vez.';
     }
     // Una respuesta lenta no debe pisar a otra búsqueda más nueva.
     if (!mounted || _asked != name) return;
@@ -87,26 +109,65 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     }
   }
 
-  Future<void> _choose(CityMatch match) async {
+  Future<void> _choose(Place place) async {
+    if (identical(place, ref.read(homeProvider).place)) return _close();
     setState(() {
       _loading = true;
       _message = 'Cargando';
+      _removed = null;
     });
+    final saved = ref.read(homeProvider).places.contains(place);
+    String message;
+    var full = false;
     try {
-      await ref.read(homeProvider.notifier).choose(match.place);
-      _close();
+      await _home.choose(place);
+      return _close();
+    } on PlacesFull {
+      full = true;
+      message =
+          'Ya tienes ${HomeController.maxPlaces} ciudades. Quita una para '
+          'añadir ${place.name}.';
     } on WeatherFailure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _message = '${e.message}. No he podido cargar el tiempo.';
-      });
+      message = saved
+          ? '${e.message}. No hay datos guardados de ${place.name}.'
+          : '${e.message}. No he podido cargar el tiempo.';
+    } catch (_) {
+      message = 'No he podido cargar el tiempo.';
     }
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _full = full;
+      _message = message;
+    });
+  }
+
+  void _remove(Place place) {
+    final index = _home.remove(place);
+    if (index == null) return;
+    setState(() {
+      _removed = (place: place, index: index);
+      _message = 'Has quitado ${place.name}.';
+      _full = false;
+    });
+  }
+
+  void _undo() {
+    final r = _removed!;
+    _home.restore(r.place, r.index);
+    setState(() {
+      _removed = null;
+      _message = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
+    final (:places, :active) = ref.watch(
+      homeProvider.select((s) => (places: s.places, active: s.place)),
+    );
+    final showPlaces = places.isNotEmpty && (!_writing || _full);
     OutlineInputBorder border(Color c) => OutlineInputBorder(
       borderRadius: BorderRadius.zero,
       borderSide: BorderSide(color: c, width: 2),
@@ -132,7 +193,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextField(
-                autofocus: true,
+                autofocus: _startWriting,
                 textInputAction: TextInputAction.search,
                 textCapitalization: TextCapitalization.words,
                 autocorrect: false,
@@ -151,20 +212,28 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                 onSubmitted: _search,
               ),
               const SizedBox(height: 8),
-              for (final m in _found)
-                InkWell(
-                  onTap: _loading ? null : () => _choose(m),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(m.label, style: pixelText(17, t.text)),
+              if (showPlaces)
+                YourPlaces(
+                  places: places,
+                  active: active,
+                  onChoose: _loading ? null : _choose,
+                  onRemove: _loading ? null : _remove,
+                )
+              else
+                for (final m in _found)
+                  InkWell(
+                    onTap: _loading ? null : () => _choose(m.place),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(m.label, style: pixelText(17, t.text)),
+                        ),
                       ),
                     ),
                   ),
-                ),
               if (_message case final message?)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
@@ -173,6 +242,8 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                     child: Text(message, style: pixelText(16, t.soft)),
                   ),
                 ),
+              if (_removed != null)
+                PixelButton('Deshacer', framed: true, onPressed: _undo),
               const SizedBox(height: 8),
               LocateButton(onDone: _close),
               PixelButton('Cerrar', onPressed: () => Navigator.pop(context)),

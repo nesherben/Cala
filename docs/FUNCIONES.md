@@ -44,24 +44,29 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ## Ciclo 2: uso diario y claridad
 
-### ☐ C13. Hasta 5 ciudades
+### ☑ C13. Hasta 5 ciudades
 - **Se ve:** al abrir «Buscar» sin escribir, «Tus ciudades» con la activa marcada y «Quitar» en las demás. La pantalla principal no cambia y el widget sigue a la activa.
 - **Límites:** una ciudad repetida se activa, no se duplica. La sexta pide quitar una. La activa no se quita. Una sola «Mi ubicación». Solo se piden datos de la activa. Sin conexión se abre lo guardado de esa ciudad; si no hay, se avisa y no se cambia.
+- **Quitar:** sin confirmación, con «Deshacer» hasta cerrar la hoja. Al cerrarla se borra lo guardado de esa ciudad.
+- **Una guardada** se abre al momento con lo que haya y se renueva después.
+- **Nombres repetidos:** llevan debajo la región y el país.
 - **Hecha cuando:** se conservan la ciudad y la previsión de la versión anterior, y se cambia entre dos ciudades en modo avión.
 
-### ☐ C14. Widget honesto
-- Con una previsión de más de 24 horas, dice «Datos del lunes» en vez del estado del cielo; en 2×1, un punto y el aviso en la descripción para TalkBack.
+### ☑ C14. Widget honesto
+- Con una previsión de más de 24 horas, dice «Datos del lunes» en vez del estado del cielo; en 2×1, «Del lunes» bajo los dígitos, y si no cabe, una marca cuadrada. TalkBack lo lee siempre.
 
-### ☐ D4. Temperatura con marea
-- Al cambiar, los dígitos se transforman fila a fila en unos 250 ms: de abajo arriba si sube, de arriba abajo si baja. Si cambia el número de cifras o el signo, cambio directo. La temperatura se alinea con el nombre de la ciudad.
+### ☑ D4. Temperatura alineada
+- La temperatura empieza donde el nombre de la ciudad.
+- ✗ La «marea» (transformar los dígitos fila a fila) se descarta: apenas se notaría fuera de «Ver el día» y, al arrastrar rápido, enseñaría cifras falsas a medias.
 
-### ☐ D5. Cubierto de verdad
-- Con más del 95 % de nubes no se ve el disco del sol ni de la luna, solo un halo.
+### ☑ D5. Cubierto de verdad
+- Con más del 95 % de nubes no se ve el disco del sol ni de la luna, solo un halo. Es una excepción, decidida por el asistente en este ciclo, a «en dibujo manda el prototipo»; hasta el 95 % se dibuja igual que él.
 
-### ☐ D6. Icono más claro
+### ☑ D6. Icono más claro
 - El gato con la cola a la izquierda, a contraluz, y el faro dentro de la máscara circular.
 
-### ☐ D9. Widget mejor encuadrado
+### ☑ D9. Widget mejor encuadrado
+- La escena se recorta desde la linterna del faro hacia abajo.
 - En dos filas se ve el mar; en una, la luz del faro. Los avisos llevan el gato.
 
 ## Ciclo 3: lo que distingue a Cala
@@ -93,7 +98,17 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - El widget podía superar la memoria permitida en tamaños grandes y dibujaba en el hilo principal.
 - La copia de seguridad de Android ya no incluye las previsiones guardadas.
 
-Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se ha visto en el emulador el tamaño 2×2.
+### Ciclo 2
+- Al desplazar la pantalla no se leía la barra de estado; ahora la protege una franja.
+- Cada «Usar mi ubicación» dejaba un archivo con las coordenadas de ese sitio; ahora solo se conserva lo de las ciudades de la lista.
+- Sin conexión se podía pasar a una ciudad cuya previsión ya no llegaba a hoy, y la pantalla quedaba vacía.
+- Una respuesta con caracteres dañados se saltaba el servicio de respaldo y lo guardado.
+- Con el servicio de respaldo salían datos con «–» durante todo el día.
+- La frase de lluvia decía «de 2 a 2» al atrasar el reloj, daba por terminada la lluvia si faltaban horas y una llovizna dudosa tapaba la tormenta de la tarde.
+- Con la escena fuera de la vista, los colores no cambiaban al elegir otro día.
+- Quedarse sin memoria al dibujar el widget podía cerrar la aplicación.
+
+Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 
 ## Descartado
 

@@ -17,21 +17,26 @@ import 'package:cala/scene/tone_buffer.dart';
 const n = 54, horizon = 33;
 const res = 'android/app/src/main/res';
 
+/// Con la cola levantada a la izquierda, lejos del faro.
 const cat = [
-  '.#...#........',
-  '.##.##........',
-  '.#####........',
-  '.#####........',
-  '.#####........',
-  '..###.........',
-  '..####....##..',
-  '.######..#..#.',
-  '.#######....#.',
-  '.########...#.',
-  '.########..##.',
-  '.#########.#..',
-  '.##########...',
+  '.....#...#......',
+  '.....##.##......',
+  '.....#####......',
+  '##...#####......',
+  '###..#####......',
+  '.##...###.......',
+  '.##..#####......',
+  '.##..######.....',
+  '.##..#######....',
+  '.##.########....',
+  '.###.########...',
+  '..###########...',
+  '..############..',
 ];
+
+/// Las formas de todas las capas parten de aquí. El faro cabe entero en la
+/// máscara circular, de radio 18.
+const catX = 16, catY = 26, towerX = 37, towerY = 20;
 
 void main() {
   final back = ToneBuffer(n, n), front = ToneBuffer(n, n);
@@ -97,7 +102,7 @@ void main() {
 }
 
 void _paintBack(ToneBuffer b) {
-  const sx = 24.0, sy = 27.0, r = 9.0;
+  const sx = 23.0, sy = 27.0, r = 9.0;
   for (var y = 0; y < n; y++) {
     for (var x = 0; x < n; x++) {
       final d = math.sqrt(math.pow(x + .5 - sx, 2) + math.pow(y + .5 - sy, 2));
@@ -124,16 +129,16 @@ void _paintFront(ToneBuffer b) {
       b.put(x, y, y == top ? .5 : .25);
     }
   }
-  const fx = 37;
+  const fx = towerX;
   for (var j = 0; j < 12; j++) {
     final wide = j > 5 ? 1 : 0, dark = (j ~/ 3).isOdd;
-    b.rect(fx - 2 - wide, 19 + j, 5 + wide * 2, 1, dark ? .25 : 1);
-    b.rect(fx + 2 + wide, 19 + j, 1, 1, dark ? 0 : .75);
+    b.rect(fx - 2 - wide, towerY + j, 5 + wide * 2, 1, dark ? .25 : 1);
+    b.rect(fx + 2 + wide, towerY + j, 1, 1, dark ? 0 : .75);
   }
-  b.rect(fx - 3, 18, 7, 1, 0);
-  b.rect(fx - 1, 15, 3, 3, 1);
-  b.rect(fx - 2, 14, 5, 1, 0);
-  b.rect(fx - 1, 13, 3, 1, 0);
+  b.rect(fx - 3, towerY - 1, 7, 1, 0);
+  b.rect(fx - 1, towerY - 4, 3, 3, 1);
+  b.rect(fx - 2, towerY - 5, 5, 1, 0);
+  b.rect(fx - 1, towerY - 6, 3, 1, 0);
   // Loma oscura y gato a contraluz del sol.
   for (var x = 0; x < n; x++) {
     final top = 38 + (math.pow((x - 22) / 15, 2) * 1.6).round();
@@ -141,7 +146,7 @@ void _paintFront(ToneBuffer b) {
       b.put(x, y, 0);
     }
   }
-  b.bitmap(cat, 19, 26, 0);
+  b.bitmap(cat, catX, catY, 0);
 }
 
 /// Los tonos negativos son transparentes.
@@ -160,13 +165,13 @@ Uint32List _colors(ToneBuffer b) {
 
 Uint32List _mono() {
   final b = ToneBuffer(n, n)..tones.fillRange(0, n * n, -1);
-  b.bitmap(cat, 19, 26, 0);
+  b.bitmap(cat, catX, catY, 0);
   for (var j = 0; j < 12; j++) {
     if ((j ~/ 3).isEven) {
-      b.rect(35 - (j > 5 ? 1 : 0), 19 + j, j > 5 ? 7 : 5, 1, 0);
+      b.rect(towerX - 2 - (j > 5 ? 1 : 0), towerY + j, j > 5 ? 7 : 5, 1, 0);
     }
   }
-  b.rect(36, 14, 3, 4, 0);
+  b.rect(towerX - 1, towerY - 5, 3, 4, 0);
   for (var x = 0; x < n; x++) {
     final top = 39 + (math.pow((x - 22) / 15, 2) * 1.6).round();
     for (var y = top; y < n; y++) {

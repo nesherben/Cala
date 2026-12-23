@@ -36,7 +36,7 @@ class OpenMeteoApi {
         'timeformat': 'unixtime',
       }),
     );
-    return parse(r.body, place, now);
+    return parse(utf8.decode(r.bodyBytes, allowMalformed: true), place, now);
   }
 
   static Forecast parse(String body, Place asked, DateTime now) {

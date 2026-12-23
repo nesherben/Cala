@@ -22,8 +22,16 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
   bool _busy = false;
   String? _message;
   LocationFailure? _failure;
+  static const _full =
+      'Ya tienes ${HomeController.maxPlaces} ciudades. Quita una para añadir '
+      'tu ubicación.';
 
   Future<void> _locate() async {
+    // Antes de pedir el permiso.
+    if (!ref.read(homeProvider.notifier).canAddHere) {
+      setState(() => _message = _full);
+      return;
+    }
     setState(() {
       _busy = true;
       _message = 'Buscando tu ubicación';
@@ -41,6 +49,10 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       _message = e.message;
     } on WeatherFailure catch (e) {
       _message = '${e.message}. No he podido cargar el tiempo.';
+    } on PlacesFull {
+      _message = _full;
+    } catch (_) {
+      _message = 'No he podido cargar el tiempo.';
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -50,6 +62,9 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
     final service = ref.read(locationProvider);
+    final known = ref.watch(
+      homeProvider.select((s) => s.places.any((p) => p.isHere)),
+    );
     final (label, open) = switch (_failure) {
       LocationFailure.deniedForever => (
         'Abrir ajustes de la app',
@@ -65,7 +80,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PixelButton(
-          'Usar mi ubicación',
+          known ? 'Actualizar mi ubicación' : 'Usar mi ubicación',
           filled: widget.filled,
           framed: !widget.filled,
           onPressed: _busy ? null : _locate,

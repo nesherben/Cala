@@ -103,9 +103,12 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
     final p = view.point;
-    // Un dato que el servicio no da en todo el día no ocupa sitio.
-    bool has(double? Function(HourPoint) of) =>
-        view.slots.any((s) => s.point != null && of(s.point!) != null);
+    // Un dato que el servicio no da no ocupa sitio. Hoy, las horas pasadas
+    // pueden venir de otro servicio: cuentan solo si se están mirando.
+    final from = view.isToday ? math.min(view.nowIndex, view.slotIndex) : 0;
+    bool has(double? Function(HourPoint) of) => view.slots
+        .skip(from)
+        .any((s) => s.point != null && of(s.point!) != null);
     final facts = [
       ('Sensación', _unit(p?.feelsLike, '°')),
       if (has((h) => h.rainProbability))

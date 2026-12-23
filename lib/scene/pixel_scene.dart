@@ -15,6 +15,7 @@ class PixelScene extends StatefulWidget {
     super.key,
     required this.params,
     this.temperatureTop,
+    this.temperatureLeft = 0,
     this.onPalette,
     this.onFrameCost,
   });
@@ -24,6 +25,9 @@ class PixelScene extends StatefulWidget {
   /// Altura mínima, en dp, a la que empiezan los dígitos de la temperatura, para
   /// no tapar los textos de encima.
   final double? temperatureTop;
+
+  /// Margen izquierdo de la temperatura, en dp.
+  final double temperatureLeft;
   final ValueChanged<ScenePalette>? onPalette;
 
   /// Tiempo de cálculo de cada imagen, para vigilar el rendimiento.
@@ -94,7 +98,8 @@ class _PixelSceneState extends State<PixelScene> {
   @override
   void didUpdateWidget(PixelScene old) {
     super.didUpdateWidget(old);
-    if (_still &&
+    // Parada, por ejemplo fuera de la vista, también cambia los colores.
+    if (!_moving &&
         (old.params != widget.params ||
             old.temperatureTop != widget.temperatureTop)) {
       _renderStill();
@@ -105,7 +110,7 @@ class _PixelSceneState extends State<PixelScene> {
   /// padre, y eso no se permite a mitad de una construcción.
   void _renderStill() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _render(_stillSeconds);
+      if (mounted) _render(_still ? _stillSeconds : _seconds);
     });
   }
 
@@ -123,13 +128,13 @@ class _PixelSceneState extends State<PixelScene> {
     if (engine == null) return;
     // Nunca dos conversiones a la vez: comparten el mismo búfer.
     if (_busy) {
-      _pending = _still;
+      _pending = !_moving;
       return;
     }
     _busy = true;
     if (_still) _state.windRun = null;
     final watch = Stopwatch()..start();
-    _state.advance(widget.params, snap: _first || _still);
+    _state.advance(widget.params, snap: _first || !_moving);
     final palette = engine.render(
       _state,
       seconds,
@@ -138,6 +143,7 @@ class _PixelSceneState extends State<PixelScene> {
         (engine.height * .17).round(),
         ((widget.temperatureTop ?? 0) / _pixel).ceil(),
       ),
+      temperatureLeft: (widget.temperatureLeft / _pixel).round(),
     );
     widget.onFrameCost?.call(watch.elapsed);
     widget.onPalette?.call(palette);
@@ -155,7 +161,7 @@ class _PixelSceneState extends State<PixelScene> {
         old?.dispose();
         if (_pending) {
           _pending = false;
-          _render(_stillSeconds);
+          _render(_still ? _stillSeconds : _seconds);
         }
       },
     );

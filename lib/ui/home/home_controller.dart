@@ -13,7 +13,13 @@ final homeProvider = NotifierProvider<HomeController, HomeState>(
   HomeController.new,
 );
 
+/// No caben más ciudades. No se ha pedido nada a la red.
+class PlacesFull implements Exception {
+  const PlacesFull();
+}
+
 class HomeController extends Notifier<HomeState> {
+  static const maxPlaces = 5;
   static const playStep = Duration(milliseconds: 650);
 
   Timer? _player, _minute;
@@ -40,15 +46,19 @@ class HomeController extends Notifier<HomeState> {
   }
 
   Future<void> _start() async {
-    final place = await ref.read(placeStoreProvider).read();
-    if (!ref.mounted) return;
-    if (place == null) {
+    final stored = await ref.read(placeStoreProvider).read();
+    // Con el guardado roto se ha podido elegir ciudad entretanto.
+    if (!ref.mounted || state.place != null) return;
+    if (stored == null) {
       state = const HomeState();
       return;
     }
+    final place = stored.all[stored.active];
+    unawaited(_repository.keepOnly(stored.all));
     final saved = await _repository.saved(place);
     if (!ref.mounted) return;
     state = HomeState(
+      places: stored.all,
       place: place,
       forecast: saved,
       view: saved == null ? null : ForecastView.of(saved, _now),
@@ -81,6 +91,7 @@ class HomeController extends Notifier<HomeState> {
       // Entretanto se ha podido elegir otra ciudad.
       if (!ref.mounted || !identical(state.place, place)) return null;
       _show(place, r);
+      unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
       failure = state.failure;
       if (failure == null) {
         return 'Actualizado a ${whenFetched(r.forecast.fetchedAt, _now)}';
@@ -93,6 +104,7 @@ class HomeController extends Notifier<HomeState> {
     }
     if (!ref.mounted || !identical(state.place, place)) return null;
     state = HomeState(
+      places: state.places,
       place: place,
       forecast: state.forecast,
       view: state.view,
@@ -102,7 +114,7 @@ class HomeController extends Notifier<HomeState> {
     return '${failure.message}.';
   }
 
-  void _show(Place place, WeatherLoad r) {
+  void _show(Place place, WeatherLoad r, {List<Place>? places}) {
     final old = _followNow ? null : state.view;
     final view = ForecastView.of(
       r.forecast,
@@ -111,28 +123,103 @@ class HomeController extends Notifier<HomeState> {
       slotIndex: old?.slotIndex,
     );
     state = HomeState(
+      places: places ?? state.places,
       place: place,
       forecast: r.forecast,
       view: view,
       failure: r.failure ?? (view == null ? WeatherFailure.service : null),
       playing: state.playing && view != null,
     );
-    unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
   }
 
-  /// Cambia de ciudad. Lanza [WeatherFailure] y deja todo como estaba si no se
-  /// puede cargar.
-  Future<void> choose(Place place) async {
+  bool _canAdd({required bool here}) =>
+      state.places.length < maxPlaces ||
+      here && state.places.any((p) => p.isHere);
+
+  /// La ubicación nueva sustituye a la anterior, así que con ella siempre cabe.
+  bool get canAddHere => _canAdd(here: true);
+
+  /// Cambia de ciudad y la guarda si es nueva. Lanza [PlacesFull] o
+  /// [WeatherFailure] y deja todo como estaba si no se puede.
+  Future<void> choose(Place asked) async {
     final choice = ++_choice;
+    final known = state.places.where((p) => p.isSame(asked)).firstOrNull;
+    if (known == null && !_canAdd(here: asked.isHere)) throw const PlacesFull();
+
+    // Una ciudad guardada se abre con lo que haya, sin esperar a la red.
+    if (known != null) {
+      final saved = await _repository.saved(known);
+      if (!ref.mounted || choice != _choice) return;
+      if (saved != null && ForecastView.of(saved, _now) != null) {
+        _open(known, (forecast: saved, failure: null, downloaded: false));
+        unawaited(refresh());
+        return;
+      }
+    }
+    final place = known ?? asked;
     final r = await _repository.load(place);
     if (!ref.mounted || choice != _choice) return;
+    if (ForecastView.of(r.forecast, _now) == null) {
+      // Lo guardado ya no llega a hoy.
+      throw r.failure ?? WeatherFailure.service;
+    }
+    // La zona horaria buena es la que devuelve el servicio.
+    _open(place.withTimezone(r.forecast.place.timezone), r);
+    unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
+    unawaited(tidy());
+  }
+
+  void _open(Place place, WeatherLoad r) {
     _stop();
     _followNow = true;
-    // La zona horaria buena es la que devuelve el servicio.
-    final exact = place.withTimezone(r.forecast.place.timezone);
-    await ref.read(placeStoreProvider).write(exact);
-    if (!ref.mounted) return;
-    _show(exact, r);
+    final places = [...state.places];
+    var i = places.indexWhere((p) => p.isSame(place));
+    if (i < 0 && place.isHere) i = places.indexWhere((p) => p.isHere);
+    if (i < 0) {
+      places.add(place);
+    } else {
+      places[i] = place;
+    }
+    _show(place, r, places: places);
+    _save();
+  }
+
+  /// Quita una ciudad que no sea la que se ve. Devuelve su posición, para
+  /// poder deshacerlo, o `null` si no se puede.
+  int? remove(Place place) {
+    final i = state.places.indexWhere((p) => identical(p, place));
+    if (i < 0 || identical(place, state.place)) return null;
+    // Si se estaba cargando, ya no interesa.
+    _choice++;
+    state = state.copy(places: [...state.places]..removeAt(i));
+    _save();
+    return i;
+  }
+
+  void restore(Place place, int index) {
+    if (state.places.length >= maxPlaces) return;
+    state = state.copy(
+      places: [...state.places]
+        ..insert(index.clamp(0, state.places.length), place),
+    );
+    _save();
+  }
+
+  /// Borra las previsiones de las ciudades que ya no están.
+  Future<void> tidy() => _repository.keepOnly(state.places);
+
+  Future<void> _writes = Future.value();
+
+  /// En fila: la última lista es la que queda.
+  void _save() {
+    final places = (
+      all: state.places,
+      active: state.places.indexWhere((p) => identical(p, state.place)),
+    );
+    final store = ref.read(placeStoreProvider);
+    _writes = _writes.then((_) => store.write(places)).catchError((_) {
+      // Sin espacio: la lista vale mientras la aplicación siga abierta.
+    });
   }
 
   void _tick() {
@@ -149,7 +236,12 @@ class HomeController extends Notifier<HomeState> {
     if (next == null) return;
     // Si no había vista, el fallo era que aún no había llegado ese día.
     state = v == null
-        ? HomeState(place: state.place, forecast: forecast, view: next)
+        ? HomeState(
+            places: state.places,
+            place: state.place,
+            forecast: forecast,
+            view: next,
+          )
         : state.copy(view: next);
   }
 

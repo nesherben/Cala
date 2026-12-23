@@ -58,7 +58,7 @@ class MetNorwayApi {
       return previous.renewed(fetchedAt: now, expiresAt: expires);
     }
     return parse(
-      r.body,
+      utf8.decode(r.bodyBytes, allowMalformed: true),
       place,
       now,
       expires: expires,

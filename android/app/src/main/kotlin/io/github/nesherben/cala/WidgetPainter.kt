@@ -23,16 +23,28 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Dibuja el widget entero en un mapa de bits, a la medida que pida el lanzador. */
-class WidgetPainter(context: Context, now: Long) {
+class WidgetPainter(context: Context, private val now: Long) {
     private val folder = File(context.filesDir, "widget")
     private val index: JSONObject? = try {
         JSONObject(File(folder, "index.json").readText())
     } catch (_: Exception) {
         null
     }
+    /** Desde cuándo los datos son viejos. Un índice antiguo solo lo dice en su sello. */
+    private val staleFrom: Long = index?.let { i ->
+        i.optLong("staleFrom").takeIf { it > 0 }
+            ?: i.optString("stamp").substringBefore('_').toLongOrNull()?.plus(24 * 3_600_000L)
+    } ?: Long.MAX_VALUE
+    private val stale = now >= staleFrom
+    private val staleText = index?.optString("staleText").orEmpty().ifEmpty { "Datos antiguos" }
+    private val staleShort = index?.optString("staleShort").orEmpty().ifEmpty { "Antiguos" }
+
     /** Cuándo hay que volver a dibujar: hay zonas donde la hora empieza a y media. */
     val nextChange: Long?
-        get() = hour?.let { it.getLong("time") + 3_600_000 }
+        get() = hour?.let {
+            val end = it.getLong("time") + 3_600_000
+            if (staleFrom > now) min(end, staleFrom) else end
+        }
 
     private val hours: List<JSONObject> =
         index?.getJSONArray("hours")?.let { a -> List(a.length()) { a.getJSONObject(it) } }
@@ -49,8 +61,8 @@ class WidgetPainter(context: Context, now: Long) {
 
     val description: String = when {
         hour == null -> "Cala. $message"
-        else -> "${index!!.getString("city")}, ${hour.getInt("temp")} grados, " +
-            hour.getString("sky")
+        else -> "${index!!.getString("city")}, ${hour.getInt("temp")} grados" +
+            if (stale) ". $staleText. Abre Cala para actualizar." else ", ${hour.getString("sky")}"
     }
 
     private val colors = hour?.getJSONArray("colors")?.let { a -> IntArray(6) { a.getLong(it).toInt() } }
@@ -97,8 +109,24 @@ class WidgetPainter(context: Context, now: Long) {
             .setEllipsize(TextUtils.TruncateAt.END)
             .build()
         text.color = ink
+        val dot = dp(3f).toInt().coerceAtLeast(1)
+        val gap = dp(8f)
+        val catHeight = CAT.size * dot + gap
+        val cat = layout.height + catHeight + dp(16f) <= h
+        val top = (h - layout.height - if (cat) catHeight else 0f) / 2f
+        if (cat) {
+            val paint = Paint().apply { color = ink }
+            val left = (w - CAT[0].length * dot) / 2
+            CAT.forEachIndexed { j, row ->
+                row.forEachIndexed { i, v ->
+                    val x = (left + i * dot).toFloat()
+                    val y = top.toInt() + (j * dot).toFloat()
+                    if (v == '#') c.drawRect(x, y, x + dot, y + dot, paint)
+                }
+            }
+        }
         c.save()
-        c.translate(dp(10f), (h - layout.height) / 2f)
+        c.translate(dp(10f), top + if (cat) catHeight else 0f)
         layout.draw(c)
         c.restore()
     }
@@ -126,7 +154,16 @@ class WidgetPainter(context: Context, now: Long) {
             val room = if (wide) w * .45f else w - pad * 2
             val pixel = min(dp(5f), min((h - dp(16f)) / 8f, room / temperatureDots(temp)))
                 .toInt().coerceAtLeast(1)
-            val top = (h - pixel * 7) / 2f
+            // Sin sitio para el nombre, el aviso va debajo de los dígitos.
+            val small = textPaint(14f)
+            val under = stale && !wide && pixel * 7 + dp(6f) + small.fontSpacing <= h - dp(6f)
+            val top = (h - pixel * 7 - if (under) dp(6f) + small.fontSpacing else 0f) / 2f
+            if (under) {
+                val y = top + pixel * 7 + dp(6f) - small.ascent()
+                label(c, staleShort, pad, y, w - pad * 2, small)
+            } else if (stale && !wide) {
+                drawMark(c, w, h)
+            }
             val right = drawTemperature(c, temp, pad, top, pixel)
             if (wide) {
                 val x = right + dp(12f)
@@ -137,10 +174,11 @@ class WidgetPainter(context: Context, now: Long) {
                 if (total <= h - dp(4f)) {
                     val y = (h - total) / 2 - city.ascent()
                     label(c, index!!.getString("city"), x, y, space, city)
-                    label(c, now.getString("sky"), x, y + sky.fontSpacing, space, sky)
+                    label(c, skyLine(now, space, sky), x, y + sky.fontSpacing, space, sky)
                 } else {
                     val y = h / 2f - (city.ascent() + city.descent()) / 2
                     label(c, index!!.getString("city"), x, y, space, city)
+                    if (stale) drawMark(c, w, h)
                 }
             }
             return
@@ -152,7 +190,7 @@ class WidgetPainter(context: Context, now: Long) {
         var y = dp(8f) - city.ascent()
         label(c, index!!.getString("city"), pad, y, room, city)
         y += sky.fontSpacing
-        label(c, now.getString("sky"), pad, y, room, sky)
+        label(c, skyLine(now, room, sky), pad, y, room, sky)
         y += sky.descent() + dp(8f)
         val range = "Máx. ${now.getInt("max")}°  Mín. ${now.getInt("min")}°"
         val left = sceneH - y - sky.fontSpacing - dp(10f)
@@ -162,6 +200,24 @@ class WidgetPainter(context: Context, now: Long) {
             label(c, range, pad, sceneH - dp(8f) - sky.descent(), room, sky)
         }
         if (next) drawNext(c, w, h, nextHeight)
+    }
+
+    /** El cielo o, si los datos son viejos, de qué día son. */
+    private fun skyLine(now: JSONObject, room: Float, paint: TextPaint) = when {
+        !stale -> now.getString("sky")
+        paint.measureText(staleText) <= room -> staleText
+        else -> staleShort
+    }
+
+    /** Aviso de datos viejos donde no cabe ningún texto. */
+    private fun drawMark(c: Canvas, w: Int, h: Int) {
+        val x = w - dp(18f)
+        val y = h / 2f - dp(3f)
+        val edge = dp(2f)
+        val paint = Paint().apply { color = back }
+        c.drawRect(x - edge, y - edge, x + dp(6f) + edge, y + dp(6f) + edge, paint)
+        paint.color = ink
+        c.drawRect(x, y, x + dp(6f), y + dp(6f), paint)
     }
 
     /** Recorta la escena alrededor del pueblo y la amplía sin suavizar. */
@@ -177,7 +233,8 @@ class WidgetPainter(context: Context, now: Long) {
         val cw = min(scene.width, (w + scale - 1) / scale)
         val ch = min(scene.height, (h + scale - 1) / scale)
         val left = scene.width - cw
-        val top = (scene.height * 2 / 3 - ch).coerceIn(0, scene.height - ch)
+        // Desde justo encima de la linterna del faro hacia abajo.
+        val top = 12.coerceIn(0, scene.height - ch)
         val paint = Paint().apply { isFilterBitmap = false }
         c.drawBitmap(
             scene,
@@ -302,5 +359,21 @@ class WidgetPainter(context: Context, now: Long) {
         c.drawBitmap(source, 0f, 0f, paint)
         source.recycle()
         return out
+    }
+
+    private companion object {
+        /** El gato de la escena, para los avisos. */
+        val CAT = listOf(
+            ".#...#......",
+            ".##.##......",
+            ".#####......",
+            ".#####......",
+            "..###.....##",
+            "..####.....#",
+            ".######....#",
+            ".#######..##",
+            ".#######.##.",
+            ".#########..",
+        )
     }
 }

@@ -13,6 +13,7 @@ import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
 import 'package:cala/scene/pixel_scene.dart';
+import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
 import 'package:cala/ui/providers.dart';
 import 'package:cala/ui/widgets/sky_icon.dart';
@@ -33,13 +34,25 @@ final madrid = Place(
 final start = DateTime.utc(2026, 12, 23, 17, 30);
 
 class FakeStore implements PlaceStore {
-  FakeStore(this.place);
-  Place? place;
+  FakeStore(Place? place)
+    : saved = place == null ? null : (all: [place], active: 0);
+  SavedPlaces? saved;
+  Place? get place => saved?.all[saved!.active];
+  List<String> get names => [for (final p in saved!.all) p.name];
   @override
-  Future<Place?> read() async => place;
+  Future<SavedPlaces?> read() async => saved;
   @override
-  Future<void> write(Place p) async => place = p;
+  Future<void> write(SavedPlaces p) async => saved = p;
 }
+
+/// Una ciudad cualquiera; todas reciben el tiempo de Madrid.
+Place city(String name, double lat, {String? region}) => Place(
+  name: name,
+  lat: lat,
+  lon: 1,
+  timezone: 'Europe/Madrid',
+  region: region,
+);
 
 class FakeCache implements WeatherCache {
   FakeCache(Forecast? forecast) {
@@ -51,7 +64,9 @@ class FakeCache implements WeatherCache {
   @override
   Future<void> write(Forecast f) async => saved[(f.place.lat, f.place.lon)] = f;
   @override
-  Future<void> remove(Place p) async => saved.remove((p.lat, p.lon));
+  Future<void> keepOnly(List<Place> places) async => saved.removeWhere(
+    (spot, _) => !places.any((p) => (p.lat, p.lon) == spot),
+  );
   @override
   Future<DateTime?> readPause() async => null;
   @override
@@ -61,12 +76,19 @@ class FakeCache implements WeatherCache {
 class FakeLocation implements LocationService {
   LocationFailure? failure;
   int asked = 0;
+  double here = 41;
   bool openedApp = false, openedLocation = false;
   @override
   Future<Place> locate() async {
     asked++;
     if (failure case final f?) throw f;
-    return madrid;
+    return Place(
+      name: Place.hereName,
+      lat: here,
+      lon: 2,
+      timezone: 'Europe/Madrid',
+      isHere: true,
+    );
   }
 
   @override
@@ -320,7 +342,7 @@ void main() {
     expect((w.location.asked, w.requests), (0, 0));
     await tapText(tester, 'Usar mi ubicación');
     expect(find.text('18:00 hoy'), findsOneWidget);
-    expect(w.store.place?.name, 'Madrid');
+    expect(w.store.place?.name, Place.hereName);
   });
 
   testWidgets('fallos de ubicación con su salida', (tester) async {
@@ -444,6 +466,177 @@ void main() {
     expect(find.text('Rachas'), findsOneWidget);
     expect(find.text('Cantidad'), findsOneWidget);
     expect(find.text('Sin lluvia prevista'), findsOneWidget);
+  });
+
+  group('tus ciudades', () {
+    final sevilla = city('Sevilla', 37), lugo = city('Lugo', 43);
+    World world([List<Place>? all]) {
+      final w = World(place: madrid);
+      w.store.saved = (all: all ?? [madrid, sevilla, lugo], active: 0);
+      return w;
+    }
+
+    Forecast of(Place p, [Duration age = const Duration(hours: 2)]) =>
+        OpenMeteoApi.parse(
+          File('test/data/open_meteo_madrid.json').readAsStringSync(),
+          p,
+          start.subtract(age),
+        );
+
+    testWidgets('se cambia entre guardadas sin conexión', (tester) async {
+      final w = world()..down = WeatherFailure.offline;
+      await w.cache.write(of(madrid));
+      await w.cache.write(of(sevilla));
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      expect(find.text('Tus ciudades'), findsOneWidget);
+      expect(find.text('Quitar'), findsNWidgets(2));
+      await tapText(tester, 'Sevilla');
+      expect(find.text('Tus ciudades'), findsNothing);
+      expect(find.text('Sevilla'), findsOneWidget);
+      expect(w.store.place!.name, 'Sevilla');
+      expect(w.publisher.published.last.place.name, 'Sevilla');
+      expect(w.store.names, ['Madrid', 'Sevilla', 'Lugo']);
+    });
+
+    testWidgets('sin datos de hoy avisa y no cambia', (tester) async {
+      final w = world()..down = WeatherFailure.offline;
+      await w.cache.write(of(madrid));
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      await tapText(tester, 'Sevilla');
+      expect(find.textContaining('No hay datos guardados'), findsOneWidget);
+      expect(w.store.place!.name, 'Madrid');
+    });
+
+    testWidgets('una previsión que ya no llega a hoy no se abre', (
+      tester,
+    ) async {
+      final w = world();
+      await open(tester, w);
+      w
+        ..down = WeatherFailure.offline
+        ..now = start.add(const Duration(days: 12));
+      await w.cache.write(of(sevilla));
+      final home = ProviderScope.containerOf(
+        tester.element(find.byType(HourBars)),
+      ).read(homeProvider.notifier);
+      await expectLater(home.choose(sevilla), throwsA(WeatherFailure.offline));
+      expect(w.store.place!.name, 'Madrid');
+      expect(w.publisher.published.last.place.name, 'Madrid');
+    });
+
+    testWidgets('quitar y deshacer', (tester) async {
+      final w = world();
+      await w.cache.write(of(sevilla));
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      await tester.tap(find.text('Quitar').first);
+      await settle(tester);
+      expect(w.store.names, ['Madrid', 'Lugo']);
+      expect(find.text('Has quitado Sevilla.'), findsOneWidget);
+      await tapText(tester, 'Deshacer');
+      expect(w.store.names, ['Madrid', 'Sevilla', 'Lugo']);
+      await tester.tap(find.text('Quitar').first);
+      await settle(tester);
+      expect(w.cache.saved, contains((37.0, 1.0)));
+      await tapText(tester, 'Cerrar');
+      await settle(tester);
+      expect(w.cache.saved, isNot(contains((37.0, 1.0))));
+    });
+
+    testWidgets('la sexta no pide nada hasta que se quita una', (tester) async {
+      final w = world([
+        madrid,
+        sevilla,
+        lugo,
+        city('Vigo', 42),
+        city('Jaca', 42.5),
+      ]);
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      await tapText(tester, 'Usar mi ubicación');
+      expect(w.location.asked, 0);
+      await tester.enterText(find.byType(TextField), 'Toledo');
+      await settle(tester);
+      final before = w.requests;
+      await tapText(tester, 'Toledo, Ohio, Estados Unidos');
+      expect(w.requests, before);
+      expect(
+        find.text('Ya tienes 5 ciudades. Quita una para añadir Toledo.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Quitar').first);
+      await settle(tester);
+      await tapText(tester, 'Toledo, Ohio, Estados Unidos');
+      expect(w.store.names, ['Madrid', 'Lugo', 'Vigo', 'Jaca', 'Toledo']);
+      expect(w.store.place!.region, 'Ohio, Estados Unidos');
+    });
+
+    testWidgets('una repetida no se duplica y la ubicación se sustituye', (
+      tester,
+    ) async {
+      final w = world([madrid]);
+      await open(tester, w);
+      final home = ProviderScope.containerOf(
+        tester.element(find.byType(HourBars)),
+      ).read(homeProvider.notifier);
+      await home.choose(
+        Place(name: 'Madrid', lat: 40.42, lon: -3.7, timezone: 'UTC'),
+      );
+      expect(w.store.names, ['Madrid']);
+      await home.choose(await w.location.locate());
+      w.location.here = 41.5;
+      await home.choose(await w.location.locate());
+      await settle(tester);
+      expect(w.store.names, ['Madrid', Place.hereName]);
+      expect(w.store.place!.lat, 41.5);
+      expect(w.cache.saved, isNot(contains((41.0, 2.0))));
+    });
+
+    for (final (size, scale) in const [
+      (Size(320, 640), 1.0),
+      (Size(320, 640), 2.0),
+      (Size(411, 914), 1.3),
+    ]) {
+      testWidgets('cabe a ${size.width} con letra $scale', (tester) async {
+        final w = world([
+          madrid,
+          city('Santa Cruz de Tenerife', 28),
+          city('Toledo', 39, region: 'Castilla-La Mancha, España'),
+          city('Toledo', 41, region: 'Ohio, Estados Unidos'),
+          city('Lugo', 43),
+        ]);
+        await open(tester, w, size: size, textScale: scale);
+        await tapText(tester, 'Buscar');
+        expect(find.text('Ohio, Estados Unidos'), findsOneWidget);
+        expectNoCuts(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('TalkBack distingue qué ciudad se quita', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, world());
+      expect(find.bySemanticsLabel('Buscar o cambiar de ciudad'), findsOne);
+      await tapText(tester, 'Buscar');
+      expect(find.bySemanticsLabel('Quitar Sevilla'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  testWidgets('una franja protege la barra de estado al desplazar', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 50);
+    await open(tester, World(place: madrid), size: const Size(411, 700));
+    final strip = find.byWidgetPredicate(
+      (w) => w is Positioned && w.height == 50,
+    );
+    expect(strip, findsNothing);
+    await tester.drag(find.byType(HourBars), const Offset(0, -300));
+    await settle(tester);
+    expect(strip, findsOneWidget);
   });
 
   testWidgets('sin animaciones no hay Ver el día', (tester) async {

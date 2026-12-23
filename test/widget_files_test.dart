@@ -30,6 +30,11 @@ void main() {
     // Desde las 18 de hoy hasta el final del séptimo día.
     expect(hours.length, 6 * 24 + 6);
     expect(hours.first['hour'], 18);
+    expect(index['staleText'], 'Datos del miércoles');
+    expect(
+      index['staleFrom'],
+      now.add(const Duration(hours: 24)).millisecondsSinceEpoch,
+    );
     expect(File('${folder.path}/vieja.png').existsSync(), isFalse);
     expect(folder.listSync().length, hours.length + 1);
     final bytes = File('${folder.path}/${hours.first['image']}')

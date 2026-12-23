@@ -1,45 +1,66 @@
 import 'dart:math' as math;
 
 import 'city_time.dart';
+import 'forecast.dart';
 
 /// Responde a «¿va a llover?» en una frase, con los mismos tramos que la trama
 /// de las barras. [from] es la primera hora que cuenta: la actual si es hoy.
 ///
 /// Devuelve `null` si faltan horas y no se puede afirmar nada.
 String? rainSummary(List<HourSlot> slots, {int from = 0, bool today = false}) {
-  bool wet(int i) => slots[i].point?.sky.isWet ?? false;
-  final last = slots.length - 1;
-  var a = from;
-  while (a <= last && !wet(a)) {
-    a++;
+  final spells = <_Spell>[];
+  for (var i = from; i < slots.length; i++) {
+    if (!(slots[i].point?.sky.isWet ?? false)) continue;
+    if (spells.isNotEmpty && spells.last.end == i - 1) {
+      spells.last.end = i;
+    } else {
+      spells.add(_Spell(slots, i));
+    }
   }
-  if (a > last) return _dry(slots.skip(from));
+  if (spells.isEmpty) return _dry(slots.skip(from));
 
-  var b = a;
-  while (b < last && wet(b + 1)) {
-    b++;
-  }
-  final spell = [for (var i = a; i <= b; i++) slots[i].point!];
-  final sky = spell
+  // El primero que parece seguro; una llovizna dudosa no debe tapar la tormenta
+  // de la tarde.
+  final sure = spells.indexWhere((s) => !s.unsure);
+  final n = math.max(0, sure), spell = spells[n];
+  final a = spell.start, b = spell.end, last = slots.length - 1;
+  final sky = spell.points
       .map((p) => p.sky)
       .reduce((x, y) => x.index > y.index ? x : y);
-  final chances = [for (final p in spell) ?p.rainProbability];
-  final unsure = chances.isNotEmpty && chances.reduce(math.max) < 50;
-  final name = unsure ? 'Posible ${sky.label.toLowerCase()}' : sky.label;
+  final name = spell.unsure ? 'Posible ${sky.label.toLowerCase()}' : sky.label;
 
-  final fromStart = a == from, toEnd = b == last;
-  final start = slots[a].hour, end = toEnd ? 0 : slots[b + 1].hour;
-  final when = switch ((fromStart, toEnd)) {
+  final start = slots[a].hour;
+  final end = b == last ? 0 : slots[b + 1].hour;
+  // Si faltan las horas siguientes, no se sabe cuándo para.
+  final open = b < last && slots[b + 1].point == null;
+  final when = switch ((a == from, b == last)) {
+    _ when open => 'desde ${_at(start)}',
     (true, true) => today ? 'el resto del día' : 'todo el día',
     (true, false) => 'hasta ${_at(end)}',
     (false, true) => 'desde ${_at(start)}',
-    (false, false) => 'de $start a $end',
+    // La hora que se repite al atrasar el reloj.
+    _ when start == end => 'hacia ${_at(start)}',
+    _ => 'de $start a $end',
   };
-  var more = false;
-  for (var i = b + 1; i <= last; i++) {
-    more |= wet(i);
+  final before = n > 0, after = n < spells.length - 1;
+  return '$name $when'
+      '${before ? ' y quizá antes' : ''}${after ? ' y más tarde' : ''}';
+}
+
+class _Spell {
+  _Spell(this._slots, this.start) : end = start;
+
+  final List<HourSlot> _slots;
+  final int start;
+  int end;
+
+  Iterable<HourPoint> get points =>
+      _slots.getRange(start, end + 1).map((s) => s.point!);
+
+  bool get unsure {
+    final chances = [for (final p in points) ?p.rainProbability];
+    return chances.isNotEmpty && chances.reduce(math.max) < 50;
   }
-  return '$name $when${more ? ' y más tarde' : ''}';
 }
 
 String? _dry(Iterable<HourSlot> slots) {

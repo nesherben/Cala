@@ -25,12 +25,15 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const _groundCut = 16.0;
 
+  /// Donde empiezan los textos, y la temperatura con ellos.
+  static const _margin = 18.0;
+
   final _colors = ValueNotifier(SceneColors(ScenePalette.day));
   final _headerKey = GlobalKey();
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
   double _headerBottom = 0;
-  bool _sceneVisible = true;
+  bool _sceneVisible = true, _scrolled = false;
 
   @override
   void initState() {
@@ -89,7 +92,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     MediaQuery.textScalerOf(context);
     _measureHeader();
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Iconos claros: el cielo y el fondo son siempre de tono medio u oscuro.
+      // Iconos claros: arriba, el cielo es siempre de tono medio u oscuro. Al
+      // desplazar, los protege la franja.
       value: SystemUiOverlayStyle.light.copyWith(
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarContrastEnforced: false,
@@ -101,54 +105,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             final t = SceneTheme.of(context);
             return Scaffold(
               backgroundColor: t.back,
-              body: RefreshIndicator(
-                color: t.back,
-                backgroundColor: t.text,
-                onRefresh: _refresh,
-                notificationPredicate: (n) =>
-                    n.depth == 0 && state.place != null,
-                child: NotificationListener<ScrollUpdateNotification>(
-                  onNotification: (n) {
-                    if (n.depth == 0) {
-                      final visible = n.metrics.pixels < height;
-                      if (visible != _sceneVisible) {
-                        setState(() => _sceneVisible = visible);
-                      }
-                    }
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // El suelo de la escena es del mismo color que el panel: se
-                        // recorta para que la semana quepa sin desplazar.
-                        SizedBox(
-                          height: height - _groundCut,
-                          child: ClipRect(
-                            child: OverflowBox(
-                              alignment: Alignment.topCenter,
-                              minHeight: height,
-                              maxHeight: height,
-                              child: _scene(context, state),
+              body: Stack(
+                children: [
+                  RefreshIndicator(
+                    color: t.back,
+                    backgroundColor: t.text,
+                    onRefresh: _refresh,
+                    notificationPredicate: (n) =>
+                        n.depth == 0 && state.place != null,
+                    child: NotificationListener<ScrollUpdateNotification>(
+                      onNotification: (n) {
+                        if (n.depth == 0) {
+                          final visible = n.metrics.pixels < height;
+                          final scrolled = n.metrics.pixels > 8;
+                          if (visible != _sceneVisible ||
+                              scrolled != _scrolled) {
+                            setState(() {
+                              _sceneVisible = visible;
+                              _scrolled = scrolled;
+                            });
+                          }
+                        }
+                        return false;
+                      },
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // El suelo de la escena es del mismo color que el panel: se
+                            // recorta para que la semana quepa sin desplazar.
+                            SizedBox(
+                              height: height - _groundCut,
+                              child: ClipRect(
+                                child: OverflowBox(
+                                  alignment: Alignment.topCenter,
+                                  minHeight: height,
+                                  maxHeight: height,
+                                  child: _scene(context, state),
+                                ),
+                              ),
                             ),
-                          ),
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                18,
+                                0,
+                                18,
+                                20 + MediaQuery.paddingOf(context).bottom,
+                              ),
+                              child: _panel(context, state),
+                            ),
+                          ],
                         ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            18,
-                            0,
-                            18,
-                            20 + MediaQuery.paddingOf(context).bottom,
-                          ),
-                          child: _panel(context, state),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                  if (_scrolled)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: MediaQuery.paddingOf(context).top,
+                      child: IgnorePointer(child: ColoredBox(color: t.back)),
+                    ),
+                ],
               ),
             );
           },
@@ -204,13 +225,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: PixelScene(
               params: view?.scene ?? _emptyScene(),
               temperatureTop: _headerBottom + 10,
+              temperatureLeft: _margin,
               onPalette: (p) => _colors.value = SceneColors(p),
             ),
           ),
         ),
         Positioned(
           top: MediaQuery.paddingOf(context).top + 12,
-          left: 18,
+          left: _margin,
           right: 8,
           child: Row(
             key: _headerKey,
@@ -249,13 +271,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               if (place != null)
-                PixelButton(
-                  'Buscar',
-                  shadows: outline,
-                  onPressed: () {
-                    ref.read(homeProvider.notifier).pause();
-                    showSearchSheet(context);
-                  },
+                // El botón centra su texto en 48 dp: así queda a la altura del
+                // nombre.
+                Transform.translate(
+                  offset: const Offset(0, -6),
+                  child: PixelButton(
+                    'Buscar',
+                    semanticsLabel: 'Buscar o cambiar de ciudad',
+                    shadows: outline,
+                    onPressed: () {
+                      ref.read(homeProvider.notifier).pause();
+                      showSearchSheet(context);
+                    },
+                  ),
                 ),
             ],
           ),

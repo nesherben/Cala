@@ -34,6 +34,9 @@ class WeatherRepository {
   Future<Forecast?> saved(Place place) async =>
       (await _cache.read(place))?.named(place.name);
 
+  /// Olvida la previsión de los demás lugares.
+  Future<void> keepOnly(List<Place> places) => _cache.keepOnly(places);
+
   /// Lanza [WeatherFailure] solo si no hay ni datos nuevos ni guardados.
   Future<WeatherLoad> load(Place place) async {
     final now = _clock();

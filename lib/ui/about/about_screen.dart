@@ -93,8 +93,9 @@ class AboutScreen extends StatelessWidget {
             'también llega el nombre que escribes.',
           ),
           text(
-            'La ciudad y la última previsión se guardan solo en este móvil. Se '
-            'borran al desinstalar la app o al borrar sus datos.',
+            'Tus ciudades y la última previsión de cada una se guardan solo en '
+            'este móvil. Las de una ciudad se borran al quitarla, y todas, al '
+            'desinstalar la app o borrar sus datos.',
           ),
           title('Licencias'),
           link(

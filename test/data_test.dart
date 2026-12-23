@@ -429,6 +429,30 @@ void main() {
       },
     );
 
+    test('de las ciudades quitadas no queda rastro', () async {
+      final repo = build();
+      final other = Place(name: 'B', lat: 41, lon: 2, timezone: 'UTC');
+      await repo.load(madrid);
+      await repo.load(other);
+      final own = File('${folder.path}/forecast_40.42_-3.7.json');
+      own.renameSync('${folder.path}/forecast.json');
+      File('${folder.path}/pause.txt').writeAsStringSync('1');
+      await repo.keepOnly([madrid]);
+      expect(
+        {for (final f in folder.listSync()) f.uri.pathSegments.last},
+        {'forecast_40.42_-3.7.json', 'pause.txt'},
+      );
+      expect(await repo.saved(madrid), isNotNull);
+    });
+
+    test('una respuesta con letras rotas usa lo guardado', () async {
+      await build().load(madrid);
+      clock = now.add(const Duration(hours: 2));
+      main = (_) => http.Response.bytes([0xff, 0xfe, 0x7b], 200);
+      final r = await build().load(madrid);
+      expect(r.forecast.source, WeatherSource.metNorway);
+    });
+
     test('un archivo dañado no rompe nada', () async {
       File('${folder.path}/forecast_40.42_-3.7.json').writeAsStringSync('{mal');
       expect((await build().load(madrid)).downloaded, isTrue);

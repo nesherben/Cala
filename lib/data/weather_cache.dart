@@ -48,11 +48,28 @@ class WeatherCache {
     return done;
   }
 
-  Future<void> remove(Place place) async {
-    try {
-      await (await _file(place)).delete();
-    } on FileSystemException {
-      // No había nada guardado.
+  /// Borra lo guardado de cualquier otro lugar: por donde se ha estado no debe
+  /// quedar rastro en el móvil.
+  Future<void> keepOnly(List<Place> places) =>
+      _queue = _queue.then((_) => _keepOnly(places)).catchError((_) {});
+
+  Future<void> _keepOnly(List<Place> places) async {
+    final folder = await _folder();
+    // La previsión de una versión anterior pasa a su propio archivo.
+    final old = File('${folder.path}/forecast.json');
+    final forecast = await _load(old);
+    if (forecast != null) {
+      final own = await _file(forecast.place);
+      if (!await own.exists()) await old.rename(own.path);
+    }
+    final keep = {
+      for (final p in places) (await _file(p)).uri.pathSegments.last,
+    };
+    await for (final file in folder.list()) {
+      final name = file.uri.pathSegments.last;
+      if (file is File && name.startsWith('forecast') && !keep.contains(name)) {
+        await file.delete();
+      }
     }
   }
 

@@ -62,7 +62,24 @@ void main() {
       s(day({17: SkyKind.rain, 18: SkyKind.storm})),
       'Tormenta de 17 a 19',
     );
+    expect(
+      s(day({...rain(14, 20)}, missing: {20, 21, 22, 23})),
+      'Lluvia desde las 14',
+    );
     expect(s(day({6: SkyKind.snow})), 'Nieve de 6 a 7');
+  });
+
+  test('una llovizna dudosa no tapa la tormenta', () {
+    final d = day({9: SkyKind.rain, 17: SkyKind.storm});
+    final doubtful = day({9: SkyKind.rain}, chance: 30);
+    d[9] = doubtful[9];
+    expect(rainSummary(d), 'Tormenta de 17 a 18 y quizá antes');
+  });
+
+  test('la hora repetida al atrasar el reloj', () {
+    final d = day({2: SkyKind.rain});
+    d[3] = (timeUtc: d[3].timeUtc, hour: 2, point: d[3].point);
+    expect(rainSummary(d), 'Lluvia hacia las 2');
   });
 
   test('si faltan horas no afirma que no lloverá', () {

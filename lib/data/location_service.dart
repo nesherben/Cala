@@ -52,7 +52,8 @@ class LocationService {
     }
     final spot = await _position();
     return Place(
-      name: 'Mi ubicación',
+      name: Place.hereName,
+      isHere: true,
       lat: spot.latitude,
       lon: spot.longitude,
       timezone: await _platform.invokeMethod<String>('timezone') ?? 'UTC',

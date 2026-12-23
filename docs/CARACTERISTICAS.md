@@ -34,7 +34,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 
 ### C5. Ciudad y ubicación
 - Primer arranque con dos opciones: «Usar mi ubicación» y «Buscar ciudad». El permiso solo se pide al tocar la primera.
-- Búsqueda con hasta 6 resultados. Se guarda una sola ciudad.
+- Búsqueda con hasta 6 resultados. Se guardan hasta 5 ciudades (C13 de `FUNCIONES.md`).
 - Solo ubicación aproximada, redondeada a 2 decimales.
 - Si la búsqueda falla, se avisa y se ofrece «Usar mi ubicación».
 - **Hecha cuando:** funcionan permiso denegado, denegado para siempre y ubicación apagada.
@@ -76,7 +76,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 |---|---|---|
 | Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
 | Fondos según la ubicación | Faltan por definir | Cuando lleguen sus especificaciones |
-| Varias ciudades, °F, otros idiomas | No hacen falta para probar la idea | Sin fecha |
+| °F, otros idiomas | No hacen falta para probar la idea | Sin fecha |
 | Otros paisajes, avisos, iOS, tableta | Igual | Sin fecha |
 
 ## 4. Si falta tiempo

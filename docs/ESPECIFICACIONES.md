@@ -23,7 +23,7 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 
 ### Fuera de la versión 1
 
-Widget de pantalla de inicio, varias ciudades guardadas, °F, avisos y notificaciones, otros paisajes, otros idiomas, tableta y horizontal.
+°F, avisos y notificaciones, otros paisajes, otros idiomas, tableta y horizontal.
 
 ### Plataforma
 
@@ -63,7 +63,7 @@ Hoja inferior con campo de texto, hasta 6 resultados («Ciudad, región, país»
 
 - «Usar mi ubicación» **siempre** está visible, aunque haya fallado el tiempo.
 - Al elegir ciudad se carga el tiempo; la hoja se cierra solo si la carga funciona.
-- La ciudad elegida se guarda.
+- Se guardan hasta 5 ciudades. Con el campo vacío se ven en «Tus ciudades» (C13 de `FUNCIONES.md`).
 
 ### 2.3 Primer arranque
 
@@ -408,7 +408,7 @@ Medido en modo profile y en un móvil Android de gama media:
 | 4. Ciudad y ubicación | Primer arranque, búsqueda y permisos | Funcionan todos los casos de la sección 6 |
 | 5. Cierre Android | Errores, accesibilidad, icono, arranque y propinas | Versión release instalada y probada con y sin red; compra de prueba completada |
 | 5b. Publicación | Ficha, privacidad y prueba cerrada | Acceso a producción concedido |
-| 6. Después | Widget, varias ciudades, iOS | Se define aparte |
+| 6. Después | iOS | Se define aparte |
 
 Hacer una prueba corta del motor (cielo, mar y trama) antes de completar la fase 1: es el mayor riesgo técnico.
 

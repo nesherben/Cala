@@ -1,14 +1,6 @@
-const _days = [
-  'lunes',
-  'martes',
-  'miércoles',
-  'jueves',
-  'viernes',
-  'sábado',
-  'domingo',
-];
+import '../domain/weekday.dart';
 
-String weekday(DateTime date) => _days[date.weekday - 1];
+export '../domain/weekday.dart';
 
 /// «Vie», para los botones de los días.
 String shortWeekday(DateTime date) {

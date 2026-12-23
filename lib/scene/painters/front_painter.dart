@@ -111,7 +111,7 @@ void paintPrecipitation(
 }
 
 /// Capa 15: temperatura en dígitos de 5×7 a escala 4, con contorno oscuro.
-void paintTemperature(ToneBuffer b, int temperature, int top) {
+void paintTemperature(ToneBuffer b, int temperature, int top, {int left = 9}) {
   const z = 4;
   final glyphs = [
     if (temperature < 0) minusBitmap,
@@ -119,7 +119,7 @@ void paintTemperature(ToneBuffer b, int temperature, int top) {
     degreeBitmap,
   ];
   for (final outline in const [true, false]) {
-    var x = 9;
+    var x = left;
     for (final g in glyphs) {
       for (var j = 0; j < g.length; j++) {
         for (var i = 0; i < g[j].length; i++) {

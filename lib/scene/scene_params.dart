@@ -54,6 +54,9 @@ class SceneState {
   double cloud = 0, rain = 0, snow = 0, fog = 0, storm = 0;
   double wind = 3;
 
+  /// 1 con el cielo tapado del todo: no se ve el disco del sol ni de la luna.
+  double cover = 0;
+
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
   double? windRun;
@@ -78,6 +81,8 @@ class SceneState {
     // El centésimo evita quedarse justo en el cambio de hora, como el prototipo.
     hour = lerp(hour, p.hour + .01, e);
     cloud = lerp(cloud, math.max(p.cloud / 100, wet ? .85 : 0), e);
+    // Las referencias del prototipo llegan hasta el 95 % justo.
+    cover = lerp(cover, p.cloud > 95 ? 1 : 0, e);
     rain = lerp(rain, switch (p.sky) {
       SkyKind.rain => .75,
       SkyKind.storm => 1,

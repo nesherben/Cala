@@ -107,6 +107,7 @@ class ForecastView {
 class HomeState {
   const HomeState({
     this.starting = false,
+    this.places = const [],
     this.place,
     this.forecast,
     this.view,
@@ -117,6 +118,11 @@ class HomeState {
 
   /// Aún no se sabe si hay ciudad guardada.
   final bool starting;
+
+  /// Las ciudades guardadas, en el orden en que se añadieron.
+  final List<Place> places;
+
+  /// La que se está viendo: una de [places].
   final Place? place;
 
   /// Lo último recibido, aunque ya no dé para una vista.
@@ -126,12 +132,13 @@ class HomeState {
   final bool loading, playing;
 
   HomeState copy({
-    Place? place,
+    List<Place>? places,
     ForecastView? view,
     bool? loading,
     bool? playing,
   }) => HomeState(
-    place: place ?? this.place,
+    places: places ?? this.places,
+    place: place,
     forecast: forecast,
     view: view ?? this.view,
     failure: failure,

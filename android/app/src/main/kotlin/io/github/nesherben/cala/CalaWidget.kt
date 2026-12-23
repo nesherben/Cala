@@ -68,6 +68,9 @@ class CalaWidget : AppWidgetProvider() {
                     }
                 } catch (e: Exception) {
                     Log.w("Cala", "Widget sin actualizar", e)
+                } catch (e: OutOfMemoryError) {
+                    // También puede pasar con la aplicación abierta: no debe cerrarla.
+                    Log.w("Cala", "Widget sin memoria", e)
                 } finally {
                     done()
                 }
@@ -86,6 +89,9 @@ class CalaWidget : AppWidgetProvider() {
             } catch (e: IllegalArgumentException) {
                 // El lanzador pide más de lo que Android deja enviar.
                 Log.w("Cala", "Widget demasiado grande", e)
+                manager.updateAppWidget(id, views(context, options, painter, .25f))
+            } catch (e: OutOfMemoryError) {
+                Log.w("Cala", "Widget sin memoria", e)
                 manager.updateAppWidget(id, views(context, options, painter, .25f))
             }
         }

@@ -32,22 +32,28 @@ class GeocodingApi {
       final j = jsonDecode(body) as Map<String, dynamic>;
       return [
         for (final c in (j['results'] as List? ?? const []).cast<Map>())
-          (
-            place: Place(
-              name: c['name'] as String,
-              lat: (c['latitude'] as num).toDouble(),
-              lon: (c['longitude'] as num).toDouble(),
-              timezone: c['timezone'] as String? ?? 'UTC',
-            ),
-            label: [
-              c['name'],
-              c['admin1'],
-              c['country'],
-            ].whereType<String>().toSet().join(', '),
-          ),
+          _match(c),
       ];
     } catch (_) {
       throw WeatherFailure.service;
     }
+  }
+
+  static CityMatch _match(Map<dynamic, dynamic> c) {
+    final name = c['name'] as String;
+    final region = [
+      c['admin1'],
+      c['country'],
+    ].whereType<String>().where((s) => s != name).toSet().join(', ');
+    return (
+      place: Place(
+        name: name,
+        lat: (c['latitude'] as num).toDouble(),
+        lon: (c['longitude'] as num).toDouble(),
+        timezone: c['timezone'] as String? ?? 'UTC',
+        region: region.isEmpty ? null : region,
+      ),
+      label: region.isEmpty ? name : '$name, $region',
+    );
   }
 }

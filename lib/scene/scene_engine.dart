@@ -30,12 +30,14 @@ class SceneEngine {
   int get height => _buffer.height;
 
   /// [temperature] es `null` si no hay dato o si no debe verse.
-  /// [temperatureTop] es la fila de los dígitos; por defecto, la del prototipo.
+  /// [temperatureTop] y [temperatureLeft] dicen dónde van los dígitos; por
+  /// defecto, donde en el prototipo.
   ScenePalette render(
     SceneState state,
     double seconds, {
     int? temperature,
     int? temperatureTop,
+    int temperatureLeft = 9,
   }) {
     final Scenery(:noise, :stars, :clouds, :drops) = _scenery;
     final b = _buffer;
@@ -58,6 +60,7 @@ class SceneEngine {
         b,
         temperature,
         temperatureTop ?? (height * .17).round(),
+        left: temperatureLeft,
       );
     }
     final palette = ScenePalette.forState(state);

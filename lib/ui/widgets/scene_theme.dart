@@ -47,12 +47,16 @@ class PixelButton extends StatelessWidget {
     this.framed = false,
     this.filled = false,
     this.shadows,
+    this.semanticsLabel,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool framed, filled;
   final List<Shadow>? shadows;
+
+  /// Lo que lee TalkBack, si el texto solo no se entiende.
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +81,11 @@ class PixelButton extends StatelessWidget {
           t.text,
         ).copyWith(fontFamily: 'CalaPixel', shadows: shadows),
       ),
-      child: Text(label, textAlign: TextAlign.center),
+      child: Text(
+        label,
+        semanticsLabel: semanticsLabel,
+        textAlign: TextAlign.center,
+      ),
     );
   }
 }

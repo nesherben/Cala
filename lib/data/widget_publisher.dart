@@ -8,6 +8,7 @@ import '../domain/city_time.dart';
 import '../domain/forecast.dart';
 import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
+import '../domain/weekday.dart';
 import '../scene/bitmaps.dart';
 import '../scene/scene_colors.dart';
 import '../scene/scene_engine.dart';
@@ -25,10 +26,17 @@ class WidgetPublisher {
   final Future<Directory> Function() _folder;
   Future<void> _last = Future.value();
   Object? _done;
+  Forecast? _wanted;
 
   /// Nunca falla hacia fuera: el widget es un extra. Va en orden, para que una
-  /// ciudad antigua no pise a la nueva.
-  Future<void> publish(Forecast forecast) => _last = _last.then((_) async {
+  /// ciudad antigua no pise a la nueva, y solo se dibuja la última pedida.
+  Future<void> publish(Forecast forecast) {
+    _wanted = forecast;
+    return _last = _last.then((_) => _publish(forecast));
+  }
+
+  Future<void> _publish(Forecast forecast) async {
+    if (!identical(_wanted, forecast)) return;
     final key = (
       forecast.place.name,
       forecast.place.lat,
@@ -45,7 +53,7 @@ class WidgetPublisher {
       // Sin espacio o sin widget disponible: se intentará en la próxima carga.
       debugPrint('Widget sin actualizar: $e');
     }
-  });
+  }
 }
 
 /// Fuera de la clase: una función anónima arrastraría objetos que no se pueden
@@ -56,13 +64,21 @@ void _render((Map<String, dynamic>, String) job) =>
 /// Tamaño de la escena del widget. El nativo recorta la parte que quepa.
 const widgetSceneWidth = 200, widgetSceneHeight = 120;
 
+/// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
+/// no quedan imágenes de la versión anterior.
+const _version = 'v2';
+
+/// Desde aquí el widget avisa de que los datos son viejos.
+const staleAfter = Duration(hours: 24);
+
 /// Escribe las imágenes y, al final, el índice que las hace visibles.
 void renderWidgetFiles(Forecast f, Directory folder) {
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
   // Si el índice actual ya es de esta previsión, no hay nada que hacer.
   final stamp =
-      '${f.fetchedAt.millisecondsSinceEpoch}_${f.place.name.hashCode}';
+      '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
+      '${Object.hash(f.place.name, f.place.lat, f.place.lon)}';
   try {
     if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;
   } catch (_) {
@@ -100,11 +116,15 @@ void renderWidgetFiles(Forecast f, Directory folder) {
       });
     }
   }
+  final fetchedDay = weekday(f.fetchedAt.toLocal());
   final draft = File('${index.path}.tmp')
     ..writeAsStringSync(
       jsonEncode({
         'stamp': stamp,
         'city': f.place.name,
+        'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
+        'staleText': 'Datos del $fetchedDay',
+        'staleShort': 'Del $fetchedDay',
         'hours': hours,
         'icons': {
           for (final e in skyBitmaps.entries) e.key.name: e.value,
