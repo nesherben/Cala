@@ -14,7 +14,7 @@ import '../widgets/scene_theme.dart';
 
 const shareWidth = 1080, shareHeight = 1350;
 
-const _scale = 6, _sceneWidth = 180, _sceneHeight = 195, _margin = 60.0;
+const _scale = 4, _sceneWidth = 270, _sceneHeight = 292, _margin = 60.0;
 
 /// Dibuja la hora elegida como imagen PNG para compartir. Con [city] a `null`
 /// no se dice el lugar.
@@ -22,12 +22,20 @@ const _scale = 6, _sceneWidth = 180, _sceneHeight = 195, _margin = 60.0;
 /// La letra no sigue el tamaño del sistema: la imagen es para otra persona.
 Future<Uint8List> renderShareCard(ForecastView view, {String? city}) async {
   final engine = SceneEngine(_sceneWidth, _sceneHeight);
+  final degrees = view.point?.temp.round();
   final palette = engine.render(
     SceneState()..advance(view.scene, snap: true),
     4,
-    temperature: view.point?.temp.round(),
-    temperatureTop: 39,
-    temperatureLeft: 10,
+    temperature: degrees == null
+        ? null
+        : (
+            value: degrees,
+            top: 58,
+            left: 15,
+            size: 60,
+            from: null,
+            progress: 1,
+          ),
   );
   final colors = Tones(SceneColors(palette));
   final scene = await _toImage(engine);

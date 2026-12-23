@@ -36,5 +36,6 @@ Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app func
 ## Cómo probar
 - SDK de Android: `C:\Users\nestor\AppData\Local\Android\Sdk` (`adb` no está en el PATH).
 - Emulador: `emulator -avd keepinv_phone -no-snapshot`. No tiene ubicación por red: para probarla hay que añadir un proveedor con `cmd location providers add-test-provider network`.
-- Regenerar lo dibujado: `node tool/make_reference.js`, `dart run tool/make_icon.dart` y `python tool/make_font.py` (necesita `fonttools`).
+- `tool/make_reference.js` ya no hace falta: comparaba la escena con el prototipo.
+- Regenerar lo dibujado: `dart run tool/make_icon.dart` y `python tool/make_font.py` (necesita `fonttools`).
 - Rendimiento del motor: `dart compile exe tool/bench_scene.dart`.

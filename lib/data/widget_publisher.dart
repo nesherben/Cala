@@ -10,13 +10,15 @@ import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
 import '../domain/weekday.dart';
 import '../scene/bitmaps.dart';
+import '../scene/painters/digit_painter.dart';
+import '../scene/palettes.dart';
 import '../scene/scene_colors.dart';
 import '../scene/scene_engine.dart';
 import '../scene/scene_params.dart';
 import 'indexed_png.dart';
 
 /// Deja preparado el widget de inicio: una escena por cada hora que queda de
-/// previsión y un índice con los textos. El widget nativo solo elige la de la
+/// previsión, compuesta a la medida del widget, y un índice con los textos. El widget nativo solo elige la de la
 /// hora actual, sin arrancar Flutter ni conectarse.
 class WidgetPublisher {
   WidgetPublisher(this._folder);
@@ -37,18 +39,24 @@ class WidgetPublisher {
 
   Future<void> _publish(Forecast forecast) async {
     if (!identical(_wanted, forecast)) return;
-    final key = (
-      forecast.place.name,
-      forecast.place.lat,
-      forecast.place.lon,
-      forecast.fetchedAt,
-    );
-    if (key == _done) return;
     try {
       final root = await _folder();
-      await compute(_render, (forecast.toJson(), '${root.path}/widget'));
-      _done = key;
-      await _platform.invokeMethod<void>('updateWidget');
+      final folder = Directory('${root.path}/widget');
+      // Dos vueltas como mucho: al dibujarse por primera vez, el widget anota
+      // sus medidas, y con ellas se repite.
+      for (var i = 0; i < 2; i++) {
+        final key = (
+          forecast.place.name,
+          forecast.place.lat,
+          forecast.place.lon,
+          forecast.fetchedAt,
+          widgetSizes(folder).toString(),
+        );
+        if (key == _done) return;
+        await compute(_render, (forecast.toJson(), folder.path));
+        _done = key;
+        await _platform.invokeMethod<void>('updateWidget');
+      }
     } catch (e) {
       // Sin espacio o sin widget disponible: se intentará en la próxima carga.
       debugPrint('Widget sin actualizar: $e');
@@ -61,12 +69,40 @@ class WidgetPublisher {
 void _render((Map<String, dynamic>, String) job) =>
     renderWidgetFiles(Forecast.fromJson(job.$1), Directory(job.$2));
 
-/// Tamaño de la escena del widget. El nativo recorta la parte que quepa.
-const widgetSceneWidth = 200, widgetSceneHeight = 120;
+typedef SceneSize = (int width, int height);
+
+/// Formatos para antes de conocer las medidas del widget, o recién cambiadas:
+/// 2×1, 4×1, 2×2 y 4×2 celdas. El nativo usa el más parecido.
+const defaultWidgetSizes = <SceneSize>[
+  (110, 64),
+  (240, 64),
+  (110, 130),
+  (250, 110),
+];
+
+/// Las medidas exactas de los widgets puestos, que anota el lado nativo al
+/// dibujarlos. Están junto a la carpeta y no dentro: ahí se borraría.
+List<SceneSize> widgetSizes(Directory folder) {
+  try {
+    final list = jsonDecode(
+      File('${folder.path}_sizes.json').readAsStringSync(),
+    ) as List;
+    return [
+      for (final [int w, int h] in list.cast<List<dynamic>>().take(6))
+        if (w >= 30 && h >= 20 && w <= 600 && h <= 600) (w, h),
+    ];
+  } catch (_) {
+    // Aún no hay ningún widget puesto.
+    return const [];
+  }
+}
+
+/// Horas que se dibujan también en los formatos por defecto.
+const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v3';
+const _version = 'v7';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);
@@ -75,17 +111,19 @@ const staleAfter = Duration(hours: 24);
 void renderWidgetFiles(Forecast f, Directory folder) {
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
+  final exact = widgetSizes(folder);
   // Si el índice actual ya es de esta previsión, no hay nada que hacer.
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
-      '${Object.hash(f.place.name, f.place.lat, f.place.lon)}';
+      '${Object.hash(f.place.name, f.place.lat, f.place.lon)}_'
+      '${exact.map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
     if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;
   } catch (_) {
     // Primera vez o archivo dañado: se genera.
   }
   final city = CityTime(f.place.timezone);
-  final engine = SceneEngine(widgetSceneWidth, widgetSceneHeight);
+  final engines = <SceneSize, SceneEngine>{};
   final hours = <Map<String, Object>>[], used = <String>{'index.json'};
   final from = f.fetchedAt.subtract(const Duration(hours: 1));
   for (final day in f.days) {
@@ -96,22 +134,33 @@ void renderWidgetFiles(Forecast f, Directory folder) {
       final state = SceneState()..advance(scene, snap: true);
       final middle = scene.hour + .5;
       final dark = middle < scene.sunrise || middle > scene.sunset;
-      final palette = engine.render(state, 4);
-      final colors = SceneColors(palette);
-      final name = '${stamp}_${slot.timeUtc.millisecondsSinceEpoch}.png';
-      File('${folder.path}/$name').writeAsBytesSync(
-        encodeIndexedPng(engine.pixels, engine.width, engine.height, colors),
-      );
-      used.add(name);
+      final colors = SceneColors(ScenePalette.forState(state));
+      final time = slot.timeUtc.millisecondsSinceEpoch;
+      final images = <String, String>{};
+      for (final size in {
+        ...exact,
+        if (hours.length < _defaultHours) ...defaultWidgetSizes,
+        // Sin medidas aún, uno solo para los días siguientes.
+        if (exact.isEmpty) defaultWidgetSizes.last,
+      }) {
+        final engine = engines[size] ??= SceneEngine(size.$1, size.$2);
+        engine.render(state, 4);
+        final id = '${size.$1}x${size.$2}', name = '${stamp}_${time}_$id.png';
+        File('${folder.path}/$name').writeAsBytesSync(
+          encodeIndexedPng(engine.pixels, engine.width, engine.height, colors),
+        );
+        used.add(name);
+        images[id] = name;
+      }
       hours.add({
-        'time': slot.timeUtc.millisecondsSinceEpoch,
+        'time': time,
         'hour': slot.hour,
         'temp': p.temp.round(),
         'sky': p.sky.label,
         'kind': p.sky == SkyKind.clear && dark ? 'moon' : p.sky.name,
         'min': day.min.round(),
         'max': day.max.round(),
-        'image': name,
+        'images': images,
         'colors': [...colors.argb, colors.soft],
       });
     }
@@ -130,9 +179,13 @@ void renderWidgetFiles(Forecast f, Directory folder) {
           for (final e in skyBitmaps.entries) e.key.name: e.value,
           'moon': moonBitmap,
         },
-        'digits': digitBitmaps,
-        'degree': degreeBitmap,
-        'minus': minusBitmap,
+        // Los números de la aplicación, en cada alto que puede hacer falta.
+        'glyphs': {
+          for (var size = 10; size <= 40; size += size < 20 ? 1 : 2)
+            '$size': {
+              for (final c in '0123456789-°'.split('')) c: digitBitmap(c, size),
+            },
+        },
       }),
       flush: true,
     );

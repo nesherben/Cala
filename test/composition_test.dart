@@ -1,0 +1,108 @@
+import 'dart:math' as math;
+
+import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/scene/painters/digit_painter.dart';
+import 'package:cala/scene/painters/land_painter.dart';
+import 'package:cala/scene/painters/orb_painter.dart';
+import 'package:cala/scene/noise.dart';
+import 'package:cala/scene/scene_engine.dart';
+import 'package:cala/scene/scene_params.dart';
+import 'package:cala/scene/tone_buffer.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Del widget más pequeño al más alto, la pantalla y la imagen para compartir.
+const _sizes = [
+  (72, 26), (100, 46), (150, 64), (250, 46), (316, 89), (110, 130), //
+  (150, 196), (250, 260), (270, 348), (270, 292), (411, 300),
+];
+
+void main() {
+  test('en cada formato, el faro y el astro salen enteros', () {
+    final noise = Noise(SceneRandom());
+    for (final (w, h) in _sizes) {
+      final b = ToneBuffer(w, h);
+      expect(lampY(b, noise), greaterThan(3 * b.unit), reason: '$w×$h');
+      expect(lighthouseX(b) + 8 * b.unit, lessThan(w), reason: '$w×$h');
+      for (final hour in [0.0, 13.0]) {
+        final s = SceneState()
+          ..advance(
+            SceneParams(
+              hour: hour,
+              sky: SkyKind.clear,
+              cloud: 0,
+              windKmh: 5,
+              sunrise: 7.5,
+              sunset: 18.5,
+            ),
+            snap: true,
+          );
+        final g = orbGlow(b, s)!, r = 17 * math.max(.42, b.unit);
+        expect(g.x + r, lessThan(w), reason: '$w×$h');
+        expect(g.x - r, greaterThan(0), reason: '$w×$h');
+        expect(g.y - r, greaterThan(-2), reason: '$w×$h');
+      }
+    }
+  });
+
+  test('se dibuja en cualquier formato y cielo', () {
+    for (final (w, h) in _sizes) {
+      final e = SceneEngine(w, h);
+      for (final sky in SkyKind.values) {
+        for (final hour in [2.0, 7.0, 13.0, 18.6]) {
+          final s = SceneState()
+            ..advance(
+              SceneParams(
+                hour: hour,
+                sky: sky,
+                cloud: 95,
+                windKmh: 60,
+                sunrise: 7.6,
+                sunset: 18.4,
+              ),
+              snap: true,
+            );
+          e.render(s, 7.1);
+          expect(e.pixels.toSet().length, inInclusiveRange(3, 5));
+        }
+      }
+    }
+  });
+
+  test('la temperatura cabe en el ancho que se le da', () {
+    for (final value in [-23, -8, 0, 7, 11, 48]) {
+      for (final columns in [60, 90, 200]) {
+        final size = temperatureSize(value, rows: 200, columns: columns);
+        final b = ToneBuffer(300, 100)..tones.fillRange(0, 30000, .5);
+        paintTemperature(b, value, top: 10, left: 10, size: size);
+        final xs = [
+          for (var i = 0; i < b.tones.length; i++)
+            if (b.tones[i] == 1) i % 300,
+        ];
+        expect(xs.reduce(math.min), greaterThanOrEqualTo(10));
+        expect(xs.reduce(math.max), lessThanOrEqualTo(10 + columns));
+      }
+    }
+  });
+
+  test('al rodar, los números empiezan y acaban en su sitio', () {
+    List<double> at(int value, {int? from, double progress = 1}) {
+      final b = ToneBuffer(120, 80)..tones.fillRange(0, 9600, .5);
+      paintTemperature(
+        b,
+        value,
+        top: 10,
+        left: 5,
+        size: 40,
+        from: from,
+        progress: progress,
+      );
+      return b.tones;
+    }
+
+    expect(at(17, from: 16, progress: 0), at(16));
+    expect(at(17, from: 16), at(17));
+    expect(at(17, from: 16, progress: .5), isNot(at(17)));
+    // Con otro número de cifras cambia directamente.
+    expect(at(10, from: 9, progress: .5), at(10));
+  });
+}

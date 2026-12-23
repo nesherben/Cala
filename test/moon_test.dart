@@ -30,9 +30,8 @@ const _known = {
 
 ({int lit, int left}) moon(double phase, {double cloud = 0}) {
   final b = ToneBuffer(165, 220);
-  paintOrb(
-    b,
-    SceneState()..advance(
+  final s = SceneState()
+    ..advance(
       SceneParams(
         hour: 1,
         sky: SkyKind.clear,
@@ -43,12 +42,12 @@ const _known = {
         moonPhase: phase,
       ),
       snap: true,
-    ),
-  );
+    );
+  paintOrb(b, s, orbGlow(b, s)!);
   var lit = 0, left = 0;
   // Centro de la luna a esa hora, por simetría de la llena.
   for (var i = 0; i < b.tones.length; i++) {
-    if (b.tones[i] < .7) continue;
+    if (b.tones[i] < .6) continue;
     lit++;
     if (i % 165 < _center) left++;
   }
@@ -57,7 +56,7 @@ const _known = {
 
 final _center = () {
   const q = (1 + 24 - 18.5) / (24 - 18.5 + 7.5);
-  return 165 * (.5 + .3 * q);
+  return 165 * (.68 + .1 * q);
 }();
 
 void main() {

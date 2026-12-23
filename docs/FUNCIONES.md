@@ -66,7 +66,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - El gato con la cola a la izquierda, a contraluz, y el faro dentro de la máscara circular.
 
 ### ☑ D9. Widget mejor encuadrado
-- La escena se recorta desde la linterna del faro hacia abajo.
+- La escena se recortaba desde la linterna del faro hacia abajo. **Sustituido por E3.**
 - En dos filas se ve el mar; en una, la luz del faro. Los avisos llevan el gato.
 
 ## Ciclo 3: lo que distingue a Cala
@@ -77,10 +77,9 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - La fecha va completa, porque la imagen se verá otro día. La imagen se borra a partir de una hora después.
 
 ### ☑ C16. Luna real
-- La luna tiene la fase de esa noche, en la app y el widget, y se invierte en el hemisferio sur. En las referencias se dibuja como en el prototipo.
+- La luna tiene la fase de esa noche, en la app y el widget, y se invierte en el hemisferio sur.
 - Hay una sola fase por noche, la de su medianoche. Comprobada con 15 fechas del Observatorio Naval de EE. UU., con menos de una hora de error.
 - Sale tras el pueblo y no a la izquierda, donde la tapaba la temperatura. Su posición no es la hora real de salida.
-- En el widget 2×2, a primera hora de la noche puede asomar cortada tras los dígitos.
 
 ### ☑ D8. Primer arranque que lo demuestra
 - Sin ciudad, la escena cambia cada 4 segundos de hora y cielo, sin temperatura para que no parezcan datos. Quieta con «quitar animaciones» y con la búsqueda abierta. «Fuentes y privacidad» se puede leer antes de dar la ubicación.
@@ -89,7 +88,27 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - De día y con buen tiempo, tres gaviotas cada 40 segundos. De noche despejada, una estrella fugaz cada 45.
 - **Descartada:** en una consulta corta casi nadie la vería, y la estrella se confunde con las gotas y el haz del faro.
 
+## Dibujo nuevo, a petición del usuario (23-12-2026)
+
+### ☑ E1. Escena con más detalle
+- **Se ve:** islote con cara al sol y cara en sombra, acantilado con estratos y grietas, pueblo en bancales con tejados, ventanas y ermita, faro con balcón y linterna, embarcadero, barca, gaviotas, espigas y un gato mayor. El mar refleja lo que tiene encima.
+- 270 píxeles de ancho en vez de 165. La tierra solo se vuelve a dibujar cuando cambia la luz.
+- «En dibujo manda el prototipo» queda superado. Se han quitado las 30 imágenes de referencia, que comparaban con él.
+
+### ☑ E2. Todo cambia poco a poco
+- Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se van y las ventanas se encienden una a una.
+- La temperatura rueda como un contador: hacia arriba si sube y hacia abajo si baja.
+- **Hecha cuando:** en todos los pares de cielos a cuatro horas, y en cada paso de una hora a la siguiente, ninguna zona de la imagen cambia de golpe.
+
+### ☑ E3. Widget con imagen propia en cada tamaño
+- El widget anota sus medidas y la app compone una imagen para ellas, una por hora: nada sale recortado ni ampliado de más. Los puntos miden lo mismo que en la app.
+- **Límite:** al cambiar el tamaño, hasta abrir la app se usa el formato más parecido, ajustado.
+
 ## Fallos corregidos
+
+### Dibujo nuevo
+- De las 23 a las 0, la escena pasaba en un segundo por todo el día anterior.
+- Con el sol poniéndose casi a medianoche, el cielo cambiaba de golpe a las 0.
 
 ### Ciclo 1
 - La lluvia y el cielo se veían una hora tarde (C10).

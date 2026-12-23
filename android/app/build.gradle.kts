@@ -46,6 +46,13 @@ android {
         }
     }
 
+    lint {
+        // Lo pide una clase de geolocator para ubicarse en segundo plano, que Cala no usa.
+        disable += "NotificationPermission"
+        // `local.properties` lo escribe Flutter en cada equipo y no se guarda en git.
+        disable += "PropertyEscape"
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (keyFile.exists()) "upload" else "debug")

@@ -285,9 +285,10 @@ color = paleta[min(4, i + (v - i > bayer[y & 7][x & 7] ? 1 : 0))]
 
 El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del prototipo.
 
-- Resolución: unos 165 píxeles de ancho. Tamaño de píxel: `max(2, round(anchoDp / 165 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
+- **Desde el 23-12-2026** el dibujo no copia al prototipo: tiene más resolución y más detalle (E1 de `FUNCIONES.md`). Se conservan la trama, las paletas y el orden de las capas.
+- Resolución: unos 270 píxeles de ancho. Tamaño de píxel: `max(1, round(anchoDp / 270 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
 - Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.
-- Horizonte al 62 % del alto.
+- Horizonte al 60 % del alto. Las formas se escalan con `ToneBuffer.unit`, así que la escena sale entera en cualquier formato.
 
 ### 7.2 Paletas
 
@@ -319,7 +320,7 @@ Pesos: lluvia 0,85; nieve 0,80; niebla 0,75; tormenta 0,90.
 
 ### 7.3 Suavizado
 
-Hora, nubes, lluvia, nieve, niebla, tormenta, amanecer y anochecer no saltan: en cada imagen avanzan un 16 % hacia su valor nuevo.
+Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % hacia su valor nuevo; nubes, lluvia, nieve, niebla, tormenta y viento, un 8 %. De las 23 a las 0 la hora va por el camino corto. Lo comprueba `test/transition_test.dart`.
 
 | Cielo | Nubes mínimas | Lluvia | Nieve | Niebla | Tormenta |
 |---|---|---|---|---|---|
@@ -340,14 +341,14 @@ Hora, nubes, lluvia, nieve, niebla, tormenta, amanecer y anochecer no saltan: en
 7. Mar con ruido en movimiento y reflejo del astro.
 8. Velero que se mece.
 9. Acantilado con espuma en la base.
-10. Pueblo de 5 casas y cipreses. Ventanas encendidas de noche y con tormenta.
+10. Pueblo en bancales, ermita y cipreses. Ventanas encendidas de noche y con tormenta.
 11. Faro. Luz y haz giratorio de noche, con niebla o con lluvia.
 12. Niebla.
 13. Primer plano en tono 0: hierba, agaves y gato que mueve la cola. De noche se le ven los ojos.
 14. Lluvia con salpicaduras, o nieve que cuaja en el acantilado. El viento inclina ambas.
-15. Temperatura: dígitos 5×7 a escala 4, con contorno en tono 0.
+15. Temperatura: números de trazo redondo de hasta 52 píxeles, con contorno en tono 0. Al cambiar, ruedan como un contador.
 
-Medidas, formas y mapas de bits: función `frame` y constantes `DG`, `DEG`, `MIN` y `CAT` del prototipo. Iconos de 9×9: constante `BM`. El ruido usa semilla fija para que el paisaje sea siempre igual.
+Medidas y formas: `lib/scene/painters/`. Iconos de 9×9: constante `BM` del prototipo. El ruido usa semilla fija para que el paisaje sea siempre igual.
 
 ### 7.5 En Flutter
 

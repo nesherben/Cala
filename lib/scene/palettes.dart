@@ -55,10 +55,18 @@ class ScenePalette {
   /// Paleta del momento (sección 7.2 de las especificaciones).
   static ScenePalette forState(SceneState s) {
     final h = s.hour, sr = s.sunrise, ss = s.sunset, dark = s.night;
-    final toDawn = h - sr - .3, toDusk = h - ss + .3;
-    final gold = math.exp(-math.min(toDawn * toDawn, toDusk * toDusk) / 1.3);
+    // Lo cerca que está del amanecer o del anochecer, también si caen al otro
+    // lado de la medianoche. Fuera de 0 a 24 ese día no hay.
+    double near(double at) {
+      var d = h - at;
+      if (at > 0 && at < 24) d = (d + 12) % 24 - 12;
+      return math.exp(-d * d / 1.3);
+    }
+
+    final rising = near(sr + .3), setting = near(ss - .3);
+    final gold = math.max(rising, setting);
     var p = day.mix(night, dark);
-    p = p.mix(h < (sr + ss) / 2 ? dawn : dusk, gold * .95);
+    p = p.mix(dawn.mix(dusk, setting / (rising + setting + 1e-9)), gold * .95);
     for (final (amount, weather, weight) in [
       (s.rain * (1 - s.storm), rain, .85),
       (s.snow, snow, .8),

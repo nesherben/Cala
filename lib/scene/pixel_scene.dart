@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import 'painters/digit_painter.dart';
 import 'palettes.dart';
 import 'scene_engine.dart';
 import 'scene_params.dart';
@@ -138,12 +139,7 @@ class _PixelSceneState extends State<PixelScene> {
     final palette = engine.render(
       _state,
       seconds,
-      temperature: widget.params.temperature,
-      temperatureTop: math.max(
-        (engine.height * .17).round(),
-        ((widget.temperatureTop ?? 0) / _pixel).ceil(),
-      ),
-      temperatureLeft: (widget.temperatureLeft / _pixel).round(),
+      temperature: _temperature(engine),
     );
     widget.onFrameCost?.call(watch.elapsed);
     widget.onPalette?.call(palette);
@@ -167,13 +163,46 @@ class _PixelSceneState extends State<PixelScene> {
     );
   }
 
+  /// Los grados que se ven, los anteriores y cuánto llevan rodando.
+  int? _shown, _from;
+  double _roll = 1;
+
+  TemperatureLabel? _temperature(SceneEngine engine) {
+    final now = widget.params.temperature;
+    if (now != _shown) {
+      _from = _shown;
+      _shown = now;
+      _roll = _first || !_moving || _from == null ? 1 : 0;
+    }
+    if (now == null) return null;
+    _roll = math.min(1, _roll + .16);
+    final top = math.max(
+      (engine.height * .17).round(),
+      ((widget.temperatureTop ?? 0) / _pixel).ceil(),
+    );
+    final left = (widget.temperatureLeft / _pixel).round();
+    return (
+      value: now,
+      top: top,
+      left: left,
+      size: temperatureSize(
+        now,
+        rows: engine.height - top - 40,
+        columns: engine.width - left * 2,
+      ),
+      from: _from,
+      // Arranca y frena con suavidad.
+      progress: smoothstep(0, 1, _roll),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         // Cada píxel de la escena ocupa un número entero de píxeles físicos.
-        final pixel = math.max(2.0, (box.maxWidth / 165 * dpr).round() / dpr);
+        final pixel = math.max(1.0, (box.maxWidth / 270 * dpr).round() / dpr);
         _pixel = pixel;
         final w = math.max(60, (box.maxWidth / pixel).ceil());
         final h = math.max(60, (box.maxHeight / pixel).ceil());

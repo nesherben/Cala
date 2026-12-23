@@ -34,7 +34,7 @@ class SceneParams {
   final int? temperature;
 
   /// 0 nueva, .5 llena; crece por la derecha, así que en el hemisferio sur va al
-  /// revés. Con `null`, la luna del prototipo.
+  /// revés. Con `null`, un cuarto menguante.
   final double? moonPhase;
 
   @override
@@ -70,7 +70,7 @@ class SceneState {
 
   /// 1 con el cielo tapado del todo: no se ve el disco del sol ni de la luna.
   double cover = 0;
-  double? moonPhase;
+  double moonPhase = .8;
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
@@ -78,26 +78,32 @@ class SceneState {
 
   double run(double seconds) => windRun ?? seconds * wind;
 
-  /// Avance de cada imagen hacia el valor nuevo.
-  static const step = .16;
+  /// Avance de cada imagen hacia el valor nuevo: la hora sigue al dedo y el
+  /// tiempo cambia más despacio.
+  static const step = .16, weatherStep = .08;
 
   /// 0 de día, 1 de noche.
-  double get night =>
-      1 -
-      smoothstep(sunrise - 1, sunrise + .6, hour) *
-          (1 - smoothstep(sunset - .6, sunset + 1, hour));
+  double get night {
+    double day(double h) =>
+        smoothstep(sunrise - 1, sunrise + .6, h) *
+        (1 - smoothstep(sunset - .6, sunset + 1, h));
+    // Con el sol poniéndose casi a medianoche, el día anterior aún cuenta.
+    return 1 - math.max(day(hour), math.max(day(hour + 24), day(hour - 24)));
+  }
 
   void advance(SceneParams p, {bool snap = false}) {
-    final e = snap ? 1.0 : step;
+    final e = snap ? 1.0 : weatherStep, quick = snap ? 1.0 : step;
     final wet = switch (p.sky) {
       SkyKind.rain || SkyKind.storm || SkyKind.snow => true,
       _ => false,
     };
     // El centésimo evita quedarse justo en el cambio de hora, como el prototipo.
-    hour = lerp(hour, p.hour + .01, e);
+    // Por el camino corto: de las 23 a las 0 no vuelve a pasar todo el día.
+    final ahead = (p.hour + .01 - hour + 12) % 24 - 12;
+    hour = (hour + ahead * quick) % 24;
     cloud = lerp(cloud, math.max(p.cloud / 100, wet ? .85 : 0), e);
     // De golpe: de .98 a .02 poco a poco pasaría por llena.
-    moonPhase = p.moonPhase;
+    moonPhase = p.moonPhase ?? .8;
     // Las referencias del prototipo llegan hasta el 95 % justo.
     cover = lerp(cover, p.cloud > 95 ? 1 : 0, e);
     rain = lerp(rain, switch (p.sky) {
@@ -108,8 +114,8 @@ class SceneState {
     snow = lerp(snow, p.sky == SkyKind.snow ? 1 : 0, e);
     fog = lerp(fog, p.sky == SkyKind.fog ? 1 : 0, e);
     storm = lerp(storm, p.sky == SkyKind.storm ? 1 : 0, e);
-    sunrise = lerp(sunrise, p.sunrise, e);
-    sunset = lerp(sunset, p.sunset, e);
+    sunrise = lerp(sunrise, p.sunrise, quick);
+    sunset = lerp(sunset, p.sunset, quick);
     wind = lerp(wind, p.windKmh.clamp(3.0, 60.0), e);
   }
 }

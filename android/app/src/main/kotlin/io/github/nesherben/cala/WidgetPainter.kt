@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
@@ -18,7 +17,9 @@ import java.io.File
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.ln
 import kotlin.math.min
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -47,7 +48,8 @@ class WidgetPainter(context: Context, private val now: Long) {
         }
 
     private val hours: List<JSONObject> =
-        index?.getJSONArray("hours")?.let { a -> List(a.length()) { a.getJSONObject(it) } }
+        // Un índice de una versión anterior no trae estos números.
+        index?.takeIf { it.has("glyphs") }?.getJSONArray("hours")?.let { a -> List(a.length()) { a.getJSONObject(it) } }
             ?: emptyList()
     private val current = hours.indexOfLast { it.getLong("time") <= now }
         .takeIf { it >= 0 && now < hours[it].getLong("time") + 3_600_000 } ?: -1
@@ -86,7 +88,26 @@ class WidgetPainter(context: Context, private val now: Long) {
         16 * screenDensity
     }
 
+    /** Medidas de escena que han hecho falta, para que la aplicación las dibuje. */
+    private val sizes = linkedSetOf<Pair<Int, Int>>()
+
+    /** Lado de cada píxel de la escena: como en la aplicación, un número entero. */
+    private val cell = max(1, (screenDensity * 1.5f).roundToInt())
+
     private fun dp(v: Float) = v * density
+
+    /**
+     * Anota las medidas junto a la carpeta de imágenes. La aplicación las lee al preparar
+     * las siguientes.
+     */
+    fun saveSizes() {
+        val text = JSONArray(sizes.map { JSONArray(listOf(it.first, it.second)) }).toString()
+        val file = File(folder.parentFile, "${folder.name}_sizes.json")
+        if (sizes.isEmpty() || file.exists() && file.readText() == text) return
+        val draft = File(file.path + ".tmp")
+        draft.writeText(text)
+        draft.renameTo(file)
+    }
 
     /** Con [detail] menor que 1 sale más pequeño y el lanzador lo amplía. */
     fun draw(widthDp: Float, heightDp: Float, detail: Float = 1f): Bitmap {
@@ -96,7 +117,19 @@ class WidgetPainter(context: Context, private val now: Long) {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawColor(back)
-        if (hour == null) drawMessage(c, w, h) else drawWeather(c, hour, w, h, widthDp, heightDp)
+        val next = heightDp >= 170 && widthDp >= 245
+        // El crecimiento de la letra se limita para que quepa en la celda.
+        val nextHeight = if (next) min(h * .42f, dp(38f) + textPaint(13f).fontSpacing * 1.9f) else 0f
+        // También sin datos: así la primera descarga ya trae la imagen a medida.
+        val pixel = cell * detail
+        val size = ceil(w / pixel - .01f).toInt() to ceil((h - nextHeight).toInt() / pixel - .01f).toInt()
+        sizes += size
+        if (hour == null) {
+            drawMessage(c, w, h)
+        } else {
+            drawScene(c, hour, w, (h - nextHeight).toInt(), size, pixel)
+            drawWeather(c, hour, w, h, widthDp, heightDp, nextHeight)
+        }
         return rounded(out)
     }
 
@@ -138,33 +171,31 @@ class WidgetPainter(context: Context, private val now: Long) {
         h: Int,
         widthDp: Float,
         heightDp: Float,
+        nextHeight: Float,
     ) {
         // Una sola fila llega a medir unos 110 dp según el lanzador.
         val tall = heightDp >= 130
-        val next = heightDp >= 170 && widthDp >= 245
-        // El crecimiento de la letra se limita para que quepa en la celda.
-        val nextHeight = if (next) min(h * .42f, dp(38f) + textPaint(13f).fontSpacing * 1.9f) else 0f
-        drawScene(c, now, w, (h - nextHeight).toInt())
+        val next = nextHeight > 0
         val pad = dp(12f)
         val sceneH = h - nextHeight
 
         val temp = now.getInt("temp")
         if (!tall) {
             val wide = widthDp >= 190
-            val room = if (wide) w * .45f else w - pad * 2
-            val pixel = min(dp(5f), min((h - dp(16f)) / 8f, room / temperatureDots(temp)))
-                .toInt().coerceAtLeast(1)
+            // Sin tapar el astro, que sale a la derecha.
+            val room = if (wide) w * .45f else (w - pad * 2) * .66f
+            val digits = temperature(temp, min(dp(48f), h - dp(16f)), room)
             // Sin sitio para el nombre, el aviso va debajo de los dígitos.
             val small = textPaint(14f)
-            val under = stale && !wide && pixel * 7 + dp(6f) + small.fontSpacing <= h - dp(6f)
-            val top = (h - pixel * 7 - if (under) dp(6f) + small.fontSpacing else 0f) / 2f
+            val under = stale && !wide && digits.height + dp(6f) + small.fontSpacing <= h - dp(6f)
+            val top = (h - digits.height - if (under) dp(6f) + small.fontSpacing else 0f) / 2f
             if (under) {
-                val y = top + pixel * 7 + dp(6f) - small.ascent()
+                val y = top + digits.height + dp(6f) - small.ascent()
                 label(c, staleShort, pad, y, w - pad * 2, small)
             } else if (stale && !wide) {
                 drawMark(c, w, h)
             }
-            val right = drawTemperature(c, temp, pad, top, pixel)
+            val right = drawTemperature(c, digits, pad, top)
             if (wide) {
                 val x = right + dp(12f)
                 val city = textPaint(18f)
@@ -194,14 +225,8 @@ class WidgetPainter(context: Context, private val now: Long) {
         y += sky.descent() + dp(8f)
         val range = "Máx. ${now.getInt("max")}°  Mín. ${now.getInt("min")}°"
         val left = sceneH - y - sky.fontSpacing - dp(10f)
-        val pixel = min(dp(5f), min(left / 7.5f, room / temperatureDots(temp))).toInt()
-        if (pixel >= 1) {
-            drawTemperature(c, temp, pad, y, pixel)
-            if (next) {
-                // Si no, el velero se cuela entre los números.
-                val strip = sceneH - sky.fontSpacing - dp(6f)
-                c.drawRect(0f, strip, w.toFloat(), sceneH, Paint().apply { color = back })
-            }
+        if (left >= dp(14f)) {
+            drawTemperature(c, temperature(temp, min(dp(56f), left), room * .66f), pad, y)
             label(c, range, pad, sceneH - dp(8f) - sky.descent(), room, sky)
         }
         if (next) drawNext(c, w, h, nextHeight)
@@ -225,66 +250,94 @@ class WidgetPainter(context: Context, private val now: Long) {
         c.drawRect(x, y, x + dp(6f), y + dp(6f), paint)
     }
 
-    /** Recorta la escena alrededor del pueblo y la amplía sin suavizar. */
-    private fun drawScene(c: Canvas, now: JSONObject, w: Int, h: Int) {
+    /**
+     * Pone la escena compuesta para esta medida. Si el widget acaba de cambiar de tamaño y
+     * aún no existe, la de forma más parecida, ajustada hasta cubrirlo.
+     */
+    private fun drawScene(
+        c: Canvas,
+        now: JSONObject,
+        w: Int,
+        h: Int,
+        size: Pair<Int, Int>,
+        pixel: Float,
+    ) {
+        val images = now.getJSONObject("images")
+        val exact = "${size.first}x${size.second}"
+        val name = if (images.has(exact)) {
+            exact
+        } else {
+            val shape = ln(w / h.toFloat())
+            images.keys().asSequence().minByOrNull {
+                abs(ln(it.substringBefore('x').toFloat() / it.substringAfter('x').toFloat()) - shape)
+            } ?: return
+        }
         val scene = BitmapFactory.decodeFile(
-            File(folder, now.getString("image")).path,
+            File(folder, images.getString(name)).path,
             BitmapFactory.Options().apply { inScaled = false },
         ) ?: return
-        val scale = max(
-            1,
-            ceil(max(w / scene.width.toDouble(), h / scene.height.toDouble())).toInt(),
-        )
-        val cw = min(scene.width, (w + scale - 1) / scale)
-        val ch = min(scene.height, (h + scale - 1) / scale)
-        val left = scene.width - cw
-        // Desde justo encima de la linterna del faro hacia abajo.
-        val top = 12.coerceIn(0, scene.height - ch)
-        val paint = Paint().apply { isFilterBitmap = false }
+        val scale = if (name == exact) {
+            pixel
+        } else {
+            max(w / scene.width.toFloat(), h / scene.height.toFloat())
+        }
+        // Lo que sobre se quita del cielo y de la izquierda: el pueblo queda entero.
+        val left = if (name == exact) 0f else w - scene.width * scale
+        val top = if (name == exact) 0f else h - scene.height * scale
+        c.save()
+        c.clipRect(0, 0, w, h)
         c.drawBitmap(
             scene,
-            Rect(left, top, left + cw, top + ch),
-            Rect(w - cw * scale, 0, w, ch * scale),
-            paint,
+            null,
+            RectF(left, top, left + scene.width * scale, top + scene.height * scale),
+            Paint().apply { isFilterBitmap = false },
         )
+        c.restore()
         scene.recycle()
     }
 
-    /** Ancho de la temperatura en puntos de la letra. */
-    private fun temperatureDots(temp: Int) =
-        (if (temp < 0) 4 else 0) + abs(temp).toString().length * 6 + 4
+    private class Digits(val glyphs: List<JSONArray>, val gap: Int, val dot: Float) {
+        val height = glyphs[0].length() * dot
+        val width = (glyphs.sumOf { it.getString(0).length + gap } - gap) * dot
+    }
 
-    private fun drawTemperature(c: Canvas, temp: Int, left: Float, top: Float, s: Int): Float {
+    /**
+     * Los números de la aplicación, con puntos del tamaño de la escena, en el mayor alto que
+     * quepa.
+     */
+    private fun temperature(temp: Int, height: Float, room: Float): Digits {
+        val all = index!!.getJSONObject("glyphs")
+        val dot = cell * density / screenDensity
+        val options = all.keys().asSequence().map { it.toInt() }.sortedDescending().map { size ->
+            val set = all.getJSONObject("$size")
+            Digits("$temp°".map { set.getJSONArray("$it") }, max(1, (size * .07f).roundToInt()), dot)
+        }
+        return options.firstOrNull { it.height <= height && it.width <= room } ?: options.last()
+    }
+
+    private fun drawTemperature(c: Canvas, digits: Digits, left: Float, top: Float): Float {
         // Sin decimales: si no, se ven costuras entre los puntos.
         val x = left.toInt().toFloat()
         val y = top.toInt().toFloat()
-        val digits = index!!.getJSONArray("digits")
-        val glyphs = buildList {
-            if (temp < 0) add(index.getJSONArray("minus"))
-            abs(temp).toString().forEach { add(digits.getJSONArray(it - '0')) }
-            add(index.getJSONArray("degree"))
-        }
+        val s = digits.dot
         val paint = Paint()
-        val edge = max(1, s / 4).toFloat()
-        var end = x
         for (outline in listOf(true, false)) {
             paint.color = if (outline) back else ink
             var gx = x
-            for (g in glyphs) {
+            for (g in digits.glyphs) {
                 eachDot(g) { i, j ->
                     val px = gx + i * s
                     val py = y + j * s
                     if (outline) {
-                        c.drawRect(px - edge, py - edge, px + s + edge * 2, py + s + edge * 2, paint)
+                        c.drawRect(px - s, py - s, px + s * 2, py + s * 2, paint)
                     } else {
                         c.drawRect(px, py, px + s, py + s, paint)
                     }
                 }
-                gx += (g.getString(0).length + 1) * s
+                gx += (g.getString(0).length + digits.gap) * s
             }
-            end = gx - s
         }
-        return end
+        return x + digits.width
     }
 
     private fun drawNext(c: Canvas, w: Int, h: Int, height: Float) {

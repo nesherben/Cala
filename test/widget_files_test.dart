@@ -36,19 +36,36 @@ void main() {
       now.add(const Duration(hours: 24)).millisecondsSinceEpoch,
     );
     expect(File('${folder.path}/vieja.png').existsSync(), isFalse);
-    expect(folder.listSync().length, hours.length + 1);
-    final bytes = File('${folder.path}/${hours.first['image']}')
+    // Sin medidas: cuatro formatos el primer día y medio, y uno después.
+    expect(folder.listSync().length, 36 * 4 + (hours.length - 36) + 1);
+    final glyphs = index['glyphs'] as Map;
+    for (final size in glyphs.keys) {
+      expect((glyphs[size] as Map).keys, hasLength(12));
+      expect(((glyphs[size] as Map)['7'] as List).length, int.parse('$size'));
+    }
+
+    // Con el widget puesto, una imagen con sus medidas exactas por hora.
+    final sizes = File('${folder.path}_sizes.json')
+      ..writeAsStringSync('[[236,122],[5,5]]');
+    addTearDown(sizes.deleteSync);
+    renderWidgetFiles(f, folder);
+    final exact =
+        jsonDecode(File('${folder.path}/index.json').readAsStringSync()) as Map;
+    expect(folder.listSync().length, 36 * 4 + hours.length + 1);
+    final images = [for (final h in exact['hours'] as List) h['images'] as Map];
+    expect(images.every((i) => i.containsKey('236x122')), isTrue);
+    final bytes = File('${folder.path}/${images.last['236x122']}')
         .readAsBytesSync();
     final image = await tester.runAsync(() async {
       final codec = await ui.instantiateImageCodec(bytes);
       return (await codec.getNextFrame()).image;
     });
-    expect((image!.width, image.height), (200, 120));
+    expect((image!.width, image.height), (236, 122));
     final total = folder.listSync().whereType<File>().fold(
       0,
       (n, f) => n + f.lengthSync(),
     );
-    expect(total, lessThan(3 * 1024 * 1024));
+    expect(total, lessThan(4 * 1024 * 1024));
   });
 
   testWidgets('publicar genera los archivos y avisa al widget', (tester) async {

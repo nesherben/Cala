@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/painters/orb_painter.dart';
-import 'package:cala/scene/painters/front_painter.dart';
+import 'package:cala/scene/painters/digit_painter.dart';
 import 'package:cala/scene/scene_params.dart';
 import 'package:cala/scene/tone_buffer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +23,7 @@ void main() {
         ),
         snap: true,
       );
-    paintOrb(b, s);
+    paintOrb(b, s, orbGlow(b, s)!);
     return b.tones.reduce(math.max);
   }
 
@@ -38,7 +38,7 @@ void main() {
   test('la temperatura empieza donde se le diga', () {
     int first(int left) {
       final b = ToneBuffer(165, 220)..tones.fillRange(0, 165 * 220, .5);
-      paintTemperature(b, 8, 40, left: left);
+      paintTemperature(b, 8, top: 40, left: left, size: 30);
       return [
         for (var i = 0; i < b.tones.length; i++)
           if (b.tones[i] == 1) i % 165,

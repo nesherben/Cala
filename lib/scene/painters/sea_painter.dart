@@ -1,9 +1,14 @@
+import 'dart:math' as math;
+
 import '../noise.dart';
 import '../scene_params.dart';
+import '../scenery.dart';
 import '../tone_buffer.dart';
+import 'land_painter.dart';
 import 'orb_painter.dart';
 
-/// Capa 7: mar en movimiento y reflejo del astro.
+/// Capa 6: mar con vetas, el reflejo de lo que hay encima y el brillo del
+/// astro en láminas. Lee del búfer lo ya pintado sobre el horizonte.
 void paintSea(
   ToneBuffer b,
   SceneState s,
@@ -11,28 +16,231 @@ void paintSea(
   double seconds,
   Glow? glow,
 ) {
-  final w = b.width, h = b.height, hy = b.horizon;
-  final deep = lerp(.56, .2, s.night) * (1 - s.rain * .2);
-  final t2 = (seconds * 2).toInt();
+  final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
+  final tones = b.tones, depth = h - hy;
+  final deep = lerp(.36, .18, s.night), swell = .3 + s.wind / 60 * .24;
+  final mirror = lerp(.62, .42, math.max(s.rain, s.wind / 60));
   for (var y = hy; y < h; y++) {
-    final g = (y - hy) / (h - hy);
-    // Las filas pares e impares corren en sentidos opuestos.
-    final o = seconds * (2 + g * 5) * (y.isOdd ? 1 : -1);
-    final base = lerp(deep, .16, g), swell = .75 * (.5 + g * .5);
-    final row = y * w;
+    final d = (y - hy) / depth, row = y * w;
+    // Más cerca, las ondas son más anchas y rápidas.
+    final sx = (1.5 - d * .8) / k, sy = (11 - d * 6) / k;
+    final drift = seconds * (1.6 + d * 3.4), v = y * sy;
+    final from = math.max(0, hy - 1 - ((y - hy) * 1.25).floor()) * w;
+    final wave = 1 + d * 5 * k;
     for (var x = 0; x < w; x++) {
-      final n = noise.at((x * (1.6 - g) + o).toInt(), y * 5 + t2);
-      b.tones[row + x] = (base + (n - .5) * swell).clamp(0.0, 1.0);
+      final a = noise.soft(x * sx + drift, v + seconds * .7);
+      final c = noise.soft(x * sx * 1.7 - drift * .8 + 77, v * 1.3 + 31);
+      final n = a * .6 + c * .4 - .5;
+      final rx = (x + n * wave * 4).round().clamp(0, w - 1);
+      var tone = lerp(deep, tones[from + rx], mirror * (1 - d * .45));
+      tone += n * swell * (.9 + d);
+      // Crestas finas.
+      if (n > .17) tone += .16;
+      tones[row + x] = (tone - d * d * .14).clamp(.02, .92);
     }
   }
   if (glow == null) return;
-  final t6 = seconds * 6, t4 = (seconds * 4).toInt();
-  for (var y = hy; y < h - 8; y++) {
-    final half = w * (.03 + (y - hy) / (h - hy) * .09);
-    for (var x = (-half).toInt(); x < half; x++) {
-      if (noise.at((x * 3 + t6).toInt(), y * 7 + t4) >
-          .47 + x.abs() / half * .12) {
-        b.add((glow.x + x).toInt(), y, .55 * glow.strength);
+  for (var y = hy; y < h; y++) {
+    final d = (y - hy) / depth;
+    final half = (4 + 30 * math.pow(d, .8)) * k;
+    final sway = math.sin(y * .5 / k + seconds * 2) * (1 + d * 3) * k;
+    final x0 = (glow.x + sway - half).floor(), x1 = (glow.x + sway + half);
+    for (var x = math.max(0, x0); x < math.min(w, x1); x++) {
+      final off = (x - glow.x - sway).abs() / half;
+      // Láminas: muy anchas y de una o dos filas de alto.
+      final n = noise.soft(
+        x * (3 - d * 1.6) / k + seconds * 3,
+        y * (24 - d * 13) / k - seconds * 5,
+      );
+      if (n > .36 + off * off * .5 + d * .1 + (1 - glow.strength) * .4) {
+        b.put(x, y, lerp(.7, 1, glow.strength));
+      }
+    }
+  }
+}
+
+/// Capa 7: rocas y espuma en la orilla, y el embarcadero.
+void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+  final k = b.unit, hy = b.horizon;
+  final rock = lerp(.17, .06, s.night), lit = lerp(.52, .24, s.night);
+  final foam = lerp(.96, .62, s.night);
+  for (var x = (b.width * .465).floor(); x < b.width; x++) {
+    final grow = smoothstep(.465, .56, x / b.width);
+    final low = noise.soft(x * 3.4 / k, 220);
+    final bottom = hy + (1.5 + low * 11 * grow) * k;
+    for (var y = hy; y < bottom; y++) {
+      final n = noise.soft(x * 7 / k, y * 6 / k + 90);
+      b.put(x, y, n > .6 ? lit : rock);
+    }
+    final surge = noise.soft(x * 2.6 / k + seconds * 1.4, 10);
+    if (surge > .4) b.put(x, bottom, foam);
+    if (surge > .56) b.put(x, bottom + 1 + k, foam);
+    if (surge > .66) b.put(x - 1, bottom + 3 * k, lerp(foam, .4, .4));
+  }
+  // Embarcadero de madera, con su reflejo.
+  final x0 = b.width * .4, x1 = b.width * .5, y = hy + 4 * k;
+  b
+    ..rect(x0, y, x1 - x0, 1.6 * k, lerp(.6, .26, s.night))
+    ..rect(x0, y + 1.6 * k, x1 - x0, 1, .06);
+  for (var x = x0 + k; x < x1; x += 6 * k) {
+    b.rect(x, y - 2 * k, math.max(1, 1.3 * k), 8 * k, .06);
+    for (var j = 0; j < 5 * k; j += 2) {
+      b.put(x + math.sin(seconds * 2 + j) * 1.2, y + 7 * k + j, .14);
+    }
+  }
+}
+
+/// Capa 8: el velero, que se mece, y una barca amarrada.
+void paintBoats(ToneBuffer b, SceneState s, double seconds) {
+  final k = b.unit, hy = b.horizon, depth = b.height - hy;
+  // En los formatos apaisados, a la derecha de los números del widget.
+  final at = b.width > b.height * 1.5 ? .4 : .2;
+  final x = b.width * (at + math.sin(seconds * .05) * .06);
+  final bob = math.sin(seconds * 1.6) > 0 ? 1.0 : 0.0;
+  final y = hy + depth * .27 + bob, lean = math.sin(seconds * .8) * 1.2 * k;
+  final sail = lerp(1, .82, s.night), shade = lerp(.72, .46, s.night);
+  final mast = y - 31 * k;
+  // Mayor y foque, curvados por el viento y con costuras.
+  for (var j = 0.0; j < 26 * k; j++) {
+    final t = j / (26 * k), top = mast + 2 * k + j;
+    final shift = lean * (1 - t), belly = math.sin(t * math.pi) * 1.6 * k;
+    final main = t * 13 * k + belly, jib = math.max(0, t - .18) * 11 * k;
+    final seam = (j / k).round() % 7 == 6;
+    for (var i = 0.0; i < main; i++) {
+      b.put(x + shift + 1.5 + i, top, seam || i > main * .8 ? shade : sail);
+    }
+    for (var i = 0.0; i < jib; i++) {
+      b.put(x + shift - 1.5 - i, top, i < jib * .4 ? sail : shade);
+    }
+  }
+  b.line(x + lean, mast, x, y, .08, thick: math.max(1, k));
+  b.rect(x + lean + 1, mast - k, 4 * k, 2 * k, .5);
+  // Casco con franja y regala.
+  for (var j = 0.0; j < 5 * k; j++) {
+    final half = (15 - j / k * 1.4) * k;
+    b.rect(
+      x - half,
+      y + j,
+      half * 2.05,
+      1,
+      j < 1.2 * k ? .97 : (j < 2.6 * k ? .3 : .07),
+    );
+  }
+  for (var j = 0.0; j < 17 * k; j += 1) {
+    final wave = math.sin(j * 1.3 + seconds * 3);
+    if (wave < -.1) continue;
+    final half = (12 - j / k * .5) * k;
+    b.rect(x - half + wave * 3 * k, y + 6 * k + j, half * 1.5, 1, shade);
+  }
+  if (s.night > .5) b.put(x + lean, mast - 1, 1);
+
+  if (k < .5) return;
+  final rx = b.width * .47, ry = hy + depth * .2 - bob * .6;
+  b
+    ..rect(rx - 7 * k, ry, 15 * k, 1.4 * k, lerp(.95, .5, s.night))
+    ..rect(rx - 5.5 * k, ry + 1.4 * k, 12 * k, 2 * k, .1)
+    ..rect(rx - 4 * k, ry + 5 * k, 9 * k, 1, .16);
+}
+
+/// Haz giratorio del faro, de noche, con niebla o con lluvia.
+void paintBeam(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+  final lamp = [
+    smoothstep(.3, .7, s.night),
+    s.fog * .8,
+    s.rain * .6,
+  ].reduce(math.max);
+  if (lamp <= .1) return;
+  final fx = lighthouseX(b), ly = lampY(b, noise), k = b.unit;
+  final dir = math.sin(seconds * .7), reach = b.width * .8 * dir.abs();
+  for (var x = 4 * k; x < reach; x++) {
+    final px = fx - x * dir.sign, half = 1.4 * k + x * .085 * dir.abs();
+    final fall = 1 - x / (b.width * .8);
+    for (var y = -half; y <= half; y++) {
+      final py = ly + y - x * .05;
+      if (py < b.horizon) {
+        b.add(px, py, lamp * .34 * fall * (1.15 - (y / half).abs() * .6));
+      }
+    }
+  }
+  // Resplandor de la linterna.
+  for (var y = -9 * k; y <= 9 * k; y++) {
+    for (var x = -9 * k; x <= 9 * k; x++) {
+      final d = math.sqrt(x * x + y * y) / (9 * k);
+      if (d < 1) b.add(fx + x, ly + y, lamp * .3 * (1 - d));
+    }
+  }
+}
+
+/// Niebla en bancos sobre todo lo anterior.
+void paintFog(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+  if (s.fog <= .02) return;
+  final hy = b.horizon, h = b.height, w = b.width, k = b.unit;
+  for (var y = (hy * .3).toInt(); y < h; y++) {
+    final a =
+        smoothstep(hy * .3, hy * .95, y.toDouble()) *
+        (1 - smoothstep(hy + 8, h.toDouble(), y.toDouble()) * .6) *
+        s.fog;
+    for (var x = 0; x < w; x++) {
+      final p = y * w + x;
+      final n = noise.soft((x * .5 + seconds * 2.4) / k, y * 1.9 / k);
+      b.tones[p] = lerp(b.tones[p], .74, (a * (.3 + n)).clamp(0.0, .92));
+    }
+  }
+}
+
+/// Gotas que caen y anillos en el agua, o copos.
+void paintPrecipitation(
+  ToneBuffer b,
+  SceneState s,
+  List<Drop> drops,
+  double seconds,
+) {
+  final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
+  final many = math.min(1.0, w * h / 80000 + .3);
+  if (s.rain > .05) {
+    final slant = (s.wind / 40).clamp(.14, 1.0);
+    final count = (drops.length * s.rain * many).round();
+    for (var q = 0; q < count; q++) {
+      final d = drops[q];
+      // Anillo: nace, crece y se borra, cada vez en otro sitio.
+      if (q % 3 == 0) {
+        final life = seconds * 1.3 + d.c * 9, age = life % 1;
+        final spot = SceneRandom((life.floor() + 2) * 97 + q * 31 + 5)..next();
+        final far = spot.next(), rx = (1 + age * (3 + far * 8)) * k;
+        final cx = spot.next() * w, cy = hy + 5 + far * (h - hy) * .86;
+        for (var a = 0.0; a < math.pi * 2; a += .8 / rx) {
+          if (age > .6 && (a * 5).floor().isOdd) continue;
+          b.put(
+            cx + math.cos(a) * rx,
+            cy + math.sin(a) * rx * .34,
+            lerp(.95, .6, age),
+          );
+        }
+        if (age < .25) b.rect(cx, cy - 2 * k, 1, 2 * k, 1);
+      }
+      final fast = (150 + d.c * 110) * k, length = (5 + d.c * 9) * k;
+      final y = (d.b * h + seconds * fast) % (h + 20) - 14;
+      final x = (d.a * w * 1.5 - y * slant + w * 3) % (w * 1.5);
+      for (var j = 0.0; j < length; j++) {
+        b.put(x - j * slant, y + j, d.c > .45 ? .97 : .66);
+      }
+    }
+  }
+  if (s.snow > .05) {
+    final count = (drops.length * s.snow * many).round();
+    for (var q = 0; q < count; q++) {
+      final d = drops[q];
+      final y = (d.b * h + seconds * (16 + d.c * 24) * k) % h;
+      final sway = math.sin(seconds + d.c * 9) * 7 * k + s.run(seconds) * .2;
+      final x = (d.a * w + sway) % w;
+      final size = d.c > .72 ? 2.4 * k : 1.0;
+      b.rect(x, y, size, size, 1);
+      if (d.c > .92 && k > .7) {
+        b
+          ..put(x - 1, y + 1, .8)
+          ..put(x + 2.4, y + 1, .8)
+          ..put(x + 1, y - 1, .8)
+          ..put(x + 1, y + 2.4, .8);
       }
     }
   }

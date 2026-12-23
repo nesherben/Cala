@@ -64,6 +64,7 @@ class CalaWidget : AppWidgetProvider() {
                     if (ids != null && ids.isNotEmpty()) {
                         val painter = WidgetPainter(context, System.currentTimeMillis())
                         ids.forEach { show(context, manager, it, painter) }
+                        painter.saveSizes()
                         schedule(context, painter.nextChange)
                     }
                 } catch (e: Exception) {

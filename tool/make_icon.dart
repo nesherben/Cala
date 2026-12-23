@@ -65,8 +65,8 @@ void main() {
   Directory('docs/tienda').createSync(recursive: true);
   _saveSized('docs/tienda/icono_512.png', center, 36, 512);
 
-  // Gráfico de funciones de la tienda: 1024×500, cada píxel de la escena son 4.
-  final wide = SceneEngine(256, 125);
+  // Gráfico de funciones de la tienda: 1024×500, cada píxel de la escena son 2.
+  final wide = SceneEngine(512, 250);
   final dusk = SceneState()
     ..advance(
       const SceneParams(
@@ -83,13 +83,13 @@ void main() {
   _writePng(
     'docs/tienda/grafico_1024x500.png',
     wide.pixels,
-    256,
+    512,
     1024,
     500,
     opaque: true,
   );
 
-  final engine = SceneEngine(200, 120);
+  final engine = SceneEngine(250, 150);
   final state = SceneState()
     ..advance(
       const SceneParams(
@@ -102,9 +102,20 @@ void main() {
       ),
       snap: true,
     );
-  final palette = engine.render(state, 4, temperature: 18, temperatureTop: 14);
+  final palette = engine.render(
+    state,
+    4,
+    temperature: const (
+      value: 18,
+      top: 24,
+      left: 12,
+      size: 44,
+      from: null,
+      progress: 1.0,
+    ),
+  );
   File('$res/drawable-nodpi/widget_preview.png').writeAsBytesSync(
-    encodeIndexedPng(engine.pixels, 200, 120, SceneColors(palette)),
+    encodeIndexedPng(engine.pixels, 250, 150, SceneColors(palette)),
   );
 }
 
