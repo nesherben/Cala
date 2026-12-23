@@ -5,7 +5,7 @@ App Flutter (Android primero) del tiempo en píxeles. Interfaz en español. Meta
 ## Documentos, por orden de autoridad
 1. `docs/CARACTERISTICAS.md`: qué entra en la 1.0. Lo que no esté, no entra.
 2. `docs/HOJA_DE_RUTA.md`: fases, decisiones y correcciones aprobadas.
-3. `docs/ESPECIFICACIONES.md`: detalles. En dibujo manda `docs/prototipo/cala.html`.
+3. `docs/ESPECIFICACIONES.md`: detalles. En dibujo manda el código de `lib/scene/`; `docs/prototipo/cala.html` es solo el origen.
 
 ## Reglas
 - Una fase cada vez; al acabar se enseña y el usuario la aprueba.
@@ -14,7 +14,7 @@ App Flutter (Android primero) del tiempo en píxeles. Interfaz en español. Meta
 - Comentarios del código en español.
 
 ## Motor de la escena
-- `node tool/make_reference.js` ejecuta el prototipo y guarda las referencias de `test/fixtures/`. Al portar una capa: quitar allí su recorte, regenerar y pasar `flutter test`.
+- Al cambiar el dibujo: pasar `flutter test` (`composition_test` y `transition_test` vigilan los formatos y que nada salte), subir `_version` en `lib/data/widget_publisher.dart` y ejecutar `dart run tool/make_icon.dart`.
 - Respetar el orden de `SceneRandom`: ruido, estrellas, nubes y gotas.
 
 ## Para continuar
