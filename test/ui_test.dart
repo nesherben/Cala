@@ -80,6 +80,11 @@ class FakeLocation implements LocationService {
   int asked = 0;
   double here = 41;
   bool openedApp = false, openedLocation = false;
+
+  /// Lo que contesta el servicio de mapas.
+  String? town;
+  @override
+  Future<String?> nameOf(Place place) async => town;
   @override
   Future<Place> locate() async {
     asked++;
@@ -363,6 +368,35 @@ void main() {
     await tapText(tester, 'Usar mi ubicación');
     expect(find.text('18:00 hoy'), findsOneWidget);
     expect(w.store.place?.name, Place.hereName);
+  });
+
+  testWidgets('la ubicación dice en qué ciudad está', (tester) async {
+    final w = World()..location.town = 'Sagunto';
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    expect(find.text('Sagunto'), findsOneWidget);
+    expect(find.text('Mi ubicación'), findsOneWidget);
+    expect(w.store.place?.spot, 'Sagunto');
+    expect(w.publisher.published.last.place.name, 'Sagunto');
+    // También en la lista.
+    await tapText(tester, 'Buscar');
+    expect(find.text('Sagunto'), findsNWidgets(2));
+    expect(find.text('Mi ubicación'), findsNWidgets(2));
+  });
+
+  testWidgets('sin servicio de mapas, lo vuelve a intentar', (tester) async {
+    final w = World();
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    expect(find.text('Mi ubicación'), findsOneWidget);
+    w.location.town = 'Sagunto';
+    await tester.fling(find.text('Mi ubicación'), const Offset(0, 400), 1000);
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Sagunto'), findsOneWidget);
+    // La previsión no se ha perdido por el camino.
+    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(w.requests, 1);
   });
 
   testWidgets('fallos de ubicación con su salida', (tester) async {

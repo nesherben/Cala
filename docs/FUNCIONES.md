@@ -136,6 +136,12 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - En el hemisferio sur la luna sale como en el norte.
 - Todo lo genera `dart run tool/make_watchface.dart`, con el formato `round` del motor.
 
+### ☑ F4. Dónde estoy
+- Con la ubicación del móvil, el título es el pueblo o la ciudad, y debajo pone «Mi ubicación». Igual en la lista de ciudades; en los widgets, solo el nombre.
+- Lo dice el servicio de mapas del propio Android (`Geocoder`): gratis y sin clave. Recibe las coordenadas ya redondeadas.
+- Llega después del tiempo, para no retrasarlo. Si no hay respuesta, se queda «Mi ubicación» y se repite al actualizar.
+- Al compartir sigue sin decirse el lugar.
+
 ## Fallos corregidos
 
 ### Dibujo nuevo

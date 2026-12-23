@@ -9,6 +9,7 @@ class Place {
     required this.timezone,
     this.region,
     this.isHere = false,
+    this.spot,
   }) : lat = _round(lat),
        lon = _round(lon);
 
@@ -20,6 +21,7 @@ class Place {
     region: j['region'] as String?,
     // Las versiones anteriores solo guardaban el nombre.
     isHere: j['here'] as bool? ?? j['name'] == hereName,
+    spot: j['spot'] as String?,
   );
 
   /// Con este nombre se guardaba antes la ubicación del móvil.
@@ -27,8 +29,9 @@ class Place {
 
   final String _name;
 
-  /// El de la ubicación del móvil cambia con el idioma.
-  String get name => isHere ? tr.myLocation : _name;
+  /// El de la ubicación del móvil es el pueblo o la ciudad donde está o, si no
+  /// se sabe, «Mi ubicación».
+  String get name => isHere ? spot ?? tr.myLocation : _name;
   final double lat, lon;
 
   /// Zona IANA, por ejemplo Europe/Madrid.
@@ -39,6 +42,9 @@ class Place {
 
   /// Es la ubicación del móvil, no una ciudad buscada.
   final bool isHere;
+
+  /// En la ubicación del móvil, el pueblo o la ciudad; `null` si no se sabe.
+  final String? spot;
 
   static double _round(double v) => (v * 100).round() / 100;
 
@@ -51,7 +57,18 @@ class Place {
           timezone: timezone,
           region: region,
           isHere: isHere,
+          spot: spot,
         );
+
+  Place withSpot(String spot) => Place(
+    name: _name,
+    lat: lat,
+    lon: lon,
+    timezone: timezone,
+    region: region,
+    isHere: isHere,
+    spot: spot,
+  );
 
   bool isSameSpot(Place other) => other.lat == lat && other.lon == lon;
 
@@ -65,5 +82,6 @@ class Place {
     'timezone': timezone,
     'region': ?region,
     'here': isHere,
+    'spot': ?spot,
   };
 }

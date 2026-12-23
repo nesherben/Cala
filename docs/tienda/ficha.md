@@ -54,7 +54,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence.
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Recoge o comparte datos? | Sí: ubicación aproximada y texto de la búsqueda de ciudades, enviados al servicio del tiempo |
+| ¿Recoge o comparte datos? | Sí: ubicación aproximada y texto de la búsqueda de ciudades, enviados al servicio del tiempo; la ubicación aproximada, también al servicio de mapas del móvil, para saber la ciudad |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
 | ¿Va cifrada? | Sí |

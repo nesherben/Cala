@@ -271,6 +271,8 @@ class Strings {
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
         'móvil. Las de una ciudad se borran al quitarla, y todas, al '
         'desinstalar la app o borrar sus datos.',
+    'Para decirte en qué ciudad estás, esas mismas coordenadas redondeadas '
+        'llegan al servicio de mapas del móvil, que suele ser el de Google.',
     'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
         'ubicación, no dice el lugar.',
   ];
@@ -286,6 +288,8 @@ class Strings {
     'Your cities and the latest forecast for each one are saved only on this '
         'phone. A city\'s data is deleted when you remove it, and everything is '
         'deleted when you uninstall the app or clear its data.',
+    'To tell you which city you are in, those same rounded coordinates reach '
+        'your phone\'s map service, usually Google\'s.',
     'When you share, the image goes to the app you choose. If it shows your '
         'location, it does not name the place.',
   ];

@@ -169,7 +169,7 @@ void renderWidgetFiles(Forecast f, Directory folder) {
         'stamp': stamp,
         // Los demás textos los pone el widget, en el idioma del móvil.
         'city': f.place.name,
-        'here': f.place.isHere,
+        'here': f.place.isHere && f.place.spot == null,
         'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
         'hours': hours,
         'icons': {

@@ -32,7 +32,7 @@ class WeatherRepository {
 
   /// Lo guardado para ese lugar, aunque haya caducado.
   Future<Forecast?> saved(Place place) async =>
-      (await _cache.read(place))?.named(place.name);
+      (await _cache.read(place))?.named(place);
 
   /// Olvida la previsión de los demás lugares.
   Future<void> keepOnly(List<Place> places) => _cache.keepOnly(places);

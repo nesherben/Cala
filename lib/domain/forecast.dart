@@ -168,12 +168,12 @@ class Forecast {
   final List<HourPoint> hours;
   final List<DaySummary> days;
 
-  /// La misma previsión con el nombre que se ha elegido para el lugar.
-  Forecast named(String name) => name == place.name
+  /// La misma previsión con el nombre que tiene ahora el lugar.
+  Forecast named(Place p) => p.name == place.name && p.isHere == place.isHere
       ? this
       : Forecast.fromJson({
           ...toJson(),
-          'place': {...place.toJson(), 'name': name},
+          'place': p.withTimezone(place.timezone).toJson(),
         });
 
   Forecast renewed({

@@ -2,6 +2,9 @@ package io.github.nesherben.cala
 
 import android.content.ClipData
 import android.content.Intent
+import android.location.Address
+import android.location.Geocoder
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.FileProvider
@@ -9,7 +12,9 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.Locale
 import java.util.TimeZone
+import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -18,6 +23,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "timezone" -> result.success(TimeZone.getDefault().id)
+                    "placeName" -> placeName(call.arguments as List<*>, result)
                     "updateWidget" -> {
                         val main = Handler(Looper.getMainLooper())
                         CalaWidget.updateAll(applicationContext) {
@@ -33,6 +39,44 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /** El pueblo o la ciudad de unas coordenadas, o `null`. Contesta una sola vez. */
+    private fun placeName(args: List<*>, result: MethodChannel.Result) {
+        val main = Handler(Looper.getMainLooper())
+        fun reply(found: List<Address>?) = main.post {
+            val a = found?.firstOrNull()
+            result.success(a?.locality ?: a?.subAdminArea ?: a?.adminArea)
+        }
+        if (!Geocoder.isPresent()) {
+            reply(null)
+            return
+        }
+        val lat = args[0] as Double
+        val lon = args[1] as Double
+        val geocoder = Geocoder(applicationContext, Locale.forLanguageTag(args[2] as String))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            geocoder.getFromLocation(lat, lon, 1, object : Geocoder.GeocodeListener {
+                override fun onGeocode(addresses: MutableList<Address>) {
+                    reply(addresses)
+                }
+
+                override fun onError(errorMessage: String?) {
+                    reply(null)
+                }
+            })
+            return
+        }
+        // Hasta Android 12 espera a la red: fuera del hilo principal.
+        thread {
+            @Suppress("DEPRECATION")
+            val found = try {
+                geocoder.getFromLocation(lat, lon, 1)
+            } catch (_: Exception) {
+                null
+            }
+            reply(found)
+        }
     }
 
     private fun shareImage(name: String) {

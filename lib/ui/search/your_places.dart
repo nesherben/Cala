@@ -61,8 +61,13 @@ class YourPlaces extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(p.name, style: pixelText(17, ink)),
-              if (repeated && p.region != null)
-                Text(p.region!, style: pixelText(14, chosen ? t.back : t.soft)),
+              if (p.spot != null
+                      ? tr.myLocation
+                      : repeated
+                      ? p.region
+                      : null
+                  case final detail?)
+                Text(detail, style: pixelText(14, chosen ? t.back : t.soft)),
             ],
           ),
         ),

@@ -306,6 +306,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             t.text,
                           ).copyWith(height: 1.1, shadows: outline),
                         ),
+                        if (place?.spot != null)
+                          Text(
+                            tr.myLocation,
+                            style: pixelText(
+                              15,
+                              t.text,
+                            ).copyWith(shadows: outline),
+                          ),
                         const SizedBox(height: 2),
                         Text(
                           subtitle,

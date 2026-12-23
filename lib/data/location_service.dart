@@ -94,6 +94,20 @@ class LocationService {
         ),
       );
 
+  /// El pueblo o la ciudad de un lugar, según el servicio de mapas del móvil.
+  /// Recibe las coordenadas ya redondeadas. `null` si no lo sabe.
+  Future<String?> nameOf(Place place) async {
+    try {
+      final name = await _platform
+          .invokeMethod<String>('placeName', [place.lat, place.lon, tr.code])
+          .timeout(const Duration(seconds: 8));
+      return name == null || name.trim().isEmpty ? null : name.trim();
+    } catch (_) {
+      // Sin red, o un móvil sin ese servicio: se queda «Mi ubicación».
+      return null;
+    }
+  }
+
   Future<void> openAppSettings() => Geolocator.openAppSettings();
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 }

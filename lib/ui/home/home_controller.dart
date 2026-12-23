@@ -98,6 +98,7 @@ class HomeController extends Notifier<HomeState> {
       }
       _show(place, r);
       unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
+      unawaited(_nameHere(place));
       failure = state.failure;
       if (failure == null) {
         return updatedText(r.forecast.fetchedAt, _now);
@@ -175,6 +176,37 @@ class HomeController extends Notifier<HomeState> {
     _open(place.withTimezone(r.forecast.place.timezone), r);
     unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
     unawaited(tidy());
+    unawaited(_nameHere(state.place!));
+  }
+
+  /// Averigua en qué pueblo o ciudad está la ubicación del móvil. Llega después
+  /// que el tiempo, para no hacerlo esperar; si falla, se repite al actualizar.
+  Future<void> _nameHere(Place place) async {
+    if (!place.isHere || place.spot != null) return;
+    final spot = await ref.read(locationProvider).nameOf(place);
+    if (spot == null || !ref.mounted) return;
+    // Cambiar el lugar a media descarga haría que se descartara.
+    if (_refreshing case final going? when identical(going.place, place)) {
+      await going.done;
+      if (!ref.mounted) return;
+    }
+    final i = state.places.indexWhere((p) => identical(p, place));
+    if (i < 0) return;
+    final named = place.withSpot(spot);
+    final places = [...state.places]..[i] = named;
+    final forecast = state.forecast;
+    if (identical(state.place, place) && forecast != null) {
+      final now = forecast.named(named);
+      _show(named, (
+        forecast: now,
+        failure: state.failure,
+        downloaded: false,
+      ), places: places);
+      unawaited(ref.read(widgetPublisherProvider).publish(now));
+    } else if (!identical(state.place, place)) {
+      state = state.copy(places: places);
+    }
+    _save();
   }
 
   void _open(Place place, WeatherLoad r) {
