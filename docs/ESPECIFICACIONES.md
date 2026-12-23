@@ -1,0 +1,466 @@
+# Cala: especificaciones para Flutter
+
+App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
+
+- **Fecha:** 23-12-2026
+- **Estado:** prototipo web hecho; proyecto Flutter sin empezar
+- **Referencia visual y de lógica:** `cala.html`. Copiar en `docs/prototipo/cala.html`. Si este documento y el prototipo no coinciden en un detalle de dibujo, manda el prototipo; en datos, errores y permisos manda este documento.
+- **Inspiración:** un vídeo de X (@AadiChowdhury7, «weather app but make it pixels»). Se toma la idea, no su paisaje ni su diseño.
+
+«Cala» es un nombre provisional. Hay que comprobar que esté libre antes de publicar.
+
+## 1. Alcance
+
+### Versión 1
+
+1. Tiempo de una ciudad, con previsión por horas y 7 días.
+2. Escena pixelada animada según hora, nubes, lluvia, nieve, niebla, tormenta y viento.
+3. Arrastre por las 24 horas del día elegido y reproducción automática del día.
+4. Búsqueda de ciudad y ubicación del móvil.
+5. Funcionamiento sin conexión con los últimos datos guardados.
+6. Interfaz en español y solo en vertical.
+7. App gratis con propinas voluntarias (sección 11).
+
+### Fuera de la versión 1
+
+Widget de pantalla de inicio, varias ciudades guardadas, °F, avisos y notificaciones, otros paisajes, otros idiomas, tableta y horizontal.
+
+### Plataforma
+
+Android primero. El código no debe impedir iOS, pero no se prueba hasta la fase 6.
+
+## 2. Pantallas y comportamiento
+
+### 2.1 Pantalla principal
+
+De arriba abajo, en una sola columna con desplazamiento vertical:
+
+| Zona | Contenido |
+|---|---|
+| Escena | 58 % del alto de pantalla, entre 360 y 620 dp. Llega hasta debajo de la barra de estado; los textos respetan `SafeArea` |
+| Sobre la escena | Ciudad, estado del cielo, botón «Buscar» y temperatura en dígitos de píxeles |
+| Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora» |
+| Barras | 24 columnas; altura según temperatura |
+| Datos | Sensación, lluvia, viento, humedad, amanece, anochece (3 columnas × 2 filas) |
+| Días | 7 botones: día, icono, máxima y mínima |
+| Pie | Aviso de datos o de error, «Reintentar» si procede, y atribución |
+
+**Reglas**
+
+- Al abrir: día 0 y hora actual **de la ciudad**, no del móvil.
+- Arrastrar o tocar las barras cambia la hora al momento. El arrastre horizontal no debe bloquear el desplazamiento vertical.
+- «Ver el día» empieza a las 00 y avanza una hora cada 650 ms. Al llegar a las 23 se para. Mientras corre, el botón dice «Parar». Cualquier otra acción lo detiene.
+- «Ahora» solo aparece si no se está viendo el día 0 a la hora actual.
+- Al cambiar de día se conserva la hora elegida.
+- Barras: pasadas en color 2 de la paleta, futuras en color 1, lluvia, nieve o tormenta con trama de cuadros y la elegida en color 4.
+- Altura de barra: `14 + (t - min) / max(max - min, 3) * 50` dp.
+- Los colores de toda la interfaz salen de la paleta de la escena y cambian con ella.
+
+### 2.2 Buscar ciudad
+
+Hoja inferior con campo de texto, hasta 6 resultados («Ciudad, región, país»), «Usar mi ubicación» y «Cerrar».
+
+- «Usar mi ubicación» **siempre** está visible, aunque haya fallado el tiempo.
+- Al elegir ciudad se carga el tiempo; la hoja se cierra solo si la carga funciona.
+- La ciudad elegida se guarda.
+
+### 2.3 Primer arranque
+
+Explicación breve con dos opciones: «Usar mi ubicación» y «Buscar ciudad». El permiso del sistema solo se pide al tocar la primera. No hay ciudad por defecto ni datos de ejemplo en la versión publicada.
+
+### 2.4 Estados
+
+| Estado | Qué se ve |
+|---|---|
+| Cargando sin datos previos | Escena despejada de la hora local y «Cargando» |
+| Cargando con datos previos | Los datos guardados; se actualizan al llegar |
+| Datos del servicio de respaldo | Datos y nota «Datos de MET Norway» |
+| Sin conexión con datos guardados | Datos y nota «Sin conexión. Datos de las 11:40» |
+| Sin conexión y sin datos | Causa del error y «Reintentar» |
+| Permiso denegado | «Sin permiso de ubicación. Busca tu ciudad.» |
+| Permiso denegado para siempre | Lo anterior y un botón a los ajustes de la app |
+| Ubicación del móvil apagada | Aviso y botón a los ajustes de ubicación |
+
+Nunca se muestran datos de ejemplo como si fueran reales ni se oculta un fallo.
+
+## 3. Arquitectura
+
+```
+lib/
+  main.dart
+  app.dart
+  core/          errores, red, reloj inyectable
+  data/
+    open_meteo_api.dart
+    met_norway_api.dart
+    geocoding_api.dart
+    location_service.dart
+    weather_cache.dart
+    weather_repository.dart
+  domain/
+    place.dart
+    forecast.dart
+    sky_kind.dart
+    sun_times.dart
+  scene/
+    scene_params.dart     estado visual y suavizado
+    palettes.dart
+    noise.dart
+    tone_buffer.dart
+    painters/             cielo, astros, nubes, mar, acantilado, primer plano, lluvia...
+    dither.dart
+    pixel_scene.dart      widget
+  ui/
+    home/  search/  onboarding/  widgets/
+test/
+docs/prototipo/cala.html
+```
+
+- `data` no conoce la interfaz; `scene` no conoce la red. La escena recibe solo `SceneParams`.
+- Los dos servicios del tiempo se convierten al mismo `Forecast`. La interfaz no distingue cuál ha respondido, salvo por la nota.
+- El reloj se inyecta para poder probar cambios de hora y de día.
+
+### Paquetes propuestos
+
+| Uso | Paquete |
+|---|---|
+| Estado | `flutter_riverpod` |
+| Red | `http` |
+| Ubicación y permisos | `geolocator` |
+| Ciudad guardada | `shared_preferences` |
+| Caché del tiempo | archivo JSON con `path_provider` |
+| Zonas horarias | `timezone` y `flutter_timezone` |
+| Fechas en español | `intl` |
+| Propinas | `in_app_purchase` |
+
+Usar la última versión estable de cada uno al crear el proyecto y fijarla en `pubspec.lock`. Fuente: Pixelify Sans, incluida como recurso junto con su licencia, sin descargarla en marcha.
+
+## 4. Modelo de datos
+
+```dart
+enum SkyKind { clear, partly, cloudy, fog, rain, snow, storm }
+enum WeatherSource { openMeteo, metNorway }
+
+class Place {
+  final String name;
+  final double lat, lon;
+  final String timezone;      // IANA, p. ej. Europe/Madrid
+}
+
+class HourPoint {
+  final DateTime timeUtc;
+  final double temp, feelsLike;   // °C
+  final double humidity, cloud;   // 0-100
+  final double windKmh;
+  final double? rainProbability;  // 0-100; null con MET Norway
+  final double? rainMm;           // null con Open-Meteo
+  final SkyKind sky;
+}
+
+class DaySummary {
+  final DateTime date;            // día local de la ciudad
+  final SkyKind sky;
+  final double min, max;
+  final DateTime? sunrise, sunset;  // null con sol de medianoche o noche polar
+}
+
+class Forecast {
+  final Place place;
+  final WeatherSource source;
+  final DateTime fetchedAt, expiresAt;
+  final List<HourPoint> hours;
+  final List<DaySummary> days;    // 7
+}
+```
+
+No suponer que un día tiene 24 horas: al cambiar la hora oficial tiene 23 o 25. Las horas se buscan por instante UTC y se agrupan por fecha local, nunca con `dia * 24 + hora` como hace el prototipo.
+
+## 5. Servicios
+
+### 5.1 Principal: Open-Meteo
+
+`GET https://api.open-meteo.com/v1/forecast`
+
+| Parámetro | Valor |
+|---|---|
+| `latitude`, `longitude` | con 2 decimales |
+| `hourly` | `temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,cloud_cover,wind_speed_10m` |
+| `daily` | `weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset` |
+| `timezone` | `auto` |
+| `forecast_days` | `7` |
+| `timeformat` | `unixtime`, para tener instantes sin ambigüedad |
+
+Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en los datos diarios antes de escribir el lector.
+
+| Código | Cielo |
+|---|---|
+| 0, 1 | `clear` |
+| 2 | `partly` |
+| 3 | `cloudy` |
+| 45, 48 | `fog` |
+| 51-67, 80-82 | `rain` |
+| 71-77, 85, 86 | `snow` |
+| 95-99 | `storm` |
+
+### 5.2 Búsqueda: Open-Meteo Geocoding
+
+`GET https://geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=es`
+
+Campos usados: `name`, `admin1`, `country`, `latitude`, `longitude`, `timezone`. Buscar al enviar, o con 400 ms de espera si se busca al escribir.
+
+### 5.3 Respaldo: MET Norway
+
+`GET https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=…&lon=…`
+
+Se usa si Open-Meteo da error, supera su límite o tarda más de 9 s.
+
+- Cabecera obligatoria: `User-Agent: Cala/1.0 correo-de-contacto`. Poner un correo real.
+- Horas en UTC. Por horas durante unos 2 días y medio; después, cada 6 horas. Los números se interpolan; el símbolo se toma del tramo que contiene la hora.
+- Viento en m/s: multiplicar por 3,6.
+- Símbolo: `next_1_hours` y, si no existe, `next_6_hours`.
+- No trae las horas ya pasadas de hoy. Completarlas con la caché; si no hay, marcarlas como no disponibles en vez de repetir la primera.
+- La versión `compact` no trae probabilidad de lluvia: mostrar mm.
+- Sensación térmica: `T + 0,33·e − 0,70·v − 4`, con `e = HR/100 · 6,105 · exp(17,27·T/(237,7+T))` y `v` en m/s. MET ha anunciado que añade la sensación térmica: mirar si ya se puede usar su dato.
+- Amanecer y anochecer: cálculo local (función `sun` del prototipo).
+
+| El símbolo contiene | Cielo |
+|---|---|
+| `thunder` | `storm` |
+| `snow`, `sleet` | `snow` |
+| `rain` | `rain` |
+| `fog` | `fog` |
+| `cloudy` (al principio) | `cloudy` |
+| `partlycloudy` | `partly` |
+| `clearsky`, `fair` | `clear` |
+
+Comprobar en ese orden.
+
+### 5.4 Caché y peticiones
+
+- Open-Meteo: válida 30 minutos.
+- MET Norway: hasta lo que diga la cabecera `Expires`, y con `If-Modified-Since` al renovar. Fuera de los países nórdicos piden un mínimo de 3 horas para esta previsión.
+- Pedir datos solo con la app abierta: al abrir, al volver a ella y al deslizar para actualizar, siempre que la caché haya caducado.
+- Sin reintentos automáticos en bucle. Con un 429, pasar al respaldo y no volver a Open-Meteo durante una hora.
+- La caché caducada se conserva para usarla sin conexión.
+
+### 5.5 Condiciones de uso
+
+| Servicio | Condición |
+|---|---|
+| Open-Meteo gratis | Solo uso no comercial: excluye suscripciones, anuncios y productos comerciales; admite donaciones voluntarias. Menos de 10.000 llamadas al día, 5.000 por hora y 600 por minuto. Atribución CC BY 4.0 |
+| MET Norway | Permite uso comercial. Exige identificarse, respetar la caché y citar la fuente |
+
+**Decidido:** Open-Meteo gratis como principal y MET Norway de respaldo. La app no puede llevar anuncios, suscripciones ni precio de compra mientras use Open-Meteo gratis. Atribución a los dos servicios visible en el pie.
+
+Fuentes: https://open-meteo.com/en/terms · https://docs.api.met.no/doc/TermsOfService · https://docs.api.met.no/doc/FAQ · https://api.met.no/blog
+
+## 6. Ubicación
+
+- Permiso: solo `ACCESS_COARSE_LOCATION`. La ubicación aproximada basta para el tiempo. Sin permiso en segundo plano.
+- Añadir también `INTERNET` en el manifiesto principal: la plantilla puede traerlo solo en depuración, y entonces la versión final no conecta.
+- Orden: última posición conocida si tiene menos de 30 minutos; si no, posición actual con precisión baja y límite de 10 s.
+- Redondear a 2 decimales antes de guardar o enviar.
+- Zona horaria: la del dispositivo.
+- Nombre mostrado: «Mi ubicación». Poner el nombre del municipio exige geocodificación inversa y queda para después.
+- El prototipo web usa la IP (`geojs.io`) cuando no hay GPS. **No se lleva a la app.**
+- Privacidad: las coordenadas redondeadas y la IP llegan al servicio del tiempo. MET Norway declara que guarda ambas en sus registros. Debe constar en la política de privacidad y en la ficha de Google Play.
+
+## 7. Motor de la escena
+
+### 7.1 Principio
+
+1. Se dibuja en un búfer pequeño de **tonos** entre 0 y 1 (`Float32List`), no de colores.
+2. Una trama Bayer 8×8 convierte cada tono en uno de los 5 colores de la paleta.
+3. La imagen se amplía sin suavizar.
+
+```
+v = tono * 4
+i = floor(v)
+color = paleta[min(4, i + (v - i > bayer[y & 7][x & 7] ? 1 : 0))]
+```
+
+El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del prototipo.
+
+- Resolución: unos 165 píxeles de ancho. Tamaño de píxel: `max(2, round(anchoDp / 165 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
+- Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.
+- Horizonte al 62 % del alto.
+
+### 7.2 Paletas
+
+De oscuro a claro. El color 0 es también el fondo de la app; el 4, el texto principal.
+
+| Paleta | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Noche | `#0b1026` | `#1b2350` | `#33427d` | `#7d90c0` | `#f6f0cf` |
+| Amanecer | `#2a1f3d` | `#7a3556` | `#cf5d5a` | `#f4a26b` | `#ffe8bd` |
+| Día | `#12324a` | `#1f6f9c` | `#4fa9c4` | `#a9dcd6` | `#fff7dd` |
+| Atardecer | `#231942` | `#5e3370` | `#b8476f` | `#f08a5d` | `#ffe2a8` |
+| Lluvia | `#0f2029` | `#24434f` | `#47707a` | `#8caaa6` | `#eef0d8` |
+| Nieve | `#26324a` | `#4c6084` | `#869fbb` | `#c6d6e2` | `#ffffff` |
+| Niebla | `#2e3840` | `#56646b` | `#87959a` | `#bac3c0` | `#f2f0e4` |
+| Tormenta | `#0c0a1d` | `#2a2148` | `#4b3f78` | `#8479a8` | `#fff3b0` |
+
+**Mezcla**, con `h` hora, `sr` amanecer, `ss` anochecer y `S` = smoothstep:
+
+```
+noche   = 1 - S(sr-1, sr+0.6, h) * (1 - S(ss-0.6, ss+1, h))
+dorada  = exp(-min((h-sr-0.3)², (h-ss+0.3)²) / 1.3)
+paleta  = mezcla(Día, Noche, noche)
+paleta  = mezcla(paleta, h < (sr+ss)/2 ? Amanecer : Atardecer, dorada * 0.95)
+por cada tiempo activo:
+  paleta = mezcla(paleta, mezcla(PaletaTiempo, Noche, noche*0.6), intensidad * peso)
+```
+
+Pesos: lluvia 0,85; nieve 0,80; niebla 0,75; tormenta 0,90.
+
+### 7.3 Suavizado
+
+Hora, nubes, lluvia, nieve, niebla, tormenta, amanecer y anochecer no saltan: en cada imagen avanzan un 16 % hacia su valor nuevo.
+
+| Cielo | Nubes mínimas | Lluvia | Nieve | Niebla | Tormenta |
+|---|---|---|---|---|---|
+| `rain` | 0,85 | 0,75 | 0 | 0 | 0 |
+| `storm` | 0,85 | 1 | 0 | 0 | 1 |
+| `snow` | 0,85 | 0 | 1 | 0 | 0 |
+| `fog` | dato real | 0 | 0 | 1 | 0 |
+| resto | dato real | 0 | 0 | 0 | 0 |
+
+### 7.4 Capas, en orden de dibujo
+
+1. Cielo: degradado con ruido, más marcado con nubes.
+2. Estrellas: solo de noche y con menos del 80 % de nubes.
+3. Sol o luna: recorre un arco entre amanecer y anochecer, o al revés de noche.
+4. Montes lejanos.
+5. Nubes: hasta 9, más rápidas con viento.
+6. Rayo: solo en tormenta, uno cada 7 s aproximadamente, sin destello de pantalla.
+7. Mar con ruido en movimiento y reflejo del astro.
+8. Velero que se mece.
+9. Acantilado con espuma en la base.
+10. Pueblo de 5 casas y cipreses. Ventanas encendidas de noche y con tormenta.
+11. Faro. Luz y haz giratorio de noche, con niebla o con lluvia.
+12. Niebla.
+13. Primer plano en tono 0: hierba, agaves y gato que mueve la cola. De noche se le ven los ojos.
+14. Lluvia con salpicaduras, o nieve que cuaja en el acantilado. El viento inclina ambas.
+15. Temperatura: dígitos 5×7 a escala 4, con contorno en tono 0.
+
+Medidas, formas y mapas de bits: función `frame` y constantes `DG`, `DEG`, `MIN` y `CAT` del prototipo. Iconos de 9×9: constante `BM`. El ruido usa semilla fija para que el paisaje sea siempre igual.
+
+### 7.5 En Flutter
+
+**Empezar así:** búferes `Float32List` y `Uint32List` reutilizados, `ui.decodeImageFromPixels` y un `CustomPainter` que pinta con `drawImageRect` y `FilterQuality.none`.
+
+- Vigilar el orden de bytes entre `PixelFormat.rgba8888` y `Uint32List`.
+- Llamar a `dispose()` en cada `ui.Image` sustituida; si no, la memoria crece sin parar.
+- No pedir otra imagen hasta que termine la anterior.
+- `RepaintBoundary` alrededor de la escena.
+- Guardar en caché lo que no se mueve (perfil del acantilado, montes, primer plano).
+- Parar el `Ticker` con la app en segundo plano o la escena fuera de la vista.
+
+**Solo si no se cumple el rendimiento:** pasar la trama y la paleta a un `FragmentProgram`, con los tonos como textura. Si aún no basta, calcular en un isolate.
+
+### 7.6 Rendimiento exigido
+
+Medido en modo profile y en un móvil Android de gama media:
+
+- Cálculo de una imagen: menos de 12 ms en el peor caso (tormenta de noche).
+- Sin tirones al arrastrar las horas ni al desplazar la pantalla.
+- Memoria estable tras 10 minutos abierta.
+
+## 8. Accesibilidad
+
+- Con «quitar animaciones» del sistema: escena fija que solo se redibuja al cambiar hora, día o datos, y sin «Ver el día».
+- Barras como control deslizante para TalkBack: «16 horas, 18 grados, lluvia».
+- La temperatura pixelada lleva texto equivalente; la escena tiene una descripción breve.
+- Zonas táctiles de al menos 48 dp.
+- Textos legibles con letra del sistema al 200 %, sin cortes.
+- Contraste mínimo 4,5:1 en todas las paletas mezcladas. Revisar el color 3 sobre el 0 de noche y con tormenta.
+
+## 9. Pruebas
+
+**Unitarias**
+- Lectura de respuestas reales guardadas de los dos servicios, con campos nulos.
+- Tablas de códigos y símbolos.
+- Interpolación de MET Norway y límite entre 1 y 6 horas.
+- Días de 23 y 25 horas (Madrid, marzo y octubre) y ciudad con otra fecha que el móvil.
+- Amanecer y anochecer: Madrid en diciembre con error menor de 5 minutos, y Tromsø sin fallar.
+- Repositorio: principal correcto, 429, tiempo agotado, ambos caídos con caché y sin ella.
+
+**De interfaz**
+- Todos los estados de 2.4.
+- Arrastre, «Ver el día», «Ahora» y cambio de día.
+- Imágenes de referencia de la escena con tiempo y semilla fijos: 7 cielos × día y noche.
+
+**Manuales en móvil**
+- Modo avión, permiso denegado, denegado para siempre y ubicación apagada.
+- Versión **release** con conexión real.
+
+## 10. Fases
+
+| Fase | Resultado | Terminada cuando |
+|---|---|---|
+| 1. Base | Proyecto, modelos, servicios, caché y repositorio | Pasan las pruebas de datos y se ve la temperatura real en texto simple |
+| 2. Escena | Motor, paletas y las 15 capas | Coincide a la vista con el prototipo y cumple 7.6 |
+| 3. Pantalla | Barras, datos, días y colores vivos | Todo 2.1 funciona con datos reales |
+| 4. Ciudad y ubicación | Primer arranque, búsqueda y permisos | Funcionan todos los casos de la sección 6 |
+| 5. Cierre Android | Errores, accesibilidad, icono, arranque y propinas | Versión release instalada y probada con y sin red; compra de prueba completada |
+| 5b. Publicación | Ficha, privacidad y prueba cerrada | Acceso a producción concedido |
+| 6. Después | Widget, varias ciudades, iOS | Se define aparte |
+
+Hacer una prueba corta del motor (cielo, mar y trama) antes de completar la fase 1: es el mayor riesgo técnico.
+
+## 11. Ingresos y publicación
+
+Consultado el 23-12-2026. Volver a comprobarlo antes de publicar.
+
+**Decidido el 23-12-2026:** app gratis con propinas voluntarias y Open-Meteo como servicio principal.
+
+- Una app publicada como gratis no puede pasar después a ser de pago; habría que crear otra con otro identificador.
+- Descartado cobrar 0,99 €: es uso comercial y obligaría a pagar Open-Meteo o a usar MET Norway, además de cambiar el buscador de ciudades.
+- Descartado AccuWeather: sin plan gratuito permanente y con una clave que exigiría servidor propio.
+- **Antes de publicar**, escribir a info@open-meteo.com describiendo la app y las propinas, y guardar la respuesta: las condiciones admiten donaciones, pero no mencionan el cobro mediante Google Play. Si dijeran que no, se publica sin propinas o se cambia de servicio.
+
+### Propinas
+
+- Cobro con Google Play Billing: en la app se cobra a un particular, no a una entidad con exención fiscal.
+- Tres productos **consumibles**: `propina_1` (0,99 €), `propina_3` (2,99 €) y `propina_5` (4,99 €). El precio mostrado es siempre el que devuelve Google Play.
+- Texto: «Apoya la app» o «Invítame a un café». Evitar «donación», que en Google Play se asocia a entidades con exención fiscal.
+- No desbloquean nada y el texto lo dice. Sin avisos ni ventanas que interrumpan: solo una entrada en el pie o en ajustes.
+- Estados: cargando productos, tienda no disponible, compra pendiente, completada, cancelada y error.
+- Confirmar y consumir cada compra al completarse, también al reabrir la app; Google devuelve el dinero de las compras sin confirmar.
+- El código de propinas queda aislado en `lib/support/`, para poder quitarlo.
+
+### Google Play
+
+- Comisión en el Espacio Económico Europeo: 10 % de servicio + 5 % por usar Google Play Billing en el primer millón de dólares al año.
+- Cálculo orientativo de una propina de 0,99 € en España, con IVA del 21 % incluido: 0,99 / 1,21 = 0,82 €; menos el 15 %, unos **0,70 €** antes de impuestos sobre la renta.
+- Una cuenta personal creada después del 13-11-2023 necesita una prueba cerrada con 12 personas durante 14 días seguidos antes de publicar.
+- Consultar con una gestoría cómo declarar los ingresos.
+
+Fuentes: https://support.google.com/googleplay/android-developer/answer/9858738 · https://support.google.com/googleplay/android-developer/answer/112622 · https://support.google.com/googleplay/android-developer/answer/6334373 · https://support.google.com/googleplay/android-developer/answer/14151465
+
+### Decisiones pendientes
+
+1. Nombre definitivo e identificador (`com.tudominio.cala`). El identificador no se puede cambiar tras publicar.
+2. ¿El paisaje es siempre la cala o cambia según la ciudad?
+3. ¿El widget entra justo después de la versión 1? Si es así, conviene que el motor pueda generar una imagen suelta desde el principio.
+4. Correo de contacto para MET Norway.
+
+## 12. Qué está comprobado en el prototipo
+
+- **Comprobado:** la escena en sus 7 cielos; el cambio de servicio, la búsqueda y la ubicación con respuestas simuladas; y que MET Norway y la búsqueda de ciudades responden de verdad al abrir sus direcciones.
+- **Sin comprobar:** el prototipo completo con datos reales en un móvil. La previsión de Open-Meteo devolvió «límite diario agotado» durante las pruebas.
+
+## 13. Primeros pasos en VS Code
+
+```bash
+flutter create --org com.tudominio --platforms android,ios cala
+cd cala
+mkdir -p docs/prototipo
+# copiar aquí ESPECIFICACIONES.md (en docs/) y cala.html (en docs/prototipo/)
+flutter pub add flutter_riverpod http geolocator shared_preferences path_provider timezone flutter_timezone intl in_app_purchase
+flutter run
+```
+
+Texto para empezar con un asistente de código:
+
+> Lee `docs/ESPECIFICACIONES.md` y `docs/prototipo/cala.html`. Haz primero la prueba corta del motor de la escena (sección 7: cielo, mar y trama) y enséñame el resultado antes de seguir con la fase 1.

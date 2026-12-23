@@ -1,0 +1,166 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+
+import 'palettes.dart';
+import 'scene_engine.dart';
+import 'scene_params.dart';
+
+/// Escena animada a 16 imágenes por segundo.
+class PixelScene extends StatefulWidget {
+  const PixelScene({
+    super.key,
+    required this.params,
+    this.onPalette,
+    this.onFrameCost,
+  });
+
+  final SceneParams params;
+  final ValueChanged<ScenePalette>? onPalette;
+
+  /// Tiempo de cálculo de cada imagen, para vigilar el rendimiento.
+  final ValueChanged<Duration>? onFrameCost;
+
+  @override
+  State<PixelScene> createState() => _PixelSceneState();
+}
+
+class _PixelSceneState extends State<PixelScene>
+    with SingleTickerProviderStateMixin {
+  static const _interval = Duration(milliseconds: 62);
+  static const _stillSeconds = 4.0;
+
+  late final Ticker _ticker = createTicker(_onTick);
+  final _state = SceneState();
+  final _image = ValueNotifier<ui.Image?>(null);
+  SceneEngine? _engine;
+  Duration _last = Duration.zero;
+  bool _busy = false, _first = true, _still = false, _pending = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = MediaQuery.disableAnimationsOf(context);
+    if (_still) {
+      _ticker.stop();
+      _renderStill();
+    } else if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  @override
+  void didUpdateWidget(PixelScene old) {
+    super.didUpdateWidget(old);
+    if (_still && old.params != widget.params) _renderStill();
+  }
+
+  /// Dibuja al acabar el fotograma: avisar de la paleta puede reconstruir al
+  /// padre, y eso no se permite a mitad de una construcción.
+  void _renderStill() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _render(_stillSeconds);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _image.value?.dispose();
+    _image.dispose();
+    super.dispose();
+  }
+
+  void _onTick(Duration elapsed) {
+    if (!_first && elapsed - _last < _interval) return;
+    _last = elapsed;
+    _render(elapsed.inMicroseconds / 1e6);
+  }
+
+  void _render(double seconds) {
+    final engine = _engine;
+    if (engine == null) return;
+    // Nunca dos conversiones a la vez: comparten el mismo búfer.
+    if (_busy) {
+      _pending = _still;
+      return;
+    }
+    _busy = true;
+    final watch = Stopwatch()..start();
+    _state.advance(widget.params, snap: _first || _still);
+    final palette = engine.render(_state, seconds);
+    widget.onFrameCost?.call(watch.elapsed);
+    widget.onPalette?.call(palette);
+    _first = false;
+    ui.decodeImageFromPixels(
+      Uint8List.sublistView(engine.pixels),
+      engine.width,
+      engine.height,
+      ui.PixelFormat.rgba8888,
+      (image) {
+        _busy = false;
+        if (!mounted) return image.dispose();
+        final old = _image.value;
+        _image.value = image;
+        old?.dispose();
+        if (_pending) {
+          _pending = false;
+          _render(_stillSeconds);
+        }
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Cada píxel de la escena ocupa un número entero de píxeles físicos.
+        final pixel = math.max(2.0, (box.maxWidth / 165 * dpr).round() / dpr);
+        final w = math.max(60, (box.maxWidth / pixel).ceil());
+        final h = math.max(60, (box.maxHeight / pixel).ceil());
+        if (_engine?.width != w || _engine?.height != h) {
+          _engine = SceneEngine(w, h);
+          if (_still) _renderStill();
+        }
+        return RepaintBoundary(
+          child: ClipRect(
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: _ScenePainter(_image, pixel),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ScenePainter extends CustomPainter {
+  _ScenePainter(this.image, this.pixel) : super(repaint: image);
+
+  final ValueNotifier<ui.Image?> image;
+  final double pixel;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final img = image.value;
+    if (img == null) return;
+    final w = img.width.toDouble(), h = img.height.toDouble();
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, w, h),
+      Rect.fromLTWH(0, 0, w * pixel, h * pixel),
+      Paint()..filterQuality = FilterQuality.none,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ScenePainter old) =>
+      old.pixel != pixel || old.image != image;
+}

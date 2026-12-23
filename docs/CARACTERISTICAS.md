@@ -1,0 +1,90 @@
+# Cala 1.0: características
+
+- **Fecha:** 23-12-2026
+- **Estado:** aprobada el 23-12-2026; el widget (C9) se añadió después y su comportamiento está por confirmar
+- **Meta:** app terminada y subida a la prueba cerrada de Google Play antes del 7 de enero de 2027
+- **Uso:** esta lista decide qué entra. Los detalles (medidas, colores, servicios) están en `ESPECIFICACIONES.md`. Lo que no esté aquí no entra en la 1.0.
+
+## 1. En una frase
+
+Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que cambia con la hora y el cielo; deslizas el dedo y ves cómo será el resto del día.
+
+## 2. Entra en la 1.0
+
+### C1. Escena viva
+- Cala con las 15 capas del prototipo, animada a 16 imágenes por segundo.
+- Refleja hora, nubes, lluvia, nieve, niebla, tormenta y viento de los datos.
+- Sin amanecer o anochecer: siempre de día con sol de medianoche, siempre de noche en la noche polar.
+- **Hecha cuando:** coincide con el prototipo en 7 cielos × 4 horas y calcula cada imagen en menos de 12 ms en un móvil de gama media.
+
+### C2. Tiempo por horas
+- Una barra por hora real del día: 24, o 23 y 25 en los cambios de hora.
+- Tocar o arrastrar cambia al momento la hora, la escena, la temperatura y los seis datos.
+- Datos: sensación, lluvia, viento, humedad, amanece y anochece.
+- Hora sin datos: barra baja con trama y «Sin datos» al elegirla.
+- **Hecha cuando:** el arrastre no bloquea el desplazamiento vertical y pasan las pruebas de los días de 23 y 25 horas en Madrid.
+
+### C3. Siete días
+- Botones con día, icono, máxima y mínima. Al cambiar de día se conserva la hora.
+- **Hecha cuando:** los días son los de la ciudad, aunque el móvil esté en otra fecha.
+
+### C4. «Ver el día» y «Ahora»
+- «Ver el día» recorre las horas, una cada 650 ms, y se para al final o con cualquier otra acción.
+- «Ahora» vuelve a hoy y a la hora actual de la ciudad. Solo aparece si no se está ya ahí.
+
+### C5. Ciudad y ubicación
+- Primer arranque con dos opciones: «Usar mi ubicación» y «Buscar ciudad». El permiso solo se pide al tocar la primera.
+- Búsqueda con hasta 6 resultados. Se guarda una sola ciudad.
+- Solo ubicación aproximada, redondeada a 2 decimales.
+- Si la búsqueda falla, se avisa y se ofrece «Usar mi ubicación».
+- **Hecha cuando:** funcionan permiso denegado, denegado para siempre y ubicación apagada.
+
+### C6. Datos fiables
+- Open-Meteo como principal y MET Norway de respaldo, con la fuente siempre visible.
+- Sin conexión: últimos datos guardados con su hora. Sin datos: causa del error y «Reintentar».
+- Deslizar hacia abajo actualiza. Si los datos aún valen, dice «Actualizado a las 11:40».
+- Nunca se muestran datos de ejemplo.
+- **Hecha cuando:** pasan las pruebas de 429, tiempo agotado y ambos servicios caídos, y la versión final funciona en modo avión.
+
+### C7. Accesible
+- Con «quitar animaciones», escena fija y sin «Ver el día».
+- TalkBack lee la hora, la temperatura y el cielo, y puede mover las barras.
+- Letra del sistema al 200 % sin cortes y contraste mínimo de 4,5:1.
+
+### C8. Lista para Google Play
+- Icono pixelado, pantalla de arranque, política de privacidad y ficha con capturas.
+
+### C9. Widget de pantalla de inicio
+- Tamaño mínimo: 2 celdas de ancho × 1 de alto. Se puede estirar en las dos direcciones y se adapta a la cuadrícula.
+- Siempre con la escena de la hora actual. El contenido depende del espacio:
+
+| Tamaño | Contenido |
+|---|---|
+| 2×1 | Escena y temperatura |
+| 3×1 o más ancho | Lo anterior, ciudad y estado del cielo |
+| 2 filas | Lo anterior, máxima y mínima |
+| 4×2 o más | Lo anterior y las próximas horas |
+
+- La escena es una imagen fija que cambia cada hora: Android no permite animarla como en la app.
+- Usa la previsión guardada, sin pedir datos con la app cerrada. Si se queda sin horas, dice «Abre Cala para actualizar».
+- Tocarlo abre la app. Sin ciudad elegida, dice «Elige tu ciudad».
+- **Hecha cuando:** se ve bien en 2×1, 3×1, 4×1, 2×2 y 4×2, y cambia de hora con la app cerrada.
+
+## 3. No entra en la 1.0
+
+| Qué | Por qué | Cuándo |
+|---|---|---|
+| Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
+| Fondos según la ubicación | Faltan por definir | Cuando lleguen sus especificaciones |
+| Varias ciudades, °F, otros idiomas | No hacen falta para probar la idea | Sin fecha |
+| Otros paisajes, avisos, iOS, tableta | Igual | Sin fecha |
+
+## 4. Si falta tiempo
+
+Se recorta en este orden, sin tocar lo demás:
+
+1. «Ver el día» (C4).
+2. Tamaños grandes del widget: se quedaría con escena, temperatura, ciudad y estado.
+3. Detalles de la escena: ojos y cola del gato, vaivén del velero, espuma.
+
+No se recorta: datos reales, funcionamiento sin conexión, permisos ni accesibilidad.

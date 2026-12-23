@@ -1,0 +1,75 @@
+# Cala: hoja de ruta
+
+- **Fecha:** 23-12-2026
+- **Estado:** aprobada el 23-12-2026. Fase 1 hecha, pendiente de tu visto bueno.
+- **Qué hace la app:** `ESPECIFICACIONES.md`. Este documento dice en qué orden se construye, qué falta por decidir y qué habría que corregir en las especificaciones.
+
+## 1. Calendario
+
+**Meta:** app terminada y subida a la prueba cerrada antes del 7 de enero de 2027. Qué entra está en `CARACTERISTICAS.md`.
+
+| Fase | Fechas | Qué verás al terminar |
+|---|---|---|
+| 0. Acuerdo | 23 dic | Características y decisiones cerradas |
+| 1. Motor | 24 dic | Cielo, astros y mar animados en el móvil |
+| 2. Datos | 26 dic | Temperatura real de una ciudad, en texto simple |
+| 3. Escena completa | 27-28 dic | La cala igual que en el prototipo |
+| 4. Pantalla principal | 29-30 dic | Barras, datos y días reales |
+| 5. Ciudad y ubicación | 31 dic | La app utilizable en cualquier ciudad |
+| 6. Widget | 1-2 ene | El tiempo en la pantalla de inicio, desde 2×1 |
+| 7. Cierre | 3-4 ene | Versión final probada con y sin red |
+| 8. Subida | 5 ene | Enviada a la prueba cerrada |
+| Margen | 6 ene | Correcciones |
+
+Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápido, se adelanta.
+
+### Tareas tuyas, en paralelo
+
+- **Antes del 28 dic:** nombre definitivo e identificador.
+- **Antes del 2 ene:** crear la app en Play Console y tener la política de privacidad en una dirección pública.
+- **Antes del 5 ene:** lista de probadores; pueden ser los de KeepInventory.
+- **Cuando puedas:** escribir a Open-Meteo sobre las propinas, que quedan para la 1.1.
+
+### Después de la subida
+
+Google puede tardar en revisar la primera versión. Para salir a producción pide 12 probadores durante 14 días seguidos y luego revisa la solicitud, normalmente en 7 días o menos.
+
+## 2. Decisiones que faltan
+
+| N.º | Pregunta | Propuesta | Hace falta en |
+|---|---|---|---|
+| 1 | Identificador de la app | `io.github.nesherben.cala`, como KeepInventory en Google Play. Queda fijo desde la primera subida a Play, también en pruebas | Fase 8 |
+| 2 | ¿Cómo cambian los fondos según la ubicación? | Lo definirás más adelante. Hasta entonces, siempre la cala | Sin fecha |
+| 3 | ¿El widget pide datos con la app cerrada? | No en la 1.0: usa la previsión guardada (ver C9) | Fase 6 |
+| 4 | Correo de contacto para MET Norway | Uno creado para la app, no el personal: viaja en cada petición y se puede extraer de la app | Fase 2 |
+| 5 | Nombre definitivo | «Cala» mientras se comprueba | Fase 7 (icono y ficha) |
+
+## 3. Correcciones a las especificaciones
+
+Aprobadas el 23-12-2026. Si contradicen a `ESPECIFICACIONES.md`, mandan estas. Huecos o contradicciones encontrados al leerlas junto al prototipo.
+
+| N.º | Sección | Problema | Propuesta |
+|---|---|---|---|
+| A | 2.1 y 4 | Se piden 24 barras, pero también días de 23 y 25 horas | Una barra por hora real del día: 23, 24 o 25 |
+| B | 5.2 | Si Open-Meteo falla, MET Norway da el tiempo, pero no hay respaldo para buscar ciudades | Aceptarlo en la versión 1: avisar y ofrecer «Usar mi ubicación» |
+| C | 4 y 7 | Sin amanecer o anochecer (Tromsø), la escena no sabe si pintar día o noche | Sol de medianoche: siempre de día. Noche polar: siempre de noche |
+| D | 2.1 | Con MET Norway pueden faltar horas de hoy, y no se dice cómo se ven | Barra baja con trama y «Sin datos» al elegirla |
+| E | 5.4 | Al deslizar para actualizar con datos aún válidos no pasa nada, y parece un fallo | Mostrar «Actualizado a las 11:40» |
+| F | 1 | Android puede ignorar «solo vertical» en pantallas grandes | No diseñar para tableta, pero comprobar que no se rompe |
+
+## 4. Forma de trabajo
+
+1. Antes de cada fase: lista corta de lo que se hará y cómo se comprobará. La apruebas tú.
+2. Durante la fase: pruebas automáticas de la lógica y comparación de la escena con el prototipo.
+3. Al terminar: prueba en el móvil o en el emulador, capturas y tu visto bueno.
+4. Solo servicios gratuitos de mapas y del tiempo. Lo que necesite una cuenta o un dato tuyo se deja aparte, sin simularlo, y se sigue con la interfaz y las funciones.
+5. Los cambios de comportamiento se escriben primero en `ESPECIFICACIONES.md` y después en el código.
+
+## 5. Qué hay hecho ya
+
+La prueba del motor que se adelantó se conserva como base de la fase 1. Está sin confirmar en git.
+
+- **Hecho:** cielo, sol y luna, mar, paletas y trama, con una pantalla provisional para probarlos.
+- **Comprobado:** coincide con el prototipo en 28 imágenes (7 cielos a 4 horas distintas).
+- **Visto en el emulador:** día, atardecer, noche y tormenta. Cálculo normal de 0,3 ms por imagen; 14,8 ms en el arranque.
+- **Sin comprobar:** rendimiento en un móvil real de gama media y memoria tras 10 minutos.
