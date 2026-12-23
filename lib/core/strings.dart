@@ -55,7 +55,7 @@ class Strings {
   String get feelsLike => _t('Sensación', 'Feels like');
   String get rain => _t('Lluvia', 'Rain');
   String get wind => _t('Viento', 'Wind');
-  String get amount => _t('Cantidad', 'Amount');
+  String get amount => _t('Cantidad', 'Rainfall');
   String get gusts => _t('Rachas', 'Gusts');
   String get humidity => _t('Humedad', 'Humidity');
   String get sunrise => _t('Amanece', 'Sunrise');
@@ -92,8 +92,10 @@ class Strings {
   String around(int h) => _t('hacia ${_at(h)}', 'around ${_at(h)}');
   String between(int a, int b) =>
       _t('de $a a $b', 'from ${_at(a)} to ${_at(b)}');
-  String get maybeBefore => _t(' y quizá antes', ', maybe earlier too');
+  String get maybeBefore =>
+      _t(' (quizá también antes)', ' (maybe earlier too)');
   String get againLater => _t(' y más tarde', ' and again later');
+  String get maybeLater => _t(' y quizá más tarde', ' and maybe again later');
   String mightRain(int chance) =>
       _t('Podría llover (hasta $chance %)', 'It might rain (up to $chance%)');
   String get noRain => _t('Sin lluvia prevista', 'No rain expected');
@@ -148,8 +150,8 @@ class Strings {
   String get timeout =>
       _t('El servicio tarda demasiado', 'The service is taking too long');
   String get limited => _t(
-    'El servicio ha llegado a su límite de hoy',
-    'The service has reached its limit for today',
+    'El servicio está saturado. Prueba dentro de una hora',
+    'The service is busy. Try again in an hour',
   );
   String get serviceDown => _t(
     'El servicio del tiempo no responde bien',
@@ -264,12 +266,13 @@ class Strings {
         'en ningún servidor propio.',
     'Si usas tu ubicación, solo se pide la aproximada y se redondea a '
         '2 decimales (cerca de un kilómetro) antes de guardarla en el móvil o '
-        'enviarla.',
+        'enviarla. Mientras la tengas elegida, se vuelve a mirar al usar la '
+        'app, nunca con la app cerrada.',
     'Para darte la previsión, esas coordenadas y la dirección IP del móvil '
         'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
         'nombre que escribes.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
-        'móvil. Las de una ciudad se borran al quitarla, y todas, al '
+        'móvil. Los datos de una ciudad se borran al quitarla, y todos, al '
         'desinstalar la app o borrar sus datos.',
     'Para decirte en qué ciudad estás, esas mismas coordenadas redondeadas '
         'llegan al servicio de mapas del móvil, que suele ser el de Google.',
@@ -281,7 +284,8 @@ class Strings {
         'server of its own.',
     'If you use your location, only the approximate one is requested, and it '
         'is rounded to 2 decimal places (about one kilometre) before it is '
-        'saved on your phone or sent.',
+        'saved on your phone or sent. While it is selected, it is checked again '
+        'when you use the app, never while the app is closed.',
     'To give you the forecast, those coordinates and your phone\'s IP address '
         'reach the weather service. If you search for a city, so does the name '
         'you type.',

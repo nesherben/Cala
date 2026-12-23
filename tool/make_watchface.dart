@@ -206,10 +206,15 @@ void _savePng(String name, Uint32List pixels, int width, int height) {
 /// Si es de día dentro de [ahead] horas. Lo dice el tiempo del reloj, que
 /// conoce el amanecer del lugar; sin él, de 7 a 19.
 String _day(int ahead) {
-  final at = ahead == 0 ? 'WEATHER' : 'WEATHER.HOURS.$ahead';
-  final known = '[$at.IS_AVAILABLE]';
-  return '(($known && [$at.IS_DAY]) || (!$known && '
-      '[HOUR_0_23] >= ${7 - ahead} && [HOUR_0_23] < ${19 - ahead}))';
+  const now = '[WEATHER.IS_AVAILABLE]', light = '[WEATHER.IS_DAY]';
+  final clock =
+      '(!$now && [HOUR_0_23] >= ${7 - ahead} && [HOUR_0_23] < ${19 - ahead})';
+  // Sin saber la hora siguiente se supone igual que ahora: el reloj daría un
+  // alba o un ocaso falsos.
+  final today = '(($now && $light) || $clock)';
+  if (ahead == 0) return today;
+  final at = 'WEATHER.HOURS.$ahead', known = '[$at.IS_AVAILABLE]';
+  return '(($known && [$at.IS_DAY]) || (!$known && $today))';
 }
 
 final _phaseTests = {
@@ -221,9 +226,10 @@ final _phaseTests = {
   'afternoon': '${_day(0)} && ${_day(1)} && ${_day(2)} && [HOUR_0_23] >= 14',
 };
 
-/// Estados de `WEATHER.CONDITION`. Los que faltan son el despejado.
+/// Estados de `WEATHER.CONDITION`. Los que faltan son el despejado; el 0 es que
+/// el reloj no lo sabe.
 const _skyCodes = {
-  SkyKind.partly: [14, 15],
+  SkyKind.partly: [0, 14, 15],
   SkyKind.cloudy: [2],
   SkyKind.fog: [3, 13],
   SkyKind.rain: [4, 6, 12],
@@ -294,7 +300,7 @@ ${_choose({for (final MapEntry(:key, :value) in _skyCodes.entries) key.name: '[W
 <Image resource="ambient"/>
 </PartImage>
 <Condition>
-<Expressions><Expression name="weather"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression></Expressions>
+<Expressions><Expression name="weather"><![CDATA[[WEATHER.IS_AVAILABLE] && ![WEATHER.IS_ERROR]]]></Expression></Expressions>
 <Compare expression="weather">
 <PartText x="81" y="84" width="150" height="$small">
 <Text align="START"><BitmapFont family="small" size="$small"><Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text>

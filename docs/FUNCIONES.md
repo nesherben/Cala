@@ -3,7 +3,7 @@
 - **Fecha:** 23-12-2026
 - **Origen:** el dueño dio autonomía total para tres ciclos de análisis, documento y desarrollo. Las decisiones de aquí las tomó el asistente con esa autonomía y el dueño puede cambiarlas.
 - **Relación con los demás documentos:** amplía `CARACTERISTICAS.md`. Lo que no esté en ninguno de los dos no entra.
-- **Límites que siguen en pie:** servicios gratuitos y sin cuenta, sin anuncios ni propinas, sin permisos nuevos, una sola pantalla y las 30 imágenes de referencia intactas.
+- **Límites que siguen en pie:** servicios gratuitos y sin cuenta, sin anuncios ni propinas, sin permisos nuevos y una sola pantalla.
 
 Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (con motivo).
 
@@ -17,7 +17,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ C11. Frase de lluvia
 - **Se ve:** una línea sobre las barras que responde a «¿va a llover?» para el día elegido; hoy, solo desde la hora actual. No cambia al arrastrar.
-- **Textos:** «Lluvia de 17 a 19», «Lluvia hasta las 19», «Lluvia desde las 17», «Lluvia todo el día», «Posible lluvia…» (máximo del tramo por debajo del 50 %), «Podría llover (hasta 45 %)» (sin tramo, con 30 % o más) y «Sin lluvia prevista». Con más tramos se añade «y más tarde». Nombra el cielo más severo del tramo.
+- **Textos:** «Lluvia de 17 a 19», «Lluvia hasta las 19», «Lluvia desde las 17», «Lluvia todo el día», «Posible lluvia…» (máximo del tramo por debajo del 50 %), «Podría llover (hasta 45 %)» (sin tramo, con 30 % o más) y «Sin lluvia prevista». Con más tramos se añade «y más tarde», o «y quizá más tarde» si todos los siguientes son dudosos. Si antes del tramo hay otro dudoso, «(quizá también antes)». Nombra el cielo más severo del tramo.
 - **Límites:** usa los mismos tramos que la trama de las barras. Si faltan horas, no afirma que no lloverá.
 - **Hecha cuando:** hay prueba de cada caso y cabe al 200 %.
 
@@ -130,9 +130,9 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Aplicación aparte, en `watchface/`: Google Play no admite la esfera dentro de la del móvil. Funciona sola, sin el móvil ni la app Cala.
 - Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
 - Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y la cala según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
-- El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y sin grados.
+- El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y sin grados. Con datos viejos tampoco salen los grados, y con un cielo desconocido, nubes y claros.
 - Paisaje quieto, para no gastar batería.
-- En reposo: fondo negro, la hora y las luces de la cala.
+- En reposo: fondo negro con la hora, la fecha, los grados y las luces de la cala.
 - En el hemisferio sur la luna sale como en el norte.
 - Todo lo genera `dart run tool/make_watchface.dart`, con el formato `round` del motor.
 
@@ -141,6 +141,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Lo dice el servicio de mapas del propio Android (`Geocoder`): gratis y sin clave. Recibe las coordenadas ya redondeadas.
 - Llega después del tiempo, para no retrasarlo. Si no hay respuesta, se queda «Mi ubicación» y se repite al actualizar.
 - Al compartir sigue sin decirse el lugar.
+- Sigue al móvil: al abrir la app, volver a ella o actualizar, mira dónde está (cada cinco minutos como mucho) y, si se ha movido 2 km o más, cambia de sitio. Solo si ya hay permiso: el permiso se pide únicamente al tocar «Usar mi ubicación».
 
 ## Fallos corregidos
 

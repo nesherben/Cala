@@ -44,8 +44,10 @@ String? rainSummary(List<HourSlot> slots, {int from = 0, bool today = false}) {
     _ => tr.between(start, end),
   };
   final before = n > 0, after = n < spells.length - 1;
+  // Lo que venga después puede no ser seguro.
+  final doubtful = !spell.unsure && spells.skip(n + 1).every((s) => s.unsure);
   return '$name $when'
-      '${before ? tr.maybeBefore : ''}${after ? tr.againLater : ''}';
+      '${before ? tr.maybeBefore : ''}${after ? (doubtful ? tr.maybeLater : tr.againLater) : ''}';
 }
 
 class _Spell {

@@ -15,7 +15,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Cala con las 15 capas del prototipo, animada a 16 imágenes por segundo.
 - Refleja hora, nubes, lluvia, nieve, niebla, tormenta y viento de los datos.
 - Sin amanecer o anochecer: siempre de día con sol de medianoche, siempre de noche en la noche polar.
-- **Hecha cuando:** coincide con el prototipo en 7 cielos × 4 horas y calcula cada imagen en menos de 12 ms en un móvil de gama media.
+- **Hecha cuando:** sale bien en 7 cielos × 4 horas, sin saltos entre ellos, y calcula cada imagen en menos de 12 ms en un móvil de gama media.
 
 ### C2. Tiempo por horas
 - Una barra por hora real del día: 24, o 23 y 25 en los cambios de hora.

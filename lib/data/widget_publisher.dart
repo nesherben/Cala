@@ -103,6 +103,10 @@ const _defaultHours = 36;
 /// no quedan imágenes de la versión anterior.
 const _version = 'v11';
 
+/// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
+/// y obligaría a dibujarlo todo de nuevo.
+int _hash(String s) => s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
+
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);
 
@@ -114,7 +118,7 @@ void renderWidgetFiles(Forecast f, Directory folder) {
   // Si el índice actual ya es de esta previsión, no hay nada que hacer.
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
-      '${Object.hash(f.place.name, f.place.lat, f.place.lon)}_'
+      '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
       '${exact.map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
     if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;

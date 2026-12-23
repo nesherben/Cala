@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cala/app.dart';
@@ -80,6 +81,23 @@ class FakeLocation implements LocationService {
   int asked = 0;
   double here = 41;
   bool openedApp = false, openedLocation = false;
+
+  /// Dónde está ahora el móvil, si se ha movido.
+  double? moved;
+  int looked = 0;
+  @override
+  Future<Place?> current() async {
+    looked++;
+    return moved == null
+        ? null
+        : Place(
+            name: Place.hereName,
+            lat: moved!,
+            lon: 2,
+            timezone: 'Europe/Madrid',
+            isHere: true,
+          );
+  }
 
   /// Lo que contesta el servicio de mapas.
   String? town;
@@ -370,6 +388,97 @@ void main() {
     expect(w.store.place?.name, Place.hereName);
   });
 
+  testWidgets('al día siguiente vuelve a la hora actual', (tester) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    final home = ProviderScope.containerOf(
+      tester.element(find.byType(HourBars)),
+    ).read(homeProvider.notifier)..selectSlot(23);
+    await settle(tester);
+    expect(find.text('23:00 hoy'), findsOneWidget);
+    // Las 8:30 de Madrid.
+    w.now = w.now.add(const Duration(hours: 14));
+    home.resume();
+    await settle(tester);
+    expect(find.text('08:00 hoy'), findsOneWidget);
+    expect(find.text('Ahora'), findsNothing);
+  });
+
+  testWidgets('quitar una ciudad no cancela otra que se carga', (tester) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    final home = ProviderScope.containerOf(
+      tester.element(find.byType(HourBars)),
+    ).read(homeProvider.notifier);
+    for (final (name, lat) in const [('Una', 10.0), ('Dos', 20.0)]) {
+      unawaited(home.choose(city(name, lat)));
+      await settle(tester);
+    }
+    w.delay = const Duration(milliseconds: 300);
+    unawaited(home.choose(city('Tres', 30)));
+    await tester.pump(const Duration(milliseconds: 50));
+    home.remove(w.store.saved!.all.firstWhere((p) => p.name == 'Una'));
+    await settle(tester);
+    expect(w.store.place?.name, 'Tres');
+    expect(w.store.names, ['Madrid', 'Dos', 'Tres']);
+  });
+
+  testWidgets('la ubicación sigue al móvil sin pedir permiso', (tester) async {
+    final w = World()..location.town = 'Sagunto';
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    expect((w.location.asked, w.location.looked), (1, 0));
+    final home = ProviderScope.containerOf(
+      tester.element(find.byType(HourBars)),
+    ).read(homeProvider.notifier);
+    // Un kilómetro: no es otro sitio.
+    w.location
+      ..moved = 41.01
+      ..town = 'Teruel';
+    w.now = w.now.add(const Duration(minutes: 10));
+    home.resume();
+    await settle(tester);
+    expect(find.text('Sagunto'), findsOneWidget);
+    w.location.moved = 42;
+    w.now = w.now.add(const Duration(minutes: 1));
+    home.resume();
+    await settle(tester);
+    expect(w.location.looked, 1, reason: 'se mira cada cinco minutos');
+    w.now = w.now.add(const Duration(minutes: 10));
+    home.resume();
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Teruel'), findsOneWidget);
+    expect((w.location.asked, w.location.looked), (1, 2));
+    expect(w.store.names, ['Teruel']);
+  });
+
+  testWidgets('con letra grande, los grados no caen al suelo', (tester) async {
+    for (final locale in const [Locale('es'), Locale('en')]) {
+      await tester.pumpWidget(const SizedBox());
+      final w = World()..location.town = 'Southampton';
+      await open(
+        tester,
+        w,
+        size: const Size(320, 640),
+        textScale: 2,
+        locales: [locale],
+      );
+      await tapText(tester, tr.useLocation);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+      await settle(tester);
+      expectNoCuts(tester);
+      final scene = tester.widget<PixelScene>(find.byType(PixelScene));
+      expect(scene.temperatureTop, lessThan(250));
+      // «Ver el día» y «Ahora» caben los dos.
+      ProviderScope.containerOf(tester.element(find.byType(HourBars)))
+          .read(homeProvider.notifier)
+          .selectSlot(3);
+      await settle(tester);
+      expect(tester.getRect(find.text(tr.now)).right, lessThan(320));
+    }
+  });
+
   testWidgets('la ubicación dice en qué ciudad está', (tester) async {
     final w = World()..location.town = 'Sagunto';
     await open(tester, w);
@@ -422,6 +531,10 @@ void main() {
     await tapText(tester, 'Buscar ciudad');
     w.down = WeatherFailure.offline;
     await tester.enterText(find.byType(TextField), 'Tol');
+    await settle(tester);
+    expect(find.textContaining('No he podido buscar'), findsOneWidget);
+    w.down = WeatherFailure.limited;
+    await tester.enterText(find.byType(TextField), 'Tole');
     await settle(tester);
     expect(find.textContaining('Puedes usar tu ubicación'), findsOneWidget);
     w.down = null;

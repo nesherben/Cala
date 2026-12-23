@@ -16,6 +16,7 @@ class LocateButton extends ConsumerStatefulWidget {
     this.onDone,
     this.enabled = true,
     this.onBusy,
+    this.onFull,
   });
 
   final bool filled;
@@ -24,6 +25,9 @@ class LocateButton extends ConsumerStatefulWidget {
 
   /// Avisa mientras busca, para que nada cambie la lista entretanto.
   final ValueChanged<bool>? onBusy;
+
+  /// Avisa de que hay que quitar una ciudad, para enseñar la lista.
+  final VoidCallback? onFull;
 
   @override
   ConsumerState<LocateButton> createState() => _LocateButtonState();
@@ -39,6 +43,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
     // Antes de pedir el permiso.
     if (!ref.read(homeProvider.notifier).canAddHere) {
       setState(() => _message = _full);
+      widget.onFull?.call();
       return;
     }
     setState(() {
@@ -61,6 +66,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       _message = '${e.message}. ${tr.cannotLoad}';
     } on PlacesFull {
       _message = _full;
+      widget.onFull?.call();
     } catch (_) {
       _message = tr.cannotLoad;
     } finally {
@@ -78,6 +84,12 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
     final known = ref.watch(
       homeProvider.select((s) => s.places.any((p) => p.isHere)),
     );
+    // Al quitar una ciudad, el aviso ya no vale.
+    final full = ref.watch(homeProvider.select((s) => s.places.length));
+    final fits =
+        full < HomeController.maxPlaces ||
+        ref.read(homeProvider.notifier).canAddHere;
+    final shown = fits && _message == _full ? null : _message;
     final (label, open) = switch (_failure) {
       LocationFailure.deniedForever => (
         tr.openAppSettings,
@@ -98,7 +110,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
           framed: !widget.filled,
           onPressed: _busy || !widget.enabled ? null : _locate,
         ),
-        if (_message case final message?)
+        if (shown case final message?)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Semantics(

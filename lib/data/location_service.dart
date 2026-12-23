@@ -54,6 +54,26 @@ class LocationService {
         throw LocationFailure.deniedForever;
       case LocationPermission.whileInUse || LocationPermission.always:
     }
+    return _here();
+  }
+
+  /// Dónde está el móvil si ya hay permiso; `null` si no se puede saber. Nunca
+  /// lo pide.
+  Future<Place?> current() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        return null;
+      }
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
+      return await _here();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Place> _here() async {
     final spot = await _position();
     return Place(
       name: Place.hereName,

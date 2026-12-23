@@ -3,8 +3,8 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Estado:** prototipo web hecho; proyecto Flutter sin empezar
-- **Referencia visual y de lógica:** `cala.html`. Copiar en `docs/prototipo/cala.html`. Si este documento y el prototipo no coinciden en un detalle de dibujo, manda el prototipo; en datos, errores y permisos manda este documento.
+- **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
+- **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
 - **Inspiración:** un vídeo de X (@AadiChowdhury7, «weather app but make it pixels»). Se toma la idea, no su paisaje ni su diseño.
 
 «Cala» es un nombre provisional. Hay que comprobar que esté libre antes de publicar.
@@ -19,7 +19,7 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 4. Búsqueda de ciudad y ubicación del móvil.
 5. Funcionamiento sin conexión con los últimos datos guardados.
 6. Interfaz en español e inglés, según el idioma del móvil, y solo en vertical.
-7. App gratis con propinas voluntarias (sección 11).
+7. App gratis. Las propinas (sección 11) quedan para la 1.1.
 
 ### Fuera de la versión 1
 
@@ -130,9 +130,9 @@ docs/prototipo/cala.html
 | Ubicación y permisos | `geolocator` |
 | Ciudad guardada | `shared_preferences` |
 | Caché del tiempo | archivo JSON con `path_provider` |
-| Zonas horarias | `timezone` y `flutter_timezone` |
+| Zonas horarias | `timezone`; la del móvil la da `MainActivity.kt` |
 | Textos y fechas en español e inglés | Propios, en `lib/core/strings.dart` |
-| Propinas | `in_app_purchase` |
+| Propinas (1.1) | `in_app_purchase` |
 
 Usar la última versión estable de cada uno al crear el proyecto y fijarla en `pubspec.lock`. Fuente: Pixelify Sans, incluida como recurso junto con su licencia, sin descargarla en marcha.
 
@@ -207,7 +207,7 @@ Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en l
 
 ### 5.2 Búsqueda: Open-Meteo Geocoding
 
-`GET https://geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=es`
+`GET https://geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=es`, o `en` con la app en inglés
 
 Campos usados: `name`, `admin1`, `country`, `latitude`, `longitude`, `timezone`. Buscar al enviar, o con 400 ms de espera si se busca al escribir.
 
@@ -262,10 +262,10 @@ Fuentes: https://open-meteo.com/en/terms · https://docs.api.met.no/doc/TermsOfS
 
 - Permiso: solo `ACCESS_COARSE_LOCATION`. La ubicación aproximada basta para el tiempo. Sin permiso en segundo plano.
 - Añadir también `INTERNET` en el manifiesto principal: la plantilla puede traerlo solo en depuración, y entonces la versión final no conecta.
-- Orden: última posición conocida si tiene menos de 30 minutos; si no, posición actual con precisión baja y límite de 10 s.
+- Orden: última posición conocida si tiene menos de 30 minutos; si no, posición actual con precisión media y límite de 6 s; si falla, un segundo intento directo a Android.
 - Redondear a 2 decimales antes de guardar o enviar.
 - Zona horaria: la del dispositivo.
-- Nombre mostrado: «Mi ubicación». Poner el nombre del municipio exige geocodificación inversa y queda para después.
+- Nombre mostrado: el pueblo o la ciudad, según el servicio de mapas de Android (`Geocoder`), y debajo «Mi ubicación». Si no responde, solo «Mi ubicación».
 - El prototipo web usa la IP (`geojs.io`) cuando no hay GPS. **No se lleva a la app.**
 - Privacidad: las coordenadas redondeadas y la IP llegan al servicio del tiempo. MET Norway declara que guarda ambas en sus registros. Debe constar en la política de privacidad y en la ficha de Google Play.
 
@@ -395,7 +395,7 @@ Medido en modo profile y en un móvil Android de gama media:
 **De interfaz**
 - Todos los estados de 2.4.
 - Arrastre, «Ver el día», «Ahora» y cambio de día.
-- Imágenes de referencia de la escena con tiempo y semilla fijos: 7 cielos × día y noche.
+- Escena: formatos, transiciones sin saltos y qué se mueve (`composition_test` y `transition_test`).
 
 **Manuales en móvil**
 - Modo avión, permiso denegado, denegado para siempre y ubicación apagada.
@@ -409,7 +409,7 @@ Medido en modo profile y en un móvil Android de gama media:
 | 2. Escena | Motor, paletas y las 15 capas | Coincide a la vista con el prototipo y cumple 7.6 |
 | 3. Pantalla | Barras, datos, días y colores vivos | Todo 2.1 funciona con datos reales |
 | 4. Ciudad y ubicación | Primer arranque, búsqueda y permisos | Funcionan todos los casos de la sección 6 |
-| 5. Cierre Android | Errores, accesibilidad, icono, arranque y propinas | Versión release instalada y probada con y sin red; compra de prueba completada |
+| 5. Cierre Android | Errores, accesibilidad, icono y arranque | Versión release instalada y probada con y sin red |
 | 5b. Publicación | Ficha, privacidad y prueba cerrada | Acceso a producción concedido |
 | 6. Después | iOS | Se define aparte |
 

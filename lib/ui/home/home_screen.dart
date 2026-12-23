@@ -31,6 +31,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// Donde empiezan los textos, y la temperatura con ellos.
   static const _margin = 18.0;
 
+  /// El botón centra su texto en 48 dp: el nombre baja un poco para quedar a su
+  /// altura.
+  static const _headerTop = 6.0;
+
   final _colors = ValueNotifier(SceneColors(ScenePalette.day));
   final _headerKey = GlobalKey();
   final _scroll = ScrollController();
@@ -92,7 +96,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final box = _headerKey.currentContext?.findRenderObject() as RenderBox?;
       if (!mounted || box == null) return;
-      final bottom = MediaQuery.paddingOf(context).top + 12 + box.size.height;
+      final bottom =
+          MediaQuery.paddingOf(context).top + _headerTop + box.size.height;
       if ((bottom - _headerBottom).abs() > .5) {
         setState(() => _headerBottom = bottom);
       }
@@ -251,9 +256,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _scene(BuildContext context, HomeState state) {
-    final t = SceneTheme.of(context);
     final view = state.view, place = state.place;
-    final outline = pixelOutline(t.back);
     final subtitle = view != null
         ? view.skyLabel
         : place == null
@@ -283,72 +286,83 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         Positioned(
-          top: MediaQuery.paddingOf(context).top + 12,
+          top: MediaQuery.paddingOf(context).top + _headerTop,
           left: _margin,
           right: 8,
-          child: Row(
-            key: _headerKey,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: MergeSemantics(
-                  child: Semantics(
-                    header: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          place?.name ?? 'Cala',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: pixelText(
-                            27,
-                            t.text,
-                          ).copyWith(height: 1.1, shadows: outline),
-                        ),
-                        if (place?.spot != null)
-                          Text(
-                            tr.myLocation,
-                            style: pixelText(
-                              15,
-                              t.text,
-                            ).copyWith(shadows: outline),
-                          ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          semanticsLabel: degrees == null
-                              ? subtitle
-                              : '${tr.degrees(degrees)}, $subtitle',
-                          style: pixelText(
-                            18,
-                            t.text,
-                          ).copyWith(shadows: outline),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (place != null)
-                // El botón centra su texto en 48 dp: así queda a la altura del
-                // nombre.
-                Transform.translate(
-                  offset: const Offset(0, -6),
-                  child: PixelButton(
-                    tr.search,
-                    semanticsLabel: tr.searchLabel,
-                    shadows: outline,
-                    onPressed: () {
-                      ref.read(homeProvider.notifier).pause();
-                      showSearchSheet(context);
-                    },
-                  ),
-                ),
-            ],
-          ),
+          child: _header(context, state, subtitle, degrees),
         ),
       ],
+    );
+  }
+
+  Widget _header(
+    BuildContext context,
+    HomeState state,
+    String subtitle,
+    int? degrees,
+  ) {
+    final t = SceneTheme.of(context), place = state.place;
+    final outline = pixelOutline(t.back),
+        scaler = MediaQuery.textScalerOf(context);
+    final name = place?.name ?? 'Cala';
+    // TalkBack lo lee todo junto, desde el nombre.
+    final title = Semantics(
+      header: true,
+      child: Text(
+        name,
+        semanticsLabel: [
+          name,
+          if (place?.spot != null) tr.myLocation,
+          if (degrees != null) tr.degrees(degrees),
+          subtitle,
+        ].join(', '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        // Ya es grande: si creciera como el resto, no cabría.
+        textScaler: scaler.clamp(maxScaleFactor: 1.3),
+        style: pixelText(27, t.text).copyWith(height: 1.1, shadows: outline),
+      ),
+    );
+    final details = [
+      if (place?.spot != null)
+        Text(
+          tr.myLocation,
+          style: pixelText(15, t.text).copyWith(shadows: outline),
+        ),
+      const SizedBox(height: 2),
+      Text(subtitle, style: pixelText(18, t.text).copyWith(shadows: outline)),
+    ];
+    // Con letra grande, debajo del botón y a todo el ancho.
+    final large = scaler.scale(10) > 13;
+    Widget column(List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+    final below = ExcludeSemantics(child: column(details));
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: large ? title : column([title, below]),
+          ),
+        ),
+        if (place != null)
+          PixelButton(
+            tr.search,
+            semanticsLabel: tr.searchLabel,
+            shadows: outline,
+            onPressed: () {
+              ref.read(homeProvider.notifier).pause();
+              showSearchSheet(context);
+            },
+          ),
+      ],
+    );
+    return KeyedSubtree(
+      key: _headerKey,
+      child: large ? column([row, below]) : row,
     );
   }
 }

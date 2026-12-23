@@ -91,7 +91,11 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
       found = await ref.read(geocodingProvider).search(name);
       if (found.isEmpty) message = tr.cityNotFound;
     } on WeatherFailure catch (e) {
-      message = '${e.message}. ${tr.canUseLocation}';
+      // Sin red, con la ubicación tampoco habría tiempo.
+      final help = e == WeatherFailure.offline
+          ? tr.cannotSearch
+          : tr.canUseLocation;
+      message = '${e.message}. $help';
     } catch (_) {
       message = tr.cannotSearch;
     }
@@ -253,6 +257,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                 onDone: _close,
                 enabled: !_loading,
                 onBusy: (busy) => setState(() => _locating = busy),
+                onFull: () => setState(() => _full = true),
               ),
               PixelButton(tr.close, onPressed: () => Navigator.pop(context)),
             ],

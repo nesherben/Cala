@@ -46,6 +46,12 @@ android {
         }
     }
 
+    androidResources {
+        // Las bibliotecas traen muchos más. Con ellos, un móvil en catalán y después
+        // en español tendría el widget en inglés.
+        localeFilters += listOf("en", "es")
+    }
+
     lint {
         // Lo pide una clase de geolocator para ubicarse en segundo plano, que Cala no usa.
         disable += "NotificationPermission"

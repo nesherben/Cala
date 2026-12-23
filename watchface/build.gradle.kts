@@ -17,8 +17,8 @@ android {
         // El tiempo del reloj llegó con la versión 2 del formato: Wear OS 5.
         minSdk = 34
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // Solo recursos: el formato no admite código.

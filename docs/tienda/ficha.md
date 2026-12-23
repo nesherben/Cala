@@ -58,7 +58,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence.
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
 | ¿Va cifrada? | Sí |
-| ¿Se pueden borrar los datos? | Los del móvil, sí: al quitar la ciudad o desinstalar. Cala no guarda nada en servidores; MET Norway declara que registra coordenadas e IP |
+| ¿Se pueden borrar los datos? | Los del móvil, sí: al quitar la ciudad o desinstalar. Cala no guarda nada en servidores; Open-Meteo declara que puede registrar coordenadas e IP y que lo borra a los 90 días; MET Norway también declara que las registra |
 
 Antes de enviarlo, contrastar estas respuestas con las opciones exactas del formulario de Play.
 

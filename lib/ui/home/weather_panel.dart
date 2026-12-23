@@ -39,8 +39,7 @@ class WeatherPanel extends ConsumerWidget {
                 '${two(view.slot.hour)}:00 ${view.dayName}',
                 style: pixelText(22, t.text, bold: true),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
                 children: [
                   if (!still)
                     PixelButton(
@@ -114,11 +113,15 @@ class _Facts extends StatelessWidget {
       (tr.sunrise, _sun(view.day.sunrise)),
       (tr.sunset, _sun(view.day.sunset)),
     ];
-    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    // Lo que ocupa la palabra más larga, para no partirla.
+    final word = MediaQuery.textScalerOf(context).scale(19) * 5.1;
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 10.0;
-        final columns = large ? 2 : 3;
+        final columns = ((box.maxWidth + gap) / (word + gap)).floor().clamp(
+          1,
+          3,
+        );
         final width = (box.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,

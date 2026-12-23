@@ -28,6 +28,13 @@ class HomeController extends Notifier<HomeState> {
   /// Cambia con cada elección de ciudad: manda la última.
   int _choice = 0;
 
+  /// La que se está abriendo.
+  Place? _opening;
+
+  /// Cuándo se miró por última vez dónde está el móvil.
+  DateTime? _located;
+  static const _followEvery = Duration(minutes: 5);
+
   /// Mientras no se elija otra hora, la pantalla sigue al reloj.
   bool _followNow = true;
 
@@ -81,6 +88,25 @@ class HomeController extends Notifier<HomeState> {
       return await done;
     } finally {
       if (identical(_refreshing?.done, done)) _refreshing = null;
+      unawaited(_followHere(place));
+    }
+  }
+
+  /// Con la ubicación del móvil a la vista, mira si se ha movido y va detrás. No
+  /// pide el permiso: si ya no lo hay, sigue la última conocida.
+  Future<void> _followHere(Place place) async {
+    if (!ref.mounted || !place.isHere || !identical(state.place, place)) return;
+    final now = _now, last = _located;
+    if (last != null && now.difference(last).abs() < _followEvery) return;
+    _located = now;
+    final here = await ref.read(locationProvider).current();
+    if (here == null || !ref.mounted || _opening != null) return;
+    if (!identical(state.place, place) || here.kmTo(place) < 2) return;
+    try {
+      await choose(here);
+    } catch (_) {
+      // Sin red: sigue la anterior, con su nombre, hasta la próxima vez.
+      _located = null;
     }
   }
 
@@ -121,7 +147,17 @@ class HomeController extends Notifier<HomeState> {
     return '${failure.message}.';
   }
 
+  /// Si la hora elegida era de un día que ya ha pasado, vuelve a la actual.
+  void _leavePast() {
+    final v = state.view;
+    if (v == null || !v.day.date.isBefore(v.city.dateOf(_now))) return;
+    _stop();
+    _followNow = true;
+    state = state.copy(playing: false);
+  }
+
   void _show(Place place, WeatherLoad r, {List<Place>? places}) {
+    _leavePast();
     final old = _followNow ? null : state.view;
     final view = ForecastView.of(
       r.forecast,
@@ -150,9 +186,19 @@ class HomeController extends Notifier<HomeState> {
   /// [WeatherFailure] y deja todo como estaba si no se puede.
   Future<void> choose(Place asked) async {
     final choice = ++_choice;
+    if (asked.isHere) _located = _now;
+    try {
+      await _choose(asked, choice);
+    } finally {
+      if (choice == _choice) _opening = null;
+    }
+  }
+
+  Future<void> _choose(Place asked, int choice) async {
     final known = state.places.where((p) => p.isSame(asked)).firstOrNull;
     if (known == null && !_canAdd(here: asked.isHere)) throw const PlacesFull();
 
+    _opening = known ?? asked;
     // Una ciudad guardada se abre con lo que haya, sin esperar a la red.
     if (known != null) {
       final saved = await _repository.saved(known);
@@ -229,8 +275,8 @@ class HomeController extends Notifier<HomeState> {
   int? remove(Place place) {
     final i = state.places.indexWhere((p) => identical(p, place));
     if (i < 0 || identical(place, state.place)) return null;
-    // Si se estaba cargando, ya no interesa.
-    _choice++;
+    // Si se estaba cargando, ya no interesa. Otra que se esté cargando, sí.
+    if (identical(place, _opening)) _choice++;
     state = state.copy(places: [...state.places]..removeAt(i));
     _save();
     return i;
@@ -263,6 +309,7 @@ class HomeController extends Notifier<HomeState> {
   }
 
   void _tick() {
+    _leavePast();
     final v = state.view, forecast = state.forecast;
     if (forecast == null) return;
     final next = _followNow || v == null

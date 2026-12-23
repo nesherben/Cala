@@ -328,7 +328,7 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         y += sky.fontSpacing
         label(c, skyLine(now, room, sky), pad, y, room, sky)
         y += sky.descent() + dp(8f)
-        val range = context.getString(R.string.max_min, now.getInt("max"), now.getInt("min"))
+        val range = context.getString(R.string.max_min, now.getInt("max").toString(), now.getInt("min").toString())
         val left = sceneH - y - sky.fontSpacing - dp(10f)
         if (left >= dp(14f)) {
             drawTemperature(c, temperature(temp, min(dp(56f), left), room * .66f), pad, y)
@@ -473,7 +473,7 @@ class WidgetPainter(private val context: Context, private val now: Long) {
             val gap = (height - text.fontSpacing * 2 - dot * 9) / 4
             var y = top + gap - text.ascent()
             text.color = soft
-            c.drawText("%02d h".format(item.getInt("hour")), center, y, text)
+            c.drawText("%02d h".format(Locale.ROOT, item.getInt("hour")), center, y, text)
             y += text.descent() + gap
             solid.color = ink
             val left = (center - dot * 4.5f).toInt()

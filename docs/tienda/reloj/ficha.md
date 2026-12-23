@@ -24,7 +24,7 @@ El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, niev
 - Paisaje quieto, para gastar menos batería.
 - Funciona sin instalar nada en el móvil. Sin anuncios, sin cuentas y sin permisos.
 
-Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, la cala sale despejada y sin grados.
+Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, la cala sale despejada y sin grados. Si el dato es viejo, tampoco enseña los grados.
 
 ## Inglés
 
@@ -48,7 +48,7 @@ The landscape follows the weather on your watch: the sun rises, clouds gather, r
 - A still landscape, to use less battery.
 - Nothing to install on your phone. No ads, no accounts and no permissions.
 
-Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the cove appears under a clear sky, with no temperature.
+Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the cove appears under a clear sky, with no temperature. Outdated temperatures are not shown either.
 
 ## Datos de la ficha
 

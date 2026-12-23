@@ -74,7 +74,13 @@ void main() {
     final d = day({9: SkyKind.rain, 17: SkyKind.storm});
     final doubtful = day({9: SkyKind.rain}, chance: 30);
     d[9] = doubtful[9];
-    expect(rainSummary(d), 'Tormenta de 17 a 18 y quizá antes');
+    expect(rainSummary(d), 'Tormenta de 17 a 18 (quizá también antes)');
+  });
+
+  test('lo dudoso de después no se da por seguro', () {
+    final d = day({9: SkyKind.rain, 17: SkyKind.rain});
+    d[17] = day({17: SkyKind.rain}, chance: 30)[17];
+    expect(rainSummary(d), 'Lluvia de 9 a 10 y quizá más tarde');
   });
 
   test('la hora repetida al atrasar el reloj', () {

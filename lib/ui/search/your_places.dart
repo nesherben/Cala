@@ -47,6 +47,11 @@ class YourPlaces extends StatelessWidget {
     final chosen = identical(p, active);
     final ink = chosen ? t.back : t.text;
     final repeated = places.where((o) => o.name == p.name).length > 1;
+    final detail = p.spot != null
+        ? tr.myLocation
+        : repeated
+        ? p.region
+        : null;
     final name = Semantics(
       button: true,
       selected: chosen,
@@ -61,12 +66,7 @@ class YourPlaces extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(p.name, style: pixelText(17, ink)),
-              if (p.spot != null
-                      ? tr.myLocation
-                      : repeated
-                      ? p.region
-                      : null
-                  case final detail?)
+              if (detail != null)
                 Text(detail, style: pixelText(14, chosen ? t.back : t.soft)),
             ],
           ),
@@ -76,7 +76,7 @@ class YourPlaces extends StatelessWidget {
     if (chosen) return name;
     final remove = PixelButton(
       tr.remove,
-      semanticsLabel: '${tr.remove} ${p.name}',
+      semanticsLabel: ['${tr.remove} ${p.name}', ?detail].join(', '),
       onPressed: onRemove == null ? null : () => onRemove!(p),
     );
     // Con letra grande no caben los dos en una línea.

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../core/strings.dart';
 
 class Place {
@@ -71,6 +73,13 @@ class Place {
   );
 
   bool isSameSpot(Place other) => other.lat == lat && other.lon == lon;
+
+  /// Distancia aproximada: basta para saber si el móvil ha cambiado de sitio.
+  double kmTo(Place other) {
+    final width = math.cos((lat + other.lat) / 2 * math.pi / 180);
+    final east = ((lon - other.lon + 540) % 360 - 180) * width;
+    return 111.2 * math.sqrt(east * east + math.pow(lat - other.lat, 2));
+  }
 
   /// La misma entrada de la lista de ciudades.
   bool isSame(Place other) => isSameSpot(other) && other.isHere == isHere;
