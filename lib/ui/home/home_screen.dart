@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,19 +35,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
   double _headerBottom = 0;
-  bool _sceneVisible = true, _scrolled = false;
+  bool _sceneVisible = true, _scrolled = false, _hidden = false;
+
+  /// Sin ciudad, la escena enseña lo que sabe hacer. Sin temperatura, para que
+  /// no parezcan datos. Ordenadas para que las horas vayan casi seguidas.
+  static const _demoScenes = [
+    (19.0, SkyKind.partly, 45.0, 10.0),
+    (22.0, SkyKind.clear, 5.0, 10.0),
+    (23.0, SkyKind.snow, 90.0, 12.0),
+    (8.0, SkyKind.clear, 5.0, 6.0),
+    (13.0, SkyKind.partly, 45.0, 14.0),
+    (16.0, SkyKind.storm, 95.0, 30.0),
+  ];
+  Timer? _demo;
+  int _demoScene = 0;
+
+  void _updateDemo({required bool on}) {
+    if (!on) {
+      _demo?.cancel();
+      _demo = null;
+      return;
+    }
+    _demo ??= Timer.periodic(const Duration(seconds: 4), (_) {
+      // Quieta en segundo plano y con otra pantalla o la búsqueda delante.
+      if (_hidden || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      setState(() => _demoScene = (_demoScene + 1) % _demoScenes.length);
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () => ref.read(homeProvider.notifier).resume(),
-      onHide: () => ref.read(homeProvider.notifier).pause(),
+      onHide: () {
+        _hidden = true;
+        ref.read(homeProvider.notifier).pause();
+      },
+      onShow: () => _hidden = false,
     );
   }
 
   @override
   void dispose() {
+    _demo?.cancel();
     _lifecycle.dispose();
     _scroll.dispose();
     _colors.dispose();
@@ -91,6 +124,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Al cambiar la letra del sistema hay que volver a medir.
     MediaQuery.textScalerOf(context);
     _measureHeader();
+    final welcome = !state.starting && state.place == null;
+    _updateDemo(on: welcome && !MediaQuery.disableAnimationsOf(context));
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Iconos claros: arriba, el cielo es siempre de tono medio u oscuro. Al
       // desplazar, los protege la franja.
@@ -202,6 +237,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     sunset: 19.5,
   );
 
+  SceneParams _welcomeScene() {
+    final (hour, sky, cloud, wind) = _demoScenes[_demoScene];
+    return SceneParams(
+      hour: hour,
+      sky: sky,
+      cloud: cloud,
+      windKmh: wind,
+      sunrise: 7.5,
+      sunset: 19.5,
+    );
+  }
+
   Widget _scene(BuildContext context, HomeState state) {
     final t = SceneTheme.of(context);
     final view = state.view, place = state.place;
@@ -223,7 +270,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: TickerMode(
             enabled: _sceneVisible,
             child: PixelScene(
-              params: view?.scene ?? _emptyScene(),
+              params:
+                  view?.scene ??
+                  (!state.starting && place == null
+                      ? _welcomeScene()
+                      : _emptyScene()),
               temperatureTop: _headerBottom + 10,
               temperatureLeft: _margin,
               onPalette: (p) => _colors.value = SceneColors(p),

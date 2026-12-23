@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/forecast.dart';
-import '../about/about_screen.dart';
+import '../about/about_button.dart';
+import '../share/share_button.dart';
 import '../spanish.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
@@ -262,6 +263,10 @@ class PanelFooter extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ],
+        if (view?.point != null) ...[
+          const ShareButton(),
+          const SizedBox(height: 12),
+        ],
         if (view != null)
           Text(
             'Datos de ${view.forecast.source.label} (CC BY 4.0), '
@@ -270,20 +275,7 @@ class PanelFooter extends ConsumerWidget {
           ),
         Transform.translate(
           offset: const Offset(-12, 0),
-          child: PixelButton(
-            'Fuentes y privacidad',
-            onPressed: () {
-              ref.read(homeProvider.notifier).pause();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SceneTheme(
-                    notifier: SceneTheme.notifierOf(context),
-                    child: const AboutScreen(),
-                  ),
-                ),
-              );
-            },
-          ),
+          child: const AboutButton(),
         ),
       ],
     );

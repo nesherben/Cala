@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../home/home_controller.dart';
+import '../providers.dart';
+import '../widgets/scene_theme.dart';
+import 'share_card.dart';
+
+/// «Compartir» la escena que se está viendo.
+class ShareButton extends ConsumerStatefulWidget {
+  const ShareButton({super.key});
+
+  @override
+  ConsumerState<ShareButton> createState() => _ShareButtonState();
+}
+
+class _ShareButtonState extends ConsumerState<ShareButton> {
+  bool _busy = false, _failed = false;
+
+  Future<void> _share() async {
+    final state = ref.read(homeProvider),
+        view = state.view,
+        place = state.place;
+    if (view == null || place == null) return;
+    ref.read(homeProvider.notifier).pause();
+    final sharer = ref.read(imageSharerProvider);
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    try {
+      // La ubicación del móvil no se cuenta a nadie.
+      final city = place.isHere ? null : place.name;
+      await sharer.share(await renderShareCard(view, city: city));
+    } catch (_) {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      PixelButton('Compartir', framed: true, onPressed: _busy ? null : _share),
+      if (_failed)
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            'No se ha podido compartir.',
+            style: pixelText(16, SceneTheme.of(context).text),
+          ),
+        ),
+    ],
+  );
+}

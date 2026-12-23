@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../data/geocoding_api.dart';
+import '../data/image_sharer.dart';
 import '../data/location_service.dart';
 import '../data/met_norway_api.dart';
 import '../data/open_meteo_api.dart';
@@ -40,6 +41,9 @@ final geocodingProvider = Provider<GeocodingApi>(
   (ref) => GeocodingApi(ref.watch(httpProvider)),
 );
 final locationProvider = Provider<LocationService>((_) => LocationService());
+final imageSharerProvider = Provider<ImageSharer>(
+  (_) => ImageSharer(getTemporaryDirectory),
+);
 final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
 final widgetPublisherProvider = Provider<WidgetPublisher>(
   (_) => WidgetPublisher(getApplicationSupportDirectory),

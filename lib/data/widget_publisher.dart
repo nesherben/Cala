@@ -66,7 +66,7 @@ const widgetSceneWidth = 200, widgetSceneHeight = 120;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v2';
+const _version = 'v3';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);
@@ -92,7 +92,7 @@ void renderWidgetFiles(Forecast f, Directory folder) {
     for (final slot in city.slots(day.date, f.hours)) {
       final p = slot.point;
       if (p == null || !slot.timeUtc.isAfter(from)) continue;
-      final scene = sceneFor(city, day, slot);
+      final scene = sceneFor(city, f.place, day, slot);
       final state = SceneState()..advance(scene, snap: true);
       final middle = scene.hour + .5;
       final dark = middle < scene.sunrise || middle > scene.sunset;

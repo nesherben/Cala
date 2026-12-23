@@ -82,7 +82,7 @@ class ForecastView {
   SkyKind? get sky => point?.sky;
   String get skyLabel => sky?.label ?? 'Sin datos';
   String get dayName => isToday ? 'hoy' : weekday(day.date);
-  SceneParams get scene => sceneFor(city, day, slot);
+  SceneParams get scene => sceneFor(city, forecast.place, day, slot);
 
   /// «16 horas, 18 grados, lluvia», para TalkBack.
   String spoken(int i) {

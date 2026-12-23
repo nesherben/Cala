@@ -55,6 +55,7 @@ class HomeController extends Notifier<HomeState> {
     }
     final place = stored.all[stored.active];
     unawaited(_repository.keepOnly(stored.all));
+    unawaited(ref.read(imageSharerProvider).clean());
     final saved = await _repository.saved(place);
     if (!ref.mounted) return;
     state = HomeState(
@@ -89,7 +90,12 @@ class HomeController extends Notifier<HomeState> {
     try {
       final r = await _repository.load(place);
       // Entretanto se ha podido elegir otra ciudad.
-      if (!ref.mounted || !identical(state.place, place)) return null;
+      if (!ref.mounted) return null;
+      if (!identical(state.place, place)) {
+        // Puede ser una ciudad ya quitada, que acaba de volver a guardarse.
+        unawaited(tidy());
+        return null;
+      }
       _show(place, r);
       unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
       failure = state.failure;
@@ -152,6 +158,7 @@ class HomeController extends Notifier<HomeState> {
       if (!ref.mounted || choice != _choice) return;
       if (saved != null && ForecastView.of(saved, _now) != null) {
         _open(known, (forecast: saved, failure: null, downloaded: false));
+        unawaited(ref.read(widgetPublisherProvider).publish(saved));
         unawaited(refresh());
         return;
       }
@@ -163,6 +170,7 @@ class HomeController extends Notifier<HomeState> {
       // Lo guardado ya no llega a hoy.
       throw r.failure ?? WeatherFailure.service;
     }
+    if (known == null && !_canAdd(here: asked.isHere)) throw const PlacesFull();
     // La zona horaria buena es la que devuelve el servicio.
     _open(place.withTimezone(r.forecast.place.timezone), r);
     unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));

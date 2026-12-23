@@ -194,9 +194,14 @@ class WidgetPainter(context: Context, private val now: Long) {
         y += sky.descent() + dp(8f)
         val range = "Máx. ${now.getInt("max")}°  Mín. ${now.getInt("min")}°"
         val left = sceneH - y - sky.fontSpacing - dp(10f)
-        val pixel = min(dp(6f), min(left / 7.5f, room / temperatureDots(temp))).toInt()
+        val pixel = min(dp(5f), min(left / 7.5f, room / temperatureDots(temp))).toInt()
         if (pixel >= 1) {
             drawTemperature(c, temp, pad, y, pixel)
+            if (next) {
+                // Si no, el velero se cuela entre los números.
+                val strip = sceneH - sky.fontSpacing - dp(6f)
+                c.drawRect(0f, strip, w.toFloat(), sceneH, Paint().apply { color = back })
+            }
             label(c, range, pad, sceneH - dp(8f) - sky.descent(), room, sky)
         }
         if (next) drawNext(c, w, h, nextHeight)

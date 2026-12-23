@@ -19,6 +19,7 @@ class SceneParams {
     required this.sunrise,
     required this.sunset,
     this.temperature,
+    this.moonPhase,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -32,6 +33,10 @@ class SceneParams {
   /// Grados enteros; `null` si no hay dato.
   final int? temperature;
 
+  /// 0 nueva, .5 llena; crece por la derecha, así que en el hemisferio sur va al
+  /// revés. Con `null`, la luna del prototipo.
+  final double? moonPhase;
+
   @override
   bool operator ==(Object other) =>
       other is SceneParams &&
@@ -41,11 +46,20 @@ class SceneParams {
       other.windKmh == windKmh &&
       other.sunrise == sunrise &&
       other.sunset == sunset &&
-      other.temperature == temperature;
+      other.temperature == temperature &&
+      other.moonPhase == moonPhase;
 
   @override
-  int get hashCode =>
-      Object.hash(hour, sky, cloud, windKmh, sunrise, sunset, temperature);
+  int get hashCode => Object.hash(
+    hour,
+    sky,
+    cloud,
+    windKmh,
+    sunrise,
+    sunset,
+    temperature,
+    moonPhase,
+  );
 }
 
 /// Estado visual: persigue a [SceneParams] poco a poco para que nada salte.
@@ -56,6 +70,7 @@ class SceneState {
 
   /// 1 con el cielo tapado del todo: no se ve el disco del sol ni de la luna.
   double cover = 0;
+  double? moonPhase;
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
@@ -81,6 +96,8 @@ class SceneState {
     // El centésimo evita quedarse justo en el cambio de hora, como el prototipo.
     hour = lerp(hour, p.hour + .01, e);
     cloud = lerp(cloud, math.max(p.cloud / 100, wet ? .85 : 0), e);
+    // De golpe: de .98 a .02 poco a poco pasaría por llena.
+    moonPhase = p.moonPhase;
     // Las referencias del prototipo llegan hasta el 95 % justo.
     cover = lerp(cover, p.cloud > 95 ? 1 : 0, e);
     rain = lerp(rain, switch (p.sky) {

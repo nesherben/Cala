@@ -71,18 +71,23 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ## Ciclo 3: lo que distingue a Cala
 
-### ☐ C15. Compartir la escena
+### ☑ C15. Compartir la escena
 - **Se ve:** «Compartir» en el pie. Abre el menú de Android con una imagen de 1080×1350: escena elegida, ciudad, día, hora, temperatura, cielo y atribución.
 - **Límites:** con «Mi ubicación» no se pone lugar. Sin datos no hay botón. Sin permisos ni paquetes nuevos.
+- La fecha va completa, porque la imagen se verá otro día. La imagen se borra a partir de una hora después.
 
-### ☐ C16. Luna real
+### ☑ C16. Luna real
 - La luna tiene la fase de esa noche, en la app y el widget, y se invierte en el hemisferio sur. En las referencias se dibuja como en el prototipo.
+- Hay una sola fase por noche, la de su medianoche. Comprobada con 15 fechas del Observatorio Naval de EE. UU., con menos de una hora de error.
+- Sale tras el pueblo y no a la izquierda, donde la tapaba la temperatura. Su posición no es la hora real de salida.
+- En el widget 2×2, a primera hora de la noche puede asomar cortada tras los dígitos.
 
-### ☐ D8. Primer arranque que lo demuestra
-- Sin ciudad, la escena cambia cada 4 segundos de hora y cielo, sin temperatura para que no parezcan datos. Quieta con «quitar animaciones» y con la búsqueda abierta.
+### ☑ D8. Primer arranque que lo demuestra
+- Sin ciudad, la escena cambia cada 4 segundos de hora y cielo, sin temperatura para que no parezcan datos. Quieta con «quitar animaciones» y con la búsqueda abierta. «Fuentes y privacidad» se puede leer antes de dar la ubicación.
 
-### ☐ D10. Vida ocasional
+### ✗ D10. Vida ocasional
 - De día y con buen tiempo, tres gaviotas cada 40 segundos. De noche despejada, una estrella fugaz cada 45.
+- **Descartada:** en una consulta corta casi nadie la vería, y la estrella se confunde con las gotas y el haz del faro.
 
 ## Fallos corregidos
 
@@ -107,6 +112,14 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - La frase de lluvia decía «de 2 a 2» al atrasar el reloj, daba por terminada la lluvia si faltaban horas y una llovizna dudosa tapaba la tormenta de la tarde.
 - Con la escena fuera de la vista, los colores no cambiaban al elegir otro día.
 - Quedarse sin memoria al dibujar el widget podía cerrar la aplicación.
+
+### Ciclo 3
+- Quitar una ciudad no siempre borraba su previsión: al abrir otra después, al quitar dos seguidas o si llegaba una respuesta tardía.
+- Si fallaba la ciudad nueva, ya no se podía deshacer la que se había quitado.
+- Quitar una ciudad mientras se buscaba la ubicación la cancelaba sin avisar, y se podía llegar a seis ciudades.
+- El widget no seguía a la ciudad elegida hasta que respondía la red.
+- En el widget 4×2, el velero se colaba entre la máxima y la mínima.
+- El paquete para Play se podía generar firmado con la clave de pruebas; ahora se detiene y dice qué falta.
 
 Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 

@@ -38,7 +38,8 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
   String _asked = '';
   List<CityMatch> _found = const [];
   String? _message;
-  bool _loading = false;
+  bool _loading = false, _locating = false, _anyRemoved = false;
+  bool get _busy => _loading || _locating;
 
   /// Con la lista llena se enseña para quitar una, sin perder lo escrito.
   bool _full = false, _writing = false;
@@ -52,7 +53,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
   void dispose() {
     _wait?.cancel();
     // Al cerrar ya no se puede deshacer.
-    if (_removed != null) unawaited(_home.tidy());
+    if (_anyRemoved) unawaited(_home.tidy());
     super.dispose();
   }
 
@@ -114,7 +115,6 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     setState(() {
       _loading = true;
       _message = 'Cargando';
-      _removed = null;
     });
     final saved = ref.read(homeProvider).places.contains(place);
     String message;
@@ -147,6 +147,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     if (index == null) return;
     setState(() {
       _removed = (place: place, index: index);
+      _anyRemoved = true;
       _message = 'Has quitado ${place.name}.';
       _full = false;
     });
@@ -216,13 +217,13 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                 YourPlaces(
                   places: places,
                   active: active,
-                  onChoose: _loading ? null : _choose,
-                  onRemove: _loading ? null : _remove,
+                  onChoose: _busy ? null : _choose,
+                  onRemove: _busy ? null : _remove,
                 )
               else
                 for (final m in _found)
                   InkWell(
-                    onTap: _loading ? null : () => _choose(m.place),
+                    onTap: _busy ? null : () => _choose(m.place),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
                       child: Align(
@@ -243,9 +244,17 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                   ),
                 ),
               if (_removed != null)
-                PixelButton('Deshacer', framed: true, onPressed: _undo),
+                PixelButton(
+                  'Deshacer',
+                  framed: true,
+                  onPressed: _busy ? null : _undo,
+                ),
               const SizedBox(height: 8),
-              LocateButton(onDone: _close),
+              LocateButton(
+                onDone: _close,
+                enabled: !_loading,
+                onBusy: (busy) => setState(() => _locating = busy),
+              ),
               PixelButton('Cerrar', onPressed: () => Navigator.pop(context)),
             ],
           ),

@@ -32,11 +32,11 @@ TextStyle pixelText(double size, Color color, {bool bold = false}) => TextStyle(
 );
 
 /// Contorno de píxeles para leer un texto sobre cualquier parte de la escena.
-List<Shadow> pixelOutline(Color color) => [
+List<Shadow> pixelOutline(Color color, {double scale = 1}) => [
   for (final x in const [-1.5, 0.0, 1.5])
     for (final y in const [-1.5, 0.0, 1.5])
-      if (x != 0 || y != 0) Shadow(color: color, offset: Offset(x, y)),
-  Shadow(color: color, offset: const Offset(3, 3)),
+      if (x != 0 || y != 0) Shadow(color: color, offset: Offset(x, y) * scale),
+  Shadow(color: color, offset: const Offset(3, 3) * scale),
 ];
 
 class PixelButton extends StatelessWidget {

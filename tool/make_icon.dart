@@ -80,7 +80,14 @@ void main() {
       snap: true,
     );
   wide.render(dusk, 4);
-  _writePng('docs/tienda/grafico_1024x500.png', wide.pixels, 256, 1024, 500);
+  _writePng(
+    'docs/tienda/grafico_1024x500.png',
+    wide.pixels,
+    256,
+    1024,
+    500,
+    opaque: true,
+  );
 
   final engine = SceneEngine(200, 120);
   final state = SceneState()
@@ -192,20 +199,33 @@ void _save(String path, Uint32List p, int scale) =>
 void _saveSized(String path, Uint32List p, int from, int to) =>
     _writePng(path, p, from, to, to);
 
-void _writePng(String path, Uint32List p, int from, int to, int height) {
+/// Con [opaque] va sin canal alfa: Play no lo admite en el gráfico.
+void _writePng(
+  String path,
+  Uint32List p,
+  int from,
+  int to,
+  int height, {
+  bool opaque = false,
+}) {
   final raw = BytesBuilder();
   for (var y = 0; y < height; y++) {
     raw.addByte(0);
     for (var x = 0; x < to; x++) {
       final c = p[y * from ~/ to * from + x * from ~/ to];
-      raw.add([c & 255, c >> 8 & 255, c >> 16 & 255, c >> 24 & 255]);
+      raw.add([
+        c & 255,
+        c >> 8 & 255,
+        c >> 16 & 255,
+        if (!opaque) c >> 24 & 255,
+      ]);
     }
   }
   final header = ByteData(13)
     ..setUint32(0, to)
     ..setUint32(4, height)
     ..setUint8(8, 8)
-    ..setUint8(9, 6);
+    ..setUint8(9, opaque ? 2 : 6);
   File(path).writeAsBytesSync([
     137, 80, 78, 71, 13, 10, 26, 10, //
     ...pngChunk('IHDR', header.buffer.asUint8List()),

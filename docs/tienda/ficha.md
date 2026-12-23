@@ -12,7 +12,11 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 
 - Previsión hora a hora y de siete días.
 - Sol, nubes, niebla, lluvia, nieve, tormenta y viento, todos animados.
-- Temperatura, sensación, lluvia, viento, humedad, amanecer y anochecer.
+- «¿Va a llover?» en una frase, para cada día.
+- Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
+- La luna, en su fase de esa noche.
+- Hasta cinco ciudades.
+- Comparte la escena como imagen.
 - Widget para la pantalla de inicio, desde 2×1.
 - Sin conexión, conserva la última previsión.
 - Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
@@ -25,11 +29,13 @@ Datos de Open-Meteo.com con licencia CC BY 4.0.
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Recoge o comparte datos? | Sí: ubicación aproximada, enviada al servicio del tiempo |
+| ¿Recoge o comparte datos? | Sí: ubicación aproximada y texto de la búsqueda de ciudades, enviados al servicio del tiempo |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
 | ¿Va cifrada? | Sí |
-| ¿Se pueden borrar los datos? | Se guardan solo en el móvil; se borran al desinstalar |
+| ¿Se pueden borrar los datos? | Los del móvil, sí: al quitar la ciudad o desinstalar. Cala no guarda nada en servidores; MET Norway declara que registra coordenadas e IP |
+
+Antes de enviarlo, contrastar estas respuestas con las opciones exactas del formulario de Play.
 
 ## Archivos
 

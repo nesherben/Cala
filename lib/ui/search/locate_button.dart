@@ -9,10 +9,20 @@ import '../widgets/scene_theme.dart';
 
 /// «Usar mi ubicación», con sus avisos y el botón a los ajustes que toque.
 class LocateButton extends ConsumerStatefulWidget {
-  const LocateButton({super.key, this.filled = false, this.onDone});
+  const LocateButton({
+    super.key,
+    this.filled = false,
+    this.onDone,
+    this.enabled = true,
+    this.onBusy,
+  });
 
   final bool filled;
   final VoidCallback? onDone;
+  final bool enabled;
+
+  /// Avisa mientras busca, para que nada cambie la lista entretanto.
+  final ValueChanged<bool>? onBusy;
 
   @override
   ConsumerState<LocateButton> createState() => _LocateButtonState();
@@ -37,6 +47,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       _message = 'Buscando tu ubicación';
       _failure = null;
     });
+    widget.onBusy?.call(true);
     try {
       final place = await ref.read(locationProvider).locate();
       if (!mounted) return;
@@ -54,7 +65,10 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
     } catch (_) {
       _message = 'No he podido cargar el tiempo.';
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        widget.onBusy?.call(false);
+      }
     }
   }
 
@@ -83,7 +97,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
           known ? 'Actualizar mi ubicación' : 'Usar mi ubicación',
           filled: widget.filled,
           framed: !widget.filled,
-          onPressed: _busy ? null : _locate,
+          onPressed: _busy || !widget.enabled ? null : _locate,
         ),
         if (_message case final message?)
           Padding(

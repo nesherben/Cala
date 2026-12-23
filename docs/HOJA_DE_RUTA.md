@@ -1,7 +1,7 @@
 # Cala: hoja de ruta
 
 - **Fecha:** 23-12-2026
-- **Estado:** fases 1 a 7 programadas el 23-12-2026, seguidas y a petición tuya. Falta probar en un móvil real y la fase 8 (subida).
+- **Estado:** fases 1 a 7 programadas el 23-12-2026, seguidas y a petición tuya. Después, tres ciclos de mejoras (`FUNCIONES.md`). Falta probar en un móvil real y la fase 8 (subida).
 - **Qué hace la app:** `ESPECIFICACIONES.md`. Este documento dice en qué orden se construye, qué falta por decidir y qué habría que corregir en las especificaciones.
 
 ## 1. Calendario
@@ -79,7 +79,7 @@ Añadidas al programar, el 23-12-2026:
 
 - **Escena:** las 15 capas coinciden con el prototipo en 30 imágenes.
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
-- **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md`.
+- **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md` y las funciones de `FUNCIONES.md`.
 - **Widget:** visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
 - **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`.
 - **Sin comprobar:** móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.

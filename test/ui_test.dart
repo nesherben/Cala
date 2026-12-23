@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cala/app.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/data/geocoding_api.dart';
+import 'package:cala/data/image_sharer.dart';
 import 'package:cala/data/location_service.dart';
 import 'package:cala/data/met_norway_api.dart';
 import 'package:cala/data/open_meteo_api.dart';
@@ -103,6 +104,19 @@ class FakePublisher implements WidgetPublisher {
   Future<void> publish(Forecast f) async => published.add(f);
 }
 
+class FakeSharer implements ImageSharer {
+  final shared = <Uint8List>[];
+  bool broken = false;
+  @override
+  Future<void> share(Uint8List png) async {
+    if (broken) throw PlatformException(code: 'share');
+    shared.add(png);
+  }
+
+  @override
+  Future<void> clean() async {}
+}
+
 class World {
   World({Place? place, Forecast? saved})
     : store = FakeStore(place),
@@ -112,6 +126,7 @@ class World {
   final FakeCache cache;
   final location = FakeLocation();
   final publisher = FakePublisher();
+  final sharer = FakeSharer();
   DateTime now = start;
   WeatherFailure? down;
   int requests = 0;
@@ -145,6 +160,7 @@ class World {
       placeStoreProvider.overrideWithValue(store),
       locationProvider.overrideWithValue(location),
       widgetPublisherProvider.overrideWithValue(publisher),
+      imageSharerProvider.overrideWithValue(sharer),
       repositoryProvider.overrideWithValue(
         WeatherRepository(
           openMeteo: OpenMeteoApi(_client),
@@ -545,6 +561,68 @@ void main() {
       expect(w.cache.saved, isNot(contains((37.0, 1.0))));
     });
 
+    testWidgets('se borra lo de toda ciudad quitada, también lo tardío', (
+      tester,
+    ) async {
+      final w = world();
+      await w.cache.write(of(sevilla));
+      await w.cache.write(of(lugo));
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      // Quitar una y abrir otra guardada.
+      await tester.tap(find.text('Quitar').last);
+      await settle(tester);
+      w.delay = const Duration(seconds: 3);
+      await tapText(tester, 'Sevilla');
+      expect(w.store.place!.name, 'Sevilla');
+      expect(w.cache.saved, isNot(contains((43.0, 1.0))));
+      // El widget no espera a la red.
+      expect(w.publisher.published.last.place.name, 'Sevilla');
+      // Sevilla se está renovando: se cambia y se quita antes de que llegue.
+      await tapText(tester, 'Buscar');
+      await tapText(tester, 'Madrid');
+      await tapText(tester, 'Buscar');
+      await tapText(tester, 'Quitar');
+      await tapText(tester, 'Cerrar');
+      await tester.pump(const Duration(seconds: 4));
+      await settle(tester);
+      expect(w.store.names, ['Madrid']);
+      expect(w.cache.saved.keys, [(40.42, -3.7)]);
+    });
+
+    testWidgets('si falla la nueva, la quitada aún se puede devolver', (
+      tester,
+    ) async {
+      final w = world();
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      await tester.tap(find.text('Quitar').first);
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'Toledo');
+      await settle(tester);
+      w.down = WeatherFailure.offline;
+      await tapText(tester, 'Toledo, Ohio, Estados Unidos');
+      expect(w.store.names, ['Madrid', 'Lugo']);
+      await tapText(tester, 'Deshacer');
+      expect(w.store.names, ['Madrid', 'Sevilla', 'Lugo']);
+    });
+
+    testWidgets('mientras busca la ubicación no se toca la lista', (
+      tester,
+    ) async {
+      final w = world();
+      await open(tester, w);
+      await tapText(tester, 'Buscar');
+      w.delay = const Duration(seconds: 2);
+      await tapText(tester, 'Usar mi ubicación');
+      await tester.tap(find.text('Quitar').first, warnIfMissed: false);
+      await settle(tester);
+      expect(w.store.names, ['Madrid', 'Sevilla', 'Lugo']);
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      expect(w.store.place!.isHere, isTrue);
+    });
+
     testWidgets('la sexta no pide nada hasta que se quita una', (tester) async {
       final w = world([
         madrid,
@@ -622,6 +700,65 @@ void main() {
       await tapText(tester, 'Buscar');
       expect(find.bySemanticsLabel('Quitar Sevilla'), findsOneWidget);
       handle.dispose();
+    });
+  });
+
+  testWidgets('compartir, y su aviso si falla', (tester) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    Future<void> share() async {
+      await tester.ensureVisible(find.text('Compartir'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Compartir'));
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      });
+      await settle(tester);
+    }
+
+    await share();
+    expect(w.sharer.shared.single.length, greaterThan(10000));
+    w.sharer.broken = true;
+    await share();
+    expect(find.text('No se ha podido compartir.'), findsOneWidget);
+  });
+
+  group('primer arranque animado', () {
+    double hour(WidgetTester tester) =>
+        tester.widget<PixelScene>(find.byType(PixelScene)).params.hour;
+
+    testWidgets('cambia de escena y para al buscar y al elegir', (
+      tester,
+    ) async {
+      final w = World();
+      await open(tester, w);
+      expect(hour(tester), 19);
+      expect(find.text('Compartir'), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(hour(tester), 22);
+      await tapText(tester, 'Buscar ciudad');
+      await tester.pump(const Duration(seconds: 9));
+      expect(hour(tester), 22);
+      await tapText(tester, 'Cerrar');
+      expect(w.requests, 0);
+      await tapText(tester, 'Usar mi ubicación');
+      final chosen = hour(tester);
+      await tester.pump(const Duration(seconds: 9));
+      expect(hour(tester), chosen);
+    });
+
+    testWidgets('quieto con «quitar animaciones»', (tester) async {
+      await open(tester, World(), still: true);
+      await tester.pump(const Duration(seconds: 9));
+      expect(hour(tester), 19);
+    });
+
+    testWidgets('se puede leer la privacidad antes de dar la ubicación', (
+      tester,
+    ) async {
+      await open(tester, World());
+      await tapText(tester, 'Fuentes y privacidad');
+      expect(find.text('Privacidad'), findsOneWidget);
     });
   });
 

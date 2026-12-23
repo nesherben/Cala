@@ -97,6 +97,10 @@ class AboutScreen extends StatelessWidget {
             'este móvil. Las de una ciudad se borran al quitarla, y todas, al '
             'desinstalar la app o borrar sus datos.',
           ),
+          text(
+            'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
+            'ubicación, no dice el lugar.',
+          ),
           title('Licencias'),
           link(
             'Letra: Pixelify Sans modificada (SIL OFL 1.1)',

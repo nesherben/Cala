@@ -1,0 +1,125 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
+
+import '../../domain/forecast.dart';
+import '../../scene/scene_colors.dart';
+import '../../scene/scene_engine.dart';
+import '../../scene/scene_params.dart';
+import '../home/home_state.dart';
+import '../spanish.dart';
+import '../widgets/scene_theme.dart';
+
+const shareWidth = 1080, shareHeight = 1350;
+
+const _scale = 6, _sceneWidth = 180, _sceneHeight = 195, _margin = 60.0;
+
+/// Dibuja la hora elegida como imagen PNG para compartir. Con [city] a `null`
+/// no se dice el lugar.
+///
+/// La letra no sigue el tamaño del sistema: la imagen es para otra persona.
+Future<Uint8List> renderShareCard(ForecastView view, {String? city}) async {
+  final engine = SceneEngine(_sceneWidth, _sceneHeight);
+  final palette = engine.render(
+    SceneState()..advance(view.scene, snap: true),
+    4,
+    temperature: view.point?.temp.round(),
+    temperatureTop: 39,
+    temperatureLeft: 10,
+  );
+  final colors = Tones(SceneColors(palette));
+  final scene = await _toImage(engine);
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)
+    ..drawColor(colors.back, BlendMode.src)
+    ..drawImageRect(
+      scene,
+      Rect.fromLTWH(0, 0, _sceneWidth.toDouble(), _sceneHeight.toDouble()),
+      Rect.fromLTWH(
+        0,
+        0,
+        (_sceneWidth * _scale).toDouble(),
+        (_sceneHeight * _scale).toDouble(),
+      ),
+      Paint()..filterQuality = FilterQuality.none,
+    );
+
+  // El suelo de la escena y la franja de abajo son del mismo color.
+  void text(
+    String s,
+    double size,
+    double baseline, {
+    bool outlined = false,
+    bool right = false,
+  }) {
+    const room = shareWidth - _margin * 2;
+    TextPainter at(double size) => TextPainter(
+      text: TextSpan(
+        text: s,
+        style: pixelText(size, colors.text).copyWith(
+          fontFamily: 'CalaPixel',
+          shadows: outlined ? pixelOutline(colors.back, scale: 4) : null,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: room);
+
+    // Múltiplos de 11: el alto de la letra en puntos, para que salga nítida.
+    var p = at(size);
+    while (p.didExceedMaxLines && size > 44) {
+      p.dispose();
+      size -= 11;
+      p = at(size);
+    }
+    p.paint(
+      canvas,
+      Offset(
+        right ? shareWidth - _margin - p.width : _margin,
+        baseline - p.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+      ),
+    );
+    p.dispose();
+  }
+
+  if (city != null) {
+    text(city, 88, 120, outlined: true);
+    text(view.skyLabel, 55, 184, outlined: true);
+  } else {
+    text(view.skyLabel, 88, 184, outlined: true);
+  }
+  // Fecha completa y no «hoy»: la imagen se verá otro día.
+  text('${longDate(view.day.date)}, ${two(view.slot.hour)}:00', 44, 1226);
+  text('Cala', 66, 1226, right: true);
+  final source = switch (view.forecast.source) {
+    WeatherSource.openMeteo => 'Open-Meteo.com',
+    WeatherSource.metNorway => 'MET Norway',
+  };
+  text('Datos de $source (CC BY 4.0), adaptados por Cala', 33, 1294);
+
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(shareWidth, shareHeight);
+  picture.dispose();
+  scene.dispose();
+  try {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return Uint8List.sublistView(data!);
+  } finally {
+    image.dispose();
+  }
+}
+
+Future<ui.Image> _toImage(SceneEngine engine) {
+  final done = Completer<ui.Image>();
+  ui.decodeImageFromPixels(
+    Uint8List.sublistView(engine.pixels),
+    engine.width,
+    engine.height,
+    ui.PixelFormat.rgba8888,
+    done.complete,
+  );
+  return done.future;
+}

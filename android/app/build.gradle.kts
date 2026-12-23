@@ -59,6 +59,18 @@ kotlin {
     }
 }
 
+dependencies {
+    // FileProvider. Es la versión que ya traen los demás paquetes.
+    implementation("androidx.core:core:1.18.0")
+}
+
+// Mejor fallar aquí que descubrirlo al subirlo a Play.
+gradle.taskGraph.whenReady {
+    if (!keyFile.exists() && allTasks.any { it.name == "bundleRelease" }) {
+        throw GradleException("Falta android/key.properties: ver docs/TRASPASO.md")
+    }
+}
+
 flutter {
     source = "../.."
 }

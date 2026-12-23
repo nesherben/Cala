@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../about/about_button.dart';
 import '../search/locate_button.dart';
 import '../search/search_sheet.dart';
 import '../widgets/scene_theme.dart';
@@ -33,6 +34,8 @@ class OnboardingPanel extends StatelessWidget {
           framed: true,
           onPressed: () => showSearchSheet(context),
         ),
+        const SizedBox(height: 10),
+        const AboutButton(),
       ],
     );
   }

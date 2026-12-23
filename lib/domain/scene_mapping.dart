@@ -1,10 +1,17 @@
 import '../scene/scene_params.dart';
 import 'city_time.dart';
 import 'forecast.dart';
+import 'moon_phase.dart';
+import 'place.dart';
 import 'sky_kind.dart';
 
 /// Traduce una hora de la previsión a lo que entiende la escena.
-SceneParams sceneFor(CityTime city, DaySummary day, HourSlot slot) {
+SceneParams sceneFor(
+  CityTime city,
+  Place place,
+  DaySummary day,
+  HourSlot slot,
+) {
   final p = slot.point;
   final rise = day.sunrise, set = day.sunset;
   final (sunrise, sunset) = rise != null && set != null
@@ -14,6 +21,10 @@ SceneParams sceneFor(CityTime city, DaySummary day, HourSlot slot) {
       : day.alwaysUp
       ? (-2.0, 26.0)
       : (36.0, -12.0);
+  // Una sola fase por noche, la de su medianoche: así no cambia a mitad.
+  final phase = moonPhase(
+    slot.hour < 12 ? city.startOf(day.date) : city.endOf(day.date),
+  );
   return SceneParams(
     hour: slot.hour.toDouble(),
     sky: p?.sky ?? SkyKind.clear,
@@ -22,5 +33,6 @@ SceneParams sceneFor(CityTime city, DaySummary day, HourSlot slot) {
     sunrise: sunrise,
     sunset: sunset,
     temperature: p?.temp.round(),
+    moonPhase: place.lat < 0 ? 1 - phase : phase,
   );
 }
