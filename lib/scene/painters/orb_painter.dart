@@ -37,7 +37,7 @@ Glow? orbGlow(ToneBuffer b, SceneState s) {
       out * 22 * math.max(.42, b.unit);
   final light = moon ? _light(s.moonPhase) : 1.0;
   return (
-    x: x * b.width,
+    x: x * b.span,
     y: y,
     strength: _dim(s) * lerp(1, .35, s.cover) * (.25 + .75 * light) * (1 - out),
     up: 1 - out,

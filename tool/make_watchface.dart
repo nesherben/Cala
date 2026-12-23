@@ -1,0 +1,322 @@
+// Dibuja las imágenes de la esfera para Wear OS y escribe su watchface.xml.
+// Uso: dart run tool/make_watchface.dart
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:cala/data/indexed_png.dart';
+import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/scene/painters/digit_painter.dart';
+import 'package:cala/scene/scene_colors.dart';
+import 'package:cala/scene/scene_engine.dart';
+import 'package:cala/scene/scene_params.dart';
+
+const res = 'watchface/src/main/res';
+
+/// La esfera mide 450 y cada punto del dibujo ocupa 3: 150×150 puntos.
+const cells = 150, dot = 3, side = cells * dot;
+
+/// Momentos del día, con el amanecer a las 7 y el anochecer a las 19.
+const phases = {
+  'dawn': 6.5,
+  'morning': 9.0,
+  'noon': 12.5,
+  'afternoon': 15.5,
+  'golden': 17.6,
+  'sunset': 18.7,
+  'night': 22.5,
+};
+
+const _clouds = {
+  SkyKind.clear: 5.0,
+  SkyKind.partly: 45.0,
+  SkyKind.cloudy: 100.0,
+  SkyKind.fog: 80.0,
+  SkyKind.rain: 90.0,
+  SkyKind.snow: 90.0,
+  SkyKind.storm: 95.0,
+};
+
+/// Con estos cielos se ve la luna: una imagen por cada una de sus ocho fases.
+const _moonSkies = [SkyKind.clear, SkyKind.partly];
+
+const _ink = 0xFFFFF3CF, _edge = 0xFF0B1024;
+
+/// Alto de los números de la hora y de los grados, en puntos.
+const _big = 24, _small = 15;
+
+void main() {
+  final folder = Directory('$res/drawable-nodpi')..createSync(recursive: true);
+  for (final f in folder.listSync()) {
+    if (f.uri.pathSegments.last.startsWith(RegExp('scene_|digit_|ambient'))) {
+      f.deleteSync();
+    }
+  }
+  final engine = SceneEngine(cells, cells, round: true);
+  for (final sky in SkyKind.values) {
+    for (final MapEntry(key: phase, value: hour) in phases.entries) {
+      final moons = phase == 'night' && _moonSkies.contains(sky);
+      for (var moon = 0; moon < (moons ? 8 : 1); moon++) {
+        final state = SceneState()
+          ..advance(
+            SceneParams(
+              hour: hour,
+              sky: sky,
+              cloud: _clouds[sky]!,
+              windKmh: 10,
+              sunrise: 7,
+              sunset: 19,
+              moonPhase: moon / 8,
+            ),
+            snap: true,
+          );
+        final colors = SceneColors(engine.render(state, 4));
+        _saveScene(
+          'scene_${sky.name}_$phase${moons ? '_$moon' : ''}',
+          engine.pixels,
+          colors,
+        );
+      }
+    }
+  }
+  _saveAmbient(engine);
+  _saveDigits('big', '0123456789:', _big);
+  _saveDigits('small', '0123456789-°', _small);
+  File('assets/fonts/CalaPixel-Regular.ttf').copySync(
+    (File('$res/font/cala_pixel.ttf')..createSync(recursive: true)).path,
+  );
+  File('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png').copySync(
+    (File(
+      '$res/mipmap-xxxhdpi/ic_launcher.png',
+    )..createSync(recursive: true)).path,
+  );
+  File('$res/raw/watchface.xml')
+    ..createSync(recursive: true)
+    ..writeAsStringSync(_xml());
+}
+
+/// Cada punto, ampliado a 3×3: así el reloj no lo difumina al agrandarlo.
+Uint32List _enlarge(Uint32List pixels, int width, int height) {
+  final out = Uint32List(width * height * dot * dot);
+  for (var y = 0; y < height * dot; y++) {
+    for (var x = 0; x < width * dot; x++) {
+      out[y * width * dot + x] = pixels[y ~/ dot * width + x ~/ dot];
+    }
+  }
+  return out;
+}
+
+void _saveScene(String name, Uint32List pixels, SceneColors colors) =>
+    File('$res/drawable-nodpi/$name.png').writeAsBytesSync(
+      encodeIndexedPng(_enlarge(pixels, cells, cells), side, side, colors),
+    );
+
+/// Con la pantalla en reposo: fondo negro y solo las luces de la cala. Google
+/// pide que no se encienda más del 15 % de la pantalla.
+void _saveAmbient(SceneEngine engine) {
+  final state = SceneState()
+    ..advance(
+      const SceneParams(
+        hour: 22.5,
+        sky: SkyKind.cloudy,
+        cloud: 100,
+        windKmh: 10,
+        sunrise: 7,
+        sunset: 19,
+      ),
+      snap: true,
+    );
+  final colors = SceneColors(engine.render(state, 4));
+  final bright = {_rgba(colors.argb[3]), _rgba(colors.argb[4])};
+  var lit = 0;
+  final out = Uint32List(cells * cells);
+  for (var i = 0; i < out.length; i++) {
+    final on = bright.contains(engine.pixels[i]);
+    if (on) lit++;
+    out[i] = on ? engine.pixels[i] : 0xFF000000;
+  }
+  stdout.writeln('En reposo: ${(lit / out.length * 100).toStringAsFixed(1)} %');
+  _savePng('ambient', _enlarge(out, cells, cells), side, side);
+}
+
+List<String> _glyph(String c, int size) {
+  if (c != ':') return digitBitmap(c, size);
+  final at = {
+    for (final y in const [.3, .68]) (size * y).round(),
+  };
+  return [
+    for (var y = 0; y < size; y++)
+      at.any((a) => y >= a - 1 && y <= a + 2) ? '####' : '....',
+  ];
+}
+
+String _glyphName(String set, String c) =>
+    'digit_${set}_${switch (c) {
+      ':' => 'colon',
+      '-' => 'minus',
+      '°' => 'degree',
+      _ => c,
+    }}';
+
+/// Los números de Cala, con el contorno oscuro que los separa del paisaje.
+void _saveDigits(String set, String signs, int size) {
+  for (final c in signs.split('')) {
+    final rows = _glyph(c, size);
+    final w = rows[0].length + 2, h = size + 2;
+    final out = Uint32List(w * h);
+    bool on(int x, int y) =>
+        y >= 0 && y < size && x >= 0 && x < w - 2 && rows[y][x] == '#';
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (on(x - 1, y - 1)) {
+          out[y * w + x] = _rgba(_ink);
+        } else if ([
+          for (var j = -2; j <= 0; j++)
+            for (var i = -2; i <= 0; i++) on(x + i, y + j),
+        ].contains(true)) {
+          out[y * w + x] = _rgba(_edge);
+        }
+      }
+    }
+    _savePng(_glyphName(set, c), _enlarge(out, w, h), w * dot, h * dot);
+  }
+}
+
+void _savePng(String name, Uint32List pixels, int width, int height) {
+  final raw = BytesBuilder();
+  for (var y = 0; y < height; y++) {
+    raw
+      ..addByte(0)
+      ..add(Uint8List.sublistView(pixels, y * width, (y + 1) * width));
+  }
+  final header = ByteData(13)
+    ..setUint32(0, width)
+    ..setUint32(4, height)
+    ..setUint8(8, 8)
+    ..setUint8(9, 6);
+  File('$res/drawable-nodpi/$name.png').writeAsBytesSync([
+    137, 80, 78, 71, 13, 10, 26, 10, //
+    ...pngChunk('IHDR', header.buffer.asUint8List()),
+    ...pngChunk('IDAT', zlib.encode(raw.takeBytes())),
+    ...pngChunk('IEND', const []),
+  ]);
+}
+
+// ---------------------------------------------------------------- watchface.xml
+
+/// Si es de día dentro de [ahead] horas. Lo dice el tiempo del reloj, que
+/// conoce el amanecer del lugar; sin él, de 7 a 19.
+String _day(int ahead) {
+  final at = ahead == 0 ? 'WEATHER' : 'WEATHER.HOURS.$ahead';
+  final known = '[$at.IS_AVAILABLE]';
+  return '(($known && [$at.IS_DAY]) || (!$known && '
+      '[HOUR_0_23] >= ${7 - ahead} && [HOUR_0_23] < ${19 - ahead}))';
+}
+
+final _phaseTests = {
+  'dawn': '!${_day(0)} && ${_day(1)}',
+  'night': '!${_day(0)} && !${_day(1)}',
+  'sunset': '${_day(0)} && !${_day(1)}',
+  'golden': '${_day(0)} && ${_day(1)} && !${_day(2)}',
+  'morning': '${_day(0)} && ${_day(1)} && ${_day(2)} && [HOUR_0_23] < 11',
+  'afternoon': '${_day(0)} && ${_day(1)} && ${_day(2)} && [HOUR_0_23] >= 14',
+};
+
+/// Estados de `WEATHER.CONDITION`. Los que faltan son el despejado.
+const _skyCodes = {
+  SkyKind.partly: [14, 15],
+  SkyKind.cloudy: [2],
+  SkyKind.fog: [3, 13],
+  SkyKind.rain: [4, 6, 12],
+  SkyKind.snow: [5, 7, 10, 11],
+  SkyKind.storm: [9],
+};
+
+String _image(String name) =>
+    '<PartImage x="0" y="0" width="$side" height="$side">'
+    '<Image resource="$name"/></PartImage>';
+
+/// El primer caso que se cumpla o, si no hay ninguno, [otherwise].
+String _choose(
+  Map<String, String> tests,
+  String Function(String) body,
+  String otherwise,
+) => [
+  '<Condition><Expressions>',
+  for (final MapEntry(:key, :value) in tests.entries)
+    '<Expression name="$key"><![CDATA[$value]]></Expression>',
+  '</Expressions>',
+  for (final key in tests.keys)
+    '<Compare expression="$key">${body(key)}</Compare>',
+  '<Default>$otherwise</Default></Condition>',
+].join('\n');
+
+String _scene(SkyKind sky, String phase) {
+  final name = 'scene_${sky.name}_$phase';
+  if (phase != 'night' || !_moonSkies.contains(sky)) return _image(name);
+  return _choose(
+    {for (var i = 1; i < 8; i++) 'moon$i': '[MOON_PHASE_TYPE] == $i'},
+    (key) => _image('${name}_${key.substring(4)}'),
+    _image('${name}_0'),
+  );
+}
+
+String _skyScenes(SkyKind sky) =>
+    _choose(_phaseTests, (phase) => _scene(sky, phase), _scene(sky, 'noon'));
+
+String _bitmapFont(String set, String signs, int size) => [
+  '<BitmapFont name="$set">',
+  for (final c in signs.split(''))
+    '<Character name="$c" resource="${_glyphName(set, c)}" '
+        'width="${(_glyph(c, size)[0].length + 2) * dot}" '
+        'height="${(size + 2) * dot}"/>',
+  '</BitmapFont>',
+].join('\n');
+
+String _xml() {
+  const big = (_big + 2) * dot, small = (_small + 2) * dot;
+  return '''
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo escribe tool/make_watchface.dart: no cambiar a mano. -->
+<WatchFace width="$side" height="$side" clipShape="CIRCLE">
+<Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+<Metadata key="PREVIEW_TIME" value="10:08:00"/>
+<BitmapFonts>
+${_bitmapFont('big', '0123456789:', _big)}
+${_bitmapFont('small', '0123456789-°', _small)}
+</BitmapFonts>
+<Scene backgroundColor="#ff000000">
+<Group name="scene" x="0" y="0" width="$side" height="$side">
+<Variant mode="AMBIENT" target="alpha" value="0"/>
+${_choose({for (final MapEntry(:key, :value) in _skyCodes.entries) key.name: '[WEATHER.IS_AVAILABLE] && (${value.map((v) => '[WEATHER.CONDITION] == $v').join(' || ')})'}, (sky) => _skyScenes(SkyKind.values.byName(sky)), _skyScenes(SkyKind.clear))}
+</Group>
+<PartImage x="0" y="0" width="$side" height="$side" alpha="0">
+<Variant mode="AMBIENT" target="alpha" value="150"/>
+<Image resource="ambient"/>
+</PartImage>
+<Condition>
+<Expressions><Expression name="weather"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression></Expressions>
+<Compare expression="weather">
+<PartText x="81" y="84" width="150" height="$small">
+<Text align="START"><BitmapFont family="small" size="$small"><Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text>
+</PartText>
+</Compare>
+</Condition>
+<PartText x="84" y="138" width="180" height="42">
+<Text align="START"><Font family="cala_pixel" size="33" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%s %s<Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/></Template></Outline></Font></Text>
+</PartText>
+<DigitalClock x="0" y="0" width="$side" height="$side">
+<TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="81" y="315" width="228" height="$big">
+<BitmapFont family="big" size="$big"/>
+</TimeText>
+</DigitalClock>
+</Scene>
+</WatchFace>
+''';
+}
+
+/// De 0xAARRGGBB al orden de bytes de la escena.
+int _rgba(int argb) =>
+    0xFF000000 |
+    (argb & 255) << 16 |
+    (argb >> 8 & 255) << 8 |
+    (argb >> 16 & 255);

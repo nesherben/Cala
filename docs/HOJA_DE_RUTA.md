@@ -81,5 +81,7 @@ Añadidas al programar, el 23-12-2026:
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
 - **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md` y las funciones de `FUNCIONES.md`.
 - **Widget:** con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
+- **Idiomas:** español e inglés, según el móvil (F1 de `FUNCIONES.md`).
+- **Reloj:** esfera para Wear OS 5 en `watchface/` (F3), vista en el emulador.
 - **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`.
-- **Sin comprobar:** móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.
+- **Sin comprobar:** reloj real y con el tiempo real del reloj, móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.

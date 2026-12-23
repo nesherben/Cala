@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo escribe tool/make_watchface.dart: no cambiar a mano. -->
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+<Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+<Metadata key="PREVIEW_TIME" value="10:08:00"/>
+<BitmapFonts>
+<BitmapFont name="big">
+<Character name="0" resource="digit_big_0" width="48" height="78"/>
+<Character name="1" resource="digit_big_1" width="48" height="78"/>
+<Character name="2" resource="digit_big_2" width="48" height="78"/>
+<Character name="3" resource="digit_big_3" width="48" height="78"/>
+<Character name="4" resource="digit_big_4" width="48" height="78"/>
+<Character name="5" resource="digit_big_5" width="48" height="78"/>
+<Character name="6" resource="digit_big_6" width="48" height="78"/>
+<Character name="7" resource="digit_big_7" width="48" height="78"/>
+<Character name="8" resource="digit_big_8" width="48" height="78"/>
+<Character name="9" resource="digit_big_9" width="48" height="78"/>
+<Character name=":" resource="digit_big_colon" width="18" height="78"/>
+</BitmapFont>
+<BitmapFont name="small">
+<Character name="0" resource="digit_small_0" width="33" height="51"/>
+<Character name="1" resource="digit_small_1" width="33" height="51"/>
+<Character name="2" resource="digit_small_2" width="33" height="51"/>
+<Character name="3" resource="digit_small_3" width="33" height="51"/>
+<Character name="4" resource="digit_small_4" width="33" height="51"/>
+<Character name="5" resource="digit_small_5" width="33" height="51"/>
+<Character name="6" resource="digit_small_6" width="33" height="51"/>
+<Character name="7" resource="digit_small_7" width="33" height="51"/>
+<Character name="8" resource="digit_small_8" width="33" height="51"/>
+<Character name="9" resource="digit_small_9" width="33" height="51"/>
+<Character name="-" resource="digit_small_minus" width="27" height="51"/>
+<Character name="°" resource="digit_small_degree" width="24" height="51"/>
+</BitmapFont>
+</BitmapFonts>
+<Scene backgroundColor="#ff000000">
+<Group name="scene" x="0" y="0" width="450" height="450">
+<Variant mode="AMBIENT" target="alpha" value="0"/>
+<Condition><Expressions>
+<Expression name="partly"><![CDATA[[WEATHER.IS_AVAILABLE] && ([WEATHER.CONDITION] == 14 || [WEATHER.CONDITION] == 15)]]></Expression>
+<Expression name="cloudy"><![CDATA[[WEATHER.IS_AVAILABLE] && ([WEATHER.CONDITION] == 2)]]></Expression>
+<Expression name="fog"><![CDATA[[WEATHER.IS_AVAILABLE] && ([WEATHER.CONDITION] == 3 || [WEATHER.CONDITION] == 13)]]></Expression>
+<Expression name="rain"><![CDATA[[WEATHER.IS_AVAILABLE] && ([WEATHER.CONDITION] == 4 || [WEATHER.CONDITION] == 6 || [WEATHER.CONDITION] == 12)]]></Expression>
+<Expression name="snow"><![CDATA[[WEATHER.IS_AVAILABLE] && ([WEATHER.CONDITION] == 5 || [WEATHER.CONDITION] == 7 || [WEATHER.CONDITION] == 10 || [WEATHER.CONDITION] == 11)]]></Expression>
+<Expression name="storm"><![CDATA[[WEATHER.IS_AVAILABLE] && ([WEATHER.CONDITION] == 9)]]></Expression>
+</Expressions>
+<Compare expression="partly"><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_dawn"/></PartImage></Compare>
+<Compare expression="night"><Condition><Expressions>
+<Expression name="moon1"><![CDATA[[MOON_PHASE_TYPE] == 1]]></Expression>
+<Expression name="moon2"><![CDATA[[MOON_PHASE_TYPE] == 2]]></Expression>
+<Expression name="moon3"><![CDATA[[MOON_PHASE_TYPE] == 3]]></Expression>
+<Expression name="moon4"><![CDATA[[MOON_PHASE_TYPE] == 4]]></Expression>
+<Expression name="moon5"><![CDATA[[MOON_PHASE_TYPE] == 5]]></Expression>
+<Expression name="moon6"><![CDATA[[MOON_PHASE_TYPE] == 6]]></Expression>
+<Expression name="moon7"><![CDATA[[MOON_PHASE_TYPE] == 7]]></Expression>
+</Expressions>
+<Compare expression="moon1"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_1"/></PartImage></Compare>
+<Compare expression="moon2"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_2"/></PartImage></Compare>
+<Compare expression="moon3"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_3"/></PartImage></Compare>
+<Compare expression="moon4"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_4"/></PartImage></Compare>
+<Compare expression="moon5"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_5"/></PartImage></Compare>
+<Compare expression="moon6"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_6"/></PartImage></Compare>
+<Compare expression="moon7"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_7"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_night_0"/></PartImage></Default></Condition></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_partly_noon"/></PartImage></Default></Condition></Compare>
+<Compare expression="cloudy"><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_dawn"/></PartImage></Compare>
+<Compare expression="night"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_night"/></PartImage></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_cloudy_noon"/></PartImage></Default></Condition></Compare>
+<Compare expression="fog"><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_dawn"/></PartImage></Compare>
+<Compare expression="night"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_night"/></PartImage></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_fog_noon"/></PartImage></Default></Condition></Compare>
+<Compare expression="rain"><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_dawn"/></PartImage></Compare>
+<Compare expression="night"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_night"/></PartImage></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_rain_noon"/></PartImage></Default></Condition></Compare>
+<Compare expression="snow"><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_dawn"/></PartImage></Compare>
+<Compare expression="night"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_night"/></PartImage></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_snow_noon"/></PartImage></Default></Condition></Compare>
+<Compare expression="storm"><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_dawn"/></PartImage></Compare>
+<Compare expression="night"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_night"/></PartImage></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_storm_noon"/></PartImage></Default></Condition></Compare>
+<Default><Condition><Expressions>
+<Expression name="dawn"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="night"><![CDATA[!(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="sunset"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && !(([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18))]]></Expression>
+<Expression name="golden"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && !(([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17))]]></Expression>
+<Expression name="morning"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] < 11]]></Expression>
+<Expression name="afternoon"><![CDATA[(([WEATHER.IS_AVAILABLE] && [WEATHER.IS_DAY]) || (![WEATHER.IS_AVAILABLE] && [HOUR_0_23] >= 7 && [HOUR_0_23] < 19)) && (([WEATHER.HOURS.1.IS_AVAILABLE] && [WEATHER.HOURS.1.IS_DAY]) || (![WEATHER.HOURS.1.IS_AVAILABLE] && [HOUR_0_23] >= 6 && [HOUR_0_23] < 18)) && (([WEATHER.HOURS.2.IS_AVAILABLE] && [WEATHER.HOURS.2.IS_DAY]) || (![WEATHER.HOURS.2.IS_AVAILABLE] && [HOUR_0_23] >= 5 && [HOUR_0_23] < 17)) && [HOUR_0_23] >= 14]]></Expression>
+</Expressions>
+<Compare expression="dawn"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_dawn"/></PartImage></Compare>
+<Compare expression="night"><Condition><Expressions>
+<Expression name="moon1"><![CDATA[[MOON_PHASE_TYPE] == 1]]></Expression>
+<Expression name="moon2"><![CDATA[[MOON_PHASE_TYPE] == 2]]></Expression>
+<Expression name="moon3"><![CDATA[[MOON_PHASE_TYPE] == 3]]></Expression>
+<Expression name="moon4"><![CDATA[[MOON_PHASE_TYPE] == 4]]></Expression>
+<Expression name="moon5"><![CDATA[[MOON_PHASE_TYPE] == 5]]></Expression>
+<Expression name="moon6"><![CDATA[[MOON_PHASE_TYPE] == 6]]></Expression>
+<Expression name="moon7"><![CDATA[[MOON_PHASE_TYPE] == 7]]></Expression>
+</Expressions>
+<Compare expression="moon1"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_1"/></PartImage></Compare>
+<Compare expression="moon2"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_2"/></PartImage></Compare>
+<Compare expression="moon3"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_3"/></PartImage></Compare>
+<Compare expression="moon4"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_4"/></PartImage></Compare>
+<Compare expression="moon5"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_5"/></PartImage></Compare>
+<Compare expression="moon6"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_6"/></PartImage></Compare>
+<Compare expression="moon7"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_7"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_night_0"/></PartImage></Default></Condition></Compare>
+<Compare expression="sunset"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_sunset"/></PartImage></Compare>
+<Compare expression="golden"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_golden"/></PartImage></Compare>
+<Compare expression="morning"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_morning"/></PartImage></Compare>
+<Compare expression="afternoon"><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_afternoon"/></PartImage></Compare>
+<Default><PartImage x="0" y="0" width="450" height="450"><Image resource="scene_clear_noon"/></PartImage></Default></Condition></Default></Condition>
+</Group>
+<PartImage x="0" y="0" width="450" height="450" alpha="0">
+<Variant mode="AMBIENT" target="alpha" value="150"/>
+<Image resource="ambient"/>
+</PartImage>
+<Condition>
+<Expressions><Expression name="weather"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression></Expressions>
+<Compare expression="weather">
+<PartText x="81" y="84" width="150" height="51">
+<Text align="START"><BitmapFont family="small" size="51"><Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text>
+</PartText>
+</Compare>
+</Condition>
+<PartText x="84" y="138" width="180" height="42">
+<Text align="START"><Font family="cala_pixel" size="33" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%s %s<Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/></Template></Outline></Font></Text>
+</PartText>
+<DigitalClock x="0" y="0" width="450" height="450">
+<TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="81" y="315" width="228" height="78">
+<BitmapFont family="big" size="78"/>
+</TimeText>
+</DigitalClock>
+</Scene>
+</WatchFace>

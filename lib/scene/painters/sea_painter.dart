@@ -55,8 +55,8 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise) {
   final k = b.unit, hy = b.horizon;
   final rock = lerp(.17, .06, s.night), lit = lerp(.52, .24, s.night);
   final foam = lerp(.96, .62, s.night);
-  for (var x = (b.width * .465).floor(); x < b.width; x++) {
-    final grow = smoothstep(.465, .56, x / b.width);
+  for (var x = (b.span * .465).floor(); x < b.width; x++) {
+    final grow = smoothstep(.465, .56, x / b.span);
     final low = noise.soft(x * 3.4 / k, 220);
     final bottom = hy + (1.5 + low * 11 * grow) * k;
     for (var y = hy; y < bottom; y++) {
@@ -69,7 +69,7 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise) {
     if (surge > .66) b.put(x - 1, bottom + 3 * k, lerp(foam, .4, .4));
   }
   // Embarcadero de madera, con su reflejo.
-  final x0 = b.width * .4, x1 = b.width * .5, y = hy + 4 * k;
+  final x0 = b.span * .4, x1 = b.span * .5, y = hy + 4 * k;
   b
     ..rect(x0, y, x1 - x0, 1.6 * k, lerp(.6, .26, s.night))
     ..rect(x0, y + 1.6 * k, x1 - x0, 1, .06);
@@ -85,7 +85,7 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise) {
 void paintDinghy(ToneBuffer b, SceneState s) {
   final k = b.unit;
   if (k < .5) return;
-  final rx = b.width * .47, ry = b.horizon + (b.height - b.horizon) * .2;
+  final rx = b.span * .47, ry = b.horizon + (b.height - b.horizon) * .2;
   b
     ..rect(rx - 7 * k, ry, 15 * k, 1.4 * k, lerp(.95, .5, s.night))
     ..rect(rx - 5.5 * k, ry + 1.4 * k, 12 * k, 2 * k, .1)
@@ -99,11 +99,12 @@ void paintBoat(ToneBuffer b, SceneState s, double seconds) {
   final at = switch (b.width / b.height) {
     > 2.6 => .56,
     > 1.5 => .4,
-    _ => .2,
+    _ => b.round ? .24 : .2,
   };
   final x = b.width * (at + math.sin(seconds * .05) * .06);
   final bob = math.sin(seconds * 1.6) > 0 ? 1.0 : 0.0;
-  final y = hy + depth * .27 + bob, lean = math.sin(seconds * .8) * 1.2 * k;
+  final y = hy + depth * (b.round ? .13 : .27) + bob,
+      lean = math.sin(seconds * .8) * 1.2 * k;
   final sail = lerp(1, .82, s.night), shade = lerp(.72, .46, s.night);
   final mast = y - 31 * k;
   // Mayor y foque, curvados por el viento y con costuras.

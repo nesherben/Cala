@@ -11,7 +11,7 @@ Abre Cala y mira qué tiempo hace: una cala con su pueblo blanco, un faro, un ve
 Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche.
 
 - Previsión hora a hora y de siete días.
-- Sol, nubes, niebla, lluvia, nieve, tormenta y viento, todos animados.
+- Sol, nubes, niebla, lluvia, nieve y tormenta.
 - «¿Va a llover?» en una frase, para cada día.
 - Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
 - La luna, en su fase de esa noche.
@@ -24,6 +24,31 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 Datos de Open-Meteo.com con licencia CC BY 4.0.
 
 **Categoría:** Tiempo · **Contiene anuncios:** no · **Compras:** no
+
+## Ficha en inglés
+
+**Nombre (30 máx.):** Cala: the weather in pixels
+
+**Descripción breve (80 máx.):** Your city's weather in a pixel landscape that changes with the sky.
+
+**Descripción completa:**
+
+Open Cala and see what the weather is like: a cove with its white village, a lighthouse, a sailboat and a cat, drawn pixel by pixel under your city's sky.
+
+Slide your finger across the hours and watch the sun rise, the clouds gather, the rain fall or the night come in.
+
+- Hour-by-hour and seven-day forecast.
+- Sun, clouds, fog, rain, snow and thunderstorms.
+- “Will it rain?” answered in one sentence, for each day.
+- Temperature, feels like, rain, wind and gusts, humidity, UV index, sunrise and sunset.
+- The moon, in that night's phase.
+- Up to five cities.
+- Share the scene as an image.
+- Two home screen widgets, from 2×1: the weather, and the weather with clock and date.
+- Offline, it keeps the latest forecast.
+- No ads and no accounts. It only asks for your approximate location, and only if you want.
+
+Weather data by Open-Meteo.com, under the CC BY 4.0 licence.
 
 ## Seguridad de los datos
 

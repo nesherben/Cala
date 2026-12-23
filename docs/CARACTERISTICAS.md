@@ -77,7 +77,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 |---|---|---|
 | Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
 | Fondos según la ubicación | Faltan por definir | Cuando lleguen sus especificaciones |
-| °F, otros idiomas | No hacen falta para probar la idea | Sin fecha |
+| °F, más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
 | Otros paisajes, avisos, iOS, tableta | Igual | Sin fecha |
 
 ## 4. Si falta tiempo

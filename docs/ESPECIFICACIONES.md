@@ -18,12 +18,12 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 3. Arrastre por las 24 horas del día elegido y reproducción automática del día.
 4. Búsqueda de ciudad y ubicación del móvil.
 5. Funcionamiento sin conexión con los últimos datos guardados.
-6. Interfaz en español y solo en vertical.
+6. Interfaz en español e inglés, según el idioma del móvil, y solo en vertical.
 7. App gratis con propinas voluntarias (sección 11).
 
 ### Fuera de la versión 1
 
-°F, avisos y notificaciones, otros paisajes, otros idiomas, tableta y horizontal.
+°F, avisos y notificaciones, otros paisajes, más idiomas, tableta y horizontal.
 
 ### Plataforma
 
@@ -131,7 +131,7 @@ docs/prototipo/cala.html
 | Ciudad guardada | `shared_preferences` |
 | Caché del tiempo | archivo JSON con `path_provider` |
 | Zonas horarias | `timezone` y `flutter_timezone` |
-| Fechas en español | `intl` |
+| Textos y fechas en español e inglés | Propios, en `lib/core/strings.dart` |
 | Propinas | `in_app_purchase` |
 
 Usar la última versión estable de cada uno al crear el proyecto y fijarla en `pubspec.lock`. Fuente: Pixelify Sans, incluida como recurso junto con su licencia, sin descargarla en marcha.

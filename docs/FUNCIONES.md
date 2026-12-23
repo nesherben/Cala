@@ -114,6 +114,28 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Límite:** Android no deja usar la fuente de píxeles en un texto que se mueve solo. Se usa la monoespaciada del sistema, partida en puntos con una rejilla.
 - Es la hora del móvil, no la de la ciudad elegida.
 
+## Idiomas y reloj, a petición del usuario (24-12-2026)
+
+### ☑ F1. Español e inglés
+- Se usa el primero de los idiomas del móvil, por orden, que sea español o inglés. Si no hay ninguno, inglés.
+- Al cambiar el idioma del móvil cambian la app y los widgets, sin reiniciar nada. El widget traduce por su cuenta, aunque la app siga cerrada.
+- Textos de la app en `lib/core/strings.dart`, con las dos versiones juntas. Los del widget, en `res/values` (inglés) y `res/values-es`.
+- El nombre de una ciudad se queda en el idioma en que se buscó. «Mi ubicación» sí cambia.
+- En inglés, el decimal va con punto y las horas siguen en 24 h.
+
+### ☑ F2. Firma
+- «Hecho por Nestor Hernandez» al final de la pantalla principal, en la bienvenida y en «Fuentes y privacidad». El nombre está en `authorName`, en `strings.dart`.
+
+### ☑ F3. Esfera para Wear OS
+- Aplicación aparte, en `watchface/`: Google Play no admite la esfera dentro de la del móvil. Funciona sola, sin el móvil ni la app Cala.
+- Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
+- Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y la cala según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
+- El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y sin grados.
+- Paisaje quieto, para no gastar batería.
+- En reposo: fondo negro, la hora y las luces de la cala.
+- En el hemisferio sur la luna sale como en el norte.
+- Todo lo genera `dart run tool/make_watchface.dart`, con el formato `round` del motor.
+
 ## Fallos corregidos
 
 ### Dibujo nuevo
@@ -162,4 +184,4 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 | Radar, avisos oficiales | Otro servicio, otra pantalla o una clave |
 | Calidad del aire y polen | Otro servicio; polen solo en Europa y en temporada. Primer candidato para la 1.1 |
 | Más de 7 días, presión, rocío, visibilidad | Poco fiable o ruido para la mayoría |
-| °F, otros idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |
+| °F, más idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |

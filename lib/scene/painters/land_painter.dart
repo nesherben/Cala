@@ -45,7 +45,7 @@ void paintLand(ToneBuffer b, LandLook look, Noise noise) {
 
 /// Altura del acantilado sobre el horizonte en cada columna, en píxeles.
 double cliffHeight(ToneBuffer b, Noise noise, double x) {
-  final t = x / b.width;
+  final t = x / b.span;
   final rise =
       smoothstep(.47, .58, t) * .09 +
       smoothstep(.56, .74, t) * .1 +
@@ -54,7 +54,7 @@ double cliffHeight(ToneBuffer b, Noise noise, double x) {
   return b.height * rise + rough * 7 * b.unit * smoothstep(.47, .56, t);
 }
 
-double lighthouseX(ToneBuffer b) => b.width * .885;
+double lighthouseX(ToneBuffer b) => b.span * .885;
 
 /// Alto de la torre: en los formatos bajos se acorta para que quepa entera.
 double _tower(ToneBuffer b, Noise noise) {
@@ -102,7 +102,7 @@ class _Land {
 
   /// El islote de roca: una cumbre partida con una cara al sol y otra en sombra.
   void island() {
-    final cx = b.width * .3, half = 52 * k, height = 58 * k;
+    final cx = b.span * .3, half = 52 * k, height = 58 * k;
     for (var x = (cx - half).floor(); x < cx + half; x++) {
       final h = _ridge((x - cx) / half) * height;
       if (h <= 0) continue;
@@ -138,7 +138,7 @@ class _Land {
 
   /// El acantilado: matorral arriba, estratos y grietas, rocas en la orilla.
   void headland() {
-    for (var x = (b.width * .46).floor(); x < b.width; x++) {
+    for (var x = (b.span * .46).floor(); x < b.width; x++) {
       final h = cliffHeight(b, noise, x.toDouble());
       if (h < 1) continue;
       final top = hy - h;
@@ -172,7 +172,7 @@ class _Land {
       (.975, 23.0),
       (1.0, 16.0),
     ]) {
-      _pine(at * b.width, size * k);
+      _pine(at * b.span, size * k);
     }
   }
 
@@ -214,7 +214,7 @@ class _Land {
   }
 
   void village() {
-    final narrow = b.width < 200 * k;
+    final narrow = b.span < 200 * k;
     // En bancales: las de detrás primero.
     const back = [
       (.6, -9.0, 14.0, 12.0, 0),
@@ -228,18 +228,18 @@ class _Land {
       (.685, 8.0, 17.0, 14.0, 0),
       (.745, 6.0, 15.0, 13.0, 1),
     ];
-    _cypress(b.width * .598, 19 * k);
-    _cypress(b.width * .705, 23 * k);
+    _cypress(b.span * .598, 19 * k);
+    _cypress(b.span * .705, 23 * k);
     for (final h in back) {
       if (!narrow) _house(h);
     }
-    _chapel(b.width * (narrow ? .7 : .652), narrow ? 0 : -14);
-    _cypress(b.width * .575, 15 * k);
-    _cypress(b.width * .765, 21 * k);
+    _chapel(b.span * (narrow ? .7 : .652), narrow ? 0 : -14);
+    _cypress(b.span * .575, 15 * k);
+    _cypress(b.span * .765, 21 * k);
     for (var i = 0; i < front.length; i++) {
       if (!narrow || i.isEven) _house(front[i]);
     }
-    if (!narrow) _cypress(b.width * .548, 12 * k);
+    if (!narrow) _cypress(b.span * .548, 12 * k);
   }
 
   double get _wall => tone(.99, .66);
@@ -272,7 +272,7 @@ class _Land {
 
   void _house((double, double, double, double, int) house) {
     final (at, drop, w0, h0, kind) = house;
-    final x = at * b.width, w = w0 * k, h = h0 * k;
+    final x = at * b.span, w = w0 * k, h = h0 * k;
     final base = ground(x + w / 2) + drop * k;
     final y = base - h, sideW = w * .3;
     // Fachada al sol y costado en sombra.

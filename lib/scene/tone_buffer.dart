@@ -3,11 +3,18 @@ import 'dart:typed_data';
 
 /// Imagen pequeña de tonos entre 0 (oscuro) y 1 (claro), sin colores.
 class ToneBuffer {
-  ToneBuffer(this.width, this.height)
+  ToneBuffer(this.width, this.height, {this.round = false})
     : tones = Float32List(width * height),
       horizon = (height * .6).round();
 
   final int width, height;
+
+  /// Formato redondo, para el reloj: el faro y el velero se meten hacia dentro
+  /// y la hora va abajo, junto al gato.
+  final bool round;
+
+  /// Ancho en el que se reparte la tierra.
+  double get span => round ? width * .86 : width.toDouble();
 
   /// Fila del horizonte.
   final int horizon;

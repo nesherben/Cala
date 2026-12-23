@@ -28,10 +28,10 @@ typedef TemperatureLabel = ({
 ///
 /// La composición se adapta al ancho y al alto: en cada formato sale entera.
 class SceneEngine {
-  SceneEngine(int width, int height)
-    : _buffer = ToneBuffer(width, height),
-      _land = ToneBuffer(width, height),
-      _base = ToneBuffer(width, height),
+  SceneEngine(int width, int height, {bool round = false})
+    : _buffer = ToneBuffer(width, height, round: round),
+      _land = ToneBuffer(width, height, round: round),
+      _base = ToneBuffer(width, height, round: round),
       pixels = Uint32List(width * height);
 
   static final _scenery = Scenery();

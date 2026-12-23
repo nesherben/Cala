@@ -1,4 +1,4 @@
-# Traspaso (23-12-2026)
+# Traspaso (24-12-2026)
 
 Estado en `docs/HOJA_DE_RUTA.md`, apartado 5, y en `docs/FUNCIONES.md` (los tres ciclos, terminados). Aquí, solo lo que falta. Borrar cuando ya no haga falta.
 
@@ -32,6 +32,14 @@ keyPassword=...
 `flutter build appbundle --release --dart-define=MET_CONTACT=correo`
 
 Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app funciona, pero sin servicio de respaldo.
+
+## Esfera del reloj
+- Compilar, desde `watchface/`: `../android/gradlew -p . assembleRelease` (APK) o `bundleRelease` (Play). Necesita `watchface/local.properties` con la ruta del SDK (`sdk.dir=...`).
+- En Play es **otra aplicación**, con su propia ficha y su identificador: `io.github.nesherben.cala.watchface`. Usa la misma clave de subida.
+- Instalar en un reloj con depuración por wifi: `adb install watchface-release.apk`, y elegir «Cala» entre las esferas.
+- Ponerla con órdenes: `adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId io.github.nesherben.cala.watchface`.
+- Emulador: `emulator -avd cala_wear`. No tiene tiempo real; los cielos se vieron forzando los valores en una copia.
+- Si cambia el dibujo de la esfera, `dart run tool/make_watchface.dart` y pasarle los validadores de https://github.com/google/watchface. La muestra `preview.png` es una captura del emulador.
 
 ## Cómo probar
 - SDK de Android: `C:\Users\nestor\AppData\Local\Android\Sdk` (`adb` no está en el PATH).

@@ -82,7 +82,8 @@ void paintForeground(ToneBuffer b, SceneState s, Noise noise) {
   _agave(b, w * .86, top(w * .86) + 4 * k, 19 * k);
 
   // La roca del gato.
-  final cx = w * .64, cy = top(w * .64 + 8 * k) - 5 * k;
+  final cx = w * (b.round ? .7 : .64);
+  final cy = top(cx + 8 * k) - (b.round ? 15 : 5) * k;
   b.disc(cx + 9 * k, cy + 9 * k, 30 * k, 13 * k, 0);
   final c = k * 1.3, y = cy - 25 * c;
   b.bitmap(_cat, cx, y, 0, k: c);
