@@ -9,7 +9,7 @@ Estado en `docs/HOJA_DE_RUTA.md`, apartado 5, y en `docs/FUNCIONES.md` (los tres
 4. **Play Console:** crear la app, aceptar la firma de Play, rellenar ficha y declaraciones (respuestas en `docs/tienda/ficha.md`), crear la prueba cerrada y la lista de probadores.
    - Repetirlo para la esfera (`docs/tienda/reloj/ficha.md`): es otra aplicación y necesita activar Wear OS en los formatos avanzados.
    - La política de privacidad necesita una dirección pública. El repositorio es privado, y GitHub Pages gratis pide uno público: hará falta otro repositorio solo para esa página, u otro sitio.
-5. **Probar en un móvil real**, sobre todo la ubicación, la fluidez, la vibración de las barras, el widget y compartir.
+5. **Probar en un móvil real**, sobre todo la ubicación, la fluidez, la vibración de las barras, el widget, compartir y que el icono cambie sin moverse del escritorio.
 
 Para llegar al 7-1-2027: correo, clave y política publicada antes del 2-1, y envío a revisión el 5-1.
 

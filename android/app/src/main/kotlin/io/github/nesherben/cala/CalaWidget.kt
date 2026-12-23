@@ -61,7 +61,7 @@ open class CalaWidget : AppWidgetProvider() {
         private const val ACTION_HOUR = "io.github.nesherben.cala.HOUR"
         private const val HOUR = 3_600_000L
         private val providers = listOf(CalaWidget::class.java, ClockWidget::class.java)
-        private val worker = Executors.newSingleThreadExecutor()
+        internal val worker = Executors.newSingleThreadExecutor()
 
         fun updateAll(context: Context, done: () -> Unit) {
             worker.execute {
@@ -83,6 +83,7 @@ open class CalaWidget : AppWidgetProvider() {
                     // También puede pasar con la aplicación abierta: no debe cerrarla.
                     Log.w("Cala", "Widget sin memoria", e)
                 } finally {
+                    WeatherIcon.update(context)
                     done()
                 }
             }
@@ -179,7 +180,7 @@ open class CalaWidget : AppWidgetProvider() {
         private fun openIntent(context: Context) = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java),
+            Intent(context, CalaActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

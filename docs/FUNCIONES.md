@@ -63,7 +63,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Con más del 95 % de nubes no se ve el disco del sol ni de la luna, solo un halo. Es una excepción, decidida por el asistente en este ciclo, a «en dibujo manda el prototipo»; hasta el 95 % se dibuja igual que él.
 
 ### ☑ D6. Icono más claro
-- El gato con la cola a la izquierda, a contraluz, y el faro dentro de la máscara circular.
+- El gato con la cola a la izquierda, a contraluz, y el faro dentro de la máscara circular. **Sustituido por F5.**
 
 ### ☑ D9. Widget mejor encuadrado
 - La escena se recortaba desde la linterna del faro hacia abajo. **Sustituido por E3.**
@@ -142,6 +142,13 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Llega después del tiempo, para no retrasarlo. Si no hay respuesta, se queda «Mi ubicación» y se repite al actualizar.
 - Al compartir sigue sin decirse el lugar.
 - Sigue al móvil: al abrir la app, volver a ella o actualizar, mira dónde está (cada cinco minutos como mucho) y, si se ha movido 2 km o más, cambia de sitio. Solo si ya hay permiso: el permiso se pide únicamente al tocar «Usar mi ubicación».
+
+### ☑ F5. Icono que sigue al tiempo
+- **Se ve:** nueve iconos con el velero sobre el mar: sol, luna, sol y nubes, luna y nubes, cubierto, niebla, lluvia, nieve y tormenta. El de la tienda es el de sol y nubes.
+- **Cuándo cambia:** al salir de la app y, con ella cerrada, a la hora en que cambia el cielo previsto en la ciudad elegida. No con la app a la vista.
+- **Límites:** usa la previsión guardada, sin conectarse. Pasadas 24 horas sin abrir la app, vuelve al de sol y nubes. Tras reiniciar el móvil no cambia hasta abrir la app o hasta que se redibuje un widget: evitarlo pediría otro permiso.
+- **Cómo:** un alias por icono en el manifiesto y `WeatherIcon.kt`. Los alias no se pueden quitar ni cambiar de nombre en otra versión. `IconActivity` hace de puerta: sin ella, cada cambio quitaba Cala de «recientes».
+- **Comprobado:** en el lanzador de Pixel el icono puesto en el escritorio no se mueve. Otros lanzadores pueden tardar en cambiarlo o moverlo de sitio.
 
 ## Fallos corregidos
 

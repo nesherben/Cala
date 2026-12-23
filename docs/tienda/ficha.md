@@ -18,6 +18,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Hasta cinco ciudades.
 - Comparte la escena como imagen.
 - Dos widgets para la pantalla de inicio, desde 2×1: el tiempo, y el tiempo con reloj y fecha.
+- El icono de la aplicación cambia con el tiempo.
 - Sin conexión, conserva la última previsión.
 - Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
 
@@ -45,6 +46,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Up to five cities.
 - Share the scene as an image.
 - Two home screen widgets, from 2×1: the weather, and the weather with clock and date.
+- The app icon changes with the weather.
 - Offline, it keeps the latest forecast.
 - No ads and no accounts. It only asks for your approximate location, and only if you want.
 
@@ -64,7 +66,7 @@ Antes de enviarlo, contrastar estas respuestas con las opciones exactas del form
 
 ## Archivos
 
-- `icono_512.png`: icono.
+- `icono_512.png`: icono, el de sol y nubes.
 - `captura_*.png`: capturas de móvil.
 - `grafico_1024x500.png`: gráfico de funciones.
 - `privacidad.html`: en español e inglés, para la app y la esfera. Publicarla en una dirección pública y completar el correo, que sale dos veces.

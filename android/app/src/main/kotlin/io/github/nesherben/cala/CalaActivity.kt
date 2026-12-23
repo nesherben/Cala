@@ -16,7 +16,19 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.concurrent.thread
 
-class MainActivity : FlutterActivity() {
+class CalaActivity : FlutterActivity() {
+    override fun onStart() {
+        super.onStart()
+        WeatherIcon.appVisible = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        WeatherIcon.appVisible = false
+        val context = applicationContext
+        CalaWidget.worker.execute { WeatherIcon.update(context) }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "cala/platform")

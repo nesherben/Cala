@@ -6,6 +6,7 @@ import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/domain/weather_icon.dart';
 import 'package:cala/scene/palettes.dart';
 import 'package:cala/scene/scene_colors.dart';
 import 'package:cala/scene/scene_params.dart';
@@ -30,6 +31,10 @@ void main() {
     // Desde las 18 de hoy hasta el final del séptimo día.
     expect(hours.length, 6 * 24 + 6);
     expect(hours.first['hour'], 18);
+    // El icono de la aplicación distingue la noche.
+    final icons = {for (final h in hours) h['icon'] as String};
+    expect(WeatherIcon.values.map((i) => i.name), containsAll(icons));
+    expect(icons.any(const {'moon', 'partlyNight'}.contains), isTrue);
     expect(index['here'], isFalse);
     expect(
       index['staleFrom'],
@@ -90,6 +95,43 @@ void main() {
     // La misma previsión no se vuelve a dibujar.
     await tester.runAsync(() => publisher.publish(f));
     expect(calls, ['updateWidget']);
+  });
+
+  test('cada icono tiene su alias y sus imágenes', () {
+    const main = 'android/app/src/main';
+    final manifest = File('$main/AndroidManifest.xml').readAsStringSync();
+    final native = File('$main/kotlin/io/github/nesherben/cala/WeatherIcon.kt')
+        .readAsStringSync();
+    final aliases = RegExp(
+      r'<activity-alias\s+android:name="\.(\w+)"[^>]*'
+      r'android:enabled="(\w+)"[^>]*android:icon="@mipmap/(\w+)"',
+    ).allMatches(manifest).toList();
+    expect(aliases, hasLength(WeatherIcon.values.length));
+    for (final icon in WeatherIcon.values) {
+      final alias = aliases.singleWhere((m) => m[3] == icon.resource);
+      final usual = icon == WeatherIcon.partly;
+      // Solo uno activo al instalar, con el nombre que ya tenía la actividad.
+      expect(alias[2], '$usual');
+      expect(alias[1] == 'MainActivity', usual);
+      expect(
+        native,
+        contains('${usual ? 'USUAL' : '"${icon.name}"'} to "${alias[1]}"'),
+      );
+      final files = [
+        'mipmap-anydpi-v26/${icon.resource}.xml',
+        for (final d in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'])
+          'mipmap-$d/${icon.resource}.png',
+        for (final layer in ['back', 'front', 'mono'])
+          'drawable-nodpi/${icon.resource}_$layer.png',
+      ];
+      for (final f in files) {
+        expect(File('$main/res/$f').existsSync(), isTrue, reason: f);
+      }
+    }
+    expect({
+      for (final sky in SkyKind.values)
+        for (final dark in [true, false]) WeatherIcon.of(sky, dark: dark),
+    }, hasLength(WeatherIcon.values.length));
   });
 
   test('contraste de los textos en cualquier hora y cielo', () {

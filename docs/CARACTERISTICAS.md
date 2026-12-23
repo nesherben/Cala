@@ -53,6 +53,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 
 ### C8. Lista para Google Play
 - Icono pixelado, pantalla de arranque, política de privacidad y ficha con capturas.
+- Desde el 24-12-2026 el icono cambia con el tiempo, a petición del usuario (F5 de `FUNCIONES.md`).
 
 ### C9. Widget de pantalla de inicio
 - Desde el 23-12-2026 hay un segundo widget con reloj, a petición del usuario (E4 de `FUNCIONES.md`).

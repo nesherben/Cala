@@ -10,7 +10,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
-            android:name=".MainActivity"
+            android:name=".CalaActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -26,11 +26,118 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+        </activity>
+        <activity
+            android:name=".IconActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay"/>
+        <!-- Un icono por cielo; `WeatherIcon.kt` deja activo solo uno. No se puede quitar ni
+             cambiar de nombre ninguno: quien lo tuviera activo se quedaría sin icono. -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:targetActivity=".IconActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPartlyNight"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_partly_night">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconClear"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_clear">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconMoon"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_moon">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconCloudy"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_cloudy">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconFog"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_fog">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconRain"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_rain">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSnow"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_snow">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconStorm"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_storm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <receiver
+            android:name=".IconReceiver"
+            android:exported="false"/>
         <receiver
             android:name=".CalaWidget"
             android:exported="true"

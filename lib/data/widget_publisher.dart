@@ -8,6 +8,7 @@ import '../domain/city_time.dart';
 import '../domain/forecast.dart';
 import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
+import '../domain/weather_icon.dart';
 import '../scene/bitmaps.dart';
 import '../scene/painters/digit_painter.dart';
 import '../scene/palettes.dart';
@@ -101,7 +102,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v11';
+const _version = 'v12';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -160,6 +161,8 @@ void renderWidgetFiles(Forecast f, Directory folder) {
         'hour': slot.hour,
         'temp': p.temp.round(),
         'kind': p.sky == SkyKind.clear && dark ? 'moon' : p.sky.name,
+        // El de la aplicación, que también cambia con el tiempo.
+        'icon': WeatherIcon.of(p.sky, dark: dark).name,
         'min': day.min.round(),
         'max': day.max.round(),
         'images': images,

@@ -130,7 +130,7 @@ docs/prototipo/cala.html
 | Ubicación y permisos | `geolocator` |
 | Ciudad guardada | `shared_preferences` |
 | Caché del tiempo | archivo JSON con `path_provider` |
-| Zonas horarias | `timezone`; la del móvil la da `MainActivity.kt` |
+| Zonas horarias | `timezone`; la del móvil la da `CalaActivity.kt` |
 | Textos y fechas en español e inglés | Propios, en `lib/core/strings.dart` |
 | Propinas (1.1) | `in_app_purchase` |
 
