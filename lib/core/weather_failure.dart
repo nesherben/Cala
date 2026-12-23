@@ -1,10 +1,16 @@
+import 'strings.dart';
+
 /// Por qué no hay datos nuevos.
 enum WeatherFailure implements Exception {
-  offline('Sin conexión'),
-  timeout('El servicio tarda demasiado'),
-  limited('El servicio ha llegado a su límite de hoy'),
-  service('El servicio del tiempo no responde bien');
+  offline,
+  timeout,
+  limited,
+  service;
 
-  const WeatherFailure(this.message);
-  final String message;
+  String get message => switch (this) {
+    offline => tr.offline,
+    timeout => tr.timeout,
+    limited => tr.limited,
+    service => tr.serviceDown,
+  };
 }

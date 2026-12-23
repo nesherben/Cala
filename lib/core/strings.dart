@@ -1,0 +1,295 @@
+/// Quien firma la aplicación.
+const authorName = 'Nestor Hernandez';
+
+/// Los textos en el idioma del móvil. En inglés mientras no se elija otro.
+Strings tr = const Strings('en');
+
+/// El primero de los idiomas del móvil, por orden, que tenga Cala; si no hay
+/// ninguno, el inglés. Es lo mismo que hace Android con los textos del widget.
+String pickLanguage(Iterable<String> codes) =>
+    codes.firstWhere(Strings.codes.contains, orElse: () => 'en');
+
+/// Cada texto con sus dos versiones juntas, para que no falte ninguna. Los del
+/// widget están en `android/app/src/main/res/values` y `values-es`.
+class Strings {
+  const Strings(this.code);
+
+  static const codes = ['en', 'es'];
+
+  /// «es» o «en».
+  final String code;
+
+  String _t(String es, String en) => code == 'es' ? es : en;
+
+  // Inicio.
+  String get tagline => _t('El tiempo en píxeles', 'The weather in pixels');
+  String get noData => _t('Sin datos', 'No data');
+  String get loading => _t('Cargando', 'Loading');
+  String get sceneLabel => _t(
+    'Paisaje pixelado de una cala con faro',
+    'Pixel art landscape of a cove with a lighthouse',
+  );
+  String get search => _t('Buscar', 'Search');
+  String get searchLabel =>
+      _t('Buscar o cambiar de ciudad', 'Search or change city');
+  String get stop => _t('Parar', 'Stop');
+  String get playDay => _t('Ver el día', 'Play the day');
+  String get now => _t('Ahora', 'Now');
+  String get today => _t('Hoy', 'Today');
+  String get hourOfDay => _t('Hora del día', 'Time of day');
+  String get retry => _t('Reintentar', 'Try again');
+
+  /// Para TalkBack: «menos 3 grados».
+  String degrees(int t) {
+    final one = t.abs() == 1;
+    return '${t < 0 ? _t('menos ', 'minus ') : ''}${t.abs()} '
+        '${_t(one ? 'grado' : 'grados', one ? 'degree' : 'degrees')}';
+  }
+
+  /// Para TalkBack.
+  String hours(int h) => _t(h == 1 ? '1 hora' : '$h horas', '${_two(h)}:00');
+  String maxMin(int max, int min) =>
+      _t('máxima $max, mínima $min', 'high $max, low $min');
+
+  // Datos del tiempo.
+  String get feelsLike => _t('Sensación', 'Feels like');
+  String get rain => _t('Lluvia', 'Rain');
+  String get wind => _t('Viento', 'Wind');
+  String get amount => _t('Cantidad', 'Amount');
+  String get gusts => _t('Rachas', 'Gusts');
+  String get humidity => _t('Humedad', 'Humidity');
+  String get sunrise => _t('Amanece', 'Sunrise');
+  String get sunset => _t('Anochece', 'Sunset');
+  String get sunAllDay => _t('Sol todo el día', 'Sun all day');
+  String get polarNight => _t('Noche polar', 'Polar night');
+  String get percent => _t(' %', '%');
+  String decimal(double v) =>
+      v.toStringAsFixed(1).replaceAll('.', _t(',', '.'));
+  String uvLevel(int uv) => switch (uv) {
+    <= 2 => _t('bajo', 'low'),
+    <= 5 => _t('moderado', 'moderate'),
+    <= 7 => _t('alto', 'high'),
+    <= 10 => _t('muy alto', 'very high'),
+    _ => _t('extremo', 'extreme'),
+  };
+
+  // Cielos.
+  String get clear => _t('Despejado', 'Clear');
+  String get partly => _t('Nubes y claros', 'Partly cloudy');
+  String get cloudy => _t('Cubierto', 'Overcast');
+  String get fog => _t('Niebla', 'Fog');
+  String get snow => _t('Nieve', 'Snow');
+  String get storm => _t('Tormenta', 'Thunderstorm');
+
+  // Frase de lluvia. Las horas son las del reloj, de 0 a 23.
+  String _at(int h) => _t(h == 1 ? 'la 1' : 'las $h', '${_two(h)}:00');
+  String possible(String sky) =>
+      _t('Posible ${sky.toLowerCase()}', 'Possible ${sky.toLowerCase()}');
+  String get restOfDay => _t('el resto del día', 'for the rest of the day');
+  String get allDay => _t('todo el día', 'all day');
+  String since(int h) => _t('desde ${_at(h)}', 'from ${_at(h)}');
+  String until(int h) => _t('hasta ${_at(h)}', 'until ${_at(h)}');
+  String around(int h) => _t('hacia ${_at(h)}', 'around ${_at(h)}');
+  String between(int a, int b) =>
+      _t('de $a a $b', 'from ${_at(a)} to ${_at(b)}');
+  String get maybeBefore => _t(' y quizá antes', ', maybe earlier too');
+  String get againLater => _t(' y más tarde', ' and again later');
+  String mightRain(int chance) =>
+      _t('Podría llover (hasta $chance %)', 'It might rain (up to $chance%)');
+  String get noRain => _t('Sin lluvia prevista', 'No rain expected');
+
+  // Fechas.
+  static const _daysEs = [
+    'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo', //
+  ];
+  static const _daysEn = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', //
+    'Sunday',
+  ];
+  static const _monthsEs = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', //
+    'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+  static const _monthsEn = [
+    'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', //
+    'September', 'October', 'November', 'December',
+  ];
+
+  String weekday(DateTime d) =>
+      _t(_daysEs[d.weekday - 1], _daysEn[d.weekday - 1]);
+
+  /// «Vie», para los botones de los días.
+  String shortWeekday(DateTime d) => _capital(weekday(d)).substring(0, 3);
+
+  /// «Sábado 26 de diciembre».
+  String longDate(DateTime d) => _t(
+    '${_capital(weekday(d))} ${d.day} de ${_monthsEs[d.month - 1]}',
+    '${weekday(d)}, ${_monthsEn[d.month - 1]} ${d.day}',
+  );
+
+  /// «a las 11:40», o «el lunes 21 a las 11:40» si no es de hoy.
+  String _when(DateTime t, bool today) {
+    final clock = '${_two(t.hour)}:${_two(t.minute)}';
+    final at = _t('a ${t.hour == 1 ? 'la' : 'las'} $clock', 'at $clock');
+    return today ? at : '${_t('el', 'on')} ${weekday(t)} ${t.day} $at';
+  }
+
+  String updated(DateTime t, {required bool today}) =>
+      '${_t('Actualizado', 'Updated')} ${_when(t, today)}';
+  String dataFrom(DateTime t, {required bool today}) => _t(
+    today
+        ? 'Datos de ${_when(t, true).substring(2)}'
+        : 'Datos d${_when(t, false)}',
+    'Data from ${_when(t, today).substring(3)}',
+  );
+
+  // Fallos.
+  String get offline => _t('Sin conexión', 'No connection');
+  String get timeout =>
+      _t('El servicio tarda demasiado', 'The service is taking too long');
+  String get limited => _t(
+    'El servicio ha llegado a su límite de hoy',
+    'The service has reached its limit for today',
+  );
+  String get serviceDown => _t(
+    'El servicio del tiempo no responde bien',
+    'The weather service is not responding properly',
+  );
+  String get noPermission => _t(
+    'Sin permiso de ubicación. Busca tu ciudad.',
+    'No location permission. Search for your city.',
+  );
+  String get locationOff => _t(
+    'La ubicación del móvil está apagada.',
+    'Location is turned off on this phone.',
+  );
+  String get locationNotFound => _t(
+    'No encuentro tu ubicación. Prueba otra vez o busca tu ciudad.',
+    'Your location could not be found. Try again or search for your city.',
+  );
+  String get cannotLoad =>
+      _t('No he podido cargar el tiempo.', 'The weather could not be loaded.');
+
+  // Ciudades.
+  String get myLocation => _t('Mi ubicación', 'My location');
+  String get welcomeTitle => _t(
+    'Mira el tiempo de tu ciudad en esta cala',
+    'See your city\'s weather in this cove',
+  );
+  String get welcomeText => _t(
+    'El paisaje cambia con la hora y el cielo. Solo hace falta tu ubicación '
+        'aproximada, o el nombre de una ciudad.',
+    'The landscape changes with the time and the sky. All it needs is your '
+        'approximate location, or the name of a city.',
+  );
+  String get searchCity => _t('Buscar ciudad', 'Search for a city');
+  String get city => _t('Ciudad', 'City');
+  String get yourCities => _t('Tus ciudades', 'Your cities');
+  String get remove => _t('Quitar', 'Remove');
+  String get undo => _t('Deshacer', 'Undo');
+  String get close => _t('Cerrar', 'Close');
+  String get searching => _t('Buscando', 'Searching');
+  String removed(String name) => _t('Has quitado $name.', '$name removed.');
+  String get cityNotFound =>
+      _t('No encuentro esa ciudad.', 'That city could not be found.');
+  String get canUseLocation =>
+      _t('Puedes usar tu ubicación.', 'You can use your location.');
+  String get cannotSearch => _t(
+    'No he podido buscar. Prueba otra vez.',
+    'The search did not work. Try again.',
+  );
+  String nothingSaved(String name) => _t(
+    'No hay datos guardados de $name.',
+    'There is no saved data for $name.',
+  );
+
+  /// [name] a `null`: la ubicación del móvil.
+  String placesFull(int max, [String? name]) => _t(
+    'Ya tienes $max ciudades. Quita una para añadir ${name ?? 'tu ubicación'}.',
+    'You already have $max cities. Remove one to add ${name ?? 'your location'}.',
+  );
+  String get locating => _t('Buscando tu ubicación', 'Finding your location');
+  String get useLocation => _t('Usar mi ubicación', 'Use my location');
+  String get updateLocation =>
+      _t('Actualizar mi ubicación', 'Update my location');
+  String get openAppSettings =>
+      _t('Abrir ajustes de la app', 'Open app settings');
+  String get openLocationSettings =>
+      _t('Abrir ajustes de ubicación', 'Open location settings');
+
+  // Compartir y atribución.
+  String get share => _t('Compartir', 'Share');
+  String get cannotShare =>
+      _t('No se ha podido compartir.', 'It could not be shared.');
+  String credit(String source) => _t(
+    'Datos de $source (CC BY 4.0), adaptados por Cala',
+    'Data from $source (CC BY 4.0), adapted by Cala',
+  );
+  String get madeBy => _t('Hecho por $authorName', 'Made by $authorName');
+
+  // Fuentes y privacidad.
+  String get about => _t('Fuentes y privacidad', 'Sources and privacy');
+  String get back => _t('Volver', 'Back');
+  String get sourcesTitle =>
+      _t('De dónde salen los datos', 'Where the data comes from');
+  String get sourcesText => _t(
+    'La previsión y la búsqueda de ciudades son de Open-Meteo, con licencia '
+        'CC BY 4.0. Cala redondea los datos y los convierte en dibujo.',
+    'The forecast and the city search come from Open-Meteo, under the '
+        'CC BY 4.0 licence. Cala rounds the data and turns it into a drawing.',
+  );
+  String get backupText => _t(
+    'Si Open-Meteo no responde, la previsión es de MET Norway, también con '
+        'licencia CC BY 4.0.',
+    'If Open-Meteo does not respond, the forecast comes from MET Norway, also '
+        'under the CC BY 4.0 licence.',
+  );
+  String get dataLicence => _t('Licencia CC BY 4.0', 'CC BY 4.0 licence');
+  String get dataLicenceUrl =>
+      'https://creativecommons.org/licenses/by/4.0/deed.$code';
+  String get privacyTitle => _t('Privacidad', 'Privacy');
+  List<String> get privacyTexts => code == 'es' ? _privacyEs : _privacyEn;
+  String get licencesTitle => _t('Licencias', 'Licences');
+  String get fontLicence => _t(
+    'Letra: Pixelify Sans modificada (SIL OFL 1.1)',
+    'Font: modified Pixelify Sans (SIL OFL 1.1)',
+  );
+  String get fontName =>
+      _t('Pixelify Sans (modificada)', 'Pixelify Sans (modified)');
+  String get otherSoftware =>
+      _t('Programas de otros autores', 'Third-party software');
+
+  static const _privacyEs = [
+    'Cala no tiene cuentas, anuncios ni estadísticas de uso, y no guarda nada '
+        'en ningún servidor propio.',
+    'Si usas tu ubicación, solo se pide la aproximada y se redondea a '
+        '2 decimales (cerca de un kilómetro) antes de guardarla en el móvil o '
+        'enviarla.',
+    'Para darte la previsión, esas coordenadas y la dirección IP del móvil '
+        'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
+        'nombre que escribes.',
+    'Tus ciudades y la última previsión de cada una se guardan solo en este '
+        'móvil. Las de una ciudad se borran al quitarla, y todas, al '
+        'desinstalar la app o borrar sus datos.',
+    'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
+        'ubicación, no dice el lugar.',
+  ];
+  static const _privacyEn = [
+    'Cala has no accounts, ads or usage statistics, and stores nothing on any '
+        'server of its own.',
+    'If you use your location, only the approximate one is requested, and it '
+        'is rounded to 2 decimal places (about one kilometre) before it is '
+        'saved on your phone or sent.',
+    'To give you the forecast, those coordinates and your phone\'s IP address '
+        'reach the weather service. If you search for a city, so does the name '
+        'you type.',
+    'Your cities and the latest forecast for each one are saved only on this '
+        'phone. A city\'s data is deleted when you remove it, and everything is '
+        'deleted when you uninstall the app or clear its data.',
+    'When you share, the image goes to the app you choose. If it shows your '
+        'location, it does not name the place.',
+  ];
+}
+
+String _two(int n) => '$n'.padLeft(2, '0');
+String _capital(String s) => s[0].toUpperCase() + s.substring(1);

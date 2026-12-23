@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language">es</string>
+    <string name="widget_description">El tiempo de tu ciudad en la cala, hora a hora</string>
+    <string name="clock_label">Cala con reloj</string>
+    <string name="clock_description">La hora, la fecha y el tiempo de tu ciudad sobre la cala</string>
+    <string name="choose_city">Elige tu ciudad</string>
+    <string name="open_to_update">Abre Cala para actualizar</string>
+    <string name="my_location">Mi ubicación</string>
+    <string name="stale_text">Datos del %1$s</string>
+    <string name="stale_short">Del %1$s</string>
+    <string name="max_min">"Máx. %1$d°  Mín. %2$d°"</string>
+    <string name="sky_clear">Despejado</string>
+    <string name="sky_partly">Nubes y claros</string>
+    <string name="sky_cloudy">Cubierto</string>
+    <string name="sky_fog">Niebla</string>
+    <string name="sky_rain">Lluvia</string>
+    <string name="sky_snow">Nieve</string>
+    <string name="sky_storm">Tormenta</string>
+    <plurals name="degrees">
+        <item quantity="one">%d grado</item>
+        <item quantity="many">%d grados</item>
+        <item quantity="other">%d grados</item>
+    </plurals>
+</resources>

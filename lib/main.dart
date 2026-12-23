@@ -4,12 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/strings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
-      'Pixelify Sans (modificada)',
+      tr.fontName,
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

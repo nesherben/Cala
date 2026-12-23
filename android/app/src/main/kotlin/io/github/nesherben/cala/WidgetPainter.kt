@@ -16,6 +16,9 @@ import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -26,7 +29,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Dibuja el widget entero en un mapa de bits, a la medida que pida el lanzador. */
-class WidgetPainter(context: Context, private val now: Long) {
+class WidgetPainter(private val context: Context, private val now: Long) {
     private val folder = File(context.filesDir, "widget")
     private val index: JSONObject? = try {
         JSONObject(File(folder, "index.json").readText())
@@ -39,8 +42,15 @@ class WidgetPainter(context: Context, private val now: Long) {
             ?: i.optString("stamp").substringBefore('_').toLongOrNull()?.plus(24 * 3_600_000L)
     } ?: Long.MAX_VALUE
     private val stale = now >= staleFrom
-    private val staleText = index?.optString("staleText").orEmpty().ifEmpty { "Datos antiguos" }
-    private val staleShort = index?.optString("staleShort").orEmpty().ifEmpty { "Antiguos" }
+
+    /** El día en que se descargaron, en el idioma de los demás textos y no en otro del móvil. */
+    private val fetchedDay = SimpleDateFormat("EEEE", Locale.forLanguageTag(context.getString(R.string.language)))
+        .format(Date(staleFrom - 24 * 3_600_000L))
+    private val staleText = context.getString(R.string.stale_text, fetchedDay)
+    private val staleShort = context.getString(R.string.stale_short, fetchedDay)
+    private val city = index?.let {
+        if (it.optBoolean("here")) context.getString(R.string.my_location) else it.getString("city")
+    }.orEmpty()
 
     /** Cuándo hay que volver a dibujar: hay zonas donde la hora empieza a y media. */
     val nextChange: Long?
@@ -58,15 +68,18 @@ class WidgetPainter(context: Context, private val now: Long) {
     private val hour = hours.getOrNull(current)
 
     private val message = when {
-        index == null -> "Elige tu ciudad"
-        hour == null -> "Abre Cala para actualizar"
+        index == null -> context.getString(R.string.choose_city)
+        hour == null -> context.getString(R.string.open_to_update)
         else -> null
     }
 
     val description: String = when {
         hour == null -> "Cala. $message"
-        else -> "${index!!.getString("city")}, ${hour.getInt("temp")} grados" +
-            if (stale) ". $staleText. Abre Cala para actualizar." else ", ${hour.getString("sky")}"
+        else -> {
+            val temp = hour.getInt("temp")
+            "$city, ${context.resources.getQuantityString(R.plurals.degrees, abs(temp), temp)}" +
+                if (stale) ". $staleText. ${context.getString(R.string.open_to_update)}." else ", ${skyName(hour)}"
+        }
     }
 
     private val colors = hour?.getJSONArray("colors")?.let { a -> IntArray(6) { a.getLong(it).toInt() } }
@@ -193,7 +206,7 @@ class WidgetPainter(context: Context, private val now: Long) {
         val text = when {
             hour == null -> message!!
             stale -> "${hour.getInt("temp")}° $staleShort"
-            else -> "${hour.getInt("temp")}° ${index!!.getString("city")}"
+            else -> "${hour.getInt("temp")}° $city"
         }
         label(c, text, dp(12f), dp(8f) - paint.ascent(), w - dp(24f), paint)
     }
@@ -296,11 +309,11 @@ class WidgetPainter(context: Context, private val now: Long) {
                 val total = city.fontSpacing + sky.fontSpacing
                 if (total <= h - dp(4f)) {
                     val y = (h - total) / 2 - city.ascent()
-                    label(c, index!!.getString("city"), x, y, space, city)
+                    label(c, this.city, x, y, space, city)
                     label(c, skyLine(now, space, sky), x, y + sky.fontSpacing, space, sky)
                 } else {
                     val y = h / 2f - (city.ascent() + city.descent()) / 2
-                    label(c, index!!.getString("city"), x, y, space, city)
+                    label(c, this.city, x, y, space, city)
                     if (stale) drawMark(c, w, h)
                 }
             }
@@ -311,11 +324,11 @@ class WidgetPainter(context: Context, private val now: Long) {
         val sky = textPaint(14f)
         val room = w - pad * 2
         var y = dp(8f) - city.ascent()
-        label(c, index!!.getString("city"), pad, y, room, city)
+        label(c, this.city, pad, y, room, city)
         y += sky.fontSpacing
         label(c, skyLine(now, room, sky), pad, y, room, sky)
         y += sky.descent() + dp(8f)
-        val range = "Máx. ${now.getInt("max")}°  Mín. ${now.getInt("min")}°"
+        val range = context.getString(R.string.max_min, now.getInt("max"), now.getInt("min"))
         val left = sceneH - y - sky.fontSpacing - dp(10f)
         if (left >= dp(14f)) {
             drawTemperature(c, temperature(temp, min(dp(56f), left), room * .66f), pad, y)
@@ -324,9 +337,21 @@ class WidgetPainter(context: Context, private val now: Long) {
         if (next) drawNext(c, w, h, nextHeight)
     }
 
+    private fun skyName(hour: JSONObject) = context.getString(
+        when (hour.getString("kind")) {
+            "clear", "moon" -> R.string.sky_clear
+            "partly" -> R.string.sky_partly
+            "fog" -> R.string.sky_fog
+            "rain" -> R.string.sky_rain
+            "snow" -> R.string.sky_snow
+            "storm" -> R.string.sky_storm
+            else -> R.string.sky_cloudy
+        },
+    )
+
     /** El cielo o, si los datos son viejos, de qué día son. */
     private fun skyLine(now: JSONObject, room: Float, paint: TextPaint) = when {
-        !stale -> now.getString("sky")
+        !stale -> skyName(now)
         paint.measureText(staleText) <= room -> staleText
         else -> staleShort
     }

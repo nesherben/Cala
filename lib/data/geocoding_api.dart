@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../core/http_json.dart';
+import '../core/strings.dart';
 import '../core/weather_failure.dart';
 import '../domain/place.dart';
 
@@ -21,7 +22,7 @@ class GeocodingApi {
       Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
         'name': name,
         'count': '6',
-        'language': 'es',
+        'language': tr.code,
       }),
     );
     return parse(utf8.decode(r.bodyBytes, allowMalformed: true));

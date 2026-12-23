@@ -4,12 +4,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
+import '../../core/strings.dart';
 import '../../domain/forecast.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_engine.dart';
 import '../../scene/scene_params.dart';
 import '../home/home_state.dart';
-import '../spanish.dart';
+import '../dates.dart';
 import '../widgets/scene_theme.dart';
 
 const shareWidth = 1080, shareHeight = 1350;
@@ -100,13 +101,13 @@ Future<Uint8List> renderShareCard(ForecastView view, {String? city}) async {
     text(view.skyLabel, 88, 184, outlined: true);
   }
   // Fecha completa y no «hoy»: la imagen se verá otro día.
-  text('${longDate(view.day.date)}, ${two(view.slot.hour)}:00', 44, 1226);
+  text('${tr.longDate(view.day.date)}, ${two(view.slot.hour)}:00', 44, 1226);
   text('Cala', 66, 1226, right: true);
   final source = switch (view.forecast.source) {
     WeatherSource.openMeteo => 'Open-Meteo.com',
     WeatherSource.metNorway => 'MET Norway',
   };
-  text('Datos de $source (CC BY 4.0), adaptados por Cala', 33, 1294);
+  text(tr.credit(source), 33, 1294);
 
   final picture = recorder.endRecording();
   final image = await picture.toImage(shareWidth, shareHeight);

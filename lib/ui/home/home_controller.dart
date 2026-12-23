@@ -6,7 +6,7 @@ import '../../core/weather_failure.dart';
 import '../../data/weather_repository.dart';
 import '../../domain/place.dart';
 import '../providers.dart';
-import '../spanish.dart';
+import '../dates.dart';
 import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
@@ -100,7 +100,7 @@ class HomeController extends Notifier<HomeState> {
       unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
       failure = state.failure;
       if (failure == null) {
-        return 'Actualizado a ${whenFetched(r.forecast.fetchedAt, _now)}';
+        return updatedText(r.forecast.fetchedAt, _now);
       }
     } on WeatherFailure catch (e) {
       failure = e;

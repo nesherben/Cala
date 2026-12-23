@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/strings.dart';
 import '../about/about_button.dart';
 import '../search/locate_button.dart';
 import '../search/search_sheet.dart';
@@ -16,26 +17,20 @@ class OnboardingPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 16),
-        Text(
-          'Mira el tiempo de tu ciudad en esta cala',
-          style: pixelText(22, t.text, bold: true),
-        ),
+        Text(tr.welcomeTitle, style: pixelText(22, t.text, bold: true)),
         const SizedBox(height: 8),
-        Text(
-          'El paisaje cambia con la hora y el cielo. Solo hace falta tu '
-          'ubicación aproximada, o el nombre de una ciudad.',
-          style: pixelText(16, t.soft),
-        ),
+        Text(tr.welcomeText, style: pixelText(16, t.soft)),
         const SizedBox(height: 20),
         const LocateButton(filled: true),
         const SizedBox(height: 10),
         PixelButton(
-          'Buscar ciudad',
+          tr.searchCity,
           framed: true,
           onPressed: () => showSearchSheet(context),
         ),
         const SizedBox(height: 10),
         const AboutButton(),
+        const MadeBy(),
       ],
     );
   }

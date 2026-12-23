@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/strings.dart';
 import '../../scene/bitmaps.dart';
 import '../widgets/scene_theme.dart';
-import '../spanish.dart';
+import '../dates.dart';
 import 'home_state.dart';
 
 /// Una barra por hora real del día. Se toca o se arrastra de lado.
@@ -23,7 +24,7 @@ class HourBars extends StatelessWidget {
     return Semantics(
       container: true,
       slider: true,
-      label: 'Hora del día',
+      label: tr.hourOfDay,
       value: view.spoken(i),
       increasedValue: i < last ? view.spoken(i + 1) : null,
       decreasedValue: i > 0 ? view.spoken(i - 1) : null,

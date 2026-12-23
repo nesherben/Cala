@@ -1,3 +1,4 @@
+import '../../core/strings.dart';
 import '../../core/weather_failure.dart';
 import '../../domain/city_time.dart';
 import '../../domain/forecast.dart';
@@ -6,7 +7,6 @@ import '../../domain/rain_summary.dart';
 import '../../domain/scene_mapping.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/scene_params.dart';
-import '../spanish.dart';
 
 /// Todo lo que se ve con datos: el día y la hora elegidos ya resueltos.
 class ForecastView {
@@ -80,18 +80,16 @@ class ForecastView {
       rainSummary(slots, from: isToday ? nowIndex : 0, today: isToday);
 
   SkyKind? get sky => point?.sky;
-  String get skyLabel => sky?.label ?? 'Sin datos';
-  String get dayName => isToday ? 'hoy' : weekday(day.date);
+  String get skyLabel => sky?.label ?? tr.noData;
+  String get dayName => isToday ? tr.today.toLowerCase() : tr.weekday(day.date);
   SceneParams get scene => sceneFor(city, forecast.place, day, slot);
 
   /// «16 horas, 18 grados, lluvia», para TalkBack.
   String spoken(int i) {
     final s = slots[i], p = s.point;
-    final hour = s.hour == 1 ? '1 hora' : '${s.hour} horas';
-    if (p == null) return '$hour, sin datos';
-    final t = p.temp.round();
-    final degrees = t.abs() == 1 ? 'grado' : 'grados';
-    return '$hour, ${t < 0 ? 'menos ' : ''}${t.abs()} $degrees, '
+    final hour = tr.hours(s.hour);
+    if (p == null) return '$hour, ${tr.noData.toLowerCase()}';
+    return '$hour, ${tr.degrees(p.temp.round())}, '
         '${p.sky.label.toLowerCase()}';
   }
 

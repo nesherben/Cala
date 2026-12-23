@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cala/app.dart';
+import 'package:cala/core/strings.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
@@ -188,11 +189,14 @@ Future<void> open(
   double textScale = 1,
   bool still = false,
   Size size = const Size(411, 914),
+  List<Locale> locales = const [Locale('es', 'ES')],
 }) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = size;
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  tester.platformDispatcher
+    ..textScaleFactorTestValue = textScale
+    ..localesTestValue = locales;
   if (still) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -836,5 +840,59 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+  }
+
+  testWidgets('en inglés cabe todo y no queda nada en español', (tester) async {
+    addTearDown(() => tr = const Strings('es'));
+    for (final (size, scale) in const [
+      (Size(411, 914), 1.0),
+      (Size(360, 640), 1.0),
+      (Size(360, 640), 2.0),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      // Sin inglés ni español en el móvil: inglés.
+      await open(
+        tester,
+        World(place: madrid, saved: saved()),
+        size: size,
+        textScale: scale,
+        locales: const [Locale('fr', 'FR')],
+      );
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Feels like'), findsOneWidget);
+      expect(find.text('Made by $authorName'), findsOneWidget);
+      expectNoCuts(tester);
+      expectAllEnglish(tester);
+      await tapText(tester, 'Sources and privacy');
+      expect(find.text('Made by $authorName'), findsOneWidget);
+      expectAllEnglish(tester);
+    }
+  });
+
+  testWidgets('cambiar el idioma del móvil cambia los textos', (tester) async {
+    await open(tester, World(place: madrid, saved: saved()));
+    expect(find.text('Hecho por $authorName'), findsOneWidget);
+    await tapText(tester, 'Buscar');
+    tester.platformDispatcher.localesTestValue = const [Locale('en', 'GB')];
+    await settle(tester);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Madrid'), findsOneWidget);
+    expectAllEnglish(tester);
+    tester.platformDispatcher.localesTestValue = const [Locale('es', 'MX')];
+    await settle(tester);
+    expect(find.text('Buscar'), findsOneWidget);
+  });
+}
+
+/// Busca letras y palabras que solo pueden ser españolas.
+void expectAllEnglish(WidgetTester tester) {
+  final spanish = RegExp(
+    r'[áéíóúñ¿¡«]|\b(de|la|el|tu|y|con|hoy)\b',
+    caseSensitive: false,
+  );
+  for (final p in tester.renderObjectList<RenderParagraph>(
+    find.byType(RichText),
+  )) {
+    expect(p.text.toPlainText(), isNot(matches(spanish)));
   }
 }

@@ -8,7 +8,6 @@ import '../domain/city_time.dart';
 import '../domain/forecast.dart';
 import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
-import '../domain/weekday.dart';
 import '../scene/bitmaps.dart';
 import '../scene/painters/digit_painter.dart';
 import '../scene/palettes.dart';
@@ -18,8 +17,8 @@ import '../scene/scene_params.dart';
 import 'indexed_png.dart';
 
 /// Deja preparado el widget de inicio: una escena por cada hora que queda de
-/// previsión, compuesta a la medida del widget, y un índice con los textos. El widget nativo solo elige la de la
-/// hora actual, sin arrancar Flutter ni conectarse.
+/// previsión, compuesta a la medida del widget, y un índice con los datos. El widget
+/// nativo solo elige la de la hora actual, sin arrancar Flutter ni conectarse.
 class WidgetPublisher {
   WidgetPublisher(this._folder);
 
@@ -102,7 +101,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v10';
+const _version = 'v11';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);
@@ -156,7 +155,6 @@ void renderWidgetFiles(Forecast f, Directory folder) {
         'time': time,
         'hour': slot.hour,
         'temp': p.temp.round(),
-        'sky': p.sky.label,
         'kind': p.sky == SkyKind.clear && dark ? 'moon' : p.sky.name,
         'min': day.min.round(),
         'max': day.max.round(),
@@ -165,15 +163,14 @@ void renderWidgetFiles(Forecast f, Directory folder) {
       });
     }
   }
-  final fetchedDay = weekday(f.fetchedAt.toLocal());
   final draft = File('${index.path}.tmp')
     ..writeAsStringSync(
       jsonEncode({
         'stamp': stamp,
+        // Los demás textos los pone el widget, en el idioma del móvil.
         'city': f.place.name,
+        'here': f.place.isHere,
         'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
-        'staleText': 'Datos del $fetchedDay',
-        'staleShort': 'Del $fetchedDay',
         'hours': hours,
         'icons': {
           for (final e in skyBitmaps.entries) e.key.name: e.value,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/strings.dart';
 import '../../domain/place.dart';
 import '../widgets/scene_theme.dart';
 
@@ -29,7 +30,7 @@ class YourPlaces extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
           child: Semantics(
             header: true,
-            child: Text('Tus ciudades', style: pixelText(14, t.soft)),
+            child: Text(tr.yourCities, style: pixelText(14, t.soft)),
           ),
         ),
         for (final p in places)
@@ -69,8 +70,8 @@ class YourPlaces extends StatelessWidget {
     );
     if (chosen) return name;
     final remove = PixelButton(
-      'Quitar',
-      semanticsLabel: 'Quitar ${p.name}',
+      tr.remove,
+      semanticsLabel: '${tr.remove} ${p.name}',
       onPressed: onRemove == null ? null : () => onRemove!(p),
     );
     // Con letra grande no caben los dos en una línea.

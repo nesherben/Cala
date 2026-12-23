@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Inglés: el idioma de reserva. En español, `values-es`. Los de la aplicación están en `lib/core/strings.dart`. -->
 <resources>
-    <string name="widget_description">El tiempo de tu ciudad en la cala, hora a hora</string>
-    <string name="clock_description">La hora, la fecha y el tiempo de tu ciudad sobre la cala</string>
+    <string name="language">en</string>
+    <string name="widget_description">Your city\'s weather in the cove, hour by hour</string>
+    <string name="clock_label">Cala with clock</string>
+    <string name="clock_description">The time, the date and your city\'s weather over the cove</string>
+    <string name="choose_city">Choose your city</string>
+    <string name="open_to_update">Open Cala to update</string>
+    <string name="my_location">My location</string>
+    <string name="stale_text">Data from %1$s</string>
+    <string name="stale_short">From %1$s</string>
+    <string name="max_min">"High %1$d°  Low %2$d°"</string>
+    <string name="sky_clear">Clear</string>
+    <string name="sky_partly">Partly cloudy</string>
+    <string name="sky_cloudy">Overcast</string>
+    <string name="sky_fog">Fog</string>
+    <string name="sky_rain">Rain</string>
+    <string name="sky_snow">Snow</string>
+    <string name="sky_storm">Thunderstorm</string>
+    <plurals name="degrees">
+        <item quantity="one">%d degree</item>
+        <item quantity="other">%d degrees</item>
+    </plurals>
 </resources>

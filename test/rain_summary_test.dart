@@ -1,3 +1,4 @@
+import 'package:cala/core/strings.dart';
 import 'package:cala/domain/city_time.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/rain_summary.dart';
@@ -85,5 +86,22 @@ void main() {
   test('si faltan horas no afirma que no lloverá', () {
     expect(rainSummary(day({}, missing: {3})), isNull);
     expect(rainSummary(day({}, missing: {3}), from: 10), isNotNull);
+  });
+
+  test('en inglés', () {
+    tr = const Strings('en');
+    addTearDown(() => tr = const Strings('es'));
+    expect(rainSummary(day({})), 'No rain expected');
+    expect(rainSummary(day({}, dry: 45)), 'It might rain (up to 45%)');
+    expect(rainSummary(day(rain(9, 11))), 'Rain from 09:00 to 11:00');
+    expect(rainSummary(day(rain(0, 24))), 'Rain all day');
+    expect(
+      rainSummary(day({...rain(9, 11), ...rain(17, 19)})),
+      'Rain from 09:00 to 11:00 and again later',
+    );
+    expect(
+      rainSummary(day(rain(0, 8), chance: 40)),
+      'Possible rain until 08:00',
+    );
   });
 }

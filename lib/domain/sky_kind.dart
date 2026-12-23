@@ -1,16 +1,24 @@
+import '../core/strings.dart';
+
 /// De menos a más severo: el índice sirve para resumir un día.
 enum SkyKind {
-  clear('Despejado'),
-  partly('Nubes y claros'),
-  cloudy('Cubierto'),
-  fog('Niebla'),
-  rain('Lluvia'),
-  snow('Nieve'),
-  storm('Tormenta');
+  clear,
+  partly,
+  cloudy,
+  fog,
+  rain,
+  snow,
+  storm;
 
-  const SkyKind(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    clear => tr.clear,
+    partly => tr.partly,
+    cloudy => tr.cloudy,
+    fog => tr.fog,
+    rain => tr.rain,
+    snow => tr.snow,
+    storm => tr.storm,
+  };
 
   bool get isWet => index >= SkyKind.rain.index;
 

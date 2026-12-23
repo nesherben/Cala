@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/strings.dart';
 import '../providers.dart';
 import '../widgets/scene_theme.dart';
 
@@ -52,65 +53,31 @@ class AboutScreen extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: PixelButton(
-              'Volver',
+              tr.back,
               framed: true,
               onPressed: () => Navigator.pop(context),
             ),
           ),
-          title('De dónde salen los datos'),
-          text(
-            'La previsión y la búsqueda de ciudades son de Open-Meteo, con '
-            'licencia CC BY 4.0. Cala redondea los datos y los convierte en '
-            'dibujo.',
-          ),
+          title(tr.madeBy),
+          title(tr.sourcesTitle),
+          text(tr.sourcesText),
           link('Open-Meteo', 'https://open-meteo.com/'),
           if (metContact.isNotEmpty) ...[
             const SizedBox(height: 8),
-            text(
-              'Si Open-Meteo no responde, la previsión es de MET Norway, '
-              'también con licencia CC BY 4.0.',
-            ),
+            text(tr.backupText),
             link('MET Norway', 'https://api.met.no/'),
           ],
           const SizedBox(height: 8),
-          link(
-            'Licencia CC BY 4.0',
-            'https://creativecommons.org/licenses/by/4.0/deed.es',
-          ),
-          title('Privacidad'),
-          text(
-            'Cala no tiene cuentas, anuncios ni estadísticas de uso, y no '
-            'guarda nada en ningún servidor propio.',
-          ),
-          text(
-            'Si usas tu ubicación, solo se pide la aproximada y se redondea '
-            'a 2 decimales (cerca de un kilómetro) antes de guardarla en el '
-            'móvil o enviarla.',
-          ),
-          text(
-            'Para darte la previsión, esas coordenadas y la dirección IP del '
-            'móvil llegan al servicio del tiempo. Si buscas una ciudad, '
-            'también llega el nombre que escribes.',
-          ),
-          text(
-            'Tus ciudades y la última previsión de cada una se guardan solo en '
-            'este móvil. Las de una ciudad se borran al quitarla, y todas, al '
-            'desinstalar la app o borrar sus datos.',
-          ),
-          text(
-            'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
-            'ubicación, no dice el lugar.',
-          ),
-          title('Licencias'),
-          link(
-            'Letra: Pixelify Sans modificada (SIL OFL 1.1)',
-            'https://github.com/eifetx/Pixelify-Sans',
-          ),
+          link(tr.dataLicence, tr.dataLicenceUrl),
+          title(tr.privacyTitle),
+          for (final s in tr.privacyTexts) text(s),
+          title(tr.licencesTitle),
+          link(tr.fontLicence, 'https://github.com/eifetx/Pixelify-Sans'),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
             child: PixelButton(
-              'Programas de otros autores',
+              tr.otherSoftware,
               framed: true,
               onPressed: () =>
                   showLicensePage(context: context, applicationName: 'Cala'),

@@ -1,7 +1,9 @@
+import '../core/strings.dart';
+
 class Place {
   /// Las coordenadas se redondean aquí: nunca se guardan ni se envían exactas.
   Place({
-    required this.name,
+    required this._name,
     required double lat,
     required double lon,
     required this.timezone,
@@ -20,9 +22,13 @@ class Place {
     isHere: j['here'] as bool? ?? j['name'] == hereName,
   );
 
+  /// Con este nombre se guardaba antes la ubicación del móvil.
   static const hereName = 'Mi ubicación';
 
-  final String name;
+  final String _name;
+
+  /// El de la ubicación del móvil cambia con el idioma.
+  String get name => isHere ? tr.myLocation : _name;
   final double lat, lon;
 
   /// Zona IANA, por ejemplo Europe/Madrid.

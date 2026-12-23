@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/strings.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
 import '../widgets/scene_theme.dart';
@@ -43,12 +44,12 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      PixelButton('Compartir', framed: true, onPressed: _busy ? null : _share),
+      PixelButton(tr.share, framed: true, onPressed: _busy ? null : _share),
       if (_failed)
         Semantics(
           liveRegion: true,
           child: Text(
-            'No se ha podido compartir.',
+            tr.cannotShare,
             style: pixelText(16, SceneTheme.of(context).text),
           ),
         ),

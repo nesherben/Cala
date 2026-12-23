@@ -3,10 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/strings.dart';
 import '../../domain/forecast.dart';
 import '../about/about_button.dart';
 import '../share/share_button.dart';
-import '../spanish.dart';
+import '../dates.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 import 'home_controller.dart';
@@ -43,11 +44,10 @@ class WeatherPanel extends ConsumerWidget {
                 children: [
                   if (!still)
                     PixelButton(
-                      state.playing ? 'Parar' : 'Ver el día',
+                      state.playing ? tr.stop : tr.playDay,
                       onPressed: home.togglePlay,
                     ),
-                  if (!view.isNow)
-                    PixelButton('Ahora', onPressed: home.goToNow),
+                  if (!view.isNow) PixelButton(tr.now, onPressed: home.goToNow),
                 ],
               ),
             ],
@@ -79,25 +79,17 @@ class _Facts extends StatelessWidget {
   String _unit(double? v, String unit) =>
       v == null ? _none : '${v.round()}$unit';
 
-  String _millimetres(double? v) =>
-      v == null ? _none : '${v.toStringAsFixed(1).replaceAll('.', ',')} mm';
+  String _millimetres(double? v) => v == null ? _none : '${tr.decimal(v)} mm';
 
   String _uv(double? v) {
     if (v == null) return _none;
     final n = v.round();
-    final level = switch (n) {
-      <= 2 => 'bajo',
-      <= 5 => 'moderado',
-      <= 7 => 'alto',
-      <= 10 => 'muy alto',
-      _ => 'extremo',
-    };
-    return '$n $level';
+    return '$n ${tr.uvLevel(n)}';
   }
 
   String _sun(DateTime? utc) {
     if (utc != null) return clock(view.city.local(utc));
-    return view.day.alwaysUp ? 'Sol todo el día' : 'Noche polar';
+    return view.day.alwaysUp ? tr.sunAllDay : tr.polarNight;
   }
 
   @override
@@ -111,16 +103,16 @@ class _Facts extends StatelessWidget {
         .skip(from)
         .any((s) => s.point != null && of(s.point!) != null);
     final facts = [
-      ('Sensación', _unit(p?.feelsLike, '°')),
+      (tr.feelsLike, _unit(p?.feelsLike, '°')),
       if (has((h) => h.rainProbability))
-        ('Lluvia', _unit(p?.rainProbability, ' %')),
-      ('Viento', _unit(p?.windKmh, ' km/h')),
-      if (has((h) => h.rainMm)) ('Cantidad', _millimetres(p?.rainMm)),
-      if (has((h) => h.gustKmh)) ('Rachas', _unit(p?.gustKmh, ' km/h')),
-      ('Humedad', _unit(p?.humidity, ' %')),
+        (tr.rain, _unit(p?.rainProbability, tr.percent)),
+      (tr.wind, _unit(p?.windKmh, ' km/h')),
+      if (has((h) => h.rainMm)) (tr.amount, _millimetres(p?.rainMm)),
+      if (has((h) => h.gustKmh)) (tr.gusts, _unit(p?.gustKmh, ' km/h')),
+      (tr.humidity, _unit(p?.humidity, tr.percent)),
       if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
-      ('Amanece', _sun(view.day.sunrise)),
-      ('Anochece', _sun(view.day.sunset)),
+      (tr.sunrise, _sun(view.day.sunrise)),
+      (tr.sunset, _sun(view.day.sunset)),
     ];
     final large = MediaQuery.textScalerOf(context).scale(10) > 13;
     return LayoutBuilder(
@@ -161,7 +153,9 @@ class _Days extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Se escala el tamaño de letra real: Android no agranda todos por igual.
-    final need = MediaQuery.textScalerOf(context).scale(15) * 2.4 + 4;
+    // «Today» es más largo que «Hoy».
+    final letters = tr.today.length > 3 ? 3.0 : 2.4;
+    final need = MediaQuery.textScalerOf(context).scale(15) * letters + 4;
     return LayoutBuilder(
       builder: (context, box) {
         final width = math.max(math.max(48.0, need), box.maxWidth / 7);
@@ -190,8 +184,8 @@ class _Days extends StatelessWidget {
       button: true,
       selected: chosen,
       label:
-          '${i == 0 ? 'Hoy' : weekday(d.date)}, ${d.sky.label}, '
-          'máxima ${d.max.round()}, mínima ${d.min.round()}',
+          '${i == 0 ? tr.today : tr.weekday(d.date)}, ${d.sky.label}, '
+          '${tr.maxMin(d.max.round(), d.min.round())}',
       onTap: () => onSelect(i),
       excludeSemantics: true,
       child: GestureDetector(
@@ -205,7 +199,7 @@ class _Days extends StatelessWidget {
             spacing: 3,
             children: [
               Text(
-                i == 0 ? 'Hoy' : shortWeekday(d.date),
+                i == 0 ? tr.today : tr.shortWeekday(d.date),
                 maxLines: 1,
                 style: pixelText(15, color),
               ),
@@ -242,9 +236,8 @@ class PanelFooter extends ConsumerWidget {
         ? null
         : view == null
         ? '${failure.message}.'
-        : '${failure.message}. Datos de '
-                  '${whenFetched(view.forecast.fetchedAt, view.now)}.'
-              .replaceFirst('de el ', 'del ');
+        : '${failure.message}. '
+              '${dataFromText(view.forecast.fetchedAt, view.now)}.';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -255,7 +248,7 @@ class PanelFooter extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           PixelButton(
-            state.loading ? 'Cargando' : 'Reintentar',
+            state.loading ? tr.loading : tr.retry,
             framed: true,
             onPressed: state.loading
                 ? null
@@ -269,14 +262,14 @@ class PanelFooter extends ConsumerWidget {
         ],
         if (view != null)
           Text(
-            'Datos de ${view.forecast.source.label} (CC BY 4.0), '
-            'adaptados por Cala.',
+            '${tr.credit(view.forecast.source.label)}.',
             style: pixelText(14, t.soft),
           ),
         Transform.translate(
           offset: const Offset(-12, 0),
           child: const AboutButton(),
         ),
+        const MadeBy(),
       ],
     );
   }

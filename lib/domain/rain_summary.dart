@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../core/strings.dart';
 import 'city_time.dart';
 import 'forecast.dart';
 
@@ -27,24 +28,24 @@ String? rainSummary(List<HourSlot> slots, {int from = 0, bool today = false}) {
   final sky = spell.points
       .map((p) => p.sky)
       .reduce((x, y) => x.index > y.index ? x : y);
-  final name = spell.unsure ? 'Posible ${sky.label.toLowerCase()}' : sky.label;
+  final name = spell.unsure ? tr.possible(sky.label) : sky.label;
 
   final start = slots[a].hour;
   final end = b == last ? 0 : slots[b + 1].hour;
   // Si faltan las horas siguientes, no se sabe cuándo para.
   final open = b < last && slots[b + 1].point == null;
   final when = switch ((a == from, b == last)) {
-    _ when open => 'desde ${_at(start)}',
-    (true, true) => today ? 'el resto del día' : 'todo el día',
-    (true, false) => 'hasta ${_at(end)}',
-    (false, true) => 'desde ${_at(start)}',
+    _ when open => tr.since(start),
+    (true, true) => today ? tr.restOfDay : tr.allDay,
+    (true, false) => tr.until(end),
+    (false, true) => tr.since(start),
     // La hora que se repite al atrasar el reloj.
-    _ when start == end => 'hacia ${_at(start)}',
-    _ => 'de $start a $end',
+    _ when start == end => tr.around(start),
+    _ => tr.between(start, end),
   };
   final before = n > 0, after = n < spells.length - 1;
   return '$name $when'
-      '${before ? ' y quizá antes' : ''}${after ? ' y más tarde' : ''}';
+      '${before ? tr.maybeBefore : ''}${after ? tr.againLater : ''}';
 }
 
 class _Spell {
@@ -68,9 +69,5 @@ String? _dry(Iterable<HourSlot> slots) {
   final top = slots
       .map((s) => s.point!.rainProbability ?? 0)
       .fold(0.0, math.max);
-  return top >= 30
-      ? 'Podría llover (hasta ${top.round()} %)'
-      : 'Sin lluvia prevista';
+  return top >= 30 ? tr.mightRain(top.round()) : tr.noRain;
 }
-
-String _at(int hour) => hour == 1 ? 'la 1' : 'las $hour';

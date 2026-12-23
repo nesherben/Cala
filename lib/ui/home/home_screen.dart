@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/strings.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/palettes.dart';
 import '../../scene/pixel_scene.dart';
@@ -256,17 +257,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final subtitle = view != null
         ? view.skyLabel
         : place == null
-        ? 'El tiempo en píxeles'
+        ? tr.tagline
         : state.failure != null
-        ? 'Sin datos'
-        : 'Cargando';
+        ? tr.noData
+        : tr.loading;
     final degrees = view?.point?.temp.round();
     return Stack(
       fit: StackFit.expand,
       children: [
         Semantics(
           image: true,
-          label: 'Paisaje pixelado de una cala con faro',
+          label: tr.sceneLabel,
           child: TickerMode(
             enabled: _sceneVisible,
             child: PixelScene(
@@ -310,7 +311,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           subtitle,
                           semanticsLabel: degrees == null
                               ? subtitle
-                              : '$degrees grados, $subtitle',
+                              : '${tr.degrees(degrees)}, $subtitle',
                           style: pixelText(
                             18,
                             t.text,
@@ -327,8 +328,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Transform.translate(
                   offset: const Offset(0, -6),
                   child: PixelButton(
-                    'Buscar',
-                    semanticsLabel: 'Buscar o cambiar de ciudad',
+                    tr.search,
+                    semanticsLabel: tr.searchLabel,
                     shadows: outline,
                     onPressed: () {
                       ref.read(homeProvider.notifier).pause();

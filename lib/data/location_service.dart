@@ -3,16 +3,20 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../core/strings.dart';
 import '../domain/place.dart';
 
 enum LocationFailure implements Exception {
-  denied('Sin permiso de ubicación. Busca tu ciudad.'),
-  deniedForever('Sin permiso de ubicación. Busca tu ciudad.'),
-  turnedOff('La ubicación del móvil está apagada.'),
-  notFound('No encuentro tu ubicación. Prueba otra vez o busca tu ciudad.');
+  denied,
+  deniedForever,
+  turnedOff,
+  notFound;
 
-  const LocationFailure(this.message);
-  final String message;
+  String get message => switch (this) {
+    denied || deniedForever => tr.noPermission,
+    turnedOff => tr.locationOff,
+    notFound => tr.locationNotFound,
+  };
 }
 
 /// Ubicación aproximada, solo cuando el usuario la pide.

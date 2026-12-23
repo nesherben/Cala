@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/strings.dart';
 import '../../core/weather_failure.dart';
 import '../../data/location_service.dart';
 import '../home/home_controller.dart';
@@ -32,9 +33,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
   bool _busy = false;
   String? _message;
   LocationFailure? _failure;
-  static const _full =
-      'Ya tienes ${HomeController.maxPlaces} ciudades. Quita una para añadir '
-      'tu ubicación.';
+  static String get _full => tr.placesFull(HomeController.maxPlaces);
 
   Future<void> _locate() async {
     // Antes de pedir el permiso.
@@ -44,7 +43,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
     }
     setState(() {
       _busy = true;
-      _message = 'Buscando tu ubicación';
+      _message = tr.locating;
       _failure = null;
     });
     widget.onBusy?.call(true);
@@ -59,11 +58,11 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       _failure = e;
       _message = e.message;
     } on WeatherFailure catch (e) {
-      _message = '${e.message}. No he podido cargar el tiempo.';
+      _message = '${e.message}. ${tr.cannotLoad}';
     } on PlacesFull {
       _message = _full;
     } catch (_) {
-      _message = 'No he podido cargar el tiempo.';
+      _message = tr.cannotLoad;
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -81,11 +80,11 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
     );
     final (label, open) = switch (_failure) {
       LocationFailure.deniedForever => (
-        'Abrir ajustes de la app',
+        tr.openAppSettings,
         service.openAppSettings,
       ),
       LocationFailure.turnedOff => (
-        'Abrir ajustes de ubicación',
+        tr.openLocationSettings,
         service.openLocationSettings,
       ),
       _ => (null, null),
@@ -94,7 +93,7 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PixelButton(
-          known ? 'Actualizar mi ubicación' : 'Usar mi ubicación',
+          known ? tr.updateLocation : tr.useLocation,
           filled: widget.filled,
           framed: !widget.filled,
           onPressed: _busy || !widget.enabled ? null : _locate,

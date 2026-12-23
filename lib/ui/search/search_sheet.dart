@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/strings.dart';
 import '../../core/weather_failure.dart';
 import '../../data/geocoding_api.dart';
 import '../../domain/place.dart';
@@ -83,16 +84,16 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     final name = text.trim();
     if (name.length < 2 || name == _asked) return;
     _asked = name;
-    setState(() => _message = 'Buscando');
+    setState(() => _message = tr.searching);
     var found = const <CityMatch>[];
     String? message;
     try {
       found = await ref.read(geocodingProvider).search(name);
-      if (found.isEmpty) message = 'No encuentro esa ciudad.';
+      if (found.isEmpty) message = tr.cityNotFound;
     } on WeatherFailure catch (e) {
-      message = '${e.message}. Puedes usar tu ubicación.';
+      message = '${e.message}. ${tr.canUseLocation}';
     } catch (_) {
-      message = 'No he podido buscar. Prueba otra vez.';
+      message = tr.cannotSearch;
     }
     // Una respuesta lenta no debe pisar a otra búsqueda más nueva.
     if (!mounted || _asked != name) return;
@@ -114,7 +115,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     if (identical(place, ref.read(homeProvider).place)) return _close();
     setState(() {
       _loading = true;
-      _message = 'Cargando';
+      _message = tr.loading;
     });
     final saved = ref.read(homeProvider).places.contains(place);
     String message;
@@ -124,15 +125,13 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
       return _close();
     } on PlacesFull {
       full = true;
-      message =
-          'Ya tienes ${HomeController.maxPlaces} ciudades. Quita una para '
-          'añadir ${place.name}.';
+      message = tr.placesFull(HomeController.maxPlaces, place.name);
     } on WeatherFailure catch (e) {
       message = saved
-          ? '${e.message}. No hay datos guardados de ${place.name}.'
-          : '${e.message}. No he podido cargar el tiempo.';
+          ? '${e.message}. ${tr.nothingSaved(place.name)}'
+          : '${e.message}. ${tr.cannotLoad}';
     } catch (_) {
-      message = 'No he podido cargar el tiempo.';
+      message = tr.cannotLoad;
     }
     if (!mounted) return;
     setState(() {
@@ -148,7 +147,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     setState(() {
       _removed = (place: place, index: index);
       _anyRemoved = true;
-      _message = 'Has quitado ${place.name}.';
+      _message = tr.removed(place.name);
       _full = false;
     });
   }
@@ -201,7 +200,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                 style: pixelText(18, t.text).copyWith(fontFamily: 'CalaPixel'),
                 cursorColor: t.text,
                 decoration: InputDecoration(
-                  labelText: 'Ciudad',
+                  labelText: tr.city,
                   labelStyle: pixelText(
                     17,
                     t.soft,
@@ -245,7 +244,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                 ),
               if (_removed != null)
                 PixelButton(
-                  'Deshacer',
+                  tr.undo,
                   framed: true,
                   onPressed: _busy ? null : _undo,
                 ),
@@ -255,7 +254,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                 enabled: !_loading,
                 onBusy: (busy) => setState(() => _locating = busy),
               ),
-              PixelButton('Cerrar', onPressed: () => Navigator.pop(context)),
+              PixelButton(tr.close, onPressed: () => Navigator.pop(context)),
             ],
           ),
         ),
