@@ -74,10 +74,10 @@ typedef SceneSize = (int width, int height);
 /// Formatos para antes de conocer las medidas del widget, o recién cambiadas:
 /// 2×1, 4×1, 2×2 y 4×2 celdas. El nativo usa el más parecido.
 const defaultWidgetSizes = <SceneSize>[
-  (110, 64),
-  (240, 64),
-  (110, 130),
-  (250, 110),
+  (92, 52),
+  (196, 52),
+  (92, 106),
+  (200, 90),
 ];
 
 /// Las medidas exactas de los widgets puestos, que anota el lado nativo al
@@ -102,7 +102,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v7';
+const _version = 'v8';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);

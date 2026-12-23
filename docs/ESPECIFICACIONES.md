@@ -286,7 +286,7 @@ color = paleta[min(4, i + (v - i > bayer[y & 7][x & 7] ? 1 : 0))]
 El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del prototipo.
 
 - **Desde el 23-12-2026** el dibujo no copia al prototipo: tiene más resolución y más detalle (E1 de `FUNCIONES.md`). Se conservan la trama, las paletas y el orden de las capas.
-- Resolución: unos 270 píxeles de ancho. Tamaño de píxel: `max(1, round(anchoDp / 270 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
+- Resolución: unos 225 píxeles de ancho. Tamaño de píxel: `max(1, round(anchoDp / 225 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
 - Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.
 - Horizonte al 60 % del alto. Las formas se escalan con `ToneBuffer.unit`, así que la escena sale entera en cualquier formato.
 
@@ -346,7 +346,7 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 12. Niebla.
 13. Primer plano en tono 0: hierba, agaves y gato que mueve la cola. De noche se le ven los ojos.
 14. Lluvia con salpicaduras, o nieve que cuaja en el acantilado. El viento inclina ambas.
-15. Temperatura: números de trazo redondo de hasta 52 píxeles, con contorno en tono 0. Al cambiar, ruedan como un contador.
+15. Temperatura: números de trazo redondo de hasta el 19 % del ancho, con contorno en tono 0. Al cambiar, ruedan como un contador.
 
 Medidas y formas: `lib/scene/painters/`. Iconos de 9×9: constante `BM` del prototipo. El ruido usa semilla fija para que el paisaje sea siempre igual.
 

@@ -5,15 +5,15 @@ import 'package:cala/scene/scene_params.dart';
 
 const label = (
   value: -12,
-  top: 74,
+  top: 59,
   left: 12,
-  size: 52,
+  size: 42,
   from: null,
   progress: 1.0,
 );
 
 void main() {
-  final engine = SceneEngine(270, 348);
+  final engine = SceneEngine(216, 278);
   for (final sky in SkyKind.values) {
     final state = SceneState()
       ..advance(

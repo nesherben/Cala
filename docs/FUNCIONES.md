@@ -92,7 +92,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ E1. Escena con más detalle
 - **Se ve:** islote con cara al sol y cara en sombra, acantilado con estratos y grietas, pueblo en bancales con tejados, ventanas y ermita, faro con balcón y linterna, embarcadero, barca, gaviotas, espigas y un gato mayor. El mar refleja lo que tiene encima.
-- 270 píxeles de ancho en vez de 165. La tierra solo se vuelve a dibujar cuando cambia la luz.
+- Unos 225 píxeles de ancho en vez de 165; fueron 270 hasta que el usuario lo pidió un poco más pixelado. La tierra solo se vuelve a dibujar cuando cambia la luz.
 - «En dibujo manda el prototipo» queda superado. Se han quitado las 30 imágenes de referencia, que comparaban con él.
 
 ### ☑ E2. Todo cambia poco a poco

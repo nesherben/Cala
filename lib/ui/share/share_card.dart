@@ -14,7 +14,7 @@ import '../widgets/scene_theme.dart';
 
 const shareWidth = 1080, shareHeight = 1350;
 
-const _scale = 4, _sceneWidth = 270, _sceneHeight = 292, _margin = 60.0;
+const _scale = 5, _sceneWidth = 216, _sceneHeight = 234, _margin = 60.0;
 
 /// Dibuja la hora elegida como imagen PNG para compartir. Con [city] a `null`
 /// no se dice el lugar.
@@ -30,9 +30,9 @@ Future<Uint8List> renderShareCard(ForecastView view, {String? city}) async {
         ? null
         : (
             value: degrees,
-            top: 58,
-            left: 15,
-            size: 60,
+            top: 46,
+            left: 12,
+            size: 48,
             from: null,
             progress: 1,
           ),

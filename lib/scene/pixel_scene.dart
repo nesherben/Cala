@@ -187,7 +187,7 @@ class _PixelSceneState extends State<PixelScene> {
       left: left,
       size: temperatureSize(
         now,
-        rows: engine.height - top - 40,
+        rows: math.min(engine.height - top - 34, (engine.width * .193).round()),
         columns: engine.width - left * 2,
       ),
       from: _from,
@@ -202,7 +202,7 @@ class _PixelSceneState extends State<PixelScene> {
     return LayoutBuilder(
       builder: (context, box) {
         // Cada píxel de la escena ocupa un número entero de píxeles físicos.
-        final pixel = math.max(1.0, (box.maxWidth / 270 * dpr).round() / dpr);
+        final pixel = math.max(1.0, (box.maxWidth / 225 * dpr).round() / dpr);
         _pixel = pixel;
         final w = math.max(60, (box.maxWidth / pixel).ceil());
         final h = math.max(60, (box.maxHeight / pixel).ceil());

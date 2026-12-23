@@ -92,7 +92,7 @@ class WidgetPainter(context: Context, private val now: Long) {
     private val sizes = linkedSetOf<Pair<Int, Int>>()
 
     /** Lado de cada píxel de la escena: como en la aplicación, un número entero. */
-    private val cell = max(1, (screenDensity * 1.5f).roundToInt())
+    private val cell = max(1, (screenDensity * 1.74f).roundToInt())
 
     private fun dp(v: Float) = v * density
 

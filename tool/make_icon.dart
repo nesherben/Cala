@@ -89,7 +89,7 @@ void main() {
     opaque: true,
   );
 
-  final engine = SceneEngine(250, 150);
+  final engine = SceneEngine(200, 120);
   final state = SceneState()
     ..advance(
       const SceneParams(
@@ -107,15 +107,15 @@ void main() {
     4,
     temperature: const (
       value: 18,
-      top: 24,
-      left: 12,
-      size: 44,
+      top: 19,
+      left: 10,
+      size: 35,
       from: null,
       progress: 1.0,
     ),
   );
   File('$res/drawable-nodpi/widget_preview.png').writeAsBytesSync(
-    encodeIndexedPng(engine.pixels, 250, 150, SceneColors(palette)),
+    encodeIndexedPng(engine.pixels, 200, 120, SceneColors(palette)),
   );
 }
 
