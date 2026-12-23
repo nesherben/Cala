@@ -30,6 +30,10 @@ class WidgetPainter(context: Context, now: Long) {
     } catch (_: Exception) {
         null
     }
+    /** Cuándo hay que volver a dibujar: hay zonas donde la hora empieza a y media. */
+    val nextChange: Long?
+        get() = hour?.let { it.getLong("time") + 3_600_000 }
+
     private val hours: List<JSONObject> =
         index?.getJSONArray("hours")?.let { a -> List(a.length()) { a.getJSONObject(it) } }
             ?: emptyList()
@@ -56,22 +60,25 @@ class WidgetPainter(context: Context, now: Long) {
     private val ink get() = colors[4]
     private val soft get() = colors[5]
 
-    private val density = context.resources.displayMetrics.density
+    private val screenDensity = context.resources.displayMetrics.density
+    private var density = screenDensity
     private val fontScale = context.resources.configuration.fontScale
     private val font = try {
         Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/CalaPixel-Regular.ttf")
     } catch (_: RuntimeException) {
         Typeface.MONOSPACE
     }
-    private val radius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    private val screenRadius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
     } else {
-        16 * density
+        16 * screenDensity
     }
 
     private fun dp(v: Float) = v * density
 
-    fun draw(widthDp: Float, heightDp: Float): Bitmap {
+    /** Con [detail] menor que 1 sale más pequeño y el lanzador lo amplía. */
+    fun draw(widthDp: Float, heightDp: Float, detail: Float = 1f): Bitmap {
+        density = screenDensity * detail
         val w = max(1, dp(widthDp).toInt())
         val h = max(1, dp(heightDp).toInt())
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -287,8 +294,8 @@ class WidgetPainter(context: Context, now: Long) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
         c.drawRoundRect(
             RectF(0f, 0f, source.width.toFloat(), source.height.toFloat()),
-            radius,
-            radius,
+            screenRadius * density / screenDensity,
+            screenRadius * density / screenDensity,
             paint,
         )
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)

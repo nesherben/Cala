@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../scene/bitmaps.dart';
 import '../widgets/scene_theme.dart';
 import '../spanish.dart';
 import 'home_state.dart';
@@ -33,7 +35,9 @@ class HourBars extends StatelessWidget {
           void pick(Offset p) {
             final n = (p.dx / box.maxWidth * view.slots.length).floor();
             final to = n.clamp(0, last);
-            if (to != view.slotIndex) onSelect(to);
+            if (to == view.slotIndex) return;
+            HapticFeedback.selectionClick();
+            onSelect(to);
           }
 
           // Solo gestos horizontales: el vertical sigue desplazando la pantalla.
@@ -43,7 +47,7 @@ class HourBars extends StatelessWidget {
             onHorizontalDragStart: (d) => pick(d.localPosition),
             onHorizontalDragUpdate: (d) => pick(d.localPosition),
             child: CustomPaint(
-              size: Size(box.maxWidth, 82 + scaler.scale(14) * 1.4),
+              size: Size(box.maxWidth, 86 + scaler.scale(14) * 1.4),
               painter: _BarsPainter(
                 view,
                 t,
@@ -78,24 +82,29 @@ class _BarsPainter extends CustomPainter {
     final paint = Paint()..isAntiAlias = false;
     for (var i = 0; i < slots.length; i++) {
       final p = slots[i].point, chosen = i == view.slotIndex;
+      // Lo que viene se ve más que lo que ya ha pasado.
+      final side = i < view.slotIndex ? t.mid : t.soft;
       final height = p == null
           ? 10.0
           : (14 + (p.temp - min) / math.max(max - min, 3) * 50).roundToDouble();
       final bar = Rect.fromLTWH(i * step + 1.5, _floor - height, width, height);
       if (chosen) {
         paint.color = t.text;
-        canvas
-          ..drawRect(bar, paint)
-          ..drawRect(
-            Rect.fromLTWH(bar.center.dx - 3, bar.top - 10, 6, 6),
-            paint,
-          );
+        canvas.drawRect(bar, paint);
+        _boat(canvas, bar, size.width, paint);
       } else if (p == null || p.sky.isWet) {
-        _checker(canvas, bar, paint..color = p == null ? t.dim : t.mid);
+        _checker(canvas, bar, paint..color = p == null ? t.dim : side);
       } else {
-        paint.color = i < view.slotIndex ? t.mid : t.dim;
+        paint.color = side;
         canvas.drawRect(bar, paint);
       }
+    }
+    if (view.isToday) {
+      paint.color = t.text;
+      canvas.drawRect(
+        Rect.fromLTWH(view.nowIndex * step + 1.5, _floor + 2, width, 2),
+        paint,
+      );
     }
     for (final hour in const [0, 6, 12, 18, 23]) {
       final i = slots.indexWhere((s) => s.hour == hour);
@@ -111,9 +120,26 @@ class _BarsPainter extends CustomPainter {
       final x = (i + .5) * step - text.width / 2;
       text.paint(
         canvas,
-        Offset(x.clamp(0, size.width - text.width), _floor + 4),
+        Offset(x.clamp(0, size.width - text.width), _floor + 7),
       );
       text.dispose();
+    }
+  }
+
+  /// El velero de la cala navega sobre la barra elegida.
+  static void _boat(Canvas canvas, Rect bar, double width, Paint paint) {
+    const s = 2.0;
+    final left = (bar.center.dx - 4.5 * s).clamp(0.0, width - 9 * s);
+    final top = bar.top - 1 - boatBitmap.length * s;
+    for (var y = 0; y < boatBitmap.length; y++) {
+      for (var x = 0; x < boatBitmap[y].length; x++) {
+        if (boatBitmap[y][x] == '#') {
+          canvas.drawRect(
+            Rect.fromLTWH(left + x * s, top + y * s, s, s),
+            paint,
+          );
+        }
+      }
     }
   }
 

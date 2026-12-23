@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
@@ -25,11 +26,13 @@ class OpenMeteoApi {
         'longitude': '${place.lon}',
         'hourly':
             'temperature_2m,apparent_temperature,relative_humidity_2m,'
-            'precipitation_probability,weather_code,cloud_cover,wind_speed_10m',
+            'precipitation_probability,precipitation,weather_code,cloud_cover,'
+            'wind_speed_10m,wind_gusts_10m,uv_index',
         'daily':
             'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset',
         'timezone': 'auto',
-        'forecast_days': '7',
+        // Uno de más: la última hora necesita la fila siguiente.
+        'forecast_days': '8',
         'timeformat': 'unixtime',
       }),
     );
@@ -50,34 +53,45 @@ class OpenMeteoApi {
         hours: hours,
         days: _days(j['daily'] as Map<String, dynamic>, place, hours),
       );
-    } on TypeError {
-      throw WeatherFailure.service;
-    } on FormatException {
+    } on WeatherFailure {
+      rethrow;
+    } catch (_) {
+      // Cualquier respuesta que no se entienda es un fallo del servicio.
       throw WeatherFailure.service;
     }
   }
 
+  /// En cada fila, la lluvia, su probabilidad, las rachas, el UV y el código del
+  /// cielo son de la hora **anterior**; el resto es del instante. Para enseñar
+  /// la hora que empieza, los primeros se toman de la fila siguiente.
   static List<HourPoint> _hours(Map<String, dynamic> h) {
     double? at(String key, int i) =>
         ((h[key] as List?)?[i] as num?)?.toDouble();
-    final time = h['time'] as List;
-    return [
-      for (var i = 0; i < time.length; i++)
-        if ((at('temperature_2m', i), at('weather_code', i)) case (
-          final temp?,
-          final code?,
-        ))
-          HourPoint(
-            timeUtc: _instant(time[i])!,
-            temp: temp,
-            feelsLike: at('apparent_temperature', i),
-            humidity: at('relative_humidity_2m', i),
-            rainProbability: at('precipitation_probability', i),
-            cloud: at('cloud_cover', i) ?? 50,
-            windKmh: at('wind_speed_10m', i),
-            sky: SkyKind.fromWmo(code.toInt()),
-          ),
-    ];
+    final times = [for (final t in h['time'] as List) _instant(t)!];
+    final row = {for (var i = 0; i < times.length; i++) times[i]: i};
+    final out = <HourPoint>[];
+    for (var i = 0; i < times.length; i++) {
+      final next = row[times[i].add(const Duration(hours: 1))];
+      if (next == null) continue;
+      final temp = at('temperature_2m', i), code = at('weather_code', next);
+      if (temp == null || code == null) continue;
+      out.add(
+        HourPoint(
+          timeUtc: times[i],
+          temp: temp,
+          feelsLike: at('apparent_temperature', i),
+          humidity: at('relative_humidity_2m', i),
+          cloud: at('cloud_cover', i) ?? 50,
+          windKmh: at('wind_speed_10m', i),
+          sky: SkyKind.fromWmo(code.toInt()),
+          rainProbability: at('precipitation_probability', next),
+          rainMm: at('precipitation', next),
+          gustKmh: at('wind_gusts_10m', next),
+          uv: at('uv_index', next),
+        ),
+      );
+    }
+    return out;
   }
 
   static List<DaySummary> _days(
@@ -93,7 +107,7 @@ class OpenMeteoApi {
       _instant(time.first)!.add(const Duration(hours: 12)),
     );
     final out = <DaySummary>[];
-    for (var i = 0; i < time.length; i++) {
+    for (var i = 0; i < math.min(7, time.length); i++) {
       final date = DateTime.utc(first.year, first.month, first.day + i);
       final own = [for (final s in city.slots(date, hours)) ?s.point];
       final code = (d['weather_code'] as List)[i] as num?;
@@ -113,7 +127,8 @@ class OpenMeteoApi {
       out.add(
         DaySummary(
           date: date,
-          sky: code == null ? fallback!.sky : SkyKind.fromWmo(code.toInt()),
+          // El de las horas, para que el icono y las barras digan lo mismo.
+          sky: fallback?.sky ?? SkyKind.fromWmo(code!.toInt()),
           min: min?.toDouble() ?? fallback!.min,
           max: max?.toDouble() ?? fallback!.max,
           sunrise: sun.sunrise,

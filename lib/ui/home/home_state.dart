@@ -2,6 +2,7 @@ import '../../core/weather_failure.dart';
 import '../../domain/city_time.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
+import '../../domain/rain_summary.dart';
 import '../../domain/scene_mapping.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/scene_params.dart';
@@ -32,7 +33,11 @@ class ForecastView {
       for (final d in forecast.days)
         if (!d.date.isBefore(today)) d,
     ];
-    if (days.isEmpty || days.first.date != today) return null;
+    // Un día de adelanto se acepta: el reloj del móvil puede ir algo atrasado
+    // justo a medianoche.
+    if (days.isEmpty || days.first.date.difference(today).inDays > 1) {
+      return null;
+    }
     var day = date == null ? 0 : days.indexWhere((d) => d.date == date);
     if (day < 0) day = 0;
     final slots = city.slots(days[day].date, forecast.hours);
@@ -70,6 +75,10 @@ class ForecastView {
       .clamp(0, slots.length - 1);
   bool get isNow => isToday && slotIndex == nowIndex;
 
+  /// «Lluvia de 17 a 19», para el día elegido.
+  String? get rain =>
+      rainSummary(slots, from: isToday ? nowIndex : 0, today: isToday);
+
   SkyKind? get sky => point?.sky;
   String get skyLabel => sky?.label ?? 'Sin datos';
   String get dayName => isToday ? 'hoy' : weekday(day.date);
@@ -99,6 +108,7 @@ class HomeState {
   const HomeState({
     this.starting = false,
     this.place,
+    this.forecast,
     this.view,
     this.failure,
     this.loading = false,
@@ -108,6 +118,9 @@ class HomeState {
   /// Aún no se sabe si hay ciudad guardada.
   final bool starting;
   final Place? place;
+
+  /// Lo último recibido, aunque ya no dé para una vista.
+  final Forecast? forecast;
   final ForecastView? view;
   final WeatherFailure? failure;
   final bool loading, playing;
@@ -119,6 +132,7 @@ class HomeState {
     bool? playing,
   }) => HomeState(
     place: place ?? this.place,
+    forecast: forecast,
     view: view ?? this.view,
     failure: failure,
     loading: loading ?? this.loading,

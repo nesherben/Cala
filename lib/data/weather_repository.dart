@@ -31,10 +31,8 @@ class WeatherRepository {
   DateTime? _pausedUntil;
 
   /// Lo guardado para ese lugar, aunque haya caducado.
-  Future<Forecast?> saved(Place place) async {
-    final f = await _cache.read();
-    return f != null && f.place.isSameSpot(place) ? f : null;
-  }
+  Future<Forecast?> saved(Place place) async =>
+      (await _cache.read(place))?.named(place.name);
 
   /// Lanza [WeatherFailure] solo si no hay ni datos nuevos ni guardados.
   Future<WeatherLoad> load(Place place) async {
@@ -64,12 +62,20 @@ class WeatherRepository {
   }
 
   Future<Forecast> _fromOpenMeteo(Place place, DateTime now) async {
-    final pause = _pausedUntil;
-    if (pause != null && now.isBefore(pause)) throw WeatherFailure.limited;
+    final pause = _pausedUntil ??= await _cache.readPause();
+    // Una pausa más larga que la nuestra viene de un reloj cambiado.
+    if (pause != null &&
+        now.isBefore(pause) &&
+        pause.difference(now) <= limitPause) {
+      throw WeatherFailure.limited;
+    }
     try {
       return await _openMeteo.fetch(place, now);
     } on WeatherFailure catch (e) {
-      if (e == WeatherFailure.limited) _pausedUntil = now.add(limitPause);
+      if (e == WeatherFailure.limited) {
+        final until = _pausedUntil = now.add(limitPause);
+        await _cache.writePause(until);
+      }
       rethrow;
     }
   }

@@ -23,6 +23,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const _groundCut = 16.0;
+
   final _colors = ValueNotifier(SceneColors(ScenePalette.day));
   final _headerKey = GlobalKey();
   final _scroll = ScrollController();
@@ -61,7 +63,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _refresh() async {
-    final message = await ref.read(homeProvider.notifier).refresh();
+    final home = ref.read(homeProvider.notifier)..pause();
+    final message = await home.refresh();
     if (!mounted || message == null) return;
     final c = Tones(_colors.value);
     ScaffoldMessenger.of(context)
@@ -120,11 +123,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(height: height, child: _scene(context, state)),
+                        // El suelo de la escena es del mismo color que el panel: se
+                        // recorta para que la semana quepa sin desplazar.
+                        SizedBox(
+                          height: height - _groundCut,
+                          child: ClipRect(
+                            child: OverflowBox(
+                              alignment: Alignment.topCenter,
+                              minHeight: height,
+                              maxHeight: height,
+                              child: _scene(context, state),
+                            ),
+                          ),
+                        ),
                         Padding(
                           padding: EdgeInsets.fromLTRB(
                             18,
-                            4,
+                            0,
                             18,
                             20 + MediaQuery.paddingOf(context).bottom,
                           ),
@@ -237,7 +252,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 PixelButton(
                   'Buscar',
                   shadows: outline,
-                  onPressed: () => showSearchSheet(context),
+                  onPressed: () {
+                    ref.read(homeProvider.notifier).pause();
+                    showSearchSheet(context);
+                  },
                 ),
             ],
           ),

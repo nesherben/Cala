@@ -98,7 +98,7 @@ void paintPrecipitation(
     for (var q = 0; q < drops.length * s.snow; q++) {
       final d = drops[q];
       final y = (d.b * h + seconds * (10 + d.c * 14)) % h;
-      final drift = math.sin(seconds + d.c * 9) * 5 + seconds * s.wind * .15;
+      final drift = math.sin(seconds + d.c * 9) * 5 + s.run(seconds) * .15;
       final x = (d.a * w + drift).remainder(w);
       final size = d.c > .7 ? 2 : 1;
       if (y < h - 6) b.rect(x, y, size, size, 1);

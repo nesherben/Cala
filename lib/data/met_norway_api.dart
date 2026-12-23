@@ -125,9 +125,9 @@ class MetNorwayApi {
         hours: hours,
         days: days,
       );
-    } on TypeError {
-      throw WeatherFailure.service;
-    } on FormatException {
+    } on WeatherFailure {
+      rethrow;
+    } catch (_) {
       throw WeatherFailure.service;
     }
   }

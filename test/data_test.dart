@@ -31,9 +31,10 @@ void main() {
     test('lee una respuesta real', () {
       final f = OpenMeteoApi.parse(fixture('open_meteo_madrid'), madrid, now);
       expect(f.days.length, 7);
-      expect(f.hours.length, 168);
+      // 8 días pedidos, menos la última hora, que no tiene fila siguiente.
+      expect(f.hours.length, 191);
       expect(f.days.first.date, DateTime.utc(2026, 12, 23));
-      expect(f.days.first.max, 12.8);
+      expect(f.days.first.max, closeTo(12.7, .5));
       final city = CityTime(f.place.timezone);
       final slots = city.slots(f.days.first.date, f.hours);
       expect(slots.map((s) => s.hour), List.generate(24, (i) => i));
@@ -69,7 +70,7 @@ void main() {
       (j['daily'] as Map)['temperature_2m_max'][0] = null;
       (j['daily'] as Map)['sunrise'][0] = null;
       final f = OpenMeteoApi.parse(jsonEncode(j), madrid, now);
-      expect(f.hours.length, 167);
+      expect(f.hours.length, 190);
       expect(f.days.first.max, greaterThan(5));
       expect(f.days.first.sunrise, isNotNull);
       expect(
@@ -80,6 +81,48 @@ void main() {
         () => OpenMeteoApi.parse('{}', madrid, now),
         throwsA(WeatherFailure.service),
       );
+    });
+
+    test('la lluvia de una fila es de la hora anterior', () {
+      final j = jsonDecode(fixture('open_meteo_madrid')) as Map;
+      final h = j['hourly'] as Map;
+      for (var i = 0; i < 192; i++) {
+        h['weather_code'][i] = i == 17 ? 63 : 0;
+        h['precipitation'][i] = i == 17 ? 2.5 : 0;
+      }
+      final f = OpenMeteoApi.parse(jsonEncode(j), madrid, now);
+      final slots = CityTime('Europe/Madrid').slots(f.days[0].date, f.hours);
+      expect(slots[16].point!.sky, SkyKind.rain);
+      expect(slots[16].point!.rainMm, 2.5);
+      expect(slots.where((s) => s.point!.sky.isWet).length, 1);
+      expect(f.days[0].sky, SkyKind.rain);
+      expect(f.days[1].sky, SkyKind.clear);
+    });
+
+    test('listas cortas o vacías son un fallo del servicio', () {
+      for (final broken in [
+        (Map<dynamic, dynamic> j) =>
+            ((j['hourly'] as Map)['temperature_2m'] as List).length = 5,
+        (Map<dynamic, dynamic> j) =>
+            ((j['daily'] as Map)['time'] as List).clear(),
+        (Map<dynamic, dynamic> j) => j.remove('daily'),
+      ]) {
+        final j = jsonDecode(fixture('open_meteo_madrid')) as Map;
+        broken(j);
+        expect(
+          () => OpenMeteoApi.parse(jsonEncode(j), madrid, now),
+          throwsA(WeatherFailure.service),
+        );
+      }
+    });
+
+    test('lee una previsión guardada por la versión anterior', () {
+      final f = OpenMeteoApi.parse(fixture('open_meteo_madrid'), madrid, now);
+      final j = jsonDecode(jsonEncode(f.toJson())) as Map<String, dynamic>;
+      for (final h in j['hours'] as List) {
+        (h as List).length = 9;
+      }
+      expect(Forecast.fromJson(j).hours.first.uv, isNull);
     });
 
     test('se guarda y se recupera igual', () {
@@ -208,9 +251,9 @@ void main() {
         jsonEncode({
           'timezone': 'Europe/Madrid',
           'hourly': {
-            'time': [for (var i = 0; i < 168; i++) start + i * 3600],
-            'temperature_2m': [for (var i = 0; i < 168; i++) i],
-            'weather_code': List.filled(168, 0),
+            'time': [for (var i = 0; i < 192; i++) start + i * 3600],
+            'temperature_2m': [for (var i = 0; i < 192; i++) i],
+            'weather_code': List.filled(192, 0),
           },
           'daily': {
             'time': daily(0),
@@ -361,8 +404,33 @@ void main() {
       expect(requests.length, 1);
     });
 
+    test('la pausa por límite sobrevive a cerrar la aplicación', () async {
+      main = (_) => http.Response('', 429);
+      await build().load(madrid);
+      requests.clear();
+      clock = now.add(const Duration(minutes: 50));
+      await build().load(
+        Place(name: 'B', lat: 41, lon: 2, timezone: 'Europe/Madrid'),
+      );
+      expect(requests.every((r) => r.url.host == 'api.met.no'), isTrue);
+    });
+
+    test(
+      'cada ciudad conserva lo suyo, también desde la versión anterior',
+      () async {
+        final repo = build();
+        final other = Place(name: 'B', lat: 41, lon: 2, timezone: 'UTC');
+        await Future.wait([repo.load(madrid), repo.load(other)]);
+        expect((await repo.saved(madrid))!.place.name, 'Madrid');
+        expect((await repo.saved(other))!.place.name, 'B');
+        File('${folder.path}/forecast_40.42_-3.7.json')
+            .renameSync('${folder.path}/forecast.json');
+        expect((await repo.saved(madrid))!.place.name, 'Madrid');
+      },
+    );
+
     test('un archivo dañado no rompe nada', () async {
-      File('${folder.path}/forecast.json').writeAsStringSync('{mal');
+      File('${folder.path}/forecast_40.42_-3.7.json').writeAsStringSync('{mal');
       expect((await build().load(madrid)).downloaded, isTrue);
     });
   });

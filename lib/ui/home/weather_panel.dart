@@ -52,12 +52,16 @@ class WeatherPanel extends ConsumerWidget {
             ],
           ),
         ),
+        if (view.rain case final rain?) ...[
+          Text(rain, style: pixelText(17, t.text)),
+          const SizedBox(height: 6),
+        ],
         HourBars(view: view, onSelect: home.selectSlot),
-        const SizedBox(height: 20),
-        _Facts(view),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         _Days(view, onSelect: home.selectDay),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
+        _Facts(view),
+        const SizedBox(height: 14),
         PanelFooter(state: state),
       ],
     );
@@ -74,12 +78,20 @@ class _Facts extends StatelessWidget {
   String _unit(double? v, String unit) =>
       v == null ? _none : '${v.round()}$unit';
 
-  String _rain(HourPoint? p) {
-    if (p?.rainProbability case final chance?) return '${chance.round()} %';
-    if (p?.rainMm case final mm?) {
-      return '${mm.toStringAsFixed(1).replaceAll('.', ',')} mm';
-    }
-    return _none;
+  String _millimetres(double? v) =>
+      v == null ? _none : '${v.toStringAsFixed(1).replaceAll('.', ',')} mm';
+
+  String _uv(double? v) {
+    if (v == null) return _none;
+    final n = v.round();
+    final level = switch (n) {
+      <= 2 => 'bajo',
+      <= 5 => 'moderado',
+      <= 7 => 'alto',
+      <= 10 => 'muy alto',
+      _ => 'extremo',
+    };
+    return '$n $level';
   }
 
   String _sun(DateTime? utc) {
@@ -91,11 +103,18 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
     final p = view.point;
+    // Un dato que el servicio no da en todo el día no ocupa sitio.
+    bool has(double? Function(HourPoint) of) =>
+        view.slots.any((s) => s.point != null && of(s.point!) != null);
     final facts = [
       ('Sensación', _unit(p?.feelsLike, '°')),
-      ('Lluvia', _rain(p)),
+      if (has((h) => h.rainProbability))
+        ('Lluvia', _unit(p?.rainProbability, ' %')),
       ('Viento', _unit(p?.windKmh, ' km/h')),
+      if (has((h) => h.rainMm)) ('Cantidad', _millimetres(p?.rainMm)),
+      if (has((h) => h.gustKmh)) ('Rachas', _unit(p?.gustKmh, ' km/h')),
       ('Humedad', _unit(p?.humidity, ' %')),
+      if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
       ('Amanece', _sun(view.day.sunrise)),
       ('Anochece', _sun(view.day.sunset)),
     ];
@@ -107,7 +126,7 @@ class _Facts extends StatelessWidget {
         final width = (box.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
-          runSpacing: 14,
+          runSpacing: 10,
           children: [
             for (final (name, value) in facts)
               SizedBox(
@@ -176,10 +195,10 @@ class _Days extends StatelessWidget {
         onTap: () => onSelect(i),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 1.5),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 5),
           color: chosen ? t.text : null,
           child: Column(
-            spacing: 5,
+            spacing: 3,
             children: [
               Text(
                 i == 0 ? 'Hoy' : shortWeekday(d.date),
@@ -250,14 +269,17 @@ class PanelFooter extends ConsumerWidget {
           offset: const Offset(-12, 0),
           child: PixelButton(
             'Fuentes y privacidad',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SceneTheme(
-                  notifier: SceneTheme.notifierOf(context),
-                  child: const AboutScreen(),
+            onPressed: () {
+              ref.read(homeProvider.notifier).pause();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SceneTheme(
+                    notifier: SceneTheme.notifierOf(context),
+                    child: const AboutScreen(),
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ],

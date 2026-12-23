@@ -22,6 +22,8 @@ class HourPoint {
     required this.sky,
     this.rainProbability,
     this.rainMm,
+    this.gustKmh,
+    this.uv,
   });
 
   factory HourPoint.fromJson(List<dynamic> j) => HourPoint(
@@ -34,6 +36,9 @@ class HourPoint {
     sky: SkyKind.values.byName(j[6] as String),
     rainProbability: _num(j[7]),
     rainMm: _num(j[8]),
+    // Añadidos después: las previsiones guardadas antes no los llevan.
+    gustKmh: j.length > 9 ? _num(j[9]) : null,
+    uv: j.length > 10 ? _num(j[10]) : null,
   );
 
   final DateTime timeUtc;
@@ -48,8 +53,11 @@ class HourPoint {
   /// De 0 a 100; `null` con MET Norway.
   final double? rainProbability;
 
-  /// `null` con Open-Meteo.
+  /// Cantidad en la hora que empieza.
   final double? rainMm;
+
+  /// Rachas e índice UV; `null` con MET Norway.
+  final double? gustKmh, uv;
   final SkyKind sky;
 
   List<dynamic> toJson() => [
@@ -62,6 +70,8 @@ class HourPoint {
     sky.name,
     rainProbability,
     rainMm,
+    gustKmh,
+    uv,
   ];
 }
 
@@ -157,6 +167,14 @@ class Forecast {
   final String? lastModified;
   final List<HourPoint> hours;
   final List<DaySummary> days;
+
+  /// La misma previsión con el nombre que se ha elegido para el lugar.
+  Forecast named(String name) => name == place.name
+      ? this
+      : Forecast.fromJson({
+          ...toJson(),
+          'place': {...place.toJson(), 'name': name},
+        });
 
   Forecast renewed({
     required DateTime fetchedAt,

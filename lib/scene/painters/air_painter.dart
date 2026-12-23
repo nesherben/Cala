@@ -37,10 +37,10 @@ void paintClouds(
 ) {
   final count = math.min(clouds.length, (s.cloud * clouds.length + .6).round());
   final light = lerp(lerp(.95, .66, s.rain), .5, s.night * .8);
+  final run = s.run(seconds);
   final span = b.width + 80, hy = b.horizon;
   for (final c in clouds.take(count)) {
-    final cx =
-        (c.x * span + seconds * (.6 + s.wind / 14) * c.scale) % span - 40;
+    final cx = (c.x * span + (seconds * .6 + run / 14) * c.scale) % span - 40;
     final cy = c.y * hy * .6 + 30;
     for (final p in c.puffs) {
       final r = p.r * c.scale, from = (-r).toInt();

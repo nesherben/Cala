@@ -40,9 +40,10 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Escena | 58 % del alto de pantalla, entre 360 y 620 dp. Llega hasta debajo de la barra de estado; los textos respetan `SafeArea` |
 | Sobre la escena | Ciudad, estado del cielo, botón «Buscar» y temperatura en dígitos de píxeles |
 | Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora» |
+| Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
 | Barras | 24 columnas; altura según temperatura |
-| Datos | Sensación, lluvia, viento, humedad, amanece, anochece (3 columnas × 2 filas) |
 | Días | 7 botones: día, icono, máxima y mínima |
+| Datos | Sensación, lluvia, viento, cantidad, rachas, humedad, UV, amanece y anochece, en 3 columnas |
 | Pie | Aviso de datos o de error, «Reintentar» si procede, y atribución |
 
 **Reglas**
@@ -52,7 +53,7 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 - «Ver el día» empieza a las 00 y avanza una hora cada 650 ms. Al llegar a las 23 se para. Mientras corre, el botón dice «Parar». Cualquier otra acción lo detiene.
 - «Ahora» solo aparece si no se está viendo el día 0 a la hora actual.
 - Al cambiar de día se conserva la hora elegida.
-- Barras: pasadas en color 2 de la paleta, futuras en color 1, lluvia, nieve o tormenta con trama de cuadros y la elegida en color 4.
+- Barras: anteriores a la elegida en color 2 de la paleta, posteriores en el color suave, una raya bajo la hora real, lluvia, nieve o tormenta con trama de cuadros y la elegida en color 4.
 - Altura de barra: `14 + (t - min) / max(max - min, 3) * 50` dp.
 - Los colores de toda la interfaz salen de la paleta de la escena y cambian con ella.
 
@@ -184,11 +185,13 @@ No suponer que un día tiene 24 horas: al cambiar la hora oficial tiene 23 o 25.
 | Parámetro | Valor |
 |---|---|
 | `latitude`, `longitude` | con 2 decimales |
-| `hourly` | `temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,cloud_cover,wind_speed_10m` |
+| `hourly` | `temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,uv_index` |
 | `daily` | `weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset` |
 | `timezone` | `auto` |
-| `forecast_days` | `7` |
+| `forecast_days` | `8`; se enseñan 7 |
 | `timeformat` | `unixtime`, para tener instantes sin ambigüedad |
+
+La lluvia, el código del cielo, las rachas y el UV de cada fila son de la hora **anterior**: se toman de la fila siguiente. El cielo del día es el más severo de sus horas.
 
 Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en los datos diarios antes de escribir el lector.
 
@@ -240,7 +243,8 @@ Comprobar en ese orden.
 - Open-Meteo: válida 30 minutos.
 - MET Norway: hasta lo que diga la cabecera `Expires`, y con `If-Modified-Since` al renovar. Fuera de los países nórdicos piden un mínimo de 3 horas para esta previsión.
 - Pedir datos solo con la app abierta: al abrir, al volver a ella y al deslizar para actualizar, siempre que la caché haya caducado.
-- Sin reintentos automáticos en bucle. Con un 429, pasar al respaldo y no volver a Open-Meteo durante una hora.
+- Sin reintentos automáticos en bucle. Con un 429, pasar al respaldo y no volver a Open-Meteo durante una hora, aunque se cierre la aplicación.
+- Un archivo por ciudad.
 - La caché caducada se conserva para usarla sin conexión.
 
 ### 5.5 Condiciones de uso

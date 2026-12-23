@@ -7,7 +7,7 @@ import '../tone_buffer.dart';
 /// Capa 1: degradado del cielo, con más ruido cuantas más nubes.
 void paintSky(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final night = s.night, w = b.width;
-  final drift = seconds * (1 + s.wind / 12);
+  final drift = seconds + s.run(seconds) / 12;
   final strength = s.cloud * .6, darken = s.cloud * .05;
   for (var y = 0; y < b.horizon; y++) {
     final g = y / b.horizon;

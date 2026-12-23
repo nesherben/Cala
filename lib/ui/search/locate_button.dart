@@ -41,8 +41,9 @@ class _LocateButtonState extends ConsumerState<LocateButton> {
       _message = e.message;
     } on WeatherFailure catch (e) {
       _message = '${e.message}. No he podido cargar el tiempo.';
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (mounted) setState(() => _busy = false);
   }
 
   @override

@@ -20,6 +20,21 @@ class LocationService {
   static const _platform = MethodChannel('cala/platform');
 
   Future<Place> locate() async {
+    try {
+      return await _locate();
+    } on LocationFailure {
+      rethrow;
+    } on LocationServiceDisabledException {
+      throw LocationFailure.turnedOff;
+    } on PermissionDeniedException {
+      throw LocationFailure.denied;
+    } catch (_) {
+      // Permiso ya pedido, tiempo agotado o fallo del sistema.
+      throw LocationFailure.notFound;
+    }
+  }
+
+  Future<Place> _locate() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw LocationFailure.turnedOff;
     }
@@ -35,16 +50,7 @@ class LocationService {
         throw LocationFailure.deniedForever;
       case LocationPermission.whileInUse || LocationPermission.always:
     }
-    final Position spot;
-    try {
-      spot = await _position();
-    } on TimeoutException {
-      throw LocationFailure.notFound;
-    } on LocationServiceDisabledException {
-      throw LocationFailure.turnedOff;
-    } on PlatformException {
-      throw LocationFailure.notFound;
-    }
+    final spot = await _position();
     return Place(
       name: 'Mi ubicación',
       lat: spot.latitude,

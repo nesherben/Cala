@@ -17,7 +17,10 @@ class HomeController extends Notifier<HomeState> {
   static const playStep = Duration(milliseconds: 650);
 
   Timer? _player, _minute;
-  Future<String?>? _refreshing;
+  ({Place place, Future<String?> done})? _refreshing;
+
+  /// Cambia con cada elección de ciudad: manda la última.
+  int _choice = 0;
 
   /// Mientras no se elija otra hora, la pantalla sigue al reloj.
   bool _followNow = true;
@@ -47,6 +50,7 @@ class HomeController extends Notifier<HomeState> {
     if (!ref.mounted) return;
     state = HomeState(
       place: place,
+      forecast: saved,
       view: saved == null ? null : ForecastView.of(saved, _now),
       loading: true,
     );
@@ -55,27 +59,47 @@ class HomeController extends Notifier<HomeState> {
 
   /// Pide datos si los guardados han caducado. Devuelve el aviso para quien lo
   /// haya pedido con el dedo.
-  Future<String?> refresh() =>
-      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
-
-  Future<String?> _refresh() async {
+  Future<String?> refresh() async {
     final place = state.place;
     if (place == null) return null;
+    final going = _refreshing;
+    if (going != null && identical(going.place, place)) return going.done;
+    final done = _refresh(place);
+    _refreshing = (place: place, done: done);
+    try {
+      return await done;
+    } finally {
+      if (identical(_refreshing?.done, done)) _refreshing = null;
+    }
+  }
+
+  Future<String?> _refresh(Place place) async {
     state = state.copy(loading: true);
+    WeatherFailure? failure;
     try {
       final r = await _repository.load(place);
       // Entretanto se ha podido elegir otra ciudad.
       if (!ref.mounted || !identical(state.place, place)) return null;
       _show(place, r);
-      final failure = state.failure;
-      return failure == null
-          ? 'Actualizado a ${whenFetched(r.forecast.fetchedAt, _now)}'
-          : '${failure.message}.';
+      failure = state.failure;
+      if (failure == null) {
+        return 'Actualizado a ${whenFetched(r.forecast.fetchedAt, _now)}';
+      }
     } on WeatherFailure catch (e) {
-      if (!ref.mounted || !identical(state.place, place)) return null;
-      state = HomeState(place: place, failure: e);
-      return '${e.message}.';
+      failure = e;
+    } catch (_) {
+      // Nada debe dejar la pantalla cargando para siempre.
+      failure = WeatherFailure.service;
     }
+    if (!ref.mounted || !identical(state.place, place)) return null;
+    state = HomeState(
+      place: place,
+      forecast: state.forecast,
+      view: state.view,
+      failure: failure,
+      playing: state.playing,
+    );
+    return '${failure.message}.';
   }
 
   void _show(Place place, WeatherLoad r) {
@@ -88,6 +112,7 @@ class HomeController extends Notifier<HomeState> {
     );
     state = HomeState(
       place: place,
+      forecast: r.forecast,
       view: view,
       failure: r.failure ?? (view == null ? WeatherFailure.service : null),
       playing: state.playing && view != null,
@@ -98,8 +123,9 @@ class HomeController extends Notifier<HomeState> {
   /// Cambia de ciudad. Lanza [WeatherFailure] y deja todo como estaba si no se
   /// puede cargar.
   Future<void> choose(Place place) async {
+    final choice = ++_choice;
     final r = await _repository.load(place);
-    if (!ref.mounted) return;
+    if (!ref.mounted || choice != _choice) return;
     _stop();
     _followNow = true;
     // La zona horaria buena es la que devuelve el servicio.
@@ -110,17 +136,21 @@ class HomeController extends Notifier<HomeState> {
   }
 
   void _tick() {
-    final v = state.view;
-    if (v == null) return;
-    final next = _followNow
-        ? ForecastView.of(v.forecast, _now)
+    final v = state.view, forecast = state.forecast;
+    if (forecast == null) return;
+    final next = _followNow || v == null
+        ? ForecastView.of(forecast, _now)
         : ForecastView.of(
-            v.forecast,
+            forecast,
             _now,
             date: v.day.date,
             slotIndex: v.slotIndex,
           );
-    if (next != null) state = state.copy(view: next);
+    if (next == null) return;
+    // Si no había vista, el fallo era que aún no había llegado ese día.
+    state = v == null
+        ? HomeState(place: state.place, forecast: forecast, view: next)
+        : state.copy(view: next);
   }
 
   /// Al volver a la aplicación.

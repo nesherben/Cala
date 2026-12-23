@@ -94,6 +94,17 @@ const moonBitmap = [
   '.........',
 ];
 
+/// Velero que marca la hora elegida en las barras.
+const boatBitmap = [
+  '....#....',
+  '....##...',
+  '..#.###..',
+  '.##.####.',
+  '....#....',
+  '#########',
+  '.#######.',
+];
+
 /// Dígitos de 5×7.
 const digitBitmaps = [
   ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],

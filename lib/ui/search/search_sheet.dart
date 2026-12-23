@@ -80,6 +80,13 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     });
   }
 
+  /// Si la hoja ya se está cerrando, otro `pop` quitaría la pantalla de debajo.
+  void _close() {
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      Navigator.pop(context);
+    }
+  }
+
   Future<void> _choose(CityMatch match) async {
     setState(() {
       _loading = true;
@@ -87,7 +94,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     });
     try {
       await ref.read(homeProvider.notifier).choose(match.place);
-      if (mounted) Navigator.pop(context);
+      _close();
     } on WeatherFailure catch (e) {
       if (!mounted) return;
       setState(() {
@@ -167,11 +174,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                   ),
                 ),
               const SizedBox(height: 8),
-              LocateButton(
-                onDone: () {
-                  if (mounted) Navigator.pop(context);
-                },
-              ),
+              LocateButton(onDone: _close),
               PixelButton('Cerrar', onPressed: () => Navigator.pop(context)),
             ],
           ),

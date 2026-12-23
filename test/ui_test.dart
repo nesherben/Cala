@@ -15,6 +15,7 @@ import 'package:cala/domain/place.dart';
 import 'package:cala/scene/pixel_scene.dart';
 import 'package:cala/ui/home/hour_bars.dart';
 import 'package:cala/ui/providers.dart';
+import 'package:cala/ui/widgets/sky_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -41,12 +42,20 @@ class FakeStore implements PlaceStore {
 }
 
 class FakeCache implements WeatherCache {
-  FakeCache(this.forecast);
-  Forecast? forecast;
+  FakeCache(Forecast? forecast) {
+    if (forecast != null) write(forecast);
+  }
+  final saved = <(double, double), Forecast>{};
   @override
-  Future<Forecast?> read() async => forecast;
+  Future<Forecast?> read(Place p) async => saved[(p.lat, p.lon)];
   @override
-  Future<void> write(Forecast f) async => forecast = f;
+  Future<void> write(Forecast f) async => saved[(f.place.lat, f.place.lon)] = f;
+  @override
+  Future<void> remove(Place p) async => saved.remove((p.lat, p.lon));
+  @override
+  Future<DateTime?> readPause() async => null;
+  @override
+  Future<void> writePause(DateTime until) async {}
 }
 
 class FakeLocation implements LocationService {
@@ -85,11 +94,15 @@ class World {
   WeatherFailure? down;
   int requests = 0;
 
+  /// Cuánto tarda en llegar el tiempo.
+  Duration delay = Duration.zero;
+
   static String _read(String name) =>
       File('test/data/$name.json').readAsStringSync();
 
   late final _client = MockClient((r) async {
     requests++;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (down == WeatherFailure.offline) throw const SocketException('sin red');
     if (down == WeatherFailure.limited) return http.Response('', 429);
     return http.Response(
@@ -349,6 +362,88 @@ void main() {
     await settle(tester);
     expect(find.byType(TextField), findsNothing);
     expect(w.store.place?.name, 'Toledo');
+  });
+
+  testWidgets('cerrar la búsqueda mientras carga no vacía la pantalla', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    await tapText(tester, 'Buscar');
+    await tester.enterText(find.byType(TextField), 'Toledo');
+    await settle(tester);
+    w.delay = const Duration(milliseconds: 120);
+    await tester.ensureVisible(find.text('Toledo, Ohio, Estados Unidos'));
+    await tester.tap(find.text('Toledo, Ohio, Estados Unidos'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Cerrar'));
+    await tester.tap(find.text('Cerrar'));
+    await settle(tester);
+    expect(find.byType(HourBars), findsOneWidget);
+    expect(find.text('Toledo'), findsOneWidget);
+  });
+
+  testWidgets('una respuesta lenta de la ciudad anterior no pisa a la nueva', (
+    tester,
+  ) async {
+    final w = World(place: madrid)..delay = const Duration(seconds: 3);
+    await open(tester, w);
+    w.delay = Duration.zero;
+    await tapText(tester, 'Buscar');
+    await tester.enterText(find.byType(TextField), 'Toledo');
+    await settle(tester);
+    await tapText(tester, 'Toledo, Ohio, Estados Unidos');
+    await tester.pump(const Duration(seconds: 4));
+    await settle(tester);
+    expect(find.text('Toledo'), findsOneWidget);
+    expect(w.cache.saved, contains((41.66, -83.56)));
+  });
+
+  testWidgets('con el reloj del móvil algo atrasado a medianoche hay datos', (
+    tester,
+  ) async {
+    final w = World(place: madrid)..now = DateTime.utc(2026, 12, 22, 22, 58);
+    await open(tester, w);
+    expect(find.text('00:00 hoy'), findsOneWidget);
+    expect(find.text('Reintentar'), findsNothing);
+  });
+
+  testWidgets('un toque de vibración por cada hora cruzada', (tester) async {
+    var taps = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') taps++;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await open(tester, World(place: madrid));
+    final bars = tester.getRect(find.byType(HourBars));
+    await tester.tapAt(Offset(bars.left + 5, bars.top + 40));
+    await tester.pump();
+    expect(taps, 1);
+    await tester.tapAt(Offset(bars.left + 5, bars.top + 40));
+    await tester.pump();
+    expect(taps, 1);
+  });
+
+  testWidgets('la semana entera se ve sin desplazar', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 50, bottom: 24);
+    addTearDown(tester.view.resetPadding);
+    await open(tester, World(place: madrid));
+    final days = tester.getRect(find.byType(SkyIcon).last);
+    // Bajo el icono quedan la máxima y la mínima, unos 50 dp.
+    expect(days.bottom + 50, lessThan(914 - 24));
+    expect(find.text('UV'), findsOneWidget);
+    expect(find.text('Rachas'), findsOneWidget);
+    expect(find.text('Cantidad'), findsOneWidget);
+    expect(find.text('Sin lluvia prevista'), findsOneWidget);
   });
 
   testWidgets('sin animaciones no hay Ver el día', (tester) async {

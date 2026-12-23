@@ -24,7 +24,7 @@ class GeocodingApi {
         'language': 'es',
       }),
     );
-    return parse(utf8.decode(r.bodyBytes));
+    return parse(utf8.decode(r.bodyBytes, allowMalformed: true));
   }
 
   static List<CityMatch> parse(String body) {
@@ -46,9 +46,7 @@ class GeocodingApi {
             ].whereType<String>().toSet().join(', '),
           ),
       ];
-    } on TypeError {
-      throw WeatherFailure.service;
-    } on FormatException {
+    } catch (_) {
       throw WeatherFailure.service;
     }
   }

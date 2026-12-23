@@ -1,8 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'palettes.dart';
@@ -33,30 +33,62 @@ class PixelScene extends StatefulWidget {
   State<PixelScene> createState() => _PixelSceneState();
 }
 
-class _PixelSceneState extends State<PixelScene>
-    with SingleTickerProviderStateMixin {
+class _PixelSceneState extends State<PixelScene> {
   static const _interval = Duration(milliseconds: 62);
   static const _stillSeconds = 4.0;
 
-  late final Ticker _ticker = createTicker(_onTick);
+  /// Un temporizador y no un `Ticker`: este pediría un fotograma en cada
+  /// refresco de la pantalla, 60 o 120 por segundo, para usar solo 16.
+  Timer? _timer;
+  late final AppLifecycleListener _lifecycle;
+  double _seconds = 0;
+  bool _hidden = false;
   final _state = SceneState();
   final _image = ValueNotifier<ui.Image?>(null);
   SceneEngine? _engine;
   double _pixel = 2;
-  Duration _last = Duration.zero;
   bool _busy = false, _first = true, _still = false, _pending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _setHidden(true),
+      onShow: () => _setHidden(false),
+    );
+  }
+
+  void _setHidden(bool hidden) {
+    _hidden = hidden;
+    _updateTimer();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _still = MediaQuery.disableAnimationsOf(context);
-    if (_still) {
-      _ticker.stop();
-      _renderStill();
-    } else if (!_ticker.isActive) {
-      _last = Duration.zero;
-      _ticker.start();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still) _renderStill();
+    _still = still;
+    _moving = TickerMode.valuesOf(context).enabled && !still;
+    _updateTimer();
+  }
+
+  bool _moving = false;
+
+  void _updateTimer() {
+    if (_moving && !_hidden) {
+      _timer ??= Timer.periodic(_interval, (_) => _step());
+    } else {
+      _timer?.cancel();
+      _timer = null;
     }
+  }
+
+  void _step() {
+    const dt = .062;
+    _seconds += dt;
+    _state.windRun = (_state.windRun ?? 0) + dt * _state.wind;
+    _render(_seconds);
   }
 
   @override
@@ -79,16 +111,11 @@ class _PixelSceneState extends State<PixelScene>
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _timer?.cancel();
+    _lifecycle.dispose();
     _image.value?.dispose();
     _image.dispose();
     super.dispose();
-  }
-
-  void _onTick(Duration elapsed) {
-    if (!_first && elapsed - _last < _interval) return;
-    _last = elapsed;
-    _render(elapsed.inMicroseconds / 1e6);
   }
 
   void _render(double seconds) {
@@ -100,6 +127,7 @@ class _PixelSceneState extends State<PixelScene>
       return;
     }
     _busy = true;
+    if (_still) _state.windRun = null;
     final watch = Stopwatch()..start();
     _state.advance(widget.params, snap: _first || _still);
     final palette = engine.render(

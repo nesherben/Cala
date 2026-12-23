@@ -9,8 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.util.SizeF
 import android.widget.RemoteViews
+import java.util.concurrent.Executors
+import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
  * Widget de inicio. Enseña la hora actual de la previsión que dejó guardada la
@@ -22,46 +26,89 @@ class CalaWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         when (intent.action) {
             ACTION_HOUR, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED ->
-                updateAll(context)
+                redraw(context)
         }
     }
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { draw(context, manager, it) }
-        scheduleNextHour(context)
-    }
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+        redraw(context)
 
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,
         id: Int,
         options: Bundle,
-    ) = draw(context, manager, id)
+    ) = redraw(context)
 
     override fun onDisabled(context: Context) {
         context.getSystemService(AlarmManager::class.java).cancel(hourIntent(context))
     }
 
+    /** Dibujar lleva su tiempo: fuera del hilo principal, sin que Android lo corte. */
+    private fun redraw(context: Context) {
+        val pending = goAsync()
+        updateAll(context.applicationContext) { pending.finish() }
+    }
+
     companion object {
         private const val ACTION_HOUR = "io.github.nesherben.cala.HOUR"
         private const val HOUR = 3_600_000L
+        private val worker = Executors.newSingleThreadExecutor()
 
-        fun updateAll(context: Context) {
-            val manager = AppWidgetManager.getInstance(context) ?: return
-            val ids = manager.getAppWidgetIds(ComponentName(context, CalaWidget::class.java))
-            if (ids.isEmpty()) return
-            ids.forEach { draw(context, manager, it) }
-            scheduleNextHour(context)
+        fun updateAll(context: Context, done: () -> Unit) {
+            worker.execute {
+                try {
+                    val manager = AppWidgetManager.getInstance(context)
+                    val ids = manager
+                        ?.getAppWidgetIds(ComponentName(context, CalaWidget::class.java))
+                    if (ids != null && ids.isNotEmpty()) {
+                        val painter = WidgetPainter(context, System.currentTimeMillis())
+                        ids.forEach { show(context, manager, it, painter) }
+                        schedule(context, painter.nextChange)
+                    }
+                } catch (e: Exception) {
+                    Log.w("Cala", "Widget sin actualizar", e)
+                } finally {
+                    done()
+                }
+            }
         }
 
-        private fun draw(context: Context, manager: AppWidgetManager, id: Int) {
+        private fun show(
+            context: Context,
+            manager: AppWidgetManager,
+            id: Int,
+            painter: WidgetPainter,
+        ) {
             val options = manager.getAppWidgetOptions(id)
-            val painter = WidgetPainter(context, System.currentTimeMillis())
-            fun views(size: SizeFCompat) =
+            try {
+                manager.updateAppWidget(id, views(context, options, painter, 1f))
+            } catch (e: IllegalArgumentException) {
+                // El lanzador pide más de lo que Android deja enviar.
+                Log.w("Cala", "Widget demasiado grande", e)
+                manager.updateAppWidget(id, views(context, options, painter, .25f))
+            }
+        }
+
+        private fun views(
+            context: Context,
+            options: Bundle,
+            painter: WidgetPainter,
+            share: Float,
+        ): RemoteViews {
+            val screen = context.resources.displayMetrics
+            // Android admite 1,5 pantallas en total; aquí, como mucho una.
+            val budget = screen.widthPixels.toFloat() * screen.heightPixels * share
+            fun detail(sizes: List<Pair<Float, Float>>): Float {
+                val total = sizes.fold(0f) { sum, s -> sum + s.first * s.second }
+                return min(1f, sqrt(budget / (total * screen.density * screen.density)))
+            }
+
+            fun view(width: Float, height: Float, detail: Float) =
                 RemoteViews(context.packageName, R.layout.cala_widget).apply {
                     setImageViewBitmap(
                         android.R.id.background,
-                        painter.draw(size.width, size.height),
+                        painter.draw(width, height, detail),
                     )
                     setContentDescription(android.R.id.background, painter.description)
                     setOnClickPendingIntent(android.R.id.background, openIntent(context))
@@ -72,25 +119,22 @@ class CalaWidget : AppWidgetProvider() {
                 @Suppress("DEPRECATION")
                 val sizes = options
                     .getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                    ?.filter { it.width > 0 && it.height > 0 }?.distinct()?.take(4)
                 if (!sizes.isNullOrEmpty()) {
-                    val all = sizes.distinct().take(4)
-                        .associateWith { views(SizeFCompat(it.width, it.height)) }
-                    manager.updateAppWidget(id, RemoteViews(all))
-                    return
+                    val detail = detail(sizes.map { it.width to it.height })
+                    return RemoteViews(sizes.associateWith { view(it.width, it.height, detail) })
                 }
             }
-            // En vertical, el ancho es el mínimo y el alto, el máximo.
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-            manager.updateAppWidget(
-                id,
-                views(
-                    SizeFCompat(
-                        (if (width > 0) width else 150).toFloat(),
-                        (if (height > 0) height else 70).toFloat(),
-                    ),
-                ),
-            )
+            fun size(key: String, other: Int) =
+                options.getInt(key).let { if (it > 0) it else other }.toFloat()
+
+            val narrow = size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 150)
+            val tall = size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 70)
+            val wide = size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 150)
+            val low = size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 70)
+            val detail = detail(listOf(narrow to tall, wide to low))
+            // Primero el apaisado y después el vertical.
+            return RemoteViews(view(wide, low, detail), view(narrow, tall, detail))
         }
 
         private fun openIntent(context: Context) = PendingIntent.getActivity(
@@ -108,13 +152,10 @@ class CalaWidget : AppWidgetProvider() {
         )
 
         /** Sin despertar al móvil: si la pantalla está apagada, espera. */
-        private fun scheduleNextHour(context: Context) {
-            val next = (System.currentTimeMillis() / HOUR + 1) * HOUR
+        private fun schedule(context: Context, change: Long?) {
+            val next = change ?: ((System.currentTimeMillis() / HOUR + 1) * HOUR)
             context.getSystemService(AlarmManager::class.java)
                 .setWindow(AlarmManager.RTC, next, HOUR / 6, hourIntent(context))
         }
     }
 }
-
-/** Tamaño en dp; SizeF no existe en las versiones antiguas de RemoteViews. */
-class SizeFCompat(val width: Float, val height: Float)

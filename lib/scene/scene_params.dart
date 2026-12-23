@@ -54,6 +54,12 @@ class SceneState {
   double cloud = 0, rain = 0, snow = 0, fog = 0, storm = 0;
   double wind = 3;
 
+  /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
+  /// el prototipo, segundos × viento, que da saltos si el viento cambia.
+  double? windRun;
+
+  double run(double seconds) => windRun ?? seconds * wind;
+
   /// Avance de cada imagen hacia el valor nuevo.
   static const step = .16;
 
@@ -82,6 +88,6 @@ class SceneState {
     storm = lerp(storm, p.sky == SkyKind.storm ? 1 : 0, e);
     sunrise = lerp(sunrise, p.sunrise, e);
     sunset = lerp(sunset, p.sunset, e);
-    wind = p.windKmh.clamp(3.0, 60.0);
+    wind = lerp(wind, p.windKmh.clamp(3.0, 60.0), e);
   }
 }
