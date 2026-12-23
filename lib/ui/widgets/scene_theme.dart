@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+
+import '../../scene/scene_colors.dart';
+
+/// Lleva los colores vivos de la escena a toda la interfaz.
+class SceneTheme extends InheritedNotifier<ValueNotifier<SceneColors>> {
+  const SceneTheme({super.key, required super.notifier, required super.child});
+
+  static Tones of(BuildContext context) => Tones(
+    context.dependOnInheritedWidgetOfExactType<SceneTheme>()!.notifier!.value,
+  );
+
+  /// Para llevar los colores a una hoja, que cuelga de otra rama.
+  static ValueNotifier<SceneColors> notifierOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SceneTheme>()!.notifier!;
+}
+
+extension type Tones(SceneColors c) {
+  Color get back => Color(c.argb[0]);
+  Color get dim => Color(c.argb[1]);
+  Color get mid => Color(c.argb[2]);
+  Color get soft => Color(c.soft);
+  Color get text => Color(c.argb[4]);
+}
+
+/// Texto en la fuente de la aplicación.
+TextStyle pixelText(double size, Color color, {bool bold = false}) => TextStyle(
+  fontSize: size,
+  color: color,
+  height: 1.25,
+  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+);
+
+/// Contorno de píxeles para leer un texto sobre cualquier parte de la escena.
+List<Shadow> pixelOutline(Color color) => [
+  for (final x in const [-1.5, 0.0, 1.5])
+    for (final y in const [-1.5, 0.0, 1.5])
+      if (x != 0 || y != 0) Shadow(color: color, offset: Offset(x, y)),
+  Shadow(color: color, offset: const Offset(3, 3)),
+];
+
+class PixelButton extends StatelessWidget {
+  const PixelButton(
+    this.label, {
+    super.key,
+    required this.onPressed,
+    this.framed = false,
+    this.filled = false,
+    this.shadows,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool framed, filled;
+  final List<Shadow>? shadows;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        backgroundColor: filled ? t.text : null,
+        foregroundColor: filled
+            ? t.back
+            : framed || shadows != null
+            ? t.text
+            : t.soft,
+        disabledForegroundColor: filled ? t.back : t.soft,
+        shape: RoundedRectangleBorder(
+          side: framed ? BorderSide(color: t.mid, width: 2) : BorderSide.none,
+        ),
+        textStyle: pixelText(
+          17,
+          t.text,
+        ).copyWith(fontFamily: 'CalaPixel', shadows: shadows),
+      ),
+      child: Text(label, textAlign: TextAlign.center),
+    );
+  }
+}

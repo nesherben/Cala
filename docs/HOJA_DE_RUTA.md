@@ -1,7 +1,7 @@
 # Cala: hoja de ruta
 
 - **Fecha:** 23-12-2026
-- **Estado:** aprobada el 23-12-2026. Fase 1 hecha, pendiente de tu visto bueno.
+- **Estado:** fases 1 a 7 programadas el 23-12-2026, seguidas y a petición tuya. Falta probar en un móvil real y la fase 8 (subida).
 - **Qué hace la app:** `ESPECIFICACIONES.md`. Este documento dice en qué orden se construye, qué falta por decidir y qué habría que corregir en las especificaciones.
 
 ## 1. Calendario
@@ -57,6 +57,16 @@ Aprobadas el 23-12-2026. Si contradicen a `ESPECIFICACIONES.md`, mandan estas. H
 | E | 5.4 | Al deslizar para actualizar con datos aún válidos no pasa nada, y parece un fallo | Mostrar «Actualizado a las 11:40» |
 | F | 1 | Android puede ignorar «solo vertical» en pantallas grandes | No diseñar para tableta, pero comprobar que no se rompe |
 
+Añadidas al programar, el 23-12-2026:
+
+| N.º | Sección | Problema | Solución aplicada |
+|---|---|---|---|
+| G | 3 | En Pixelify Sans no se distinguen 2, 5 y 8 en letra pequeña, y la C parece una O | Fuente propia derivada, con otras cifras, C y %. Se genera con `tool/make_font.py` |
+| H | 5.1 | En la noche polar, Open-Meteo no da `null`, sino amanecer igual a anochecer | Se detecta y decide el cálculo propio del sol |
+| I | 5.1 | Open-Meteo usa un desfase fijo toda la semana: con cambio de hora, sus días no empiezan a medianoche | Las fechas se calculan con la zona horaria de la ciudad |
+| J | 6 | Con precisión mínima, o si fallan los servicios de Google, no llega la ubicación | Precisión media y segundo intento directo a Android, de 6 s cada uno. El permiso sigue siendo solo el aproximado |
+| K | 2.1 | Los textos sobre la escena pueden tapar la temperatura con letra grande | La temperatura baja lo que haga falta |
+
 ## 4. Forma de trabajo
 
 1. Antes de cada fase: lista corta de lo que se hará y cómo se comprobará. La apruebas tú.
@@ -67,9 +77,9 @@ Aprobadas el 23-12-2026. Si contradicen a `ESPECIFICACIONES.md`, mandan estas. H
 
 ## 5. Qué hay hecho ya
 
-La prueba del motor que se adelantó se conserva como base de la fase 1. Está sin confirmar en git.
-
-- **Hecho:** cielo, sol y luna, mar, paletas y trama, con una pantalla provisional para probarlos.
-- **Comprobado:** coincide con el prototipo en 28 imágenes (7 cielos a 4 horas distintas).
-- **Visto en el emulador:** día, atardecer, noche y tormenta. Cálculo normal de 0,3 ms por imagen; 14,8 ms en el arranque.
-- **Sin comprobar:** rendimiento en un móvil real de gama media y memoria tras 10 minutos.
+- **Escena:** las 15 capas coinciden con el prototipo en 30 imágenes.
+- **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
+- **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md`.
+- **Widget:** visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
+- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`.
+- **Sin comprobar:** móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.

@@ -1,0 +1,210 @@
+// Dibuja el icono, sus capas y la vista previa del widget.
+// Uso: dart run tool/make_icon.dart
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:cala/data/indexed_png.dart';
+import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/scene/dither.dart';
+import 'package:cala/scene/palettes.dart';
+import 'package:cala/scene/scene_colors.dart';
+import 'package:cala/scene/scene_engine.dart';
+import 'package:cala/scene/scene_params.dart';
+import 'package:cala/scene/tone_buffer.dart';
+
+/// Lienzo del icono adaptable: 54 píxeles para 108 dp. Se ven los 36 centrales.
+const n = 54, horizon = 33;
+const res = 'android/app/src/main/res';
+
+const cat = [
+  '.#...#........',
+  '.##.##........',
+  '.#####........',
+  '.#####........',
+  '.#####........',
+  '..###.........',
+  '..####....##..',
+  '.######..#..#.',
+  '.#######....#.',
+  '.########...#.',
+  '.########..##.',
+  '.#########.#..',
+  '.##########...',
+];
+
+void main() {
+  final back = ToneBuffer(n, n), front = ToneBuffer(n, n);
+  front.tones.fillRange(0, n * n, -1);
+  _paintBack(back);
+  _paintFront(front);
+  final all = ToneBuffer(n, n);
+  for (var i = 0; i < n * n; i++) {
+    all.tones[i] = front.tones[i] < 0 ? back.tones[i] : front.tones[i];
+  }
+  _save('$res/drawable-nodpi/icon_back.png', _colors(back), 8);
+  _save('$res/drawable-nodpi/icon_front.png', _colors(front), 8);
+  // Una sola tinta para los iconos con tema de Android 13.
+  _save('$res/drawable-nodpi/icon_mono.png', _mono(), 8);
+
+  final full = _colors(all), center = _crop(full, 9, 36);
+  for (final (folder, size) in const [
+    ('mdpi', 48),
+    ('hdpi', 72),
+    ('xhdpi', 96),
+    ('xxhdpi', 144),
+    ('xxxhdpi', 192),
+  ]) {
+    _saveSized('$res/mipmap-$folder/ic_launcher.png', center, 36, size);
+  }
+  Directory('docs/tienda').createSync(recursive: true);
+  _saveSized('docs/tienda/icono_512.png', center, 36, 512);
+
+  // Gráfico de funciones de la tienda: 1024×500, cada píxel de la escena son 4.
+  final wide = SceneEngine(256, 125);
+  final dusk = SceneState()
+    ..advance(
+      const SceneParams(
+        hour: 18,
+        sky: SkyKind.partly,
+        cloud: 55,
+        windKmh: 12,
+        sunrise: 7.6,
+        sunset: 18.6,
+      ),
+      snap: true,
+    );
+  wide.render(dusk, 4);
+  _writePng('docs/tienda/grafico_1024x500.png', wide.pixels, 256, 1024, 500);
+
+  final engine = SceneEngine(200, 120);
+  final state = SceneState()
+    ..advance(
+      const SceneParams(
+        hour: 18,
+        sky: SkyKind.partly,
+        cloud: 45,
+        windKmh: 12,
+        sunrise: 7.6,
+        sunset: 18.4,
+      ),
+      snap: true,
+    );
+  final palette = engine.render(state, 4, temperature: 18, temperatureTop: 14);
+  File('$res/drawable-nodpi/widget_preview.png').writeAsBytesSync(
+    encodeIndexedPng(engine.pixels, 200, 120, SceneColors(palette)),
+  );
+}
+
+void _paintBack(ToneBuffer b) {
+  const sx = 24.0, sy = 27.0, r = 9.0;
+  for (var y = 0; y < n; y++) {
+    for (var x = 0; x < n; x++) {
+      final d = math.sqrt(math.pow(x + .5 - sx, 2) + math.pow(y + .5 - sy, 2));
+      if (y < horizon) {
+        final glow = (1 - (d - r) / 20).clamp(0.0, 1.0) * .3;
+        b.put(x, y, d < r ? 1 : .2 + math.pow(y / horizon, 1.5) * .38 + glow);
+      } else {
+        // Mar, con el reflejo del sol roto en franjas.
+        final g = (y - horizon) / (n - horizon);
+        final half = 4 + g * 9, stripe = (y * 7 % 5 - 2) * 1.6;
+        final shine = (x - sx - stripe).abs() < half && y % 3 != 2;
+        b.put(x, y, shine ? .97 : .42 - g * .3 + (y.isEven ? .06 : 0));
+      }
+    }
+  }
+}
+
+void _paintFront(ToneBuffer b) {
+  // Acantilado y faro, a la derecha. Tonos múltiplos de 1/4: colores lisos, sin
+  // trama, para que se distingan del cielo.
+  for (var x = 31; x < n; x++) {
+    final top = 34 - math.min(4, (x - 31) ~/ 2);
+    for (var y = top; y < 44; y++) {
+      b.put(x, y, y == top ? .5 : .25);
+    }
+  }
+  const fx = 37;
+  for (var j = 0; j < 12; j++) {
+    final wide = j > 5 ? 1 : 0, dark = (j ~/ 3).isOdd;
+    b.rect(fx - 2 - wide, 19 + j, 5 + wide * 2, 1, dark ? .25 : 1);
+    b.rect(fx + 2 + wide, 19 + j, 1, 1, dark ? 0 : .75);
+  }
+  b.rect(fx - 3, 18, 7, 1, 0);
+  b.rect(fx - 1, 15, 3, 3, 1);
+  b.rect(fx - 2, 14, 5, 1, 0);
+  b.rect(fx - 1, 13, 3, 1, 0);
+  // Loma oscura y gato a contraluz del sol.
+  for (var x = 0; x < n; x++) {
+    final top = 38 + (math.pow((x - 22) / 15, 2) * 1.6).round();
+    for (var y = top; y < n; y++) {
+      b.put(x, y, 0);
+    }
+  }
+  b.bitmap(cat, 19, 26, 0);
+}
+
+/// Los tonos negativos son transparentes.
+Uint32List _colors(ToneBuffer b) {
+  final out = Uint32List(n * n), clear = Float32List.fromList(b.tones);
+  final solid = ToneBuffer(n, n);
+  for (var i = 0; i < clear.length; i++) {
+    solid.tones[i] = math.max(0, clear[i]);
+  }
+  dither(solid, ScenePalette.dusk, out);
+  for (var i = 0; i < out.length; i++) {
+    if (clear[i] < 0) out[i] = 0;
+  }
+  return out;
+}
+
+Uint32List _mono() {
+  final b = ToneBuffer(n, n)..tones.fillRange(0, n * n, -1);
+  b.bitmap(cat, 19, 26, 0);
+  for (var j = 0; j < 12; j++) {
+    if ((j ~/ 3).isEven) {
+      b.rect(35 - (j > 5 ? 1 : 0), 19 + j, j > 5 ? 7 : 5, 1, 0);
+    }
+  }
+  b.rect(36, 14, 3, 4, 0);
+  for (var x = 0; x < n; x++) {
+    final top = 39 + (math.pow((x - 22) / 15, 2) * 1.6).round();
+    for (var y = top; y < n; y++) {
+      b.put(x, y, 0);
+    }
+  }
+  return Uint32List.fromList([for (final t in b.tones) t < 0 ? 0 : 0xFFFFFFFF]);
+}
+
+Uint32List _crop(Uint32List p, int from, int size) => Uint32List.fromList([
+  for (var y = 0; y < size; y++)
+    for (var x = 0; x < size; x++) p[(y + from) * n + x + from],
+]);
+
+void _save(String path, Uint32List p, int scale) =>
+    _saveSized(path, p, n, n * scale);
+
+void _saveSized(String path, Uint32List p, int from, int to) =>
+    _writePng(path, p, from, to, to);
+
+void _writePng(String path, Uint32List p, int from, int to, int height) {
+  final raw = BytesBuilder();
+  for (var y = 0; y < height; y++) {
+    raw.addByte(0);
+    for (var x = 0; x < to; x++) {
+      final c = p[y * from ~/ to * from + x * from ~/ to];
+      raw.add([c & 255, c >> 8 & 255, c >> 16 & 255, c >> 24 & 255]);
+    }
+  }
+  final header = ByteData(13)
+    ..setUint32(0, to)
+    ..setUint32(4, height)
+    ..setUint8(8, 8)
+    ..setUint8(9, 6);
+  File(path).writeAsBytesSync([
+    137, 80, 78, 71, 13, 10, 26, 10, //
+    ...pngChunk('IHDR', header.buffer.asUint8List()),
+    ...pngChunk('IDAT', zlib.encode(raw.takeBytes())),
+    ...pngChunk('IEND', const []),
+  ]);
+}

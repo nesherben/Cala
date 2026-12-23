@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2×1 celdas como mínimo. La alarma de cada hora lo actualiza; el periodo de
+     30 minutos es solo una red de seguridad. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/cala_widget"
+    android:previewImage="@drawable/widget_preview"
+    android:description="@string/widget_description"
+    android:widgetCategory="home_screen" />

@@ -1,1 +1,40 @@
-enum SkyKind { clear, partly, cloudy, fog, rain, snow, storm }
+/// De menos a más severo: el índice sirve para resumir un día.
+enum SkyKind {
+  clear('Despejado'),
+  partly('Nubes y claros'),
+  cloudy('Cubierto'),
+  fog('Niebla'),
+  rain('Lluvia'),
+  snow('Nieve'),
+  storm('Tormenta');
+
+  const SkyKind(this.label);
+
+  final String label;
+
+  bool get isWet => index >= SkyKind.rain.index;
+
+  /// Códigos WMO de Open-Meteo.
+  static SkyKind fromWmo(int code) => switch (code) {
+    0 || 1 => clear,
+    2 => partly,
+    3 => cloudy,
+    45 || 48 => fog,
+    >= 95 => storm,
+    >= 71 && <= 77 || 85 || 86 => snow,
+    >= 51 => rain,
+    _ => cloudy,
+  };
+
+  /// Símbolos de MET Norway, comprobados en este orden.
+  static SkyKind fromMetSymbol(String s) {
+    if (s.contains('thunder')) return storm;
+    if (s.contains('snow') || s.contains('sleet')) return snow;
+    if (s.contains('rain')) return rain;
+    if (s.contains('fog')) return fog;
+    if (s.startsWith('cloudy')) return cloudy;
+    if (s.contains('partlycloudy')) return partly;
+    if (s.contains('clearsky') || s.contains('fair')) return clear;
+    return cloudy;
+  }
+}

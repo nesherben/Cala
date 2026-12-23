@@ -1,0 +1,127 @@
+import '../../core/weather_failure.dart';
+import '../../domain/city_time.dart';
+import '../../domain/forecast.dart';
+import '../../domain/place.dart';
+import '../../domain/scene_mapping.dart';
+import '../../domain/sky_kind.dart';
+import '../../scene/scene_params.dart';
+import '../spanish.dart';
+
+/// Todo lo que se ve con datos: el día y la hora elegidos ya resueltos.
+class ForecastView {
+  ForecastView._(
+    this.forecast,
+    this.city,
+    this.days,
+    this.dayIndex,
+    this.slots,
+    this.slotIndex,
+    this.now,
+  );
+
+  /// `null` si a la previsión ya no le quedan días: demasiado vieja.
+  static ForecastView? of(
+    Forecast forecast,
+    DateTime now, {
+    DateTime? date,
+    int? slotIndex,
+  }) {
+    final city = CityTime(forecast.place.timezone);
+    final today = city.dateOf(now);
+    final days = [
+      for (final d in forecast.days)
+        if (!d.date.isBefore(today)) d,
+    ];
+    if (days.isEmpty || days.first.date != today) return null;
+    var day = date == null ? 0 : days.indexWhere((d) => d.date == date);
+    if (day < 0) day = 0;
+    final slots = city.slots(days[day].date, forecast.hours);
+    final view = ForecastView._(
+      forecast,
+      city,
+      days,
+      day,
+      slots,
+      (slotIndex ?? 0).clamp(0, slots.length - 1),
+      now,
+    );
+    return slotIndex == null && day == 0 ? view._at(view.nowIndex) : view;
+  }
+
+  final Forecast forecast;
+  final CityTime city;
+  final List<DaySummary> days;
+  final int dayIndex;
+  final List<HourSlot> slots;
+  final int slotIndex;
+  final DateTime now;
+
+  ForecastView _at(int i) =>
+      ForecastView._(forecast, city, days, dayIndex, slots, i, now);
+
+  DaySummary get day => days[dayIndex];
+  HourSlot get slot => slots[slotIndex];
+  HourPoint? get point => slot.point;
+  bool get isToday => dayIndex == 0;
+
+  /// La hora actual dentro de las de hoy.
+  late final int nowIndex = slots
+      .lastIndexWhere((s) => !s.timeUtc.isAfter(now))
+      .clamp(0, slots.length - 1);
+  bool get isNow => isToday && slotIndex == nowIndex;
+
+  SkyKind? get sky => point?.sky;
+  String get skyLabel => sky?.label ?? 'Sin datos';
+  String get dayName => isToday ? 'hoy' : weekday(day.date);
+  SceneParams get scene => sceneFor(city, day, slot);
+
+  /// «16 horas, 18 grados, lluvia», para TalkBack.
+  String spoken(int i) {
+    final s = slots[i], p = s.point;
+    final hour = s.hour == 1 ? '1 hora' : '${s.hour} horas';
+    if (p == null) return '$hour, sin datos';
+    final t = p.temp.round();
+    final degrees = t.abs() == 1 ? 'grado' : 'grados';
+    return '$hour, ${t < 0 ? 'menos ' : ''}${t.abs()} $degrees, '
+        '${p.sky.label.toLowerCase()}';
+  }
+
+  /// Posición de la misma hora de reloj en otro día.
+  int sameHour(DateTime date) {
+    final other = city.slots(date, const []);
+    final i = other.indexWhere((s) => s.hour == slot.hour);
+    // La hora que se salta al adelantar el reloj: la siguiente.
+    return i >= 0 ? i : other.indexWhere((s) => s.hour > slot.hour);
+  }
+}
+
+class HomeState {
+  const HomeState({
+    this.starting = false,
+    this.place,
+    this.view,
+    this.failure,
+    this.loading = false,
+    this.playing = false,
+  });
+
+  /// Aún no se sabe si hay ciudad guardada.
+  final bool starting;
+  final Place? place;
+  final ForecastView? view;
+  final WeatherFailure? failure;
+  final bool loading, playing;
+
+  HomeState copy({
+    Place? place,
+    ForecastView? view,
+    bool? loading,
+    bool? playing,
+  }) => HomeState(
+    place: place ?? this.place,
+    view: view ?? this.view,
+    failure: failure,
+    loading: loading ?? this.loading,
+    playing: playing ?? this.playing,
+  );
+}

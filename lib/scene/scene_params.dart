@@ -18,6 +18,7 @@ class SceneParams {
     required this.windKmh,
     required this.sunrise,
     required this.sunset,
+    this.temperature,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -28,6 +29,9 @@ class SceneParams {
   final double cloud;
   final double windKmh;
 
+  /// Grados enteros; `null` si no hay dato.
+  final int? temperature;
+
   @override
   bool operator ==(Object other) =>
       other is SceneParams &&
@@ -36,10 +40,12 @@ class SceneParams {
       other.cloud == cloud &&
       other.windKmh == windKmh &&
       other.sunrise == sunrise &&
-      other.sunset == sunset;
+      other.sunset == sunset &&
+      other.temperature == temperature;
 
   @override
-  int get hashCode => Object.hash(hour, sky, cloud, windKmh, sunrise, sunset);
+  int get hashCode =>
+      Object.hash(hour, sky, cloud, windKmh, sunrise, sunset, temperature);
 }
 
 /// Estado visual: persigue a [SceneParams] poco a poco para que nada salte.

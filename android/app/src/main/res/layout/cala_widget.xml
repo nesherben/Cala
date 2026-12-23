@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Todo va dibujado en una sola imagen: RemoteViews no admite la fuente de
+     píxeles ni el contorno que hace legible el texto sobre la escena. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:contentDescription="Cala"
+    android:scaleType="fitXY" />

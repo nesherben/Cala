@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color más oscuro de la paleta del atardecer, el mismo del icono. -->
+    <color name="launch">#231942</color>
+</resources>

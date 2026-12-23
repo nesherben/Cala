@@ -14,11 +14,16 @@ class PixelScene extends StatefulWidget {
   const PixelScene({
     super.key,
     required this.params,
+    this.temperatureTop,
     this.onPalette,
     this.onFrameCost,
   });
 
   final SceneParams params;
+
+  /// Altura mínima, en dp, a la que empiezan los dígitos de la temperatura, para
+  /// no tapar los textos de encima.
+  final double? temperatureTop;
   final ValueChanged<ScenePalette>? onPalette;
 
   /// Tiempo de cálculo de cada imagen, para vigilar el rendimiento.
@@ -37,6 +42,7 @@ class _PixelSceneState extends State<PixelScene>
   final _state = SceneState();
   final _image = ValueNotifier<ui.Image?>(null);
   SceneEngine? _engine;
+  double _pixel = 2;
   Duration _last = Duration.zero;
   bool _busy = false, _first = true, _still = false, _pending = false;
 
@@ -56,7 +62,11 @@ class _PixelSceneState extends State<PixelScene>
   @override
   void didUpdateWidget(PixelScene old) {
     super.didUpdateWidget(old);
-    if (_still && old.params != widget.params) _renderStill();
+    if (_still &&
+        (old.params != widget.params ||
+            old.temperatureTop != widget.temperatureTop)) {
+      _renderStill();
+    }
   }
 
   /// Dibuja al acabar el fotograma: avisar de la paleta puede reconstruir al
@@ -92,7 +102,15 @@ class _PixelSceneState extends State<PixelScene>
     _busy = true;
     final watch = Stopwatch()..start();
     _state.advance(widget.params, snap: _first || _still);
-    final palette = engine.render(_state, seconds);
+    final palette = engine.render(
+      _state,
+      seconds,
+      temperature: widget.params.temperature,
+      temperatureTop: math.max(
+        (engine.height * .17).round(),
+        ((widget.temperatureTop ?? 0) / _pixel).ceil(),
+      ),
+    );
     widget.onFrameCost?.call(watch.elapsed);
     widget.onPalette?.call(palette);
     _first = false;
@@ -122,6 +140,7 @@ class _PixelSceneState extends State<PixelScene>
       builder: (context, box) {
         // Cada píxel de la escena ocupa un número entero de píxeles físicos.
         final pixel = math.max(2.0, (box.maxWidth / 165 * dpr).round() / dpr);
+        _pixel = pixel;
         final w = math.max(60, (box.maxWidth / pixel).ceil());
         final h = math.max(60, (box.maxHeight / pixel).ceil());
         if (_engine?.width != w || _engine?.height != h) {

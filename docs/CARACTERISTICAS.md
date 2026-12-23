@@ -1,7 +1,7 @@
 # Cala 1.0: características
 
 - **Fecha:** 23-12-2026
-- **Estado:** aprobada el 23-12-2026; el widget (C9) se añadió después y su comportamiento está por confirmar
+- **Estado:** aprobada el 23-12-2026; el widget (C9) se añadió después y se ha hecho según la propuesta de abajo
 - **Meta:** app terminada y subida a la prueba cerrada de Google Play antes del 7 de enero de 2027
 - **Uso:** esta lista decide qué entra. Los detalles (medidas, colores, servicios) están en `ESPECIFICACIONES.md`. Lo que no esté aquí no entra en la 1.0.
 

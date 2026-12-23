@@ -1,36 +1,37 @@
-# Traspaso a otro chat (23-12-2026)
+# Traspaso (23-12-2026)
 
-Punto exacto en el que se quedó el trabajo. Leer antes `CLAUDE.md`, `docs/CARACTERISTICAS.md` y `docs/HOJA_DE_RUTA.md`. Borrar este archivo cuando ya no haga falta.
+Estado en `docs/HOJA_DE_RUTA.md`, apartado 5. Aquí, solo lo que falta. Borrar cuando ya no haga falta.
 
-## Estado
-- **Fase 1 (motor):** hecha y vista en el emulador. El usuario aún no ha dado su visto bueno expreso.
-- **Siguiente:** fase 2 (datos) y fase 3 (escena completa).
-- **Git:** repositorio creado, sin ningún commit. El usuario no ha pedido confirmar nada.
-- `lib/ui/home/engine_trial_screen.dart` es provisional: se borra en la fase 4.
+## Depende del usuario
+1. **Correo de contacto**, creado para la app. Sirve para MET Norway y para la política de privacidad (`docs/tienda/privacidad.html`, marcado como pendiente).
+2. **Nombre e identificador** definitivos. Ahora «Cala» e `io.github.nesherben.cala`; quedan fijos con la primera subida.
+3. **Clave de subida** a Google Play (abajo).
+4. **Play Console:** crear la app, publicar la política de privacidad en una dirección pública y la lista de probadores.
+5. **Probar en un móvil real**, sobre todo la ubicación y la fluidez.
 
-## Pendiente de respuesta del usuario
-1. Visto bueno a la fase 1.
-2. Widget: ¿usa solo la previsión guardada (propuesta) o se actualiza cada pocas horas con la app cerrada?
-3. Correo de contacto para MET Norway. Hasta tenerlo, el respaldo se programa pero queda apagado.
-4. Nombre definitivo e identificador, antes del 28-12. Ahora es `io.github.nesherben.cala`; queda fijo con la primera subida a Play.
-5. Fondos según la ubicación: los definirá más adelante.
+## Clave de subida
+Crear la clave una sola vez y guardar una copia: sin ella hay que pedir el cambio a Google.
 
-## Lo que ha pedido el usuario
-- Terminar y subir a la prueba cerrada antes del 7-1-2027. «Publicar» significa eso, no producción.
-- Definir bien antes de programar.
-- Servicios de mapas y tiempo gratuitos. Lo que necesite cuentas o datos suyos se deja aparte y se avanza con la interfaz y las funciones.
-- Widget de inicio: mínimo 2 celdas de ancho × 1 de alto, adaptable a la cuadrícula.
+```
+keytool -genkey -v -keystore C:/Users/nestor/cala-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
 
-## Sin comprobar
-- Rendimiento en un móvil real de gama media.
-- Memoria tras 10 minutos abierta. En un minuto pasó de 86 a 93 MB, sin señales claras de fuga.
-- Lectura de datos reales: todavía no hay código de red, ni permiso `INTERNET` en el manifiesto principal.
+Después, `android/key.properties` (git no lo guarda):
 
-## Idea para el widget, sin probar
-Al recibir datos, la app dibuja con `SceneEngine` una imagen por hora y la guarda. El widget nativo solo elige la de la hora actual y pone los textos, sin arrancar Flutter. Hay que probar antes cómo adaptar la imagen a cada tamaño.
+```
+storeFile=C:/Users/nestor/cala-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+## Generar el paquete para Play
+`flutter build appbundle --release --dart-define=MET_CONTACT=correo`
+
+Sin `MET_CONTACT` la app funciona, pero sin servicio de respaldo.
 
 ## Cómo probar
 - SDK de Android: `C:\Users\nestor\AppData\Local\Android\Sdk` (`adb` no está en el PATH).
-- Emulador: `emulator -avd keepinv_phone -no-snapshot`. Para tableta, `keepinv_tablet`. Usar emuladores y no el móvil físico.
-- Medir el motor: `flutter build apk --profile --target-platform android-x64,android-arm64`, instalar y buscar `[motor]` en `adb logcat`.
-- `uiautomator dump` falla mientras la escena se anima: usar capturas y toques por coordenadas.
+- Emulador: `emulator -avd keepinv_phone -no-snapshot`. No tiene ubicación por red: para probarla hay que añadir un proveedor con `cmd location providers add-test-provider network`.
+- Regenerar lo dibujado: `node tool/make_reference.js`, `dart run tool/make_icon.dart` y `python tool/make_font.py` (necesita `fonttools`).
+- Rendimiento del motor: `dart compile exe tool/bench_scene.dart`.
