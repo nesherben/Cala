@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.8.0
+- **Puesta al día:** 24-12-2026, con la versión 1.8.1
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -48,7 +48,7 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
 | Barras | Una por hora real del día (23, 24 o 25); altura según temperatura. Detrás, el cielo de ese día con el sol o la luna |
 | Días | 7 botones: día, icono, máxima y mínima |
-| Datos | Sensación, lluvia, viento, cantidad, rachas, humedad, UV, aire, polen, amanece y anochece, en 3 columnas |
+| Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
 | Pie | Aviso de datos o de error, «Reintentar» si procede, atribución, «Compartir», «Unidades», «Widgets», «Fuentes y privacidad», versión instalada y firma |
 
 **Reglas**
@@ -99,7 +99,7 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Aire y polen | Con polen moderado o alto, el gato estornuda y flotan motas verdes de un píxel. Con aire malo (más de 60), el gato lleva mascarilla y el cielo se oscurece poco a poco | F17 y E9 |
 | Estados de Cala | Uno a la vez, según el tiempo de la hora elegida: tormenta, lluvia, calor, frío o buen tiempo. Tocarlo o traerle la mariposa manda sobre todos, salvo el paraguas. Sin animaciones, solo la postura. Dibujo sencillo, a petición del usuario (24-12-2026): siluetas lisas, ojos de un solo bloque sin pupila y un objeto como mucho por estado | E10 |
 | Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
-| Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Poner … en la imagen»: apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
+| Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Compartir con ubicación», al lado del botón (debajo, con la letra muy grande): apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |
 | Gato | Se llama Cala, como la app (24-12-2026). El toque es una caricia y el arrastre lateral, una mariposa. El arrastre vertical es de la pantalla | E7 |
 | Widgets | Tres: tiempo, tiempo con reloj y gato. Usan la previsión guardada, sin conectarse. Pasadas 24 horas dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4 y E8 |
@@ -207,8 +207,8 @@ No suponer que un día tiene 24 horas: al cambiar la hora oficial tiene 23 o 25.
 | Parámetro | Valor |
 |---|---|
 | `latitude`, `longitude` | con 2 decimales |
-| `hourly` | `temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,uv_index` |
-| `daily` | `weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset` |
+| `hourly` | `temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,uv_index,wind_direction_10m,visibility,pressure_msl,snow_depth` |
+| `daily` | `weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,sunshine_duration` |
 | `timezone` | `auto` |
 | `forecast_days` | `8`; se enseñan 7 |
 | `timeformat` | `unixtime`, para tener instantes sin ambigüedad |
@@ -227,6 +227,14 @@ Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en l
 | 71-77, 85, 86 | `snow` |
 | 95-99 | `storm` |
 
+### 5.1 ter. Mar: Open-Meteo Marine
+
+Pedido por el usuario el 24-12-2026. `GET https://marine-api.open-meteo.com/v1/marine`, sin clave, con `hourly=wave_height,sea_surface_temperature`, `forecast_days=8`, `timezone=auto` y `timeformat=unixtime`.
+
+- **Nunca estorba al tiempo:** igual que el aire. En el interior contesta sin datos: se apunta que ya se ha preguntado y no se repite hasta que caduque la previsión.
+- **En el dibujo:** desde 0,3 m, cuanto más altas las olas, más se marca el mar y más espuma hay en la orilla; al máximo con 3 m. Sin dato, el mar de siempre.
+- **Atribución:** Copernicus Marine, en el pie y en «Fuentes y privacidad», donde se avisa de que no sirve para navegar.
+
 ### 5.1 bis. Aire y polen: Open-Meteo Air Quality
 
 Pedido por el usuario el 24-12-2026. `GET https://air-quality-api.open-meteo.com/v1/air-quality`, sin clave.
@@ -237,7 +245,7 @@ Pedido por el usuario el 24-12-2026. `GET https://air-quality-api.open-meteo.com
 | `forecast_days` | `7`; llegan unos 5 de aire y 4 de polen |
 | `timezone`, `timeformat` | `auto`, `unixtime` |
 
-- **Nunca estorba al tiempo:** se pide a la vez, espera 5 s como mucho y, si falla, se conservan los datos anteriores o no se enseña nada.
+- **Nunca estorba al tiempo:** se pide a la vez, espera 5 s como mucho y, si falla, se conservan los datos anteriores o no se enseña nada. Si la previsión guardada aún vale pero no trae el aire, se pide solo el aire.
 - **Aire:** índice europeo de esa hora. Hasta 20 bueno, 40 aceptable, 60 regular, 80 malo, 100 muy malo; más, pésimo.
 - **Polen:** solo Europa y en temporada. El nivel del día sale de la media de sus horas, con 12 como mínimo, y se queda con la planta de nivel más alto.
 

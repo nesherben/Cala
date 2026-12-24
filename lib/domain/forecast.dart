@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'air.dart';
 import 'place.dart';
+import 'sea.dart';
 import 'sky_kind.dart';
 
 enum WeatherSource {
@@ -28,6 +29,12 @@ class HourPoint {
     this.aqi,
     this.pollen,
     this.pollenKind,
+    this.windFrom,
+    this.visibility,
+    this.pressure,
+    this.snowDepth,
+    this.wave,
+    this.seaTemp,
   });
 
   factory HourPoint.fromJson(List<dynamic> j) => HourPoint(
@@ -48,6 +55,12 @@ class HourPoint {
     pollenKind: j.length > 13 && j[13] != null
         ? Pollen.values.byName(j[13] as String)
         : null,
+    windFrom: j.length > 14 ? _num(j[14]) : null,
+    visibility: j.length > 15 ? _num(j[15]) : null,
+    pressure: j.length > 16 ? _num(j[16]) : null,
+    snowDepth: j.length > 17 ? _num(j[17]) : null,
+    wave: j.length > 18 ? _num(j[18]) : null,
+    seaTemp: j.length > 19 ? _num(j[19]) : null,
   );
 
   final DateTime timeUtc;
@@ -74,6 +87,15 @@ class HourPoint {
   /// Nivel de polen de su día, de 0 a 3, y la planta que lo da.
   final int? pollen;
   final Pollen? pollenKind;
+
+  /// De dónde viene el viento, en grados desde el norte.
+  final double? windFrom;
+
+  /// En metros, y la presión en hPa al nivel del mar.
+  final double? visibility, pressure;
+
+  /// Nieve en el suelo y altura de las olas, en metros; y el agua, en °C.
+  final double? snowDepth, wave, seaTemp;
   final SkyKind sky;
 
   List<dynamic> toJson() => [
@@ -91,9 +113,21 @@ class HourPoint {
     aqi,
     pollen,
     pollenKind?.name,
+    windFrom,
+    visibility,
+    pressure,
+    snowDepth,
+    wave,
+    seaTemp,
   ];
 
-  HourPoint withAir(AirPoint air) => HourPoint(
+  HourPoint withAir(AirPoint air) =>
+      _with(air, SeaPoint(wave: wave, temp: seaTemp));
+
+  HourPoint withSea(SeaPoint sea) =>
+      _with(AirPoint(aqi: aqi, pollen: pollen, pollenKind: pollenKind), sea);
+
+  HourPoint _with(AirPoint air, SeaPoint sea) => HourPoint(
     timeUtc: timeUtc,
     temp: temp,
     feelsLike: feelsLike,
@@ -108,6 +142,12 @@ class HourPoint {
     aqi: air.aqi,
     pollen: air.pollen,
     pollenKind: air.pollenKind,
+    windFrom: windFrom,
+    visibility: visibility,
+    pressure: pressure,
+    snowDepth: snowDepth,
+    wave: sea.wave,
+    seaTemp: sea.temp,
   );
 }
 
@@ -120,6 +160,7 @@ class DaySummary {
     required this.sunrise,
     required this.sunset,
     required this.alwaysUp,
+    this.sunHours,
   });
 
   /// Resumen a partir de las horas, cuando el servicio no lo da.
@@ -147,6 +188,7 @@ class DaySummary {
     sunrise: j['sunrise'] == null ? null : _date(j['sunrise']),
     sunset: j['sunset'] == null ? null : _date(j['sunset']),
     alwaysUp: j['alwaysUp'] as bool,
+    sunHours: _num(j['sunHours']),
   );
 
   /// Día del calendario de la ciudad, guardado como medianoche UTC.
@@ -160,6 +202,9 @@ class DaySummary {
   /// Sin amanecer ni anochecer: `true` con sol de medianoche.
   final bool alwaysUp;
 
+  /// Horas en que el sol dará de verdad, sin nubes que lo tapen.
+  final double? sunHours;
+
   Map<String, dynamic> toJson() => {
     'date': date.millisecondsSinceEpoch,
     'sky': sky.name,
@@ -168,6 +213,7 @@ class DaySummary {
     'sunrise': sunrise?.millisecondsSinceEpoch,
     'sunset': sunset?.millisecondsSinceEpoch,
     'alwaysUp': alwaysUp,
+    'sunHours': sunHours,
   };
 }
 
@@ -180,6 +226,7 @@ class Forecast {
     required this.hours,
     required this.days,
     this.lastModified,
+    this.seaAsked = false,
   });
 
   factory Forecast.fromJson(Map<String, dynamic> j) => Forecast(
@@ -188,6 +235,7 @@ class Forecast {
     fetchedAt: _date(j['fetchedAt']),
     expiresAt: _date(j['expiresAt']),
     lastModified: j['lastModified'] as String?,
+    seaAsked: j['seaAsked'] as bool? ?? false,
     hours: [for (final h in j['hours'] as List) HourPoint.fromJson(h as List)],
     days: [
       for (final d in j['days'] as List)
@@ -201,6 +249,9 @@ class Forecast {
 
   /// Cabecera de MET Norway para renovar sin descargar de nuevo.
   final String? lastModified;
+
+  /// Si el servicio del mar ha contestado, aunque sea que aquí no hay mar.
+  final bool seaAsked;
   final List<HourPoint> hours;
   final List<DaySummary> days;
 
@@ -224,9 +275,29 @@ class Forecast {
           fetchedAt: fetchedAt,
           expiresAt: expiresAt,
           lastModified: lastModified,
+          seaAsked: seaAsked,
           hours: [
             for (final h in hours)
               h.withAir(air[h.timeUtc] ?? const AirPoint()),
+          ],
+          days: days,
+        );
+
+  bool get hasSea => hours.any((h) => h.wave != null || h.seaTemp != null);
+
+  /// La misma previsión con el mar de cada hora; [sea] es `null` si no se sabe.
+  Forecast withSea(Map<DateTime, SeaPoint>? sea) => sea == null
+      ? this
+      : Forecast(
+          place: place,
+          source: source,
+          fetchedAt: fetchedAt,
+          expiresAt: expiresAt,
+          lastModified: lastModified,
+          seaAsked: true,
+          hours: [
+            for (final h in hours)
+              h.withSea(sea[h.timeUtc] ?? const SeaPoint()),
           ],
           days: days,
         );
@@ -240,6 +311,7 @@ class Forecast {
     fetchedAt: fetchedAt,
     expiresAt: expiresAt,
     lastModified: lastModified,
+    seaAsked: seaAsked,
     hours: hours,
     days: days,
   );
@@ -250,6 +322,7 @@ class Forecast {
     'fetchedAt': fetchedAt.millisecondsSinceEpoch,
     'expiresAt': expiresAt.millisecondsSinceEpoch,
     'lastModified': lastModified,
+    'seaAsked': seaAsked,
     'hours': [for (final h in hours) h.toJson()],
     'days': [for (final d in days) d.toJson()],
   };

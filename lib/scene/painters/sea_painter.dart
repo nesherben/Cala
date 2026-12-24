@@ -22,8 +22,10 @@ void paintSea(
   final east = tide * 1.5, west = 77 - tide * 2.1, turn = tide * .9;
   final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
   final tones = b.tones, depth = h - hy;
-  final deep = lerp(.36, .18, s.night), swell = .3 + s.wind / 60 * .24;
-  final mirror = lerp(.62, .42, math.max(s.rain, s.wind / 60));
+  final deep = lerp(.36, .18, s.night),
+      swell = .3 + s.wind / 60 * .24 + s.surf * .3;
+  final mirror = lerp(.62, .42, [s.rain, s.wind / 60, s.surf].reduce(math.max));
+  final crest = .17 - s.surf * .05;
   for (var y = hy; y < h; y++) {
     final d = (y - hy) / depth, row = y * w;
     // Más cerca, las ondas son más anchas.
@@ -39,7 +41,7 @@ void paintSea(
       var tone = lerp(deep, tones[from + rx], mirror * (1 - d * .45));
       tone += n * swell * (.9 + d);
       // Crestas finas.
-      if (n > .17) tone += .16;
+      if (n > crest) tone += .16;
       tones[row + x] = (tone - d * d * .14).clamp(.02, .92);
     }
   }
@@ -78,8 +80,9 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     }
     // La ola llega a cada tramo a su tiempo, deja la espuma y se retira.
     final lap = math.sin(seconds * 1.3 + x * .06 / k);
-    final surge = noise.soft(x * 2.6 / k, 10 + seconds * .5) + lap * .1;
-    final edge = bottom + math.max(0, lap) * 1.6 * k;
+    final surge =
+        noise.soft(x * 2.6 / k, 10 + seconds * .5) + lap * .1 + s.surf * .18;
+    final edge = bottom + math.max(0, lap) * (1.6 + s.surf * 2.4) * k;
     if (surge > .4) b.put(x, edge, foam);
     if (surge > .56) b.put(x, edge + 1 + k, foam);
     if (surge > .66) b.put(x - 1, edge + 3 * k, lerp(foam, .4, .4));

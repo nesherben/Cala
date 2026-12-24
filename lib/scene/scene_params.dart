@@ -30,6 +30,7 @@ class SceneParams {
     this.uv,
     this.aqi,
     this.pollen,
+    this.wave,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -64,6 +65,9 @@ class SceneParams {
   final double? aqi;
   final int? pollen;
 
+  /// Altura de las olas en metros; `null` lejos del mar.
+  final double? wave;
+
   /// La misma cala sin los grados encima.
   SceneParams get bare => SceneParams(
     hour: hour,
@@ -82,6 +86,7 @@ class SceneParams {
     uv: uv,
     aqi: aqi,
     pollen: pollen,
+    wave: wave,
   );
 
   @override
@@ -104,7 +109,8 @@ class SceneParams {
       other.rainMm == rainMm &&
       other.uv == uv &&
       other.aqi == aqi &&
-      other.pollen == pollen;
+      other.pollen == pollen &&
+      other.wave == wave;
 
   @override
   int get hashCode => Object.hash(
@@ -126,6 +132,7 @@ class SceneParams {
     uv,
     aqi,
     pollen,
+    wave,
   );
 }
 
@@ -150,6 +157,9 @@ class SceneState {
 
   /// De 0 a 1: mucho calor, mucho frío y día agradable, para el gato.
   double heat = 0, freeze = 0, fair = 0;
+
+  /// De 0 a 1: lo altas que son las olas de verdad.
+  double surf = 0;
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
@@ -197,6 +207,7 @@ class SceneState {
     sunrise = lerp(sunrise, p.sunrise, quick);
     sunset = lerp(sunset, p.sunset, quick);
     final felt = p.feelsLike ?? p.celsius, gusts = p.gustKmh ?? 0;
+    surf = lerp(surf, smoothstep(.3, 3, p.wave ?? 0), e);
     heat = lerp(heat, felt == null ? 0 : smoothstep(30, 34, felt), e);
     freeze = lerp(freeze, felt == null ? 0 : 1 - smoothstep(-2, 2, felt), e);
     final open = p.sky == SkyKind.clear || p.sky == SkyKind.partly;

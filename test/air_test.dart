@@ -117,6 +117,22 @@ void main() {
       expect(load.forecast.hasAir, isFalse);
     });
 
+    test(
+      'si lo guardado aún vale pero no trae aire, se pide solo eso',
+      () async {
+        now = DateTime.utc(2026, 12, 23, 12);
+        air = () => http.Response('', 500);
+        final first = await repo().load(madrid);
+        now = now.add(const Duration(minutes: 2));
+        expect((await repo().load(madrid)).downloaded, isFalse);
+        air = () => http.Response(_body(aqi: (_) => 72), 200);
+        final second = await repo().load(madrid);
+        expect(noon(second.forecast).aqi, 72);
+        expect(second.forecast.fetchedAt, first.forecast.fetchedAt);
+        expect(noon((await repo().saved(madrid))!).aqi, 72);
+      },
+    );
+
     test('se guarda, y al fallar después vale lo que ya se sabía', () async {
       now = DateTime.utc(2026, 12, 23, 12);
       air = () => http.Response(

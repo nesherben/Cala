@@ -27,9 +27,11 @@ class OpenMeteoApi {
         'hourly':
             'temperature_2m,apparent_temperature,relative_humidity_2m,'
             'precipitation_probability,precipitation,weather_code,cloud_cover,'
-            'wind_speed_10m,wind_gusts_10m,uv_index',
+            'wind_speed_10m,wind_gusts_10m,uv_index,wind_direction_10m,'
+            'visibility,pressure_msl,snow_depth',
         'daily':
-            'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset',
+            'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,'
+            'sunshine_duration',
         'timezone': 'auto',
         // Uno de más: la última hora necesita la fila siguiente.
         'forecast_days': '8',
@@ -88,6 +90,10 @@ class OpenMeteoApi {
           rainMm: at('precipitation', next),
           gustKmh: at('wind_gusts_10m', next),
           uv: at('uv_index', next),
+          windFrom: at('wind_direction_10m', i),
+          visibility: at('visibility', i),
+          pressure: at('pressure_msl', i),
+          snowDepth: at('snow_depth', i),
         ),
       );
     }
@@ -115,6 +121,7 @@ class OpenMeteoApi {
       final min = (d['temperature_2m_min'] as List)[i] as num?;
       if (own.isEmpty && (code == null || max == null || min == null)) continue;
       final sun = _sun(d, i, place, city.noonOf(date));
+      final shine = (d['sunshine_duration'] as List?)?[i] as num?;
       final fallback = own.isEmpty
           ? null
           : DaySummary.fromHours(
@@ -134,6 +141,7 @@ class OpenMeteoApi {
           sunrise: sun.sunrise,
           sunset: sun.sunset,
           alwaysUp: sun.alwaysUp,
+          sunHours: shine == null ? null : shine / 3600,
         ),
       );
     }

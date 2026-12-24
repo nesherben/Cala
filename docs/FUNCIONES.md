@@ -73,7 +73,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ C15. Compartir la escena
 - **Se ve:** «Compartir» en el pie. Abre el menú de Android con una imagen de 1080×1350: escena elegida, ciudad, día, hora (en «Ahora», al minuto), temperatura, cielo y atribución.
-- **Límites:** con «Mi ubicación» no se pone lugar, salvo con el interruptor «Poner … en la imagen», pedido por el usuario (24-12-2026). Está debajo del botón, apagado al instalar, y solo sale si se sabe la ciudad. Sin datos no hay botón. Sin permisos ni paquetes nuevos.
+- **Límites:** con «Mi ubicación» no se pone lugar, salvo con el interruptor «Compartir con ubicación», pedido por el usuario (24-12-2026). Está al lado del botón, apagado al instalar, y solo sale si se sabe la ciudad. Sin datos no hay botón. Sin permisos ni paquetes nuevos.
 - La fecha va completa, porque la imagen se verá otro día. La imagen se borra a partir de una hora después.
 
 ### ☑ C16. Luna real
@@ -236,6 +236,13 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Se ve:** «Aire» («37 aceptable») y «Polen» («alto») entre los datos, y una línea bajo la de la lluvia si el polen del día es moderado o alto: «Polen de olivo alto».
 - **Límites:** el polen solo existe en Europa y en temporada. Sin dato no ocupa sitio. Servicio, umbrales y atribución, en el apartado 5.1 bis de `ESPECIFICACIONES.md`.
 
+### ☑ F18. Más datos, por grupos
+- Pedido por el usuario el 24-12-2026: «añade todo», «pero hazlo con sentido».
+- **Se ve:** los datos van en cuatro grupos: Tiempo, Sol y luna, Aire y Mar. Son nuevos la flecha del viento, que apunta hacia donde sopla, las horas de sol, la luna, la presión, las olas, la temperatura del agua, la nieve en el suelo y la visibilidad.
+- **Solo cuando importan:** el mar, en la costa; la nieve, si hay en el suelo; la visibilidad, si ese día baja de 10 km.
+- **Fuera:** el punto de rocío, porque repite lo que ya dicen la humedad y la sensación.
+- **Unidades:** olas en metros o pies, nieve en cm o pulgadas y presión en hPa o inHg, según la unidad de lluvia; visibilidad en km o, con el viento en mph, en millas.
+
 ### ☑ E9. El gato y el aire
 - **Polen moderado o alto:** cada ocho segundos echa la cabeza atrás y estornuda. Por la escena flotan motas verdes de un píxel, más cuantas más haya, llevadas por el viento. La lluvia las quita.
 - **Aire malo:** mascarilla. El cielo se oscurece y se agrisa desde un índice de 50, al máximo con 110.
@@ -328,6 +335,9 @@ Elegidos por el usuario el 24-12-2026.
 - En Android 7.0 no se podía conectar con Open-Meteo: le falta el certificado raíz que usa. Ahora lo lleva la app.
 - La atribución de los datos no llevaba enlace, y la licencia lo pide.
 
+### Versión 1.8.1
+- El aire y el polen no salían hasta que caducaba la previsión guardada, si ésta venía sin ellos: al actualizar la app o si su servicio tardaba.
+
 Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 
 ## Descartado
@@ -337,5 +347,5 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 | Avisos de lluvia | Piden permiso y trabajo con la app cerrada; con datos viejos avisarían mal |
 | Widget que se conecta solo | Contradice la decisión 3 de la hoja de ruta; C14 evita el engaño |
 | Radar, avisos oficiales | Otro servicio, otra pantalla o una clave |
-| Más de 7 días, presión, rocío, visibilidad | Poco fiable o ruido para la mayoría |
+| Más de 7 días, punto de rocío | Poco fiable o ruido para la mayoría |
 | Más idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |

@@ -118,6 +118,31 @@ class Units {
         : Measure(tr.decimal(inches, 2), unit);
   }
 
+  bool get _feet => rain == RainUnit.inch;
+
+  /// Altura de las olas.
+  Measure wave(double metres) => _feet
+      ? Measure(tr.decimal(metres / .3048), ' ft')
+      : Measure(tr.decimal(metres), ' m');
+
+  /// Nieve en el suelo.
+  Measure snow(double metres) => _feet
+      ? Measure('${(metres / .0254).round()}', ' in')
+      : Measure('${(metres * 100).round()}', ' cm');
+
+  Measure pressure(double hpa) => _feet
+      ? Measure(tr.decimal(hpa / 33.8639, 2), ' inHg')
+      : Measure('${hpa.round()}', ' hPa');
+
+  Measure distance(double metres) {
+    final miles = wind == WindUnit.mph;
+    final far = metres / (miles ? 1609.344 : 1000);
+    return Measure(
+      far < 10 ? tr.decimal(far) : '${far.round()}',
+      miles ? ' mi' : ' km',
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is Units &&

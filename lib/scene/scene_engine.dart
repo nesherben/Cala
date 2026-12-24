@@ -115,6 +115,7 @@ class SceneEngine {
       short(s.fog),
       short(s.storm),
       short(s.smog),
+      short(s.surf),
       (s.wind * 10).round(),
       s.moonPhase,
     );

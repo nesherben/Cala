@@ -97,6 +97,8 @@ class ForecastView {
   SceneParams scene(Units units) =>
       sceneFor(city, forecast.place, day, slot, units: units);
 
+  double get moon => nightPhase(city, day, slot);
+
   /// «16 horas, 18 grados, lluvia», para TalkBack.
   String spoken(int i, Units units) {
     final s = slots[i], p = s.point;

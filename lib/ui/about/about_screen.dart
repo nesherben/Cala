@@ -86,6 +86,12 @@ class AboutScreen extends ConsumerWidget {
           text: tr.airText,
           child: link('CAMS', 'https://atmosphere.copernicus.eu/'),
         ),
+        PixelCard(
+          icon: waveBitmap,
+          title: tr.seaTitle,
+          text: tr.seaText,
+          child: link('Copernicus Marine', 'https://marine.copernicus.eu/'),
+        ),
         if (metContact.isNotEmpty)
           PixelCard(
             icon: skyBitmaps[SkyKind.cloudy]!,

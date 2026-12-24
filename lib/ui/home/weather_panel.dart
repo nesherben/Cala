@@ -7,6 +7,7 @@ import '../../core/strings.dart';
 import '../../core/units.dart';
 import '../../domain/air.dart';
 import '../../domain/forecast.dart';
+import '../../scene/bitmaps.dart';
 import '../about/about_button.dart';
 import '../share/share_button.dart';
 import '../dates.dart';
@@ -103,6 +104,9 @@ class _Facts extends StatelessWidget {
 
   static const _none = Measure('–');
 
+  /// Desde aquí se ve lejos: metros a partir de los que la visibilidad no dice nada.
+  static const _clear = 10000.0;
+
   Measure _or(double? v, Measure Function(double) text) =>
       v == null ? _none : text(v);
 
@@ -117,6 +121,14 @@ class _Facts extends StatelessWidget {
 
   Measure _air(double? v) =>
       _or(v, (v) => Measure('${v.round()}', ' ${tr.airLevel(airBand(v))}'));
+
+  /// «64 % crece», o «nueva» y «llena» cuando casi lo está.
+  Measure _moon(double phase) {
+    final lit = ((1 - math.cos(phase * 2 * math.pi)) * 50).round();
+    if (lit <= 1) return Measure(tr.newMoon);
+    if (lit >= 99) return Measure(tr.fullMoon);
+    return Measure('$lit', '${tr.percent} ${tr.moonGrows(phase < .5)}');
+  }
 
   Measure _sun(DateTime? utc) {
     if (utc != null) return Measure(clock(view.city.local(utc)));
@@ -133,24 +145,47 @@ class _Facts extends StatelessWidget {
     bool has(double? Function(HourPoint) of) => view.slots
         .skip(from)
         .any((s) => s.point != null && of(s.point!) != null);
-    final facts = [
-      (tr.feelsLike, _or(p?.feelsLike, units.temperatureOf)),
-      if (has((h) => h.rainProbability))
-        (tr.rain, _percent(p?.rainProbability)),
-      (tr.wind, _or(p?.windKmh, units.speed)),
-      if (has((h) => h.rainMm)) (tr.amount, _or(p?.rainMm, units.amount)),
-      if (has((h) => h.gustKmh)) (tr.gusts, _or(p?.gustKmh, units.speed)),
-      (tr.humidity, _percent(p?.humidity)),
-      if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
-      if (has((h) => h.aqi)) (tr.air, _air(p?.aqi)),
-      if (has((h) => h.pollen?.toDouble()))
-        (
-          tr.pollen,
-          p?.pollen == null ? _none : Measure(tr.pollenLevel(p!.pollen!)),
-        ),
-      (tr.sunrise, _sun(view.day.sunrise)),
-      (tr.sunset, _sun(view.day.sunset)),
-    ];
+    final groups = {
+      tr.weatherGroup: [
+        (tr.feelsLike, _or(p?.feelsLike, units.temperatureOf)),
+        if (has((h) => h.rainProbability))
+          (tr.rain, _percent(p?.rainProbability)),
+        if (has((h) => h.rainMm)) (tr.amount, _or(p?.rainMm, units.amount)),
+        (tr.wind, _or(p?.windKmh, units.speed)),
+        if (has((h) => h.gustKmh)) (tr.gusts, _or(p?.gustKmh, units.speed)),
+        (tr.humidity, _percent(p?.humidity)),
+        // Estos dos, solo el día en que importan.
+        if (view.slots
+            .skip(from)
+            .any((s) => (s.point?.visibility ?? _clear) < _clear))
+          (tr.visibility, _or(p?.visibility, units.distance)),
+        if (view.slots.any((s) => (s.point?.snowDepth ?? 0) >= .01))
+          (tr.snowDepth, _or(p?.snowDepth, units.snow)),
+      ],
+      tr.skyGroup: [
+        (tr.sunrise, _sun(view.day.sunrise)),
+        (tr.sunset, _sun(view.day.sunset)),
+        if (view.day.sunHours case final hours?)
+          (tr.sunHours, Measure(tr.decimal(hours), ' h')),
+        if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
+        (tr.moon, _moon(view.moon)),
+      ],
+      tr.air: [
+        if (has((h) => h.aqi)) (tr.airQuality, _air(p?.aqi)),
+        if (has((h) => h.pollen?.toDouble()))
+          (
+            tr.pollen,
+            p?.pollen == null ? _none : Measure(tr.pollenLevel(p!.pollen!)),
+          ),
+        if (has((h) => h.pressure))
+          (tr.pressure, _or(p?.pressure, units.pressure)),
+      ],
+      tr.seaGroup: [
+        if (has((h) => h.wave)) (tr.waves, _or(p?.wave, units.wave)),
+        if (has((h) => h.seaTemp))
+          (tr.water, _or(p?.seaTemp, units.temperatureOf)),
+      ],
+    };
     // Lo que ocupa la palabra más larga, para no partirla.
     final word = MediaQuery.textScalerOf(context).scale(19) * 5.1;
     return LayoutBuilder(
@@ -161,7 +196,7 @@ class _Facts extends StatelessWidget {
           3,
         );
         final width = (box.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
+        Widget table(List<(String, Measure)> facts) => Wrap(
           spacing: gap,
           runSpacing: 10,
           children: [
@@ -173,14 +208,85 @@ class _Facts extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(name, style: pixelText(14, t.soft)),
-                      Swap('$value', child: MeasureText(value, size: 19)),
+                      Wrap(
+                        spacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Swap('$value', child: MeasureText(value, size: 19)),
+                          if (name == tr.wind &&
+                              p?.windFrom != null &&
+                              units.speed(p!.windKmh ?? 0).value != '0')
+                            _WindArrow(p.windFrom!),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ),
           ],
         );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final MapEntry(key: title, value: facts) in groups.entries)
+              if (facts.isNotEmpty) ...[
+                _GroupTitle(title, first: title == tr.weatherGroup),
+                table(facts),
+              ],
+          ],
+        );
       },
+    );
+  }
+}
+
+/// El título de un grupo, con una raya hasta el borde.
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.title, {required this.first});
+
+  final String title;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(top: first ? 0 : 16, bottom: 8),
+      child: Row(
+        spacing: 10,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: pixelText(16, t.text)),
+          ),
+          Expanded(
+            child: Container(height: 2, color: t.soft.withValues(alpha: .35)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Hacia dónde sopla el viento, en ocho direcciones. Viene de [from] grados.
+class _WindArrow extends StatelessWidget {
+  const _WindArrow(this.from);
+
+  final double from;
+
+  @override
+  Widget build(BuildContext context) {
+    final to = ((from + 180) / 45).round() % 8;
+    return Semantics(
+      label: tr.windFrom((from / 45).round() % 8),
+      child: RotatedBox(
+        quarterTurns: to ~/ 2,
+        child: PixelIcon(
+          to.isEven ? arrowBitmap : arrowSlantBitmap,
+          color: SceneTheme.of(context).text,
+          size: 18,
+        ),
+      ),
     );
   }
 }
@@ -210,7 +316,8 @@ class _Credit extends StatelessWidget {
             heightFactor: 1,
             child: Text(
               '${tr.credit(forecast.source.label)}.'
-              '${forecast.hasAir ? ' ${tr.airCredit}' : ''}',
+              '${forecast.hasAir ? ' ${tr.airCredit}' : ''}'
+              '${forecast.hasSea ? ' ${tr.seaCredit}' : ''}',
               style: pixelText(14, t.soft).copyWith(
                 decoration: TextDecoration.underline,
                 decorationColor: t.soft,

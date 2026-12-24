@@ -35,6 +35,8 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
 - **Paisaje vivo:** el mar riela, pasan gaviotas y los juncos se doblan con el viento. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
 - **Aire y polen:** el índice europeo de calidad del aire y, en Europa y en temporada, el nivel de polen. Si el aire está sucio, el cielo se oscurece.
+- **El mar de verdad:** en la costa, la altura de las olas y la temperatura del agua. Con olas altas, el mar del dibujo se pica.
+- **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
 - **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato. Se añaden desde la propia aplicación.
 - **Comparte la escena** como imagen. Si es de tu ubicación, tú decides si dice la ciudad.
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
@@ -90,6 +92,8 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **A living cove:** the sea shimmers, gulls fly past and the reeds bend with the wind. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
 - **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
+- **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
+- **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
 - **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
 - **Share the scene** as an image. If it shows your location, you decide whether it names the city.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
@@ -106,4 +110,4 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 
 © 2026 Nestor Hernandez. **All rights reserved.** The source is visible, but this is not open source: it may not be copied, modified or redistributed without permission. See [LICENSE](LICENSE).
 
-Datos del tiempo · Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Aire y polen · Air and pollen: CAMS (Copernicus). Letra derivada de · Typeface derived from Pixelify Sans (SIL OFL 1.1).
+Datos del tiempo · Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Aire y polen · Air and pollen: CAMS (Copernicus). Mar · Sea: Copernicus Marine. Letra derivada de · Typeface derived from Pixelify Sans (SIL OFL 1.1).

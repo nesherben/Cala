@@ -76,7 +76,28 @@ class Strings {
     _ => _t('extremo', 'extreme'),
   };
 
+  // Grupos de datos.
+  String get weatherGroup => _t('Tiempo', 'Weather');
+  String get skyGroup => _t('Sol y luna', 'Sun and moon');
+  String get seaGroup => _t('Mar', 'Sea');
+  String get visibility => _t('Visibilidad', 'Visibility');
+  String get snowDepth => _t('Nieve', 'Snow');
+  String get sunHours => _t('Horas de sol', 'Sunshine');
+  String get moon => _t('Luna', 'Moon');
+  String get pressure => _t('Presión', 'Pressure');
+  String get waves => _t('Olas', 'Waves');
+  String get water => _t('Agua', 'Water');
+  String get newMoon => _t('nueva', 'new');
+  String get fullMoon => _t('llena', 'full');
+  String moonGrows(bool grows) =>
+      grows ? _t('crece', 'waxing') : _t('mengua', 'waning');
+
+  /// De dónde viene el viento, en octavos de vuelta desde el norte.
+  String windFrom(int octant) => code == 'es'
+      ? 'del ${const ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'][octant]}'
+      : 'from the ${const ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][octant]}';
   String get air => _t('Aire', 'Air');
+  String get airQuality => _t('Calidad', 'Quality');
   String airLevel(int band) => switch (band) {
     0 => _t('bueno', 'good'),
     1 => _t('aceptable', 'fair'),
@@ -261,8 +282,7 @@ class Strings {
 
   // Compartir y atribución.
   String get share => _t('Compartir', 'Share');
-  String shareSpot(String city) =>
-      _t('Poner «$city» en la imagen', 'Show “$city” in the image');
+  String get shareSpot => _t('Compartir con ubicación', 'Share with location');
   String get cannotShare =>
       _t('No se ha podido compartir.', 'It could not be shared.');
   String credit(String source) => _t(
@@ -272,6 +292,17 @@ class Strings {
   String get airCredit => _t(
     'Aire y polen: CAMS (Copernicus).',
     'Air and pollen: CAMS (Copernicus).',
+  );
+  String get seaCredit =>
+      _t('Mar: Copernicus Marine.', 'Sea: Copernicus Marine.');
+  String get seaTitle => _t('El mar', 'The sea');
+  String get seaText => _t(
+    'Las olas y la temperatura del agua son de Copernicus Marine '
+        'y otros servicios, a través de Open-Meteo. Son '
+        'orientativas: no sirven para navegar.',
+    'Waves and water temperature come from Copernicus Marine '
+        'and other services, via Open-Meteo. They are a rough guide: not '
+        'suitable for navigation.',
   );
   String get airTitle => _t('El aire y el polen', 'Air and pollen');
   String get airText => _t(

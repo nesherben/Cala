@@ -8,6 +8,7 @@ import '../data/app_version.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
 import '../data/location_service.dart';
+import '../data/marine_api.dart';
 import '../data/met_norway_api.dart';
 import '../data/open_meteo_api.dart';
 import '../data/place_store.dart';
@@ -44,6 +45,7 @@ final repositoryProvider = Provider<WeatherRepository>((ref) {
     cache: WeatherCache(getApplicationSupportDirectory),
     clock: ref.watch(clockProvider),
     air: AirQualityApi(client),
+    sea: MarineApi(client),
   );
 });
 

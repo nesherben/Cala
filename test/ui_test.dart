@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -23,6 +24,7 @@ import 'package:cala/data/widget_pinner.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
+import 'package:cala/domain/sea.dart';
 import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
 import 'package:cala/ui/home/home_controller.dart';
@@ -995,7 +997,12 @@ void main() {
       return w.sharer.shared.last;
     }
 
-    const label = 'Poner «Sagunto» en la imagen';
+    const label = 'Compartir con ubicación';
+    // Al lado del botón, a la misma altura.
+    final button = tester.getRect(find.text('Compartir'));
+    final toggle = tester.getRect(find.text(label));
+    expect(toggle.left, greaterThan(button.right));
+    expect(toggle.center.dy, closeTo(button.center.dy, 2));
     final secret = await share();
     expect(await share(), secret);
     await tapText(tester, label);
@@ -1009,7 +1016,7 @@ void main() {
 
   testWidgets('con una ciudad buscada no hay interruptor', (tester) async {
     await open(tester, World(place: madrid));
-    expect(find.textContaining('en la imagen'), findsNothing);
+    expect(find.text('Compartir con ubicación'), findsNothing);
   });
 
   testWidgets('el interruptor se recuerda y se lee con TalkBack', (
@@ -1022,9 +1029,7 @@ void main() {
     await open(tester, w);
     await tapText(tester, 'Usar mi ubicación');
     expect(
-      tester.getSemantics(
-        find.bySemanticsLabel('Poner «Sagunto» en la imagen'),
-      ),
+      tester.getSemantics(find.bySemanticsLabel('Compartir con ubicación')),
       isSemantics(isToggled: true, hasToggledState: true, hasTapAction: true),
     );
     handle.dispose();
@@ -1198,6 +1203,54 @@ void main() {
     expect(find.textContaining('CAMS'), findsOneWidget);
     final scene = tester.widget<PixelScene>(find.byType(PixelScene)).params;
     expect((scene.aqi, scene.pollen), (72, 3));
+  });
+
+  testWidgets('los datos van por grupos y solo los que importan', (
+    tester,
+  ) async {
+    await open(tester, World(place: madrid));
+    expect(find.text('Tiempo'), findsOneWidget);
+    expect(find.text('Sol y luna'), findsOneWidget);
+    expect(find.text('Luna'), findsOneWidget);
+    for (final name in ['Olas', 'Nieve', 'Visibilidad', 'Presión']) {
+      expect(find.text(name), findsNothing, reason: name);
+    }
+    await tester.pumpWidget(const SizedBox());
+    final body =
+        jsonDecode(World._read('open_meteo_madrid')) as Map<String, dynamic>;
+    final hourly = body['hourly'] as Map<String, dynamic>,
+        n = (hourly['time'] as List).length;
+    hourly.addAll({
+      'wind_direction_10m': List.filled(n, 315),
+      'visibility': List.filled(n, 400),
+      'pressure_msl': List.filled(n, 1021.4),
+      'snow_depth': List.filled(n, .12),
+    });
+    final daily = body['daily'] as Map<String, dynamic>;
+    daily['sunshine_duration'] = List.filled(
+      (daily['time'] as List).length,
+      27000,
+    );
+    final f = OpenMeteoApi.parse(jsonEncode(body), madrid, start);
+    const sea = SeaPoint(wave: 1.24, temp: 15.2);
+    final handle = tester.ensureSemantics();
+    await open(
+      tester,
+      World(
+        place: madrid,
+        saved: f.withSea({for (final h in f.hours) h.timeUtc: sea}),
+      )..units.saved = const Units(),
+    );
+    for (final value in ['1,2 m', '12 cm', '0,4 km', '1021 hPa', '7,5 h']) {
+      expect(
+        find.text(value, findRichText: true),
+        findsOneWidget,
+        reason: value,
+      );
+    }
+    expect(find.bySemanticsLabel(RegExp('del noroeste')), findsOneWidget);
+    expect(find.textContaining('Copernicus Marine'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('los widgets se añaden desde la app', (tester) async {
@@ -1420,7 +1473,8 @@ void main() {
     expect(find.text('TEST'), findsOneWidget);
     // Un cielo, un fallo, la primera vez y el recorrido.
     await tapText(tester, 'Nieve');
-    expect(find.text('Nieve'), findsNWidgets(2));
+    // El botón, el cielo y la que hay en el suelo.
+    expect(find.text('Nieve'), findsNWidgets(3));
     await tapText(tester, 'Sin conexión');
     expect(find.textContaining('Sin conexión. Datos de'), findsOneWidget);
     await tapText(tester, 'No hay nada guardado');

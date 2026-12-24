@@ -4,7 +4,9 @@ import '../core/weather_failure.dart';
 import '../domain/air.dart';
 import '../domain/forecast.dart';
 import '../domain/place.dart';
+import '../domain/sea.dart';
 import 'air_quality_api.dart';
+import 'marine_api.dart';
 import 'met_norway_api.dart';
 import 'open_meteo_api.dart';
 import 'weather_cache.dart';
@@ -23,6 +25,7 @@ class WeatherRepository {
     required this._cache,
     required this._clock,
     this._air,
+    this._sea,
   });
 
   static const limitPause = Duration(hours: 1);
@@ -31,6 +34,7 @@ class WeatherRepository {
   final MetNorwayApi _metNorway;
   final WeatherCache _cache;
   final AirQualityApi? _air;
+  final MarineApi? _sea;
   final DateTime Function() _clock;
   DateTime? _pausedUntil;
 
@@ -49,12 +53,20 @@ class WeatherRepository {
     if (old != null &&
         now.isBefore(old.expiresAt) &&
         !now.isBefore(old.fetchedAt)) {
-      return (forecast: old, failure: null, downloaded: false);
+      // Puede venir sin aire o sin mar: de una versión anterior, o porque tardaron.
+      final asked = old.hasAir ? null : _air?.fetch(place);
+      final sea = old.seaAsked ? null : _sea?.fetch(place);
+      final air = await asked ?? const {}, water = await sea;
+      return air.isEmpty && water == null
+          ? (forecast: old, failure: null, downloaded: false)
+          : await _store(old.withAir(air).withSea(water));
     }
     // A la vez que el tiempo, y sin poder estropearlo.
     final air = _air?.fetch(place) ?? Future.value(const {});
-    Future<WeatherLoad> store(Forecast f) async =>
-        _store(f.withAir(_orOld(await air, old)));
+    final sea = _sea?.fetch(place);
+    Future<WeatherLoad> store(Forecast f) async => _store(
+      f.withAir(_orOld(await air, old)).withSea(await sea ?? _oldSea(old)),
+    );
     WeatherFailure failure;
     try {
       return await store(await _fromOpenMeteo(place, now));
@@ -85,6 +97,14 @@ class WeatherRepository {
               pollen: h.pollen,
               pollenKind: h.pollenKind,
             ),
+        };
+
+  static Map<DateTime, SeaPoint>? _oldSea(Forecast? old) =>
+      old == null || !old.hasSea
+      ? null
+      : {
+          for (final h in old.hours)
+            h.timeUtc: SeaPoint(wave: h.wave, temp: h.seaTemp),
         };
 
   Future<Forecast> _fromOpenMeteo(Place place, DateTime now) async {

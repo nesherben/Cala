@@ -52,25 +52,46 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      PixelButton(tr.share, framed: true, onPressed: _busy ? null : _share),
-      if (ref.watch(homeProvider.select((s) => s.place)) case final p?
-          when p.isHere && p.spot != null)
-        PixelToggle(
-          tr.shareSpot(p.spot!),
-          on: ref.watch(shareSpotProvider),
-          onChanged: ref.read(shareSpotProvider.notifier).toggle,
+  Widget build(BuildContext context) {
+    final place = ref.watch(homeProvider.select((s) => s.place));
+    // Con la letra muy grande no caben uno al lado del otro.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Flex(
+          direction: large ? Axis.vertical : Axis.horizontal,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: large
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          spacing: large ? 0 : 14,
+          children: [
+            PixelButton(
+              tr.share,
+              framed: true,
+              onPressed: _busy ? null : _share,
+            ),
+            if (place != null && place.isHere && place.spot != null)
+              Flexible(
+                flex: large ? 0 : 1,
+                child: PixelToggle(
+                  tr.shareSpot,
+                  on: ref.watch(shareSpotProvider),
+                  onChanged: ref.read(shareSpotProvider.notifier).toggle,
+                ),
+              ),
+          ],
         ),
-      if (_failed)
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            tr.cannotShare,
-            style: pixelText(16, SceneTheme.of(context).text),
+        if (_failed)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              tr.cannotShare,
+              style: pixelText(16, SceneTheme.of(context).text),
+            ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

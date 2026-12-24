@@ -295,6 +295,22 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       ),
       _slider(
         t,
+        'Viento ${tr.windFrom((_lab.windFrom / 45).round() % 8)}',
+        _lab.windFrom / 45,
+        0,
+        7,
+        (v) => _change(() => _lab.windFrom = v.round() * 45),
+      ),
+      _slider(
+        t,
+        'Olas: ${units.wave(_lab.wave)}',
+        _lab.wave,
+        0,
+        5,
+        (v) => _change(() => _lab.wave = v),
+      ),
+      _slider(
+        t,
         'Lluvia, si llueve: ${units.amount(_lab.rain)}',
         _lab.rain,
         0,

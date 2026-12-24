@@ -20,6 +20,8 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Comparte la escena como imagen.
 - Cala, el gato: acarícialo o haz que persiga una mariposa. Abre el paraguas si llueve, se esconde de los rayos y se abanica con el calor. Estornuda con el polen y se pone mascarilla si el aire está mal.
 - Calidad del aire y, en Europa y en temporada, polen.
+- En la costa, altura de las olas y temperatura del agua.
+- Dirección del viento, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Tres widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, y el gato.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
@@ -27,7 +29,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Sin conexión, conserva la última previsión.
 - Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
 
-Datos de Open-Meteo.com con licencia CC BY 4.0. Aire y polen: CAMS (Copernicus).
+Datos de Open-Meteo.com con licencia CC BY 4.0. Aire y polen: CAMS (Copernicus). Mar: Copernicus Marine.
 
 **Categoría:** Tiempo · **Contiene anuncios:** no · **Compras:** no
 
@@ -53,6 +55,8 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Share the scene as an image.
 - Cala the cat: pet it, or let it chase a butterfly. It opens an umbrella in the rain, hides from lightning and fans itself in the heat. It sneezes when there is pollen and wears a mask when the air is bad.
 - Air quality and, for Europe in season, pollen.
+- On the coast, wave height and water temperature.
+- Wind direction, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Three home screen widgets: the weather, the weather with clock and date, and the cat.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
@@ -60,7 +64,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Offline, it keeps the latest forecast.
 - No ads and no accounts. It only asks for your approximate location, and only if you want.
 
-Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAMS (Copernicus).
+Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAMS (Copernicus). Sea: Copernicus Marine.
 
 ## Seguridad de los datos
 

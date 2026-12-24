@@ -71,6 +71,9 @@ class TestLab {
   double aqi = 30;
   int pollen = 0;
 
+  /// De dónde viene el viento, en grados, y altura de las olas en metros.
+  double windFrom = 315, wave = .6;
+
   /// Días que se adelanta el reloj: cada noche tiene su fase de la luna.
   int days = 0;
   TestSun sun = TestSun.normal;
@@ -156,6 +159,12 @@ class TestLab {
       pollenKind: pollen == 0
           ? null
           : Pollen.values[day % Pollen.values.length],
+      windFrom: windFrom,
+      visibility: kind == SkyKind.fog ? 400 : 24000,
+      pressure: kind.isWet ? 1002 : 1021,
+      snowDepth: kind == SkyKind.snow ? .12 : 0,
+      wave: wave,
+      seaTemp: 17,
     );
   }
 }

@@ -6,6 +6,10 @@ import 'moon_phase.dart';
 import 'place.dart';
 import 'sky_kind.dart';
 
+/// La fase de la luna de esa noche, la de su medianoche: así no cambia a mitad.
+double nightPhase(CityTime city, DaySummary day, HourSlot slot) =>
+    moonPhase(slot.hour < 12 ? city.startOf(day.date) : city.endOf(day.date));
+
 /// Traduce una hora de la previsión a lo que entiende la escena.
 SceneParams sceneFor(
   CityTime city,
@@ -23,10 +27,7 @@ SceneParams sceneFor(
       : day.alwaysUp
       ? (-2.0, 26.0)
       : (36.0, -12.0);
-  // Una sola fase por noche, la de su medianoche: así no cambia a mitad.
-  final phase = moonPhase(
-    slot.hour < 12 ? city.startOf(day.date) : city.endOf(day.date),
-  );
+  final phase = nightPhase(city, day, slot);
   return SceneParams(
     hour: slot.hour.toDouble(),
     sky: p?.sky ?? SkyKind.clear,
@@ -46,5 +47,6 @@ SceneParams sceneFor(
     uv: p?.uv,
     aqi: p?.aqi,
     pollen: p?.pollen,
+    wave: p?.wave,
   );
 }
