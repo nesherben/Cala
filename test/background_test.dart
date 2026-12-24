@@ -13,6 +13,7 @@ import 'package:cala/data/place_store.dart';
 import 'package:cala/data/rain_alerts.dart';
 import 'package:cala/data/units_store.dart';
 import 'package:cala/data/weather_repository.dart';
+import 'package:cala/data/widget_cities.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/diary.dart';
 import 'package:cala/domain/forecast.dart';
@@ -106,13 +107,18 @@ class _Repository implements WeatherRepository {
 
 class _Publisher implements WidgetPublisher {
   final done = <bool>[];
+  final cities = <String?>[];
   @override
   Future<void> publish(
     Forecast f,
     Units u, {
     bool festive = true,
     LandscapeChoice landscape = LandscapeChoice.auto,
-  }) async => done.add(festive);
+    String? city,
+  }) async {
+    cities.add(city);
+    done.add(festive);
+  }
 }
 
 class _Alerts implements RainAlerts {
@@ -172,26 +178,70 @@ void main() {
   group('con la app cerrada', () {
     late _Alerts alerts;
     late _Publisher publisher;
+    late Directory folder;
     setUp(() {
+      folder = Directory.systemTemp.createTempSync('cala_cities');
+      addTearDown(() => folder.deleteSync(recursive: true));
       alerts = _Alerts();
       publisher = _Publisher();
     });
-    Future<void> run({DateTime? now, WeatherFailure? failure}) =>
-        BackgroundRefresh(
-          places: _Places(),
-          units: _Units(),
-          festive: _Festive(),
-          landscape: _Landscape(),
-          repository: _Repository((
-            forecast: forecast([hour(0, dry), hour(1, wet)]),
-            failure: failure,
-            downloaded: failure == null,
-          )),
-          publisher: publisher,
-          alerts: alerts,
-          clock: () => now ?? noon.add(const Duration(minutes: 5)),
-          usualUnits: const Units(),
-        ).run();
+    Future<void> run({DateTime? now, WeatherFailure? failure}) {
+      final repository = _Repository((
+        forecast: forecast([hour(0, dry), hour(1, wet)]),
+        failure: failure,
+        downloaded: failure == null,
+      ));
+      return BackgroundRefresh(
+        places: _Places(),
+        units: _Units(),
+        festive: _Festive(),
+        landscape: _Landscape(),
+        repository: repository,
+        publisher: publisher,
+        cities: WidgetCities(() async => folder, repository, publisher),
+        alerts: alerts,
+        clock: () => now ?? noon.add(const Duration(minutes: 5)),
+        usualUnits: const Units(),
+      ).run();
+    }
+
+    test('prepara también la ciudad fija de un widget', () async {
+      final id = WidgetCities.idOf(valencia);
+      File('${folder.path}/widget_pins.json')
+          .writeAsStringSync(jsonEncode({'7': id, '9': 'quitada'}));
+      final old = Directory('${folder.path}/widget_quitada')..createSync();
+      File('${old.path}_sizes.json').writeAsStringSync('[]');
+      Directory('${folder.path}/widget').createSync();
+      await run();
+      expect(publisher.cities, [null, id]);
+      // Lo de una ciudad que ya no está se borra; lo de la aplicación, no.
+      expect(old.existsSync(), isFalse);
+      expect(File('${old.path}_sizes.json').existsSync(), isFalse);
+      expect(Directory('${folder.path}/widget').existsSync(), isTrue);
+    });
+    test('deja la lista de ciudades al lado nativo', () async {
+      final here = Place(
+        name: Place.hereName,
+        lat: 1,
+        lon: 2,
+        timezone: 'Europe/Madrid',
+        isHere: true,
+      );
+      await WidgetCities(
+        () async => folder,
+        _Repository((
+          forecast: forecast([hour(0, dry)]),
+          failure: null,
+          downloaded: true,
+        )),
+        publisher,
+      ).save([valencia, here]);
+      final list = jsonDecode(
+        File('${folder.path}/widget_cities.json').readAsStringSync(),
+      ) as List;
+      expect(list.map((c) => (c as Map)['id']), ['39.47_-0.38', 'here']);
+      expect((list.first as Map)['name'], 'Valencia');
+    });
 
     test('deja al día el widget y avisa una sola vez', () async {
       await run();

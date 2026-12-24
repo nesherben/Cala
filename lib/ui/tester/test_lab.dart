@@ -14,6 +14,7 @@ import '../../data/sound_store.dart';
 import '../../data/units_store.dart';
 import '../../data/updater.dart';
 import '../../data/weather_repository.dart';
+import '../../data/widget_cities.dart';
 import '../../data/widget_publisher.dart';
 import '../../domain/air.dart';
 import '../../domain/city_time.dart';
@@ -451,5 +452,21 @@ class TestPublisher implements WidgetPublisher {
     Units units, {
     bool festive = true,
     LandscapeChoice landscape = LandscapeChoice.auto,
+    String? city,
+  }) async {}
+}
+
+class TestWidgetCities implements WidgetCities {
+  @override
+  Future<void> save(List<Place> places) async {}
+  @override
+  Future<String?> touched() async => null;
+  @override
+  Future<void> update(
+    List<Place> places,
+    Forecast current,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
   }) async {}
 }

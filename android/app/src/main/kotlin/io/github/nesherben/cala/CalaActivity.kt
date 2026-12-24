@@ -37,7 +37,7 @@ class CalaActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         alive = true
-        if (savedInstanceState == null) noteDiary(intent)
+        if (savedInstanceState == null) noteTouch(intent)
         Background.plan(applicationContext)
         // Los botones de volumen mueven el multimedia, también cuando no suena nada.
         volumeControlStream = AudioManager.STREAM_MUSIC
@@ -46,15 +46,19 @@ class CalaActivity : FlutterActivity() {
     /** Lo tocado en el widget del diario, hasta que la aplicación lo pregunte. */
     private var diaryTouch: String? = null
 
-    private fun noteDiary(intent: Intent) {
+    /** Igual, la ciudad del widget tocado. */
+    private var cityTouch: String? = null
+
+    private fun noteTouch(intent: Intent) {
         // Al volver desde «Recientes», Android repite el último toque: no cuenta.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         intent.getStringExtra(JournalWidget.EXTRA)?.let { diaryTouch = it }
+        intent.getStringExtra(WidgetPins.EXTRA)?.let { cityTouch = it }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        noteDiary(intent)
+        noteTouch(intent)
     }
 
     override fun onDestroy() {
@@ -89,6 +93,10 @@ class CalaActivity : FlutterActivity() {
                     "diaryTouch" -> {
                         result.success(diaryTouch)
                         diaryTouch = null
+                    }
+                    "cityTouch" -> {
+                        result.success(cityTouch)
+                        cityTouch = null
                     }
                     "canAddWidget" -> result.success(canAddWidget())
                     "addWidget" -> result.success(addWidget(call.arguments as String))

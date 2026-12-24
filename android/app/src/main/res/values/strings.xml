@@ -20,6 +20,12 @@
     <string name="mood_low">Low</string>
     <string name="mood_bad">Bad</string>
     <string name="choose_city">Choose your city</string>
+    <string name="widget_city">Widget city</string>
+    <string name="app_city">The one in the app</string>
+    <string name="app_city_note">Changes with the city you are viewing</string>
+    <string name="city_chosen">%1$s, chosen</string>
+    <string name="loading_city">Getting the weather</string>
+    <string name="more_cities">To add more cities, open Cala.</string>
     <string name="open_to_update">Open Cala to update</string>
     <string name="my_location">My location</string>
     <string name="stale_text">Data from %1$s</string>

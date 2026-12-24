@@ -18,6 +18,12 @@
     <string name="mood_low">Flojo</string>
     <string name="mood_bad">Mal</string>
     <string name="choose_city">Elige tu ciudad</string>
+    <string name="widget_city">Ciudad del widget</string>
+    <string name="app_city">La de la app</string>
+    <string name="app_city_note">Cambia con la ciudad que mires</string>
+    <string name="city_chosen">%1$s, elegida</string>
+    <string name="loading_city">Cargando el tiempo</string>
+    <string name="more_cities">Para añadir más ciudades, abre Cala.</string>
     <string name="open_to_update">Abre Cala para actualizar</string>
     <string name="my_location">Mi ubicación</string>
     <string name="stale_text">Datos del %1$s</string>

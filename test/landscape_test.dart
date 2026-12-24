@@ -165,6 +165,44 @@ void main() {
     expect(at(46, 1113, 4.2, up: 1608), LandKind.mountain); // Zermatt
     expect(at(40.4, 418, 12.6, up: 1122), LandKind.mountain); // Albarracín
     expect(at(43, 1111, 12.8), LandKind.country); // Lugo
+    const spain = 'Europe/Madrid', france = 'Europe/Paris';
+    expect(at(37.4, 546, 17.4, up: 636), LandKind.vineyard); // Priego
+    expect(
+      at(-33.9, 1007, 17.4, timezone: 'Africa/Johannesburg'),
+      LandKind.vineyard, // Stellenbosch
+    );
+    expect(
+      at(47.9, 1269, 8.9, up: 858, timezone: 'Europe/Berlin'),
+      LandKind.forest, // Titisee
+    );
+    expect(
+      at(61.9, 763, 5.5, timezone: 'Europe/Helsinki'),
+      LandKind.forest, // Savonlinna, tierra adentro
+    );
+    expect(
+      at(53, 1913, 11.2, sea: true, timezone: 'Europe/Dublin'),
+      LandKind.atlantic, // Doolin
+    );
+    expect(at(43.4, 1470, 15.7, sea: true), LandKind.atlantic); // Llanes
+    expect(at(48.3, 1244, 13, sea: true, timezone: france), LandKind.atlantic);
+    expect(
+      at(44.1, 1754, 16.5, sea: true, timezone: 'Europe/Rome'),
+      LandKind.cove, // Cinque Terre
+    );
+    expect(at(42.3, 602, 17.1, sea: true, timezone: spain), LandKind.cove);
+    expect(
+      at(47.2, 384, 3.3, up: 1466, timezone: 'Asia/Ulaanbaatar'),
+      LandKind.steppe, // Karakorum
+    );
+    expect(at(43, 384, 8, up: 300), LandKind.country); // Fuera de Asia, no.
+    expect(
+      at(-20.5, 330, 8.7, up: 3667, timezone: 'America/La_Paz'),
+      LandKind.plateau, // Uyuni
+    );
+    expect(
+      at(52.7, 1014, 11.2, timezone: 'Europe/Amsterdam'),
+      LandKind.canals, // Giethoorn
+    );
     // La ciudad manda sobre el clima, y sin clima vale lo demás.
     expect(at(25.2, 60, 28, people: 3000000), LandKind.city); // Dubái
   });

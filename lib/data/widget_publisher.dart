@@ -30,24 +30,31 @@ class WidgetPublisher {
 
   final Future<Directory> Function() _folder;
   Future<void> _last = Future.value();
-  Object? _done;
-  (Forecast, Units, bool, LandscapeChoice)? _wanted;
+
+  /// Por carpeta: la de la ciudad de la aplicación y las de las fijadas.
+  final _done = <String, Object>{}, _wanted = <String, Object>{};
 
   /// Nunca falla hacia fuera: el widget es un extra. Va en orden, para que una
-  /// ciudad antigua no pise a la nueva, y solo se dibuja la última pedida.
+  /// ciudad antigua no pise a la nueva, y solo se dibuja la última pedida. [city] es
+  /// la de los widgets que siguen a una fija (`widget_cities.dart`).
   Future<void> publish(
     Forecast forecast,
     Units units, {
     bool festive = true,
     LandscapeChoice landscape = LandscapeChoice.auto,
+    String? city,
   }) {
-    final job = _wanted = (forecast, units, festive, landscape);
+    final name = city == null ? 'widget' : 'widget_$city';
+    final job = _wanted[name] = (forecast, units, festive, landscape);
     return _last = _last.then((_) async {
-      if (job == _wanted) await _publish(forecast, units, festive, landscape);
+      if (job == _wanted[name]) {
+        await _publish(name, forecast, units, festive, landscape);
+      }
     });
   }
 
   Future<void> _publish(
+    String name,
     Forecast forecast,
     Units units,
     bool festive,
@@ -55,7 +62,7 @@ class WidgetPublisher {
   ) async {
     try {
       final root = await _folder();
-      final folder = Directory('${root.path}/widget');
+      final folder = Directory('${root.path}/$name');
       // Dos vueltas como mucho: al dibujarse por primera vez, el widget anota
       // sus medidas, y con ellas se repite.
       for (var i = 0; i < 2; i++) {
@@ -69,7 +76,8 @@ class WidgetPublisher {
           landscapeOf(forecast, landscape, forecast.fetchedAt),
           widgetSizes(folder).toString(),
         );
-        if (key == _done) return;
+        // La carpeta se borra si nadie la usa, y puede volver a hacer falta.
+        if (key == _done[name] && folder.existsSync()) return;
         await compute(_render, (
           forecast.toJson(),
           folder.path,
@@ -77,7 +85,7 @@ class WidgetPublisher {
           festive,
           landscape,
         ));
-        _done = key;
+        _done[name] = key;
         await _platform.invokeMethod<void>('updateWidget');
       }
     } catch (e) {
@@ -135,7 +143,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v36';
+const _version = 'v38';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -143,7 +151,7 @@ int _hash(String s) => s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
 
 /// Corto, para los nombres de archivo.
 String _landId(Landscape l) =>
-    '${l.kind.index}${l.coast ? 1 : 0}${l.size}${l.height}'
+    '${l.kind.index}-${l.coast ? 1 : 0}${l.size}${l.height}'
     '${l.style.index}${l.season.index}';
 
 /// Desde aquí el widget avisa de que los datos son viejos.

@@ -71,6 +71,30 @@ class Strings {
       'Paisaje pixelado de unos arrozales en terrazas',
       'Pixel art landscape of terraced rice fields',
     ),
+    LandKind.vineyard => _t(
+      'Paisaje pixelado de viñedos y olivos',
+      'Pixel art landscape of vineyards and olive trees',
+    ),
+    LandKind.forest => _t(
+      'Paisaje pixelado de un bosque junto a un lago',
+      'Pixel art landscape of a forest by a lake',
+    ),
+    LandKind.atlantic => _t(
+      'Paisaje pixelado de la costa atlántica',
+      'Pixel art landscape of the Atlantic coast',
+    ),
+    LandKind.steppe => _t(
+      'Paisaje pixelado de la estepa con yurtas',
+      'Pixel art landscape of the steppe with yurts',
+    ),
+    LandKind.plateau => _t(
+      'Paisaje pixelado del altiplano',
+      'Pixel art landscape of the high plateau',
+    ),
+    LandKind.canals => _t(
+      'Paisaje pixelado de canales con un molino',
+      'Pixel art landscape of canals with a windmill',
+    ),
     LandKind.ice => _t(
       'Paisaje pixelado de una costa helada',
       'Pixel art landscape of a frozen coast',
@@ -491,6 +515,12 @@ class Strings {
     LandscapeChoice.savanna => _t('Sabana', 'Savanna'),
     LandscapeChoice.rice => _t('Arrozales', 'Rice fields'),
     LandscapeChoice.ice => _t('Hielo', 'Polar ice'),
+    LandscapeChoice.vineyard => _t('Viñedo', 'Vineyard'),
+    LandscapeChoice.forest => _t('Bosque', 'Forest'),
+    LandscapeChoice.atlantic => _t('Atlántico', 'Atlantic'),
+    LandscapeChoice.steppe => _t('Estepa', 'Steppe'),
+    LandscapeChoice.plateau => _t('Altiplano', 'High plateau'),
+    LandscapeChoice.canals => _t('Canales', 'Canals'),
   };
   String get rainAlerts => _t('Avisos de lluvia', 'Rain alerts');
   String get rainAlertsOn =>
@@ -606,6 +636,14 @@ class Strings {
         'look for Cala.',
   );
 
+  String get widgetCity => _t('Cada uno, su ciudad', 'A city for each');
+  String get widgetCityText => _t(
+    'Siguen a la ciudad que mires. Para dejar uno fijo en otra, mantén pulsado '
+        'el widget y toca su botón de ajustes.',
+    'They follow the city you are viewing. To keep one on another city, touch '
+        'and hold the widget and tap its settings button.',
+  );
+
   // Fuentes y privacidad.
   String get more => _t('Más', 'More');
   String get appTitle => _t('La aplicación', 'The app');
@@ -689,7 +727,8 @@ class Strings {
         'miras, incluida la de tu ubicación, para saber cuánta gente vive allí '
         'y elegir el paisaje. Con un widget puesto o los avisos de lluvia '
         'encendidos, también se pide con la app cerrada, cada una a tres horas, '
-        'para la última ciudad que hayas mirado.',
+        'para la última ciudad que hayas mirado y las que hayas fijado en un '
+        'widget.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
         'móvil. Los datos de una ciudad se borran al quitarla, y todos, al '
         'desinstalar la app o borrar sus datos. El diario también se queda aquí: '
@@ -712,7 +751,7 @@ class Strings {
         'your location, is also sent, to find out how many people live there '
         'and choose the scenery. With a widget on your home screen or rain alerts turned on, '
         'it is also requested while the app is closed, every one to three hours, '
-        'for the last city you viewed.',
+        'for the last city you viewed and any city you have set on a widget.',
     'Your cities and the latest forecast for each one are saved only on this '
         'phone. A city\'s data is deleted when you remove it, and everything is '
         'deleted when you uninstall the app or clear its data. The diary stays '

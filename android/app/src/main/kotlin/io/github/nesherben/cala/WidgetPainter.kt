@@ -30,8 +30,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Dibuja el widget entero en un mapa de bits, a la medida que pida el lanzador. */
-class WidgetPainter(private val context: Context, private val now: Long) {
-    private val folder = File(context.filesDir, "widget")
+class WidgetPainter(private val context: Context, private val now: Long, pinned: String? = null) {
+    /** La ciudad propia del widget; `null` si sigue a la de la aplicación. */
+    val pin = pinned
+    private val folder = File(context.filesDir, if (pin == null) "widget" else "widget_$pin")
     private val index: JSONObject? = try {
         JSONObject(File(folder, "index.json").readText())
     } catch (_: Exception) {
@@ -69,7 +71,7 @@ class WidgetPainter(private val context: Context, private val now: Long) {
     private val hour = hours.getOrNull(current)
 
     private val message = when {
-        index == null -> context.getString(R.string.choose_city)
+        index == null -> context.getString(if (pin == null) R.string.choose_city else R.string.loading_city)
         hour == null -> context.getString(R.string.open_to_update)
         else -> null
     }

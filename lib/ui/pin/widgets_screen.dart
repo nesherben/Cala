@@ -50,6 +50,11 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
       title: tr.widgets,
       scene: ref.watch(sceneProvider),
       children: [
+        PixelCard(
+          icon: pinBitmap,
+          title: tr.widgetCity,
+          text: tr.widgetCityText,
+        ),
         for (final (widget, icon, title, text, image) in [
           (
             HomeWidget.weather,

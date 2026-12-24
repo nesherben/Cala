@@ -4,6 +4,7 @@ import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../scene_params.dart';
 import '../tone_buffer.dart';
+import 'atlantic_painter.dart';
 import 'country_painter.dart';
 import 'front_painter.dart';
 
@@ -18,18 +19,24 @@ void paintPlace(
   if (b.unit < .4) return;
   switch (b.land.kind) {
     // Aquí basta con el viento.
-    case LandKind.cove || LandKind.tropic || LandKind.savanna:
+    case LandKind.cove ||
+        LandKind.tropic ||
+        LandKind.savanna ||
+        LandKind.vineyard ||
+        LandKind.steppe:
       return;
     case LandKind.city:
       _beacon(b, s, land, seconds);
       _flag(b, s, seconds);
-    case LandKind.desert || LandKind.ice:
+    case LandKind.desert || LandKind.ice || LandKind.plateau:
       _drift(b, s, land, seconds);
-    case LandKind.rice:
+    case LandKind.atlantic:
+      _spray(b, s, seconds);
+    case LandKind.rice || LandKind.forest:
       _mist(b, s, land, noise, seconds);
     case LandKind.mountain || LandKind.jungle || LandKind.north:
       _cascade(b, s, noise, seconds);
-    case LandKind.country:
+    case LandKind.country || LandKind.canals:
       _sails(b, s, noise, seconds);
   }
 }
@@ -144,6 +151,33 @@ void _beacon(ToneBuffer b, SceneState s, ToneBuffer land, double seconds) {
   _mix(b, x, y, 1, glow);
   for (final (dx, dy) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
     b.add(x + dx, y + dy, glow * .4);
+  }
+}
+
+/// Rociones al pie de los farallones: más altos con olas y viento.
+void _spray(ToneBuffer b, SceneState s, double seconds) {
+  final k = b.unit, white = lerp(1, .66, s.night);
+  final force = .35 + math.max(s.surf, windForce(s.wind)) * .65;
+  final feet = [
+    for (final (at, half, _) in atlanticStacks) ...[
+      at * b.span - half * k * .8,
+      at * b.span + half * k * .8,
+    ],
+    b.span * .458,
+  ];
+  for (final (i, x0) in feet.indexed) {
+    // Cada ola rompe a su tiempo.
+    final beat = (seconds * .32 + i * .39) % 1;
+    if (beat > .55) continue;
+    final t = beat / .55, rise = math.sin(t * math.pi);
+    for (var q = -6; q <= 6; q++) {
+      final far = q.abs() / 6;
+      final up = rise * (1 - far * far) * (5 + (q * q * 7 % 5)) * force * k;
+      final x = x0 + (q * 1.1 + t * 5 * force * s.blow) * k;
+      _mix(b, x, b.horizon - up, white, 1 - t * .6);
+      _mix(b, x + k * .5, b.horizon - up * .5, white, .8 - t * .6);
+      _mix(b, x, b.horizon + 1, white, (1 - t) * .8);
+    }
   }
 }
 

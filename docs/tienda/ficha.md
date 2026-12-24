@@ -16,7 +16,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
 - La luna, en su fase de esa noche.
 - Hasta cinco ciudades.
-- Un paisaje para cada lugar: ciudad, montaña, desierto, selva, trópico, hielo y así hasta once, con Cala siempre presente. O elige el que más te guste.
+- Un paisaje para cada lugar: ciudad, montaña, desierto, selva, trópico, hielo, viñedos, canales y así hasta diecisiete, con Cala siempre presente. O elige el que más te guste.
 - Sonido de la cala, si lo enciendes: olas, viento, lluvia, truenos y grillos según el tiempo.
 - Comparte la escena como imagen.
 - Cala, el gato: acarícialo o haz que persiga una mariposa. Abre el paraguas si llueve, se esconde de los rayos y se abanica con el calor. Estornuda con el polen y se pone mascarilla si el aire está mal.
@@ -24,7 +24,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - En la costa, altura de las olas y temperatura del agua.
 - Dirección del viento, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
-- Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario.
+- Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario. Cada uno, si quieres, con su ciudad.
 - Los widgets se actualizan solos, y si quieres te avisa antes de que llueva.
 - Diario: marca cómo estás cada día y llena tu año de píxeles, con el tiempo que hacía. Con su widget.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
@@ -54,7 +54,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Temperature, feels like, rain, wind and gusts, humidity, UV index, sunrise and sunset.
 - The moon, in that night's phase.
 - Up to five cities.
-- A landscape for every place: city, mountains, desert, jungle, tropics, ice and more, eleven in all, always with Cala the cat. Or pick your favourite.
+- A landscape for every place: city, mountains, desert, jungle, tropics, ice, vineyards, canals and more, seventeen in all, always with Cala the cat. Or pick your favourite.
 - Sound of the cove, if you turn it on: waves, wind, rain, thunder and crickets to match the weather.
 - Share the scene as an image.
 - Cala the cat: pet it, or let it chase a butterfly. It opens an umbrella in the rain, hides from lightning and fans itself in the heat. It sneezes when there is pollen and wears a mask when the air is bad.
@@ -62,7 +62,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - On the coast, wave height and water temperature.
 - Wind direction, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
-- Four home screen widgets: the weather, the weather with clock and date, the cat and the diary.
+- Four home screen widgets: the weather, the weather with clock and date, the cat and the diary. Each can have its own city.
 - Widgets update on their own and, if you want, Cala tells you before it rains.
 - Diary: mark how you feel each day and fill your year with pixels, along with the weather. It has its own widget.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
@@ -77,7 +77,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | Pregunta | Respuesta |
 |---|---|
 | ¿Recoge o comparte datos? | Sí: ubicación aproximada, texto de la búsqueda de ciudades y nombre de la ciudad que se mira (también la de la ubicación), enviados al servicio del tiempo; la ubicación aproximada, también al servicio de mapas del móvil, para saber la ciudad |
-| ¿Con la aplicación cerrada? | Solo con un widget puesto o los avisos de lluvia encendidos: envía las coordenadas redondeadas de la última ciudad mirada. Nunca lee la ubicación en segundo plano |
+| ¿Con la aplicación cerrada? | Solo con un widget puesto o los avisos de lluvia encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. Nunca lee la ubicación en segundo plano |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
 | ¿Va cifrada? | Sí |

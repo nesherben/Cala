@@ -357,6 +357,70 @@ class LandBrush {
     lampRect(cx - 1.3 * k, base - 5 * k, 2.8 * k, 5 * k, .14, kindle(x, y));
   }
 
+  /// Yurta: paredes bajas de fieltro, una cenefa, techo de cono y el tubo de la estufa.
+  void yurt(double x, double y, double w, double h) {
+    final cx = x + w / 2, half = w / 2, base = y + h, walls = h * .56;
+    rect(x + w * .34 - 1.8 * k, y - 4 * k, 1.4 * k, 7 * k, (.14, .06));
+    for (var j = 0.0; j < h - walls; j++) {
+      final t = j / (h - walls), wide = half * (.16 + .9 * math.sqrt(t));
+      for (var i = -wide; i <= wide; i++) {
+        final seam = (i / wide * 3).abs() % 1 < .16;
+        put(
+          cx + i,
+          y + j,
+          seam ? (.6, .34) : (.9, .56),
+          nx: i / wide * .24,
+          ny: .1,
+        );
+      }
+    }
+    for (var i = -half; i <= half; i++) {
+      final nx = i / half * .3;
+      rect(cx + i, base - walls, 1, walls, (.84, .52), nx: nx);
+      final band = (i / k).floor() % 3 == 0;
+      rect(
+        cx + i,
+        base - walls + k,
+        1,
+        math.max(1, 1.5 * k),
+        band ? (.7, .4) : (.32, .15),
+        nx: nx,
+      );
+    }
+    lampRect(cx - 1.4 * k, base - 4.6 * k, 3 * k, 4.6 * k, .16, kindle(x, y));
+  }
+
+  /// Casa de canal: fachada estrecha, ventanas en filas y frontón escalonado.
+  void _canalHouse(
+    double x,
+    double y,
+    double w,
+    double h,
+    double base,
+    double at,
+  ) {
+    final tone = at * 1000 % 3 < 1 ? (.36, .19) : (.6, .35);
+    block(
+      x,
+      base,
+      w,
+      h,
+      tone,
+      (tone.$1 * .84, tone.$2 * .84),
+      row: 5,
+      column: 3.4,
+      glass: .14,
+      busy: .55,
+    );
+    // Escalones, con el remate blanco.
+    for (var i = 0; i < 3; i++) {
+      final step = w * (.78 - i * .26), top = y - (i + 1) * 2.2 * k;
+      rect(x + (w - step) / 2, top, step, 2.4 * k, tone, nx: -.12);
+      rect(x + (w - step) / 2, top, step, 1, (.9, .54), ny: .1);
+    }
+    rect(x + w * .36, base - 4.6 * k, 2.6 * k, 4.6 * k, (.14, .06));
+  }
+
   /// Árbol de tronco alto y copa ancha y llana: ceiba o acacia.
   void umbrella(double x, double size, double spread) =>
       grow(x, size * k, .05, () => _umbrella(x, size, spread));
@@ -435,6 +499,8 @@ class LandBrush {
     if (kind == 6) return _hut(x, y, w, h, base);
     if (kind == 7) return _cabin(x, y, w, h, base, at);
     if (kind == 8) return _roundHut(x, y, w, h, base);
+    if (kind == 9) return yurt(x, y, w, h);
+    if (kind == 10) return _canalHouse(x, y, w, h, base, at);
     if (kind > 2) {
       final pale = at * 100 % 3 < 1.5;
       block(

@@ -80,12 +80,16 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit, hy = b.horizon;
   final rock = lerp(.17, .06, s.night), lit = lerp(.52, .24, s.night);
   final foam = lerp(.96, .62, s.night);
-  if (b.land.kind == LandKind.city) {
+  final rocky = const {
+    LandKind.cove,
+    LandKind.north,
+    LandKind.atlantic,
+  }.contains(b.land.kind);
+  if (b.land.kind == LandKind.city || b.land.kind == LandKind.canals) {
     _paintWall(b, s, noise, seconds);
-  } else if (b.land.kind != LandKind.cove && b.land.kind != LandKind.north) {
+  } else if (!rocky) {
     _paintReedbed(b, s, noise);
   }
-  final rocky = b.land.kind == LandKind.cove || b.land.kind == LandKind.north;
   for (var x = (b.span * .465).floor(); rocky && x < b.width; x++) {
     final grow = smoothstep(.465, .56, x / b.span);
     final low = noise.soft(x * 3.4 / k, 220);

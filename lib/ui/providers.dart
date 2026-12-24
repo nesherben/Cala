@@ -25,6 +25,7 @@ import '../data/updater.dart';
 import '../data/weather_cache.dart';
 import '../data/weather_repository.dart';
 import '../data/widget_pinner.dart';
+import '../data/widget_cities.dart';
 import '../data/widget_publisher.dart';
 
 /// Correo que MET Norway exige en cada petición. Se pasa al compilar:
@@ -91,4 +92,11 @@ final updaterProvider = Provider<Updater?>(
 );
 final widgetPublisherProvider = Provider<WidgetPublisher>(
   (_) => WidgetPublisher(getApplicationSupportDirectory),
+);
+final widgetCitiesProvider = Provider<WidgetCities>(
+  (ref) => WidgetCities(
+    getApplicationSupportDirectory,
+    ref.watch(repositoryProvider),
+    ref.watch(widgetPublisherProvider),
+  ),
 );

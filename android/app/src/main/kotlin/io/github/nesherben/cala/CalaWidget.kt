@@ -44,6 +44,8 @@ open class CalaWidget : AppWidgetProvider() {
         options: Bundle,
     ) = redraw(context)
 
+    override fun onDeleted(context: Context, ids: IntArray) = WidgetPins.remove(context, ids)
+
     override fun onDisabled(context: Context) {
         // La alarma es de todos los widgets.
         Background.plan(context)
@@ -82,12 +84,13 @@ open class CalaWidget : AppWidgetProvider() {
                         ?.getAppWidgetIds(ComponentName(context, JournalWidget::class.java))?.size ?: 0
                     if (ids.isNotEmpty() || pets > 0 || journals > 0) {
                         Background.plan(context)
-                        val painter = WidgetPainter(context, System.currentTimeMillis())
-                        if (pets > 0) PetWidget.update(context, painter)
-                        if (journals > 0) JournalWidget.update(context, painter)
-                        ids.forEach { (id, clock) -> show(context, manager!!, id, painter, clock) }
-                        painter.saveSizes()
-                        schedule(context, painter.nextChange)
+                        val painters = WidgetPins(context)
+                        if (pets > 0) PetWidget.update(context, painters)
+                        // El diario es de todas las ciudades: sigue a la aplicación.
+                        if (journals > 0) JournalWidget.update(context, painters.app)
+                        ids.forEach { (id, clock) -> show(context, manager!!, id, painters.of(id), clock) }
+                        painters.used.forEach { it.saveSizes() }
+                        schedule(context, painters.used.mapNotNull { it.nextChange }.minOrNull())
                     }
                 } catch (e: Exception) {
                     Log.w("Cala", "Widget sin actualizar", e)
@@ -149,9 +152,9 @@ open class CalaWidget : AppWidgetProvider() {
                     if (clock) {
                         val box = painter.clockBox(width, height)
                         placeClock(box, painter.clockColor, painter.clockGrid(box))
-                        setOnClickPendingIntent(R.id.clock_root, openIntent(context))
+                        setOnClickPendingIntent(R.id.clock_root, openIntent(context, painter.pin))
                     } else {
-                        setOnClickPendingIntent(android.R.id.background, openIntent(context))
+                        setOnClickPendingIntent(android.R.id.background, openIntent(context, painter.pin))
                     }
                 }
 
@@ -189,10 +192,13 @@ open class CalaWidget : AppWidgetProvider() {
             setTextColor(R.id.clock_date, color)
         }
 
-        internal fun openIntent(context: Context) = PendingIntent.getActivity(
+        /** Con [city], abre esa ciudad. Android distingue los intents por su acción. */
+        internal fun openIntent(context: Context, city: String? = null) = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, CalaActivity::class.java),
+            Intent(context, CalaActivity::class.java).apply {
+                if (city != null) setAction("city:$city").putExtra(WidgetPins.EXTRA, city)
+            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

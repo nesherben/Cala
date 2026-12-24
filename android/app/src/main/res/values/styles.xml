@@ -7,6 +7,9 @@
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/launch</item>
     </style>
+    <style name="WidgetCityTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launch</item>
+    </style>
     <!-- Android no deja usar fuentes propias en los textos de un widget: la del sistema
          más parecida, con sombra dura como el contorno de los demás textos. -->
     <style name="ClockText">

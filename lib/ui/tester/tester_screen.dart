@@ -76,6 +76,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
         TestSoundStore(ref.read(soundProvider)),
       ),
       widgetPublisherProvider.overrideWithValue(TestPublisher()),
+      widgetCitiesProvider.overrideWithValue(TestWidgetCities()),
       updaterProvider.overrideWithValue(_update ? TestUpdater() : null),
     ],
   );

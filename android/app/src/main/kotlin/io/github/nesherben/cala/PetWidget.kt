@@ -36,7 +36,7 @@ class PetWidget : CalaWidget() {
     }
 
     private fun draw(context: Context, mood: Int) = try {
-        update(context, WidgetPainter(context, System.currentTimeMillis()), mood)
+        update(context, WidgetPins(context), mood)
     } catch (e: Exception) {
         Log.w("Cala", "Mascota sin actualizar", e)
     } catch (e: OutOfMemoryError) {
@@ -55,12 +55,13 @@ class PetWidget : CalaWidget() {
         private var taps = 0
         private val rest = Handler(Looper.getMainLooper())
 
-        fun update(context: Context, painter: WidgetPainter, mood: Int = RESTING) {
+        fun update(context: Context, painters: WidgetPins, mood: Int = RESTING) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val still = Settings.Global.getFloat(
                 context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
             ) == 0f
             for (id in manager.getAppWidgetIds(ComponentName(context, PetWidget::class.java))) {
+                val painter = painters.of(id)
                 val options = manager.getAppWidgetOptions(id)
                 fun size(key: String) = options.getInt(key).let { if (it > 0) it else 160 }.toFloat()
                 // En vertical: el ancho menor y el alto mayor.
@@ -86,10 +87,10 @@ class PetWidget : CalaWidget() {
                         R.id.pet_frames,
                         if (playful) context.getString(R.string.pet_touch) else painter.description,
                     )
-                    setOnClickPendingIntent(R.id.pet_top, openIntent(context))
+                    setOnClickPendingIntent(R.id.pet_top, openIntent(context, painter.pin))
                     setOnClickPendingIntent(
                         R.id.pet_frames,
-                        if (playful) touchIntent(context) else openIntent(context),
+                        if (playful) touchIntent(context) else openIntent(context, painter.pin),
                     )
                 }
                 manager.updateAppWidget(id, views)

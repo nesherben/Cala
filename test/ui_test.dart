@@ -26,6 +26,7 @@ import 'package:cala/data/units_store.dart';
 import 'package:cala/data/updater.dart';
 import 'package:cala/data/weather_cache.dart';
 import 'package:cala/data/weather_repository.dart';
+import 'package:cala/data/widget_cities.dart';
 import 'package:cala/data/widget_pinner.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/forecast.dart';
@@ -158,11 +159,25 @@ class FakePublisher implements WidgetPublisher {
     Units u, {
     bool festive = true,
     LandscapeChoice landscape = LandscapeChoice.auto,
+    String? city,
   }) async {
     landscapes.add(landscape);
     this.festive.add(festive);
     published.add(f);
     units.add(u);
+  }
+}
+
+class FakeWidgetCities extends TestWidgetCities {
+  String? touch;
+  List<Place>? saved;
+  @override
+  Future<void> save(List<Place> places) async => saved = places;
+  @override
+  Future<String?> touched() async {
+    final id = touch;
+    touch = null;
+    return id;
   }
 }
 
@@ -325,6 +340,7 @@ class World {
   final FakeCache cache;
   final location = FakeLocation();
   final publisher = FakePublisher();
+  final widgetCities = FakeWidgetCities();
   final sharer = FakeSharer();
   final units = FakeUnits();
   final pinner = FakePinner();
@@ -377,6 +393,7 @@ class World {
       diaryLinkProvider.overrideWithValue(link),
       rainAlertsProvider.overrideWithValue(alerts),
       widgetPublisherProvider.overrideWithValue(publisher),
+      widgetCitiesProvider.overrideWithValue(widgetCities),
       imageSharerProvider.overrideWithValue(sharer),
       unitsStoreProvider.overrideWithValue(units),
       soundStoreProvider.overrideWithValue(soundStore),
@@ -608,6 +625,27 @@ void main() {
     await settle(tester);
     expect(find.text('08:30 hoy'), findsOneWidget);
     expect(find.text('Ahora'), findsNothing);
+  });
+
+  testWidgets('el widget de una ciudad abre esa ciudad', (tester) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    final home = ProviderScope.containerOf(
+      tester.element(find.byType(HourBars)),
+    ).read(homeProvider.notifier);
+    unawaited(home.choose(city('Una', 10)));
+    await settle(tester);
+    expect(w.store.place?.name, 'Una');
+    expect(w.widgetCities.saved, hasLength(2));
+    w.widgetCities.touch = WidgetCities.idOf(madrid);
+    unawaited(home.resume());
+    await settle(tester);
+    expect(w.store.place?.name, 'Madrid');
+    // Una ciudad que ya no está no cambia nada.
+    w.widgetCities.touch = '1.0_1.0';
+    unawaited(home.resume());
+    await settle(tester);
+    expect(w.store.place?.name, 'Madrid');
   });
 
   testWidgets('quitar una ciudad no cancela otra que se carga', (tester) async {

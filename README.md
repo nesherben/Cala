@@ -34,12 +34,12 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
 - **Luz de verdad:** cada roca y cada casa se iluminan según dónde estén el sol o la luna, y la luna sale en su fase.
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
-- **Un paisaje para cada lugar:** once, según el clima, el mar, la gente que viva allí y la altitud: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales o hielo. Cambian también con la estación y la parte del mundo, o eliges uno fijo. En todos está Cala.
+- **Un paisaje para cada lugar:** diecisiete, según el clima, el mar, la gente que viva allí y la altitud: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, costa atlántica, estepa, altiplano o canales. Cambian también con la estación y la parte del mundo, o eliges uno fijo. En todos está Cala.
 - **Paisaje vivo:** el mar riela, pasan gaviotas y el viento dobla juncos, árboles y palmeras, recorre la hierba y levanta arena o nieve, hacia donde sopla de verdad. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
 - **Aire y polen:** el índice europeo de calidad del aire y, en Europa y en temporada, el nivel de polen. Si el aire está sucio, el cielo se oscurece.
 - **El mar de verdad:** en la costa, la altura de las olas y la temperatura del agua. Con olas altas, el mar del dibujo se pica.
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
-- **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella.
+- **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella. Cada uno puede quedarse en una ciudad distinta.
 - **Los widgets se actualizan solos**, aunque no abras la app.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
 - **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget, y todo se queda en tu móvil.
@@ -53,9 +53,51 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 
 ![Los siete cielos por la mañana, por la tarde y de noche](docs/imagenes/estados.png)
 
-### Once paisajes
+### Diecisiete paisajes
 
-![Los once paisajes a distintas horas: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales y hielo](docs/imagenes/paisajes.png)
+![Los diecisiete paisajes a distintas horas: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, atlántico, estepa, altiplano y canales](docs/imagenes/paisajes.png)
+
+<details>
+<summary><b>Cómo se elige el paisaje</b></summary>
+
+De arriba abajo, el primero que se cumpla. La lluvia es la de un año y la temperatura, la media.
+
+| | Paisaje | Con mar cerca | Condiciones | Dónde |
+|---|---|---|---|---|
+| <img src="docs/imagenes/paisajes/city.png" width="150" alt="Ciudad"> | Ciudad | da igual | 100.000 habitantes o más | todo el mundo |
+| <img src="docs/imagenes/paisajes/canals.png" width="150" alt="Canales"> | Canales | da igual | – | Países Bajos |
+| <img src="docs/imagenes/paisajes/ice.png" width="150" alt="Hielo"> | Hielo | da igual | menos de −2,5 °C | latitud de 55° o más |
+| <img src="docs/imagenes/paisajes/north.png" width="150" alt="Norte"> | Norte | da igual | menos de 6,3 °C | latitud de 55° o más con mar, 65° sin él |
+| <img src="docs/imagenes/paisajes/tropic.png" width="150" alt="Trópico"> | Trópico | sí | 23 °C o más | todo el mundo |
+| <img src="docs/imagenes/paisajes/atlantic.png" width="150" alt="Atlántico"> | Atlántico | sí | 1.100 mm o más y menos de 15,8 °C | Europa atlántica, Nueva Zelanda y Chile |
+| <img src="docs/imagenes/paisajes/cove.png" width="150" alt="Cala"> | Cala | sí | el resto de la costa | todo el mundo |
+| <img src="docs/imagenes/paisajes/plateau.png" width="150" alt="Altiplano"> | Altiplano | no | 3.000 m o más | todo el mundo |
+| <img src="docs/imagenes/paisajes/desert.png" width="150" alt="Desierto"> | Desierto | no | menos de 280 mm y más de 12 °C | todo el mundo |
+| <img src="docs/imagenes/paisajes/rice.png" width="150" alt="Arrozales"> | Arrozales | no | más de 1.800 mm y 21 °C con 1.000 habitantes o más, o más de 1.000 mm y 15 °C | sur y este de Asia |
+| <img src="docs/imagenes/paisajes/jungle.png" width="150" alt="Selva"> | Selva | no | más de 1.800 mm y 21 °C | todo el mundo |
+| <img src="docs/imagenes/paisajes/savanna.png" width="150" alt="Sabana"> | Sabana | no | más de 19 °C | África |
+| <img src="docs/imagenes/paisajes/steppe.png" width="150" alt="Estepa"> | Estepa | no | menos de 500 mm y de 9 °C | Mongolia, Asia Central, China y Rusia |
+| <img src="docs/imagenes/paisajes/mountain.png" width="150" alt="Montaña"> | Montaña | no | 900 m o más | todo el mundo |
+| <img src="docs/imagenes/paisajes/vineyard.png" width="150" alt="Viñedo"> | Viñedo | no | menos de 1.100 mm y entre 13 y 19,5 °C | países de vino |
+| <img src="docs/imagenes/paisajes/forest.png" width="150" alt="Bosque"> | Bosque | no | 700 mm o más y menos de 10,2 °C | todo el mundo |
+| <img src="docs/imagenes/paisajes/country.png" width="150" alt="Campo"> | Campo | no | todo lo demás | todo el mundo |
+
+Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que quieras.
+
+</details>
+
+### Cuatro widgets
+
+| | Widget | Qué enseña | Tamaño | Ciudad |
+|---|---|---|---|---|
+| <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Widget del tiempo"> | El tiempo | Los grados y el cielo de ahora; más grande, también las próximas horas | desde 2×1 | la de la app o una fija |
+| <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Widget con reloj"> | Con reloj | La hora, la fecha, el tiempo y las próximas horas | 4×2, ajustable | la de la app o una fija |
+| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | La hora y el tiempo; al tocarlo, juega | 2×2 | la de la app o una fija |
+| <img src="docs/imagenes/widgets/diario.png" width="200" alt="Widget del diario"> | Diario | Tu mes en píxeles y las cinco caras para marcar hoy | 3×3, ajustable | la de la app |
+
+Para fijar otra ciudad, mantén pulsado el widget y toca su botón de ajustes. Todos llevan el paisaje de su ciudad; así se ve el del gato en cada uno:
+
+![El widget del gato en los diecisiete paisajes, de día, al atardecer y de noche](docs/imagenes/widgets/paisajes.png)
 
 ### Cala, el gato
 
@@ -105,13 +147,13 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Forecast** hour by hour and for seven days, plus the seven before, and “will it rain?” answered in one sentence.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
-- **A landscape for every place:** eleven of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces or ice. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
+- **A landscape for every place:** seventeen of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces, ice, vineyards, forest, Atlantic coast, steppe, high plateau or canals. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
 - **A living landscape:** the sea shimmers, gulls fly past and the wind bends reeds, trees and palms, ripples through the grass and lifts sand or snow, in the direction it is really blowing. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
 - **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
 - **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
-- **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape.
+- **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape. Each one can stay on a different city.
 - **Widgets update on their own**, even if you do not open the app.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
 - **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget, and everything stays on your phone.
@@ -122,6 +164,46 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **An app icon that changes colour** with the time of day and the weather.
 - **A watch face** for Wear OS 5 or later. At rest it keeps the outline of the cove, with its lit windows and the cat. It works without the phone.
 - **In English and Spanish.** No ads, no accounts, no usage statistics.
+
+<details>
+<summary><b>How the landscape is chosen</b></summary>
+
+From top to bottom, the first one that matches. Rain is the yearly total and temperature the yearly average.
+
+| | Landscape | Near the sea | Conditions | Where |
+|---|---|---|---|---|
+| <img src="docs/imagenes/paisajes/city.png" width="150" alt="City"> | City | either | 100,000 people or more | worldwide |
+| <img src="docs/imagenes/paisajes/canals.png" width="150" alt="Canals"> | Canals | either | – | the Netherlands |
+| <img src="docs/imagenes/paisajes/ice.png" width="150" alt="Ice"> | Ice | either | below −2.5 °C | latitude 55° or higher |
+| <img src="docs/imagenes/paisajes/north.png" width="150" alt="Far north"> | Far north | either | below 6.3 °C | latitude 55° or higher by the sea, 65° inland |
+| <img src="docs/imagenes/paisajes/tropic.png" width="150" alt="Tropics"> | Tropics | yes | 23 °C or more | worldwide |
+| <img src="docs/imagenes/paisajes/atlantic.png" width="150" alt="Atlantic coast"> | Atlantic coast | yes | 1,100 mm or more and below 15.8 °C | Atlantic Europe, New Zealand and Chile |
+| <img src="docs/imagenes/paisajes/cove.png" width="150" alt="Cove"> | Cove | yes | any other coast | worldwide |
+| <img src="docs/imagenes/paisajes/plateau.png" width="150" alt="High plateau"> | High plateau | no | 3,000 m or higher | worldwide |
+| <img src="docs/imagenes/paisajes/desert.png" width="150" alt="Desert"> | Desert | no | under 280 mm and above 12 °C | worldwide |
+| <img src="docs/imagenes/paisajes/rice.png" width="150" alt="Rice terraces"> | Rice terraces | no | over 1,800 mm and 21 °C with 1,000 people or more, or over 1,000 mm and 15 °C | South and East Asia |
+| <img src="docs/imagenes/paisajes/jungle.png" width="150" alt="Jungle"> | Jungle | no | over 1,800 mm and 21 °C | worldwide |
+| <img src="docs/imagenes/paisajes/savanna.png" width="150" alt="Savanna"> | Savanna | no | above 19 °C | Africa |
+| <img src="docs/imagenes/paisajes/steppe.png" width="150" alt="Steppe"> | Steppe | no | under 500 mm and below 9 °C | Mongolia, Central Asia, China and Russia |
+| <img src="docs/imagenes/paisajes/mountain.png" width="150" alt="Mountains"> | Mountains | no | 900 m or higher | worldwide |
+| <img src="docs/imagenes/paisajes/vineyard.png" width="150" alt="Vineyards"> | Vineyards | no | under 1,100 mm and between 13 and 19.5 °C | wine countries |
+| <img src="docs/imagenes/paisajes/forest.png" width="150" alt="Forest"> | Forest | no | 700 mm or more and below 10.2 °C | worldwide |
+| <img src="docs/imagenes/paisajes/country.png" width="150" alt="Countryside"> | Countryside | no | everything else | worldwide |
+
+Until Cala knows what the place is like, it shows the cove. In “Settings” you can keep the one you like.
+
+</details>
+
+#### Four widgets
+
+| | Widget | What it shows | Size | City |
+|---|---|---|---|---|
+| <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Weather widget"> | Weather | The temperature and sky right now; when larger, the next few hours too | from 2×1 | the one in the app or a fixed one |
+| <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Clock widget"> | With clock | The time, the date, the weather and the next few hours | 4×2, resizable | the one in the app or a fixed one |
+| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | The time and the weather; tap it and it plays | 2×2 | the one in the app or a fixed one |
+| <img src="docs/imagenes/widgets/diario.png" width="200" alt="Diary widget"> | Diary | Your month in pixels and the five faces to mark today | 3×3, resizable | the one in the app |
+
+To set another city, touch and hold the widget and tap its settings button.
 
 **To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
 

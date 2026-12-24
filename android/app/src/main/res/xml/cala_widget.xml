@@ -13,4 +13,6 @@
     android:initialLayout="@layout/cala_widget"
     android:previewImage="@drawable/widget_preview"
     android:description="@string/widget_description"
+    android:configure="io.github.nesherben.cala.WidgetCityActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:widgetCategory="home_screen" />

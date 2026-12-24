@@ -31,7 +31,7 @@ class CountryPainter extends LandBrush {
     // Chopos junto al río.
     for (final (i, at) in const [.03, .07, .33, .37, .405].indexed) {
       final x = at * b.span, size = (17 + i * 5 % 9) * k;
-      grow(x, size, .13, () => _poplar(x, size));
+      grow(x, size, .13, () => poplar(x, size));
     }
     for (final (at, size) in const [
       (.49, 15.0),
@@ -47,7 +47,7 @@ class CountryPainter extends LandBrush {
       if (roomy || always) house(h);
     }
     chapel(b.span * .762, 0);
-    _mill();
+    mill();
     if (b.land.season == Season.summer || b.land.season == Season.autumn) {
       _bales();
     }
@@ -116,7 +116,7 @@ class CountryPainter extends LandBrush {
     }
   }
 
-  void _poplar(double x, double size) {
+  void poplar(double x, double size) {
     final base = pasture(b, noise, x) + 13 * k;
     if (b.land.season == Season.winter) {
       b.line(x, base - size, x, base, use((.1, .06), 0, 0));
@@ -156,7 +156,7 @@ class CountryPainter extends LandBrush {
   }
 
   /// La torre del molino. Las aspas las pone el viento.
-  void _mill() {
+  void mill() {
     final (x, hub) = millHub(b, noise);
     final base = floor(x) + 3 * k;
     final top = hub + 1 * k;

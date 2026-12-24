@@ -27,6 +27,7 @@ import io.flutter.plugin.common.MethodChannel
  */
 object Background {
     private const val JOB = 1
+    private const val JOB_NOW = 2
     private const val HOUR = 3_600_000L
     private const val CHANNEL = "rain"
     private const val NOTICE = 1
@@ -67,6 +68,19 @@ object Background {
                     .setPeriodic(every)
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setPersisted(true)
+                    .build(),
+            )
+        } catch (e: Exception) {
+            Log.w("Cala", "Sin programar", e)
+        }
+    }
+
+    /** Una vez y en cuanto haya red: un widget acaba de estrenar ciudad. */
+    fun refreshNow(context: Context) {
+        try {
+            context.getSystemService(JobScheduler::class.java).schedule(
+                JobInfo.Builder(JOB_NOW, ComponentName(context, RefreshJob::class.java))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .build(),
             )
         } catch (e: Exception) {
@@ -128,10 +142,17 @@ object Background {
 /** Arranca Cala sin pantalla, espera a que diga que ha acabado y la cierra. */
 class RefreshJob : JobService() {
     private var engine: FlutterEngine? = null
+    private var running = 0
 
     override fun onStartJob(params: JobParameters): Boolean {
         // Con la aplicación a la vista ya lo hace ella.
         if (WeatherIcon.appVisible) return false
+        // El de cada hora y el de una ciudad nueva comparten servicio: de uno en uno.
+        if (engine != null) {
+            jobFinished(params, true)
+            return true
+        }
+        running = params.jobId
         return try {
             val engine = FlutterEngine(applicationContext).also { this.engine = it }
             MethodChannel(engine.dartExecutor.binaryMessenger, "cala/platform")
@@ -163,7 +184,7 @@ class RefreshJob : JobService() {
 
     /** Android lo corta: sin red o por tiempo. Ya tocará la próxima vez. */
     override fun onStopJob(params: JobParameters): Boolean {
-        close()
+        if (params.jobId == running) close()
         return false
     }
 

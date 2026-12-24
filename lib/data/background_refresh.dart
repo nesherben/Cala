@@ -8,10 +8,12 @@ import 'place_store.dart';
 import 'rain_alerts.dart';
 import 'units_store.dart';
 import 'weather_repository.dart';
+import 'widget_cities.dart';
 import 'widget_publisher.dart';
 
 /// Lo que hace Cala con la app cerrada: pide la previsión de la última ciudad elegida,
-/// deja al día los widgets y, si toca, avisa de la lluvia. No mira dónde está el móvil.
+/// deja al día los widgets, también los de una ciudad fija, y, si toca, avisa de la
+/// lluvia. No mira dónde está el móvil.
 class BackgroundRefresh {
   const BackgroundRefresh({
     required this._places,
@@ -20,6 +22,7 @@ class BackgroundRefresh {
     required this._landscape,
     required this._repository,
     required this._publisher,
+    required this._cities,
     required this._alerts,
     required this._clock,
     required this._usualUnits,
@@ -31,6 +34,7 @@ class BackgroundRefresh {
   final LandscapeStore _landscape;
   final WeatherRepository _repository;
   final WidgetPublisher _publisher;
+  final WidgetCities _cities;
   final RainAlerts _alerts;
   final DateTime Function() _clock;
 
@@ -50,11 +54,20 @@ class BackgroundRefresh {
     // Sin red se queda lo que había: con datos viejos se avisaría mal.
     if (load.failure != null) return;
     final forecast = load.forecast;
+    final units = await _units.read() ?? _usualUnits;
+    final festive = await _festive.read(), landscape = await _landscape.read();
     await _publisher.publish(
       forecast,
-      await _units.read() ?? _usualUnits,
-      festive: await _festive.read(),
-      landscape: await _landscape.read(),
+      units,
+      festive: festive,
+      landscape: landscape,
+    );
+    await _cities.update(
+      stored.all,
+      forecast,
+      units,
+      festive: festive,
+      landscape: landscape,
     );
     final now = _clock();
     if (isQuiet(now.toLocal()) || !await _alerts.isOn()) return;

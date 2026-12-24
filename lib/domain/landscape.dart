@@ -14,6 +14,12 @@ enum LandKind {
   savanna,
   rice,
   ice,
+  vineyard,
+  forest,
+  atlantic,
+  steppe,
+  plateau,
+  canals,
 }
 
 /// Forma de los tejados y del edificio que manda, según la parte del mundo.
@@ -71,7 +77,13 @@ enum LandscapeChoice {
   tropic(LandKind.tropic),
   savanna(LandKind.savanna),
   rice(LandKind.rice),
-  ice(LandKind.ice);
+  ice(LandKind.ice),
+  vineyard(LandKind.vineyard),
+  forest(LandKind.forest),
+  atlantic(LandKind.atlantic),
+  steppe(LandKind.steppe),
+  plateau(LandKind.plateau),
+  canals(LandKind.canals);
 
   const LandscapeChoice([this.kind]);
 
@@ -80,7 +92,7 @@ enum LandscapeChoice {
 }
 
 /// Desde cuánta gente es una ciudad y desde qué altitud, montaña.
-const _cityFrom = 100000, _mountainFrom = 900.0;
+const _cityFrom = 100000, _mountainFrom = 900.0, _plateauFrom = 3000.0;
 
 /// Lluvia al año en milímetros y temperatura media.
 const _dryUnder = 280.0, _wetFrom = 1800.0;
@@ -90,6 +102,8 @@ const _iceUnder = -2.5, _coldUnder = 6.3, _hotFrom = 23.0;
 Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
   final site = f.site, people = site?.people ?? 0, up = site?.elevation;
   final rain = site?.rain, warmth = site?.warmth;
+  final country = countryOf(f.place.timezone);
+  bool among(String list) => country != null && list.contains(country);
   final LandKind kind;
   if (choice.kind case final chosen?) {
     kind = chosen;
@@ -97,17 +111,27 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
     kind = LandKind.cove;
   } else if (people >= _cityFrom) {
     kind = LandKind.city;
+  } else if (country == 'NL') {
+    kind = LandKind.canals;
   } else if (warmth != null && warmth < _iceUnder && f.place.lat.abs() >= 55) {
     kind = LandKind.ice;
   } else if (warmth != null &&
       warmth < _coldUnder &&
-      // Más al sur, ese frío es de alta montaña.
-      f.place.lat.abs() >= 55) {
+      // Más al sur, ese frío es de alta montaña; tierra adentro, de bosque.
+      f.place.lat.abs() >= (f.hasSea ? 55 : 65)) {
     kind = LandKind.north;
   } else if (f.hasSea) {
     kind = warmth != null && warmth >= _hotFrom
         ? LandKind.tropic
+        : rain != null &&
+              warmth != null &&
+              rain >= 1100 &&
+              warmth < 15.8 &&
+              among(_atlantic)
+        ? LandKind.atlantic
         : LandKind.cove;
+  } else if (up != null && up >= _plateauFrom) {
+    kind = LandKind.plateau;
   } else if (rain != null &&
       warmth != null &&
       rain < _dryUnder &&
@@ -126,8 +150,23 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
       warmth > 19 &&
       f.place.timezone.startsWith('Africa/')) {
     kind = LandKind.savanna;
+  } else if (rain != null &&
+      warmth != null &&
+      rain < 500 &&
+      warmth < 9 &&
+      among(_grassland)) {
+    kind = LandKind.steppe;
   } else if (up != null && up >= _mountainFrom) {
     kind = LandKind.mountain;
+  } else if (rain != null &&
+      warmth != null &&
+      rain < 1100 &&
+      warmth >= 13 &&
+      warmth < 19.5 &&
+      among(_wine)) {
+    kind = LandKind.vineyard;
+  } else if (rain != null && warmth != null && rain >= 700 && warmth < 10.2) {
+    kind = LandKind.forest;
   } else {
     kind = LandKind.country;
   }
@@ -137,7 +176,13 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
     coast:
         kind == LandKind.tropic ||
         f.hasSea &&
-            const {LandKind.city, LandKind.north, LandKind.ice}.contains(kind),
+            const {
+              LandKind.city,
+              LandKind.north,
+              LandKind.ice,
+              LandKind.atlantic,
+              LandKind.canals,
+            }.contains(kind),
     size: kind == LandKind.city
         ? _step(people, const [300000, 1000000, 4000000])
         : _step(people, const [1000, 10000]),
@@ -148,6 +193,12 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
     season: seasonOf(f.place.lat, date),
   );
 }
+
+/// Costas del Atlántico y las que se les parecen, tierras de vino y de olivos, y estepas.
+const _atlantic = 'ES PT FR GB IE IM JE GG NO DK FO NZ CL';
+const _wine =
+    'ES PT IT FR GR HR SI AL ME MK CY MT TR LB IL DZ MA TN CL AR ZA AU';
+const _grassland = 'MN KZ KG CN RU UZ TJ TM';
 
 /// Si es tierra de arroz.
 bool _grows(Forecast f) {

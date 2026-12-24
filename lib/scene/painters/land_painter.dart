@@ -6,7 +6,13 @@ import '../noise.dart';
 import '../relief_map.dart';
 import '../scene_params.dart';
 import '../tone_buffer.dart';
+import 'atlantic_painter.dart';
+import 'canal_painter.dart';
 import 'city_painter.dart';
+import 'forest_painter.dart';
+import 'plateau_painter.dart';
+import 'steppe_painter.dart';
+import 'vineyard_painter.dart';
 import 'country_painter.dart';
 import 'desert_painter.dart';
 import 'jungle_painter.dart';
@@ -74,6 +80,18 @@ ReliefMap landRelief(ToneBuffer b, Noise noise) {
       RicePainter(map, noise).paint();
     case LandKind.ice:
       IcePainter(map, noise).paint();
+    case LandKind.vineyard:
+      VineyardPainter(map, noise).paint();
+    case LandKind.forest:
+      ForestPainter(map, noise).paint();
+    case LandKind.atlantic:
+      AtlanticPainter(map, noise).paint();
+    case LandKind.steppe:
+      SteppePainter(map, noise).paint();
+    case LandKind.plateau:
+      PlateauPainter(map, noise).paint();
+    case LandKind.canals:
+      CanalPainter(map, noise).paint();
   }
   return map;
 }
@@ -288,6 +306,20 @@ class _Cove extends LandBrush {
   }
 }
 
+/// Donde los prados y los cultivos se blanquean al nevar.
+const _fields = {
+  LandKind.mountain,
+  LandKind.country,
+  LandKind.rice,
+  LandKind.north,
+  LandKind.vineyard,
+  LandKind.forest,
+  LandKind.atlantic,
+  LandKind.steppe,
+  LandKind.plateau,
+  LandKind.canals,
+};
+
 /// Nieve posada donde la tierra acaba contra el cielo.
 void _paintSnow(ToneBuffer b, double amount, Noise noise) {
   if (amount <= 0) return;
@@ -308,11 +340,7 @@ void _paintSnow(ToneBuffer b, double amount, Noise noise) {
         if (noise.at(x * 5, y * 7) > 1.05 - amount * .4) {
           b.tones[p] = math.max(b.tones[p], .9);
         }
-      } else if ((kind == LandKind.mountain ||
-              kind == LandKind.country ||
-              kind == LandKind.rice ||
-              kind == LandKind.north) &&
-          b.tones[p] > .28) {
+      } else if (_fields.contains(kind) && b.tones[p] > .28) {
         // Prados y cultivos se blanquean por igual; árboles y tejados resaltan.
         b.tones[p] = math.min(.95, b.tones[p] * (1 + .45 * amount));
       }

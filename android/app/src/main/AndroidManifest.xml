@@ -195,6 +195,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <!-- La ciudad de un widget: la abre la pantalla de inicio al ponerlo o configurarlo. -->
+        <activity
+            android:name=".WidgetCityActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:label="@string/widget_city"
+            android:theme="@style/WidgetCityTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
         <service
             android:name=".RefreshJob"
             android:exported="false"

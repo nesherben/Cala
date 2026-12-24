@@ -230,7 +230,7 @@ void _paintNear(
           ..rect(x - 4 * k, y - 6 * k, 9 * k, 7 * k, 0);
         _agave(b, x, y - 5 * k, size * k);
       }
-    case LandKind.mountain:
+    case LandKind.mountain || LandKind.forest:
       _blades(b, r, top, 9, push);
       for (final (at, tall) in const [
         (.0, 62.0),
@@ -241,8 +241,40 @@ void _paintNear(
       ]) {
         _fir(b, at * w, top(at * w) + 5 * k, tall * k, push(at, tall) * .4);
       }
-    case LandKind.savanna:
+    case LandKind.savanna || LandKind.steppe:
       _blades(b, r, top, 24, push);
+    case LandKind.atlantic:
+      // Hierba alta y vencida.
+      _blades(b, r, top, 18, push);
+    case LandKind.plateau:
+      _blades(b, r, top, 7, push);
+      for (final (at, size) in const [(.045, 52.0), (.15, 27.0), (.95, 38.0)]) {
+        _cactus(b, at * w, top(at * w) + 4 * k, size * k);
+      }
+    case LandKind.canals:
+      _blades(b, r, top, 7, push);
+      // Tulipanes, con un filo de luz en la copa.
+      for (var i = 0; i < 15; i++) {
+        final u = r.next(), tall = 13 + r.next() * 17;
+        final at = i < 10 ? u * .24 : .86 + u * .14;
+        final x = at * w + push(at, tall), y = top(at * w) - tall * k;
+        b
+          ..line(at * w, top(at * w) + 2, x, y, 0)
+          ..disc(x, y, 2.4 * k, 2.8 * k, 0)
+          ..rect(x - 2.4 * k, y - 3.6 * k, 1.4 * k, 2.4 * k, 0)
+          ..rect(x + 1.2 * k, y - 3.6 * k, 1.4 * k, 2.4 * k, 0);
+        if (k > .6) b.rect(x - k, y - k, 1, 2 * k, lerp(.5, .24, s.night));
+      }
+    case LandKind.vineyard:
+      _blades(b, r, top, 8, push);
+      // Dos parras en su poste, con racimos.
+      for (final (at, tall) in const [
+        (.075, 34.0),
+        (.215, 25.0),
+        (.94, 30.0),
+      ]) {
+        _vine(b, at * w, top(at * w) + 4 * k, tall, push(at, tall) * .3);
+      }
     case LandKind.rice:
       _blades(b, r, top, 9, push);
       // Cañas de bambú.
@@ -332,6 +364,52 @@ void _blades(
     for (var j = 0.0; j < length; j++) {
       final t = j / length;
       b.put(x + (lean * length + bend) * t * t, y - j, 0);
+    }
+  }
+}
+
+/// Cardón de cerca, con los brazos hacia arriba.
+void _cactus(ToneBuffer b, double x, double base, double size) {
+  final w = size * .13;
+  b
+    ..rect(x - w / 2, base - size, w, size, 0)
+    ..disc(x, base - size, w / 2, w / 2, 0);
+  for (final (side, low, high) in const [(-1, .38, .72), (1, .52, .9)]) {
+    final arm = x + side * size * .2;
+    b
+      ..rect(arm - w * .4, base - size * high, w * .8, size * (high - low), 0)
+      ..disc(arm, base - size * high, w * .4, w * .4, 0)
+      ..rect(
+        math.min(x, arm),
+        base - size * low - w * .4,
+        size * .2,
+        w * .8,
+        0,
+      );
+  }
+}
+
+/// Parra en su alambre, entre dos postes: hojas anchas y racimos colgando.
+void _vine(ToneBuffer b, double x, double base, double tall, double push) {
+  final k = b.unit, wire = base - tall * k * .72;
+  for (final side in const [-1, 1]) {
+    b.rect(x + side * 15 * k, wire - 4 * k, 1.6 * k, base - wire + 4 * k, 0);
+  }
+  b
+    ..line(x - 15 * k, wire, x + 15 * k, wire, 0)
+    ..line(x, base, x - 2 * k, wire, 0, thick: 2.2 * k);
+  for (var i = -3; i <= 3; i++) {
+    final px = x + i * 4.6 * k + push * .5;
+    final py = wire + math.sin(i * 2.3 + tall) * 2.4 * k;
+    // Hoja en punta.
+    for (var j = 0.0; j < 4.4 * k; j++) {
+      final half = (2.6 - (j / k - 1.4).abs() * .8) * k;
+      if (half > 0) b.rect(px - half, py - 2 * k + j, half * 2, 1, 0);
+    }
+    if (i.isEven) continue;
+    for (var j = 0; j < 5; j++) {
+      final wide = (2.4 - j * .45) * k;
+      b.disc(px + 1.6 * k, py + (4 + j * 1.8) * k, wide, 1.2 * k, 0);
     }
   }
 }

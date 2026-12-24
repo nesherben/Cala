@@ -323,12 +323,25 @@ Elegidos por el usuario el 24-12-2026.
 - **Sabana:** volcán con nieve, hierba seca que ondula, acacias y chozas redondas.
 - **Arrozales:** montes de piedra entre la bruma, terrazas con agua que brilla y pagoda.
 - **Hielo:** iceberg, costa blanca, pocas casas y una antena. Aurora y nieve en polvo.
+- **Viñedo:** hileras de vid, olivar, pueblo con su torre y cipreses. Delante, parras.
+- **Bosque:** lago entre pinos y casas entre los árboles, con bruma que pasa.
+- **Atlántico:** acantilado verde, arcos de roca y olas que rompen contra ellos.
+- **Estepa:** lomas largas de hierba, cordillera al fondo y yurtas.
+- **Altiplano:** volcanes nevados, salar, casas de adobe y cardones.
+- **Canales:** casas estrechas de tejado escalonado sobre el muelle, molino que gira y tulipanes.
 - **Descartado** por recargar la escena: globo, avión, coches, carguero, barco de paseo, teleférico, ovejas, patos, antena y ropa tendida en la ciudad.
 - **Cómo:** `landscape.dart` decide; `land_plan.dart` dice dónde van suelo y casas; cada paisaje tiene su archivo en `lib/scene/painters/`, `place_painter.dart` pinta lo que se mueve y `wind_painter.dart`, lo que mece el viento. Cada uno tiene su búfer en `scene_engine.dart`. Tierra adentro el agua se oye menos y no suena la sirena.
-- **Widgets:** los cuatro siguen el paisaje de la app. El del gato tiene su propio fondo (`pet_strip.dart`), con lo alto a los lados para que Cala se distinga siempre.
-- **Comprobado:** la cala no ha cambiado ni un píxel, salvo por la dirección del viento (E13). Revisados los cinco formatos con cada paisaje, de día y de noche. La regla se prueba con el clima real de 14 sitios. En el PC cada imagen cuesta poco más de 1 ms en todos.
+- **Widgets:** los cuatro siguen el paisaje de la app. El del gato tiene su propio fondo (`pet_strip.dart`), con lo alto a los lados para que Cala se distinga siempre. Desde la 1.13.0 tiene volumen: disco que se funde con el cielo y las nubes, textura y bruma en la tierra, reflejos rotos en el agua y luz en la roca. El usuario lo veía muy plano.
+- **Comprobado:** la cala no ha cambiado ni un píxel, salvo por la dirección del viento (E13). Revisados los cinco formatos con cada paisaje, de día y de noche. La regla se prueba con el clima real de más de 25 sitios. En el PC cada imagen cuesta poco más de 1 ms en todos.
 - **Límites:** la gente solo se sabe si el buscador conoce el sitio; si no, se toma por un pueblo. Los colores son los cinco de siempre: el otoño cambia el tono, no el color.
 - En el modo de pruebas se elige paisaje, gente, altura, estación y zona.
+
+### ☑ F23. Una ciudad para cada widget
+- **Origen:** pregunta del usuario (24-12-2026): ¿elegir ciudad en el widget o solo la de la app? Las dos cosas: la de la app si no se toca nada.
+- **Se ve:** como en la fila «Ciudad del widget» de `ESPECIFICACIONES.md`. «Widgets», en la app, explica cómo se cambia.
+- **Cómo:** `WidgetCityActivity.kt` apunta la elección en `widget_pins.json`; `widget_cities.dart` deja la lista de ciudades en `widget_cities.json` y prepara una carpeta de imágenes por ciudad fijada, con la app abierta y con el trabajo de cada tres horas. Al elegir una nueva se pide un trabajo suelto, en cuanto haya red. Lo de las ciudades que ya no se usan se borra.
+- **Privacidad:** no hay datos nuevos, pero con la app cerrada se pregunta por más de una ciudad: está dicho en la app y en la política.
+- **Comprobado:** en el emulador, Madrid, Merzouga y Valencia a la vez, y abrir la app en la ciudad tocada.
 
 ## Propuestas
 
@@ -357,10 +370,8 @@ Elegidos por el usuario el 24-12-2026.
 | Caricias seguidas | Se tumba y enseña la barriga; si insistes, un mordisquito |
 | Muchos días sin abrir la app | Te recibe con un pez |
 
-### ☐ P4. Más paisajes
-- **Se distinguirían solos**, con los datos que ya se piden: viñedos y olivar, bosque de coníferas con lago, costa atlántica, estepa con yurtas, altiplano y canales.
-- **Solo a mano:** volcán, gran cañón y otros sitios que no se deducen del clima.
-- **Falta:** que el usuario elija cuáles.
+### ☐ P4. Paisajes solo a mano
+- Volcán, gran cañón y otros sitios que no se deducen del clima. Los seis que sí se distinguen solos ya están en F22.
 
 ### ☐ P5. Copia de seguridad del diario en Drive
 - **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play.

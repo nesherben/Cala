@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/weather_failure.dart';
 import '../../data/weather_repository.dart';
+import '../../data/widget_cities.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
 import '../providers.dart';
@@ -50,6 +51,7 @@ class HomeController extends Notifier<HomeState> {
 
   DateTime get _now => ref.read(clockProvider)();
   WeatherRepository get _repository => ref.read(repositoryProvider);
+  WidgetCities get _widgets => ref.read(widgetCitiesProvider);
 
   @override
   HomeState build() {
@@ -73,16 +75,24 @@ class HomeController extends Notifier<HomeState> {
     return const HomeState(starting: true);
   }
 
-  void _publish(Forecast forecast) => unawaited(
-    ref
-        .read(widgetPublisherProvider)
-        .publish(
-          forecast,
-          ref.read(unitsProvider),
-          festive: ref.read(festiveProvider),
-          landscape: ref.read(landscapeChoiceProvider),
-        ),
-  );
+  void _publish(Forecast forecast) {
+    final units = ref.read(unitsProvider), festive = ref.read(festiveProvider);
+    final landscape = ref.read(landscapeChoiceProvider);
+    unawaited(
+      ref
+          .read(widgetPublisherProvider)
+          .publish(forecast, units, festive: festive, landscape: landscape),
+    );
+    unawaited(
+      _widgets.update(
+        state.places,
+        forecast,
+        units,
+        festive: festive,
+        landscape: landscape,
+      ),
+    );
+  }
 
   Future<void> _start() async {
     await ref.read(unitsProvider.notifier).ready;
@@ -95,8 +105,11 @@ class HomeController extends Notifier<HomeState> {
       state = const HomeState();
       return;
     }
-    final place = stored.all[stored.active];
+    final touched = _placeOf(await _widgets.touched(), stored.all);
+    if (!ref.mounted || state.place != null) return;
+    final place = touched ?? stored.all[stored.active];
     unawaited(_repository.keepOnly(stored.all));
+    unawaited(_widgets.save(stored.all));
     unawaited(ref.read(imageSharerProvider).clean());
     final saved = await _repository.saved(place);
     if (!ref.mounted) return;
@@ -107,8 +120,12 @@ class HomeController extends Notifier<HomeState> {
       view: saved == null ? null : ForecastView.of(saved, _now),
       loading: true,
     );
+    if (touched != null) _save();
     await refresh();
   }
+
+  static Place? _placeOf(String? id, List<Place> places) =>
+      places.where((p) => WidgetCities.idOf(p) == id).firstOrNull;
 
   /// Pide datos si los guardados han caducado. Devuelve el aviso para quien lo
   /// haya pedido con el dedo.
@@ -343,6 +360,7 @@ class HomeController extends Notifier<HomeState> {
       active: state.places.indexWhere((p) => identical(p, state.place)),
     );
     final store = ref.read(placeStoreProvider);
+    unawaited(_widgets.save(places.all));
     _writes = _writes.then((_) => store.write(places)).catchError((_) {
       // Sin espacio: la lista vale mientras la aplicación siga abierta.
     });
@@ -373,10 +391,21 @@ class HomeController extends Notifier<HomeState> {
   }
 
   /// Al volver a la aplicación.
-  void resume() {
+  Future<void> resume() async {
     if (state.starting || state.place == null) return;
     _tick();
-    unawaited(refresh());
+    // Desde un widget con su propia ciudad se abre esa.
+    final touched = _placeOf(await _widgets.touched(), state.places);
+    if (!ref.mounted) return;
+    if (touched == null || identical(touched, state.place)) {
+      await refresh();
+      return;
+    }
+    try {
+      await choose(touched);
+    } catch (_) {
+      // Sin red y sin nada guardado: sigue la que estaba.
+    }
   }
 
   /// Al dejar de verse.
