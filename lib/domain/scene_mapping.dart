@@ -37,5 +37,12 @@ SceneParams sceneFor(
     temperature: p == null ? null : units.degrees(p.temp),
     temperatureUnit: units.temperature.letter,
     moonPhase: place.lat < 0 ? 1 - phase : phase,
+    celsius: p?.temp,
+    feelsLike: p?.feelsLike,
+    humidity: p?.humidity,
+    gustKmh: p?.gustKmh,
+    rainProbability: p?.rainProbability,
+    rainMm: p?.rainMm,
+    uv: p?.uv,
   );
 }

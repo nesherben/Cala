@@ -95,9 +95,35 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Unos 225 píxeles de ancho en vez de 165; fueron 270 hasta que el usuario lo pidió un poco más pixelado.
 - «En dibujo manda el prototipo» queda superado. Se han quitado las 30 imágenes de referencia, que comparaban con él.
 
-### ☑ E5. Paisaje quieto
-- A petición del usuario, solo se mueven el velero y la luz del faro, además de la lluvia, la nieve y el rayo. Antes, la luz de las fachadas seguía al sol y las casas parecían girar.
-- Lo quieto se dibuja una vez por hora o cielo: cada imagen cuesta unas cinco veces menos.
+### ☑ E5. Qué se mueve y qué no
+- **Quietos siempre:** la tierra, las casas, el faro y las nubes. La hierba y las pitas también.
+- **Se mueven** desde la 1.7.0, a petición del usuario («le falta vida»): el mar y la espuma, la barca, las gaviotas y el gato, además del velero, la luz del faro, la lluvia, la nieve y el rayo.
+- Los juncos se mecen con el viento de la hora elegida: quietos por debajo de 5 km/h y más doblados y deprisa hasta 50 km/h.
+- El mar se redibuja 6 veces por segundo y lo quieto, solo al cambiar la hora o el cielo.
+
+### ☑ E6. Detalles según el tiempo
+| Se ve | Cuándo |
+|---|---|
+| Humo en las chimeneas | Sensación de 13 °C o menos; más humo hasta 4 °C |
+| Agua por el acantilado | Más de 0,3 mm por hora; al máximo con 6 mm |
+| Manga de viento en el embarcadero | Rachas de más de 20 km/h; tensa con 65 |
+| Sombrilla en el embarcadero | UV de 2 o más, sin lluvia a la vista ni mucho viento |
+| Barcas de pesca con farol | De noche, sin lluvia y con poco viento; más barcas cuanto más oscura la luna |
+| Luciérnagas | Noches templadas, húmedas y sin viento |
+
+- Si el servicio no da el dato, el detalle no sale. En los widgets pequeños y en el reloj tampoco.
+- Código en `lib/scene/painters/life_painter.dart`.
+
+### ☑ E7. Jugar con el gato
+- Tocarlo es una caricia: cierra los ojos, sube un corazón y mueve más la cola.
+- Tocar o arrastrar a los lados por la escena trae una mariposa (de noche, una luciérnaga): la sigue con la cabeza y, si se acerca, le da un zarpazo.
+- Se duerme si no se le toca: a los 20 s de noche y a los 90 s de día. Con lluvia agacha las orejas y, cada nueve segundos o al acariciarlo, se sacude y suelta gotas; con frío lleva bufanda.
+- El arrastre vertical sigue siendo de la pantalla. Sin animaciones no hay juego: solo la postura.
+
+### ☑ E8. Widget del gato
+- 2×2 celdas, sin cambiar de tamaño: el gato a contraluz del sol o la luna, con la hora y el tiempo en pequeño.
+- Al tocarlo juega 3 segundos: una vez mimos y otra mariposa. La franja de arriba abre la aplicación. De noche duerme.
+- La aplicación deja hecha una tira de 12 imágenes por hora para 48 horas (`lib/scene/pet_strip.dart`); después se repite la de la misma hora.
 
 ### ☑ E2. Todo cambia poco a poco
 - Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se desvanecen y las ventanas se encienden una a una.
@@ -130,9 +156,9 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Aplicación aparte, en `watchface/`: Google Play no admite la esfera dentro de la del móvil. Funciona sola, sin el móvil ni la app Cala.
 - Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
 - Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y la cala según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
-- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va junto al grado. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
+- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va debajo del grado; la mínima y máxima no la repiten. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
 - El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y «--°». Con datos viejos siguen saliendo, más apagados; con un cielo desconocido, nubes y claros.
-- Paisaje quieto, para no gastar batería.
+- Al mirar el reloj se mueven unos 8 segundos el mar, el velero, la cola del gato, la lluvia y la nieve; luego se queda quieta, para no gastar batería. Son recortes: animar la pantalla entera pasaría de los 100 MB que admite Google Play.
 - En reposo: fondo negro con la hora, la fecha, los grados y las luces de la cala.
 - En el hemisferio sur la luna sale como en el norte.
 - Todo lo genera `dart run tool/make_watchface.dart`, con el formato `round` del motor.
@@ -154,7 +180,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ F6. Unidades
 - **Se ve:** «Unidades» en el pie: temperatura (°C, °F), viento (km/h, mph, m/s, nudos) y lluvia (mm, in). La cala arriba y una tarjeta por medida, con el dato de la hora elegida, que cambia al tocar otra unidad.
-- La letra de la unidad va en pequeño junto a cada valor: en el número grande, los datos, los días, los widgets y la imagen de compartir.
+- La unidad va en pequeño junto a cada valor; en los grados, la C o la F va debajo del «°»: en el número grande, los datos, los días, los widgets y la imagen de compartir.
 - Al instalar se eligen solas según el país del móvil. Valen para la app, los widgets y la imagen de compartir. Los datos se guardan siempre en las unidades del servicio.
 
 ### ☑ F12. Fuentes y privacidad, más visual

@@ -34,10 +34,11 @@ TextStyle pixelText(double size, Color color, {bool bold = false}) => TextStyle(
 
 /// Contorno de píxeles para leer un texto sobre cualquier parte de la escena.
 List<Shadow> pixelOutline(Color color, {double scale = 1}) => [
-  for (final x in const [-1.5, 0.0, 1.5])
-    for (final y in const [-1.5, 0.0, 1.5])
-      if (x != 0 || y != 0) Shadow(color: color, offset: Offset(x, y) * scale),
-  Shadow(color: color, offset: const Offset(3, 3) * scale),
+  // Más ancho abajo y a la derecha, y macizo: sin muescas en las esquinas.
+  for (final x in const [-1.5, 0.0, 1.5, 3.0])
+    for (final y in const [-1.5, 0.0, 1.5, 3.0])
+      if ((x != 0 || y != 0) && (x - y).abs() < 4)
+        Shadow(color: color, offset: Offset(x, y) * scale),
 ];
 
 class PixelButton extends StatelessWidget {
@@ -85,7 +86,7 @@ class PixelButton extends StatelessWidget {
         foregroundColor: color,
         disabledForegroundColor: filled ? t.back : t.soft,
         shape: RoundedRectangleBorder(
-          side: framed ? BorderSide(color: t.mid, width: 2) : BorderSide.none,
+          side: framed ? BorderSide(color: t.soft, width: 2) : BorderSide.none,
         ),
         textStyle: pixelText(
           17,

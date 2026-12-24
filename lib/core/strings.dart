@@ -181,9 +181,9 @@ class Strings {
   );
   String get welcomeText => _t(
     'El paisaje cambia con la hora y el cielo. Solo hace falta tu ubicación '
-        'aproximada, o el nombre de una ciudad.',
+        'aproximada, o el nombre de una ciudad. Y si tocas al gato, juega.',
     'The landscape changes with the time and the sky. All it needs is your '
-        'approximate location, or the name of a city.',
+        'approximate location, or the name of a city. Touch the cat and it plays.',
   );
   String get searchCity => _t('Buscar ciudad', 'Search for a city');
   String get city => _t('Ciudad', 'City');

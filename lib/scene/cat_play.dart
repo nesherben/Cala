@@ -1,0 +1,98 @@
+import 'dart:math' as math;
+
+/// El juego con el gato, en celdas de la escena. Sin él, el gato solo posa.
+class CatPlay {
+  /// Esquina y escala del gato: las apunta quien lo dibuja.
+  double left = 0, top = 0, scale = 1;
+
+  /// La lucecita, adónde va y hacia dónde fue el último zarpazo.
+  double x = 0, y = 0, _toX = 0, _toY = 0, aimX = 0, aimY = 0;
+  double _life = 0, _pet = 0, _act = 0, _rest = 0, _idle = 0, _time = 0;
+  bool _held = false, _petting = false, _hop = false;
+
+  /// Sin animaciones: la postura solo depende del tiempo.
+  bool still = false;
+
+  bool get visible => _life > 0;
+  bool get petted => _pet > 0;
+
+  /// De 0 a 1 mientras dura la caricia.
+  double get petting => 1 - _pet / 1.8;
+
+  /// Lo estirada que está la pata, de 0 a 1.
+  double get reach => _act <= 0 ? 0 : math.sin(_act / .5 * math.pi);
+  double get lift => _hop ? reach * 6 : 0;
+
+  double get _dx => x - left - 6 * scale;
+  double get _dy => y - top - 6 * scale;
+
+  /// Hacia dónde mira; `null` si no hay nada que seguir.
+  int? get look => !visible
+      ? null
+      : _dx.abs() < 4 * scale
+      ? 0
+      : _dx.sign.toInt();
+
+  bool asleep({required bool night, required bool wet}) =>
+      !wet && (still ? night : _idle > (night ? 20 : 90));
+
+  /// Con margen, para que el dedo acierte (unos 48 dp).
+  bool _onCat(double px, double py) =>
+      px > left - 4 * scale &&
+      px < left + 24 * scale &&
+      py > top - 3 * scale &&
+      py < top + 25 * scale;
+
+  void tap(double px, double py) {
+    start(px, py);
+    end();
+  }
+
+  void start(double px, double py) {
+    _petting = _onCat(px, py);
+    if (!visible) {
+      x = px;
+      y = py;
+    }
+    move(px, py);
+  }
+
+  void move(double px, double py) {
+    _idle = 0;
+    if (_petting) {
+      // Al repetir no vuelve a empezar: el corazón acaba de subir.
+      if (_pet <= 0) _pet = 1.8;
+      _life = 0;
+      return;
+    }
+    _toX = px;
+    _toY = py;
+    _life = 4;
+    _held = true;
+  }
+
+  void end() => _held = _petting = false;
+
+  void tick(double dt) {
+    _time += dt;
+    _idle += dt;
+    _pet = math.max(0, _pet - dt);
+    _act = math.max(0, _act - dt);
+    _rest = math.max(0, _rest - dt);
+    if (!visible) return;
+    if (!_held) _life -= dt;
+    final ease = math.min(1, dt * 5);
+    x += (_toX + math.sin(_time * 3.1) * 4 - x) * ease;
+    y += (_toY + math.sin(_time * 4.3) * 3 - y) * ease;
+    final far = math.sqrt(_dx * _dx + _dy * _dy);
+    if (_rest > 0 || far > 17 * scale) return;
+    // Zarpazo, y salto si la tiene encima. La lucecita se escapa.
+    _act = .5;
+    _rest = 1.8;
+    _hop = _dy < -7 * scale;
+    aimX = _dx / math.max(1, far);
+    aimY = _dy / math.max(1, far);
+    _toX = x + (_dx < 0 ? -26 : 26) * scale;
+    _toY = top - 14 * scale;
+  }
+}

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import 'cat_play.dart';
 import 'painters/digit_painter.dart';
 import 'palettes.dart';
 import 'scene_engine.dart';
@@ -17,11 +18,15 @@ class PixelScene extends StatefulWidget {
     required this.params,
     this.temperatureTop,
     this.temperatureLeft = 0,
+    this.playful = false,
     this.onPalette,
     this.onFrameCost,
   });
 
   final SceneParams params;
+
+  /// Si se puede jugar con el gato.
+  final bool playful;
 
   /// Altura mínima, en dp, a la que empiezan los dígitos de la temperatura, para
   /// no tapar los textos de encima.
@@ -49,6 +54,7 @@ class _PixelSceneState extends State<PixelScene> {
   double _seconds = 0;
   bool _hidden = false;
   final _state = SceneState();
+  late final _play = widget.playful ? CatPlay() : null;
   final _image = ValueNotifier<ui.Image?>(null);
   SceneEngine? _engine;
   double _pixel = 2;
@@ -93,6 +99,7 @@ class _PixelSceneState extends State<PixelScene> {
     const dt = .062;
     _seconds += dt;
     _state.windRun = (_state.windRun ?? 0) + dt * _state.wind;
+    _play?.tick(dt);
     _render(_seconds);
   }
 
@@ -136,10 +143,12 @@ class _PixelSceneState extends State<PixelScene> {
     if (_still) _state.windRun = null;
     final watch = Stopwatch()..start();
     _state.advance(widget.params, snap: _first || !_moving);
+    _play?.still = _still;
     final palette = engine.render(
       _state,
       seconds,
       temperature: _temperature(engine),
+      play: _play,
     );
     widget.onFrameCost?.call(watch.elapsed);
     widget.onPalette?.call(palette);
@@ -189,7 +198,6 @@ class _PixelSceneState extends State<PixelScene> {
         now,
         rows: math.min(engine.height - top - 34, (engine.width * .193).round()),
         columns: engine.width - left * 2,
-        unit: widget.params.temperatureUnit,
       ),
       from: _from,
       // Arranca y frena con suavidad.
@@ -212,13 +220,30 @@ class _PixelSceneState extends State<PixelScene> {
           _engine = SceneEngine(w, h);
           if (_still) _renderStill();
         }
-        return RepaintBoundary(
+        final scene = RepaintBoundary(
           child: ClipRect(
             child: CustomPaint(
               size: Size.infinite,
               painter: _ScenePainter(_image, pixel),
             ),
           ),
+        );
+        final play = _play;
+        if (play == null || _still) return scene;
+        // De dp a celdas.
+        void at(void Function(double, double) act, Offset p) =>
+            act(p.dx / pixel, p.dy / pixel);
+        // Solo el arrastre horizontal: el vertical es de la pantalla. Una vez
+        // ganado, el dedo va libre. TalkBack no se entera.
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapUp: (d) => at(play.tap, d.localPosition),
+          onHorizontalDragStart: (d) => at(play.start, d.localPosition),
+          onHorizontalDragUpdate: (d) => at(play.move, d.localPosition),
+          onHorizontalDragEnd: (_) => play.end(),
+          onHorizontalDragCancel: play.end,
+          child: scene,
         );
       },
     );

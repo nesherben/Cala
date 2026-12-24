@@ -1167,6 +1167,33 @@ void main() {
     expect(w.sounds.mix, isEmpty);
   });
 
+  testWidgets('el panel de @TEST usa las unidades elegidas', (tester) async {
+    final w = World(place: madrid, saved: saved());
+    w.units.saved = const Units(
+      temperature: TemperatureUnit.fahrenheit,
+      wind: WindUnit.mph,
+      rain: RainUnit.inch,
+    );
+    await open(tester, w);
+    await tapText(tester, 'Buscar');
+    await tester.enterText(find.byType(TextField), '@test');
+    await settle(tester);
+    void expectUnits() {
+      expect(find.textContaining(RegExp(r'Temperatura media: .*°F')), findsOne);
+      expect(find.textContaining(RegExp(r'Viento: .* mph')), findsOne);
+      expect(
+        find.textContaining(RegExp(r'Lluvia, si llueve: .* in')),
+        findsOne,
+      );
+    }
+
+    expectUnits();
+    // Las mismas al empezar de nuevo.
+    await tapText(tester, 'Primera vez');
+    await tapText(tester, 'Con ciudad');
+    expectUnits();
+  });
+
   testWidgets('@TEST abre el modo tester sin tocar lo guardado', (
     tester,
   ) async {

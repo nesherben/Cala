@@ -22,7 +22,7 @@ El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, niev
 - Siete momentos del día, del alba a la noche.
 - La luna, en su fase, en las noches despejadas o con claros.
 - Pantalla en reposo oscura: solo la hora, la fecha, los grados y las luces de la cala.
-- Paisaje quieto, para gastar menos batería.
+- Al mirar el reloj, la cala se mueve unos segundos; luego se queda quieta, para gastar menos batería.
 - Funciona sin instalar nada en el móvil. Sin anuncios, sin cuentas y sin permisos.
 
 Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, la cala sale despejada y sin grados. Si el dato es viejo, sale más apagado.
@@ -47,7 +47,7 @@ The landscape follows the weather on your watch: the sun rises, clouds gather, r
 - Seven times of day, from dawn to night.
 - The moon, in its phase, on clear or partly cloudy nights.
 - Dark always-on display: just the time, the date, the temperature and the lights of the cove.
-- A still landscape, to use less battery.
+- When you look at your watch the cove moves for a few seconds, then rests to use less battery.
 - Nothing to install on your phone. No ads, no accounts and no permissions.
 
 Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the cove appears under a clear sky, with no temperature. Outdated weather is shown dimmed.

@@ -333,7 +333,7 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 
 ### 7.4 Capas, en orden de dibujo
 
-**Desde el 23-12-2026, a petición del usuario, el paisaje está quieto.** Solo se mueven el velero, la luz del faro, la lluvia, la nieve y el rayo. Nubes, mar, hierba, gato y niebla no se animan, y la luz de las casas no cambia de lado. Esto prevalece sobre la lista de abajo.
+**Desde el 24-12-2026, a petición del usuario**, la tierra, las casas y las nubes están quietas y se mueven el mar, las gaviotas, el gato, el velero, la luz del faro, los juncos con viento y lo que cae del cielo. El detalle está en E5 a E7 de `FUNCIONES.md`, que prevalecen sobre la lista de abajo.
 
 1. Cielo: degradado con ruido, más marcado con nubes.
 2. Estrellas: solo de noche y con menos del 80 % de nubes.

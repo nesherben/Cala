@@ -61,6 +61,10 @@ double cliffHeight(ToneBuffer b, Noise noise, double x) {
   return b.height * rise + rough * 7 * b.unit * smoothstep(.47, .56, t);
 }
 
+/// Fila del suelo en la columna [x].
+double ground(ToneBuffer b, Noise noise, double x) =>
+    b.horizon - cliffHeight(b, noise, x);
+
 double lighthouseX(ToneBuffer b) => b.span * .885;
 
 /// Alto de la torre: en los formatos bajos se acorta para que quepa entera.

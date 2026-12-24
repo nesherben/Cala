@@ -127,20 +127,40 @@ void paintLightning(
   bolt(b.width * r.range(.12, .5), b.horizon * .22, b.horizon * 1.0, 2);
 }
 
-/// Gaviotas a lo lejos, quietas. Se desvanecen de noche y con mal tiempo.
-void paintGulls(ToneBuffer b, SceneState s) {
+/// Gaviotas que cruzan el cielo a lo lejos, por detrás de [land]. Baten las alas a
+/// ratos y planean el resto. Se desvanecen de noche y con mal tiempo.
+void paintGulls(ToneBuffer b, SceneState s, ToneBuffer land, double seconds) {
   final away = smoothstep(.1, .8, s.night + s.rain + s.snow + s.fog);
   if (away >= 1 || b.unit < .5) return;
-  final span = (3.2 * b.unit).round();
-  for (final (x, y, lift) in const [
-    (0.0, 0.0, .5),
-    (13.0, -6.0, .9),
-    (22.0, 3.0, .3),
-    (-11.0, 7.0, .7),
-  ]) {
-    final px = b.width * .44 + x * b.unit, py = b.horizon * .5 + y * b.unit;
-    for (var i = -span; i <= span; i++) {
-      b.add(px + i, py - i.abs() * lift, -.5 * (1 - away));
+  final k = b.unit, span = (3.2 * k).round();
+  // Salen por un lado y vuelven a entrar por el otro.
+  final lap = b.width + 90 * k;
+  for (final (i, (x, y)) in const [
+    (0.0, 0.0),
+    (13.0, -6.0),
+    (22.0, 3.0),
+    (-11.0, 7.0),
+  ].indexed) {
+    // En el reloj, que repite un trozo corto, aletean sin avanzar.
+    // En dos parejas, a media vuelta una de otra: así casi siempre hay alguna.
+    final fly =
+        b.width * .44 +
+        (x + (b.round ? 0 : seconds - 4) * 4.5 + 45) * k +
+        (i < 2 ? 0 : lap / 2);
+    final px = (fly % lap - 45 * k + math.sin(seconds * .5 + i * 2) * 3 * k)
+        .round();
+    final py =
+        (b.horizon * .5 +
+                (y + math.sin(seconds * .37 + i * 1.7) * 5) * k +
+                math.sin(seconds * .13) * b.horizon * .08)
+            .round();
+    final flaps = smoothstep(-.4, .2, math.sin(seconds * .8 + i * 1.9));
+    final lift = .35 + (math.sin(seconds * 9 + i * 2.3) * .75 - .1) * flaps;
+    for (var j = -span; j <= span; j++) {
+      final gx = px + j, gy = (py - j.abs() * lift).round();
+      if (gx < 0 || gx >= b.width || gy < 0 || gy >= b.horizon) continue;
+      if (land.tones[gy * b.width + gx] >= 0) continue;
+      b.add(gx, gy, -.5 * (1 - away));
     }
   }
 }

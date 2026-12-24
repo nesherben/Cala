@@ -306,6 +306,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: TickerMode(
             enabled: _sceneVisible,
             child: PixelScene(
+              playful: true,
               params:
                   scene ??
                   (!state.starting && place == null

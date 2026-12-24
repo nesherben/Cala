@@ -21,6 +21,13 @@ class SceneParams {
     this.temperature,
     this.temperatureUnit = '',
     this.moonPhase,
+    this.celsius,
+    this.feelsLike,
+    this.humidity,
+    this.gustKmh,
+    this.rainProbability,
+    this.rainMm,
+    this.uv,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -41,6 +48,16 @@ class SceneParams {
   /// revés. Con `null`, un cuarto menguante.
   final double? moonPhase;
 
+  /// Para los detalles: siempre en °C, %, km/h y mm, sea cual sea la unidad elegida.
+  /// `null` si el servicio no lo da.
+  final double? celsius,
+      feelsLike,
+      humidity,
+      gustKmh,
+      rainProbability,
+      rainMm,
+      uv;
+
   /// La misma cala sin los grados encima.
   SceneParams get bare => SceneParams(
     hour: hour,
@@ -50,6 +67,13 @@ class SceneParams {
     sunrise: sunrise,
     sunset: sunset,
     moonPhase: moonPhase,
+    celsius: celsius,
+    feelsLike: feelsLike,
+    humidity: humidity,
+    gustKmh: gustKmh,
+    rainProbability: rainProbability,
+    rainMm: rainMm,
+    uv: uv,
   );
 
   @override
@@ -63,7 +87,14 @@ class SceneParams {
       other.sunset == sunset &&
       other.temperature == temperature &&
       other.temperatureUnit == temperatureUnit &&
-      other.moonPhase == moonPhase;
+      other.moonPhase == moonPhase &&
+      other.celsius == celsius &&
+      other.feelsLike == feelsLike &&
+      other.humidity == humidity &&
+      other.gustKmh == gustKmh &&
+      other.rainProbability == rainProbability &&
+      other.rainMm == rainMm &&
+      other.uv == uv;
 
   @override
   int get hashCode => Object.hash(
@@ -76,6 +107,13 @@ class SceneParams {
     temperature,
     temperatureUnit,
     moonPhase,
+    celsius,
+    feelsLike,
+    humidity,
+    gustKmh,
+    rainProbability,
+    rainMm,
+    uv,
   );
 }
 
@@ -91,6 +129,9 @@ class SceneState {
   /// 1 con el cielo tapado del todo: no se ve el disco del sol ni de la luna.
   double cover = 0;
   double moonPhase = .8;
+
+  /// De 0 a 1: humo, torrenteras, manga, sombrilla y luciérnagas.
+  double chill = 0, torrent = 0, gust = 0, shade = 0, sultry = 0;
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
@@ -137,6 +178,20 @@ class SceneState {
     storm = lerp(storm, p.sky == SkyKind.storm ? 1 : 0, e);
     sunrise = lerp(sunrise, p.sunrise, quick);
     sunset = lerp(sunset, p.sunset, quick);
+    final felt = p.feelsLike ?? p.celsius, gusts = p.gustKmh ?? 0;
+    chill = lerp(chill, felt == null ? 0 : 1 - smoothstep(4, 13, felt), e);
+    final mm = p.sky == SkyKind.snow ? 0.0 : p.rainMm ?? 0;
+    torrent = lerp(torrent, smoothstep(.3, 6, mm), e);
+    gust = lerp(gust, smoothstep(20, 65, gusts), e);
+    final dry = 1 - smoothstep(30, 60, p.rainProbability ?? 0);
+    final calm = 1 - smoothstep(30, 50, math.max(gusts, p.windKmh));
+    // Con frío nadie la abre.
+    final sun = smoothstep(2, 6, p.uv ?? 0) * (1 - smoothstep(0, .5, chill));
+    shade = lerp(shade, wet ? 0 : sun * dry * calm, e);
+    final warm = smoothstep(14, 20, p.celsius ?? 0);
+    final damp = smoothstep(50, 70, p.humidity ?? 0);
+    final still = 1 - smoothstep(12, 25, p.windKmh);
+    sultry = lerp(sultry, wet ? 0 : warm * damp * still, e);
     wind = lerp(wind, p.windKmh.clamp(3.0, 60.0), e);
   }
 }

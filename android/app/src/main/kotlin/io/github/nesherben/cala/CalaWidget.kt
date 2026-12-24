@@ -45,7 +45,7 @@ open class CalaWidget : AppWidgetProvider() {
     ) = redraw(context)
 
     override fun onDisabled(context: Context) {
-        // La alarma es de los dos widgets.
+        // La alarma es de todos los widgets.
         val manager = AppWidgetManager.getInstance(context)
         if (providers.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }) return
         context.getSystemService(AlarmManager::class.java).cancel(hourIntent(context))
@@ -60,19 +60,22 @@ open class CalaWidget : AppWidgetProvider() {
     companion object {
         private const val ACTION_HOUR = "io.github.nesherben.cala.HOUR"
         private const val HOUR = 3_600_000L
-        private val providers = listOf(CalaWidget::class.java, ClockWidget::class.java)
+        private val providers = listOf(CalaWidget::class.java, ClockWidget::class.java, PetWidget::class.java)
         internal val worker = Executors.newSingleThreadExecutor()
 
         fun updateAll(context: Context, done: () -> Unit) {
             worker.execute {
                 try {
                     val manager = AppWidgetManager.getInstance(context)
-                    val ids = providers.flatMap { provider ->
+                    val ids = (providers - PetWidget::class.java).flatMap { provider ->
                         manager?.getAppWidgetIds(ComponentName(context, provider))
                             ?.map { it to (provider == ClockWidget::class.java) }.orEmpty()
                     }
-                    if (ids.isNotEmpty()) {
+                    val pets = manager
+                        ?.getAppWidgetIds(ComponentName(context, PetWidget::class.java))?.size ?: 0
+                    if (ids.isNotEmpty() || pets > 0) {
                         val painter = WidgetPainter(context, System.currentTimeMillis())
+                        if (pets > 0) PetWidget.update(context, painter)
                         ids.forEach { (id, clock) -> show(context, manager!!, id, painter, clock) }
                         painter.saveSizes()
                         schedule(context, painter.nextChange)
@@ -177,7 +180,7 @@ open class CalaWidget : AppWidgetProvider() {
             setTextColor(R.id.clock_date, color)
         }
 
-        private fun openIntent(context: Context) = PendingIntent.getActivity(
+        internal fun openIntent(context: Context) = PendingIntent.getActivity(
             context,
             0,
             Intent(context, CalaActivity::class.java),

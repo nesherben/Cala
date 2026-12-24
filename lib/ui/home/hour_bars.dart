@@ -189,6 +189,11 @@ class _BarsPainter extends CustomPainter {
       final side = i < frame.at ? t.mid : t.soft;
       final height = frame.heights[i].roundToDouble();
       final bar = Rect.fromLTWH(i * step + 1.5, _floor - height, width, height);
+      // Un filo oscuro la separa del cielo de día.
+      canvas.drawRect(
+        Rect.fromLTRB(bar.left - 1.5, bar.top - 2, bar.right + 1.5, bar.bottom),
+        paint..color = t.back,
+      );
       // Se enciende según llega el velero.
       final near = math.max(0.0, 1 - (i - frame.at).abs());
       if (near < .5 && (p == null || p.sky.isWet)) {

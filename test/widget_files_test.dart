@@ -43,10 +43,11 @@ void main() {
     );
     expect(File('${folder.path}/vieja.png').existsSync(), isFalse);
     // Sin medidas: cuatro formatos el primer día y medio, y uno después.
-    expect(folder.listSync().length, 36 * 4 + (hours.length - 36) + 1);
+    expect(folder.listSync().length, 36 * 4 + (hours.length - 36) + 48 + 1);
+    expect([for (final h in hours) ?h['pet']], hasLength(48));
     final glyphs = index['glyphs'] as Map;
     for (final size in glyphs.keys) {
-      expect((glyphs[size] as Map).keys, hasLength(13));
+      expect((glyphs[size] as Map).keys, hasLength(12));
       expect(((glyphs[size] as Map)['7'] as List).length, int.parse('$size'));
     }
 
@@ -57,7 +58,7 @@ void main() {
     renderWidgetFiles(f, folder);
     final exact =
         jsonDecode(File('${folder.path}/index.json').readAsStringSync()) as Map;
-    expect(folder.listSync().length, 36 * 4 + hours.length + 1);
+    expect(folder.listSync().length, 36 * 4 + hours.length + 48 + 1);
     final images = [for (final h in exact['hours'] as List) h['images'] as Map];
     expect(images.every((i) => i.containsKey('236x122')), isTrue);
     final bytes = File('${folder.path}/${images.last['236x122']}')

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/painters/digit_painter.dart';
+import 'package:cala/scene/painters/front_painter.dart';
 import 'package:cala/scene/painters/land_painter.dart';
 import 'package:cala/scene/painters/orb_painter.dart';
 import 'package:cala/scene/noise.dart';
@@ -46,37 +47,81 @@ void main() {
     }
   });
 
-  test('solo se mueven el velero y la luz del faro', () {
-    SceneState at(double hour) => SceneState()
+  test('la tierra y las casas no se mueven; el mar, las gaviotas y el gato sí', () {
+    SceneState at(double hour, {double wind = 4}) => SceneState()
       ..advance(
         SceneParams(
           hour: hour,
           sky: SkyKind.partly,
           cloud: 45,
-          windKmh: 30,
+          windKmh: wind,
           sunrise: 7.5,
           sunset: 18.5,
         ),
         snap: true,
       );
-    final e = SceneEngine(216, 278);
-    final day = at(13), night = at(1);
-    e.render(day, 0);
-    final before = [...e.pixels];
-    for (var t = 1.0; t < 60; t += 3.7) {
-      e.render(day, t);
-      for (var i = 0; i < before.length; i++) {
-        if (e.pixels[i] == before[i]) continue;
-        // El velero y su reflejo.
-        expect(i % 216, inInclusiveRange(12, 82));
-        expect(i ~/ 216, inInclusiveRange(150, 235));
+    const w = 216, h = 278;
+    final e = SceneEngine(w, h);
+    final day = at(13), land = ToneBuffer(w, h), noise = Scenery().noise;
+    paintLand(
+      land,
+      landRelief(ToneBuffer(w, h), noise),
+      landLook(land, day, orbGlow(land, day)),
+      noise,
+    );
+    // Los puntos que cambian en algún momento a lo largo de un minuto.
+    Set<int> moved(SceneState s) {
+      e.render(s, 0);
+      final start = [...e.pixels];
+      return {
+        for (var t = .5; t < 60; t += .9)
+          if ((e..render(s, t)) case final e)
+            for (var i = 0; i < start.length; i++)
+              if (e.pixels[i] != start[i]) i,
+      };
+    }
+
+    final calm = moved(day), sky = <int>{}, sea = <int>{}, cat = <int>{};
+    for (final i in calm) {
+      final x = i % w, y = i ~/ w;
+      if (y >= land.horizon) {
+        (y > 225 && x > 130 && x < 175 ? cat : sea).add(i);
+      } else if (x > 85 || y < 140) {
+        // Por encima del mar, fuera del velero, solo pasan gaviotas por el cielo.
+        expect(land.tones[i], lessThan(0), reason: '$x, $y');
+        sky.add(i);
       }
     }
-    // De noche, además, algo cambia arriba: el haz.
-    e.render(night, 0);
-    final dark = [...e.pixels.take(216 * 100)];
-    e.render(night, 2);
-    expect(e.pixels.take(216 * 100), isNot(dark));
+    expect(sky.length, greaterThan(100));
+    expect(sea.length, greaterThan(3000));
+    expect(cat.length, greaterThan(30));
+    // Los juncos de la derecha, por encima de la hierba: más cuanto más sopla.
+    int reeds(double wind) {
+      final b = ToneBuffer(w, h), s = at(13, wind: wind);
+      List<double> front(double t) {
+        b.tones.fillRange(0, b.tones.length, .5);
+        paintForeground(b, s, noise, t);
+        return [...b.tones];
+      }
+
+      final start = front(0);
+      var most = 0;
+      for (var t = .5; t < 12; t += .5) {
+        final now = front(t);
+        var count = 0;
+        for (var i = 0; i < now.length; i++) {
+          if (i % w > 180 && now[i] != start[i]) count++;
+        }
+        most = math.max(most, count);
+      }
+      return most;
+    }
+
+    expect(reeds(4), 0);
+    expect(reeds(12), greaterThan(10));
+    expect(reeds(45), greaterThan(reeds(12)));
+    // De noche no hay gaviotas, pero gira el haz del faro.
+    expect(moved(at(1)).where((i) => i ~/ w < 100), isNotEmpty);
   });
 
   test('la luz sigue al sol y las formas no se mueven', () {
@@ -157,12 +202,7 @@ void main() {
   test('la temperatura cabe en el ancho que se le da', () {
     for (final value in [-23, -8, 0, 7, 11, 48]) {
       for (final columns in [60, 90, 200]) {
-        final size = temperatureSize(
-          value,
-          rows: 200,
-          columns: columns,
-          unit: 'C',
-        );
+        final size = temperatureSize(value, rows: 200, columns: columns);
         final b = ToneBuffer(300, 100)..tones.fillRange(0, 30000, .5);
         paintTemperature(b, value, top: 10, left: 10, size: size, unit: 'C');
         final xs = [

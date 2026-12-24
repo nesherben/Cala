@@ -9,6 +9,7 @@ import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/domain/weather_icon.dart';
 import 'package:cala/scene/dither.dart';
 import 'package:cala/scene/palettes.dart';
+import 'package:cala/scene/pet_strip.dart';
 import 'package:cala/scene/scene_colors.dart';
 import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/scene/scene_params.dart';
@@ -128,6 +129,22 @@ void main() {
       from: null,
       progress: 1.0,
       unit: 'C',
+    ),
+  );
+  // El gato con mimos, al atardecer: la segunda imagen de su grupo.
+  const across = petWidth * petFrames * petMoods, zoom = 6;
+  final strip = petStrip(state);
+  final pet = Uint32List(petWidth * petWidth * zoom * zoom);
+  for (var i = 0; i < pet.length; i++) {
+    final x = i % (petWidth * zoom) ~/ zoom, y = i ~/ (petWidth * zoom) ~/ zoom;
+    pet[i] = strip[(y + 8) * across + (petFrames + 1) * petWidth + x];
+  }
+  File('$res/drawable-nodpi/pet_preview.png').writeAsBytesSync(
+    encodeIndexedPng(
+      pet,
+      petWidth * zoom,
+      petWidth * zoom,
+      SceneColors(palette),
     ),
   );
   File('$res/drawable-nodpi/widget_preview.png').writeAsBytesSync(

@@ -99,4 +99,64 @@ void main() {
     }
     expect(s.snow, closeTo(1, .01));
   });
+
+  test('cada dato trae su detalle, poco a poco', () {
+    SceneParams at(
+      double hour, {
+      SkyKind sky = SkyKind.clear,
+      double wind = 8,
+      double? felt = 16,
+      double? mm,
+      double? gust,
+      double? uv,
+      double? humidity,
+      double? celsius,
+      double moon = .5,
+    }) => SceneParams(
+      hour: hour,
+      sky: sky,
+      cloud: 0,
+      windKmh: wind,
+      sunrise: 7.6,
+      sunset: 18.4,
+      moonPhase: moon,
+      feelsLike: felt,
+      rainMm: mm,
+      gustKmh: gust,
+      uv: uv,
+      humidity: humidity,
+      celsius: celsius,
+    );
+    final engine = SceneEngine(216, 278);
+    for (final (name, from, to) in [
+      ('humo', at(13), at(13, felt: 0)),
+      ('manga', at(13), at(13, gust: 70)),
+      ('sombrilla', at(13), at(13, uv: 8)),
+      (
+        'torrentera',
+        at(13, sky: SkyKind.rain),
+        at(13, sky: SkyKind.rain, mm: 8),
+      ),
+      ('barcas', at(1), at(1, moon: 0)),
+      ('luciérnagas', at(1), at(1, celsius: 24, humidity: 85)),
+    ]) {
+      final state = SceneState()..advance(from, snap: true);
+      engine.render(state, 4);
+      final before = [...engine.pixels];
+      int changed() => [
+        for (var i = 0; i < before.length; i++)
+          if (engine.pixels[i] != before[i]) i,
+      ].length;
+      // La luna cambia de golpe: ahí solo se mira que salgan las barcas.
+      state.advance(to);
+      engine.render(state, 4);
+      final first = changed();
+      for (var i = 0; i < 120; i++) {
+        state.advance(to);
+      }
+      engine.render(state, 4);
+      expect(changed(), greaterThan(15), reason: name);
+      if (name != 'barcas') expect(first, lessThan(changed()), reason: name);
+    }
+  });
 }

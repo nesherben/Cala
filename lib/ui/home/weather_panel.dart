@@ -54,15 +54,23 @@ class WeatherPanel extends ConsumerWidget {
                   '${two(view.slot.hour)}:00 ${view.dayName}',
                   style: pixelText(22, t.text, bold: true),
                 ),
-              Wrap(
-                children: [
-                  if (!still)
-                    PixelButton(
-                      state.playing ? tr.stop : tr.playDay,
-                      onPressed: home.togglePlay,
-                    ),
-                  if (!view.isNow) PixelButton(tr.now, onPressed: home.goToNow),
-                ],
+              // Su texto acaba donde las barras: el margen del botón queda fuera.
+              Transform.translate(
+                offset: Offset(
+                  MediaQuery.textScalerOf(context).scale(10) > 13 ? 0 : 12,
+                  0,
+                ),
+                child: Wrap(
+                  children: [
+                    if (!still)
+                      PixelButton(
+                        state.playing ? tr.stop : tr.playDay,
+                        onPressed: home.togglePlay,
+                      ),
+                    if (!view.isNow)
+                      PixelButton(tr.now, onPressed: home.goToNow),
+                  ],
+                ),
               ),
             ],
           ),

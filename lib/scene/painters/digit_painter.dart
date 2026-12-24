@@ -105,20 +105,25 @@ List<String> digitBitmap(String c, int height) =>
       ];
     });
 
-/// Alto de la letra de la unidad, pequeña y junto al grado.
-int unitSize(int size) => math.max(5, (size * .4).round());
+/// Como [digitBitmap], pero el grado lleva debajo, en pequeño, la letra [unit].
+List<String> temperatureBitmap(String c, int height, String unit) {
+  final rows = digitBitmap(c, height);
+  if (c != '°' || unit.isEmpty) return rows;
+  final letter = digitBitmap(unit, math.max(5, (height * .4).round()));
+  final width = rows[0].length, top = (height * .52).round();
+  final left = (width - letter[0].length) ~/ 2;
+  return [
+    for (var y = 0; y < height; y++)
+      y < top || y >= top + letter.length
+          ? rows[y]
+          : ('.' * left + letter[y - top]).padRight(width, '.'),
+  ];
+}
 
 /// Alto de los números para que quepan en [rows] × [columns].
-int temperatureSize(
-  int value, {
-  required int rows,
-  required int columns,
-  String unit = '',
-}) {
-  final wide = [
-    for (final c in '$value°'.split('')) _widthOf(c) / 1.75 + .07,
-    if (unit.isNotEmpty) .4 / 1.75 + .07,
-  ].fold(0.0, (a, b) => a + b);
+int temperatureSize(int value, {required int rows, required int columns}) {
+  final wide = [for (final c in '$value°'.split('')) _widthOf(c) / 1.75 + .07]
+      .fold(0.0, (a, b) => a + b);
   return math.min(math.min(rows, 52), columns ~/ wide).clamp(12, 52);
 }
 
@@ -142,8 +147,8 @@ void paintTemperature(
   final up = temperature >= (from ?? temperature) ? 1 : -1;
   final dots = <(int, int)>[];
   var x = left;
-  void glyph(String c, {int shift = 0, int? height}) {
-    final rows = digitBitmap(c, height ?? size);
+  void glyph(String c, {int shift = 0}) {
+    final rows = temperatureBitmap(c, size, unit);
     for (var j = 0; j < rows.length; j++) {
       if (j + shift < 0 || j + shift >= size) continue;
       for (var i = 0; i < rows[j].length; i++) {
@@ -163,7 +168,6 @@ void paintTemperature(
     }
     x += digitBitmap(now[i], size)[0].length + gap;
   }
-  if (unit.isNotEmpty) glyph(unit, height: unitSize(size));
   final edge = size >= 36 ? 2 : 1;
   for (final (dx, dy) in dots) {
     b.rect(dx - 1, dy - 1, 2 + edge, 2 + edge, 0);

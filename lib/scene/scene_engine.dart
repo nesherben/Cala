@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import 'cat_play.dart';
 import 'dither.dart';
 import 'painters/digit_painter.dart';
 import 'painters/front_painter.dart';
 import 'painters/land_painter.dart';
+import 'painters/life_painter.dart';
 import 'painters/orb_painter.dart';
 import 'painters/sea_painter.dart';
 import 'painters/sky_painter.dart';
@@ -39,6 +41,7 @@ class SceneEngine {
 
   final ToneBuffer _buffer, _land, _base;
   Object? _drawn;
+  int? _seaStep;
   late final _relief = landRelief(_land, _scenery.noise);
   LandLook? _look;
   Glow? _glow;
@@ -53,18 +56,28 @@ class SceneEngine {
     SceneState state,
     double seconds, {
     TemperatureLabel? temperature,
+    CatPlay? play,
+    // La esfera del reloj pone la lluvia y la nieve aparte.
+    bool falling = true,
   }) {
     final Scenery(:noise, :drops) = _scenery;
     final b = _buffer;
-    _paintBase(state);
+    _paintBase(state, seconds);
     b.tones.setAll(0, _base.tones);
-    // Solo se mueven el velero, la luz del faro y lo que cae del cielo.
+    // La tierra, las casas y las nubes están quietas; el agua va en [_paintBase].
+    paintGulls(b, state, _land, seconds);
     paintLightning(b, state, _land, seconds);
+    paintSmoke(b, state, noise, seconds);
+    paintTorrents(b, state, noise, seconds);
     paintBeam(b, state, noise, seconds);
+    paintWindsock(b, state, seconds);
+    paintFishing(b, state, seconds);
+    paintParasol(b, state);
     paintBoat(b, state, seconds, _glow);
     paintFog(b, state, noise);
-    paintPrecipitation(b, state, drops, seconds);
-    paintForeground(b, state, noise);
+    if (falling) paintPrecipitation(b, state, drops, seconds);
+    paintForeground(b, state, noise, seconds, play);
+    paintFireflies(b, state, seconds);
     if (temperature case final t?) {
       paintTemperature(
         b,
@@ -82,9 +95,9 @@ class SceneEngine {
     return palette;
   }
 
-  /// Lo que está quieto. Se guarda y solo se repite si cambian la hora o el
-  /// tiempo, así que casi siempre sale gratis.
-  void _paintBase(SceneState s) {
+  /// Lo que está quieto y, debajo, el mar. Lo quieto se guarda y solo se repite si
+  /// cambian la hora o el tiempo; el mar, además, seis veces por segundo.
+  void _paintBase(SceneState s, double seconds) {
     // Con menos decimales: el final de cada cambio ya no se ve.
     int short(double v) => (v * 1000).round();
     final now = (
@@ -100,19 +113,23 @@ class SceneEngine {
       (s.wind * 10).round(),
       s.moonPhase,
     );
-    if (now == _drawn) return;
+    final still = now == _drawn, step = (seconds * 6).floor();
+    if (still && step == _seaStep) return;
     _drawn = now;
+    _seaStep = step;
     final Scenery(:noise, :stars) = _scenery;
     final b = _base, glow = _glow = orbGlow(b, s);
-    paintSky(b, s, noise);
-    paintStars(b, s, stars);
-    if (glow != null) paintOrb(b, s, glow);
-    paintClouds(b, s, _scenery, glow);
-    paintGulls(b, s);
-    _copyLand(landLook(b, s, glow), b);
-    paintSea(b, s, noise, glow);
-    paintShore(b, s, noise);
-    paintDinghy(b, s);
+    if (!still) {
+      paintSky(b, s, noise);
+      paintStars(b, s, stars);
+      if (glow != null) paintOrb(b, s, glow);
+      paintClouds(b, s, _scenery, glow);
+      _copyLand(landLook(b, s, glow), b);
+    }
+    final time = step / 6;
+    paintSea(b, s, noise, glow, time);
+    paintShore(b, s, noise, time);
+    paintDinghy(b, s, time);
   }
 
   void _copyLand(LandLook look, ToneBuffer b) {

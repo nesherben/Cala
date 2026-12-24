@@ -7,9 +7,19 @@ import '../tone_buffer.dart';
 import 'land_painter.dart';
 import 'orb_painter.dart';
 
-/// Capa 6: mar en calma con vetas, el reflejo de lo que hay encima y el brillo del
-/// astro en láminas. Lee del búfer lo ya pintado sobre el horizonte.
-void paintSea(ToneBuffer b, SceneState s, Noise noise, Glow? glow) {
+/// Capa 6: mar con vetas, el reflejo de lo que hay encima y el brillo del astro en
+/// láminas. Lee del búfer lo ya pintado sobre el horizonte.
+void paintSea(
+  ToneBuffer b,
+  SceneState s,
+  Noise noise,
+  Glow? glow,
+  double seconds,
+) {
+  // Dos capas de ondas que se cruzan y cambian de forma: el agua riela sin que parezca
+  // un río. Más deprisa con viento.
+  final tide = seconds + s.run(seconds) * .04;
+  final east = tide * 1.5, west = 77 - tide * 2.1, turn = tide * .9;
   final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
   final tones = b.tones, depth = h - hy;
   final deep = lerp(.36, .18, s.night), swell = .3 + s.wind / 60 * .24;
@@ -22,8 +32,8 @@ void paintSea(ToneBuffer b, SceneState s, Noise noise, Glow? glow) {
     final from = math.max(0, hy - 1 - ((y - hy) * 1.25).floor()) * w;
     final wave = 1 + d * 5 * k;
     for (var x = 0; x < w; x++) {
-      final a = noise.soft(x * sx, v);
-      final c = noise.soft(x * sx * 1.7 + 77, v * 1.3 + 31);
+      final a = noise.soft(x * sx + east, v + turn);
+      final c = noise.soft(x * sx * 1.7 + west, v * 1.3 + 31 - turn);
       final n = a * .6 + c * .4 - .5;
       final rx = (x + n * wave * 4).round().clamp(0, w - 1);
       var tone = lerp(deep, tones[from + rx], mirror * (1 - d * .45));
@@ -37,12 +47,15 @@ void paintSea(ToneBuffer b, SceneState s, Noise noise, Glow? glow) {
   for (var y = hy; y < h; y++) {
     final d = (y - hy) / depth;
     final half = (4 + 30 * math.pow(d, .8)) * k;
-    final sway = math.sin(y * .5 / k) * (1 + d * 3) * k;
+    final sway = math.sin(y * .5 / k - tide * .9) * (1 + d * 3) * k;
     final x0 = (glow.x + sway - half).floor(), x1 = (glow.x + sway + half);
     for (var x = math.max(0, x0); x < math.min(w, x1); x++) {
       final off = (x - glow.x - sway).abs() / half;
       // Láminas: muy anchas y de una o dos filas de alto.
-      final n = noise.soft(x * (3 - d * 1.6) / k, y * (24 - d * 13) / k);
+      final n = noise.soft(
+        x * (3 - d * 1.6) / k + west,
+        y * (24 - d * 13) / k + turn * 1.6,
+      );
       if (n > .36 + off * off * .5 + d * .1 + (1 - glow.strength) * .4) {
         b.put(x, y, lerp(.7, 1, glow.strength));
       }
@@ -50,8 +63,8 @@ void paintSea(ToneBuffer b, SceneState s, Noise noise, Glow? glow) {
   }
 }
 
-/// Capa 7: rocas y espuma en la orilla, y el embarcadero.
-void paintShore(ToneBuffer b, SceneState s, Noise noise) {
+/// Capa 7: rocas quietas, la espuma que va y viene en la orilla, y el embarcadero.
+void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit, hy = b.horizon;
   final rock = lerp(.17, .06, s.night), lit = lerp(.52, .24, s.night);
   final foam = lerp(.96, .62, s.night);
@@ -63,10 +76,13 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise) {
       final n = noise.soft(x * 7 / k, y * 6 / k + 90);
       b.put(x, y, n > .6 ? lit : rock);
     }
-    final surge = noise.soft(x * 2.6 / k, 10);
-    if (surge > .4) b.put(x, bottom, foam);
-    if (surge > .56) b.put(x, bottom + 1 + k, foam);
-    if (surge > .66) b.put(x - 1, bottom + 3 * k, lerp(foam, .4, .4));
+    // La ola llega a cada tramo a su tiempo, deja la espuma y se retira.
+    final lap = math.sin(seconds * 1.3 + x * .06 / k);
+    final surge = noise.soft(x * 2.6 / k, 10 + seconds * .5) + lap * .1;
+    final edge = bottom + math.max(0, lap) * 1.6 * k;
+    if (surge > .4) b.put(x, edge, foam);
+    if (surge > .56) b.put(x, edge + 1 + k, foam);
+    if (surge > .66) b.put(x - 1, edge + 3 * k, lerp(foam, .4, .4));
   }
   // Embarcadero de madera, con su reflejo.
   final x0 = b.span * .4, x1 = b.span * .5, y = hy + 4 * k;
@@ -81,11 +97,12 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise) {
   }
 }
 
-/// La barca amarrada, quieta.
-void paintDinghy(ToneBuffer b, SceneState s) {
+/// La barca amarrada, que cabecea.
+void paintDinghy(ToneBuffer b, SceneState s, double seconds) {
   final k = b.unit;
   if (k < .5) return;
-  final rx = b.span * .47, ry = b.horizon + (b.height - b.horizon) * .2;
+  final bob = math.sin(seconds * 1.2) > .3 ? 1 : 0;
+  final rx = b.span * .47, ry = b.horizon + (b.height - b.horizon) * .2 + bob;
   b
     ..rect(rx - 7 * k, ry, 15 * k, 1.4 * k, lerp(.95, .5, s.night))
     ..rect(rx - 5.5 * k, ry + 1.4 * k, 12 * k, 2 * k, .1)

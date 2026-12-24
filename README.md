@@ -32,7 +32,8 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Previsión** hora a hora y de siete días, y «¿va a llover?» en una frase.
 - **Luz de verdad:** cada roca y cada casa se iluminan según dónde estén el sol o la luna, y la luna sale en su fase.
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
-- **Dos widgets** para la pantalla de inicio, uno con reloj.
+- **Paisaje vivo:** el mar riela, pasan gaviotas y los juncos se doblan con el viento. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
+- **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato.
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
 - **Hasta cinco ciudades**, y la última previsión a mano sin conexión.
 - **En español e inglés.** Sin anuncios, sin cuentas y sin estadísticas de uso.
@@ -40,6 +41,12 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 ### Siete cielos, a cualquier hora
 
 ![Los siete cielos por la mañana, por la tarde y de noche](docs/imagenes/estados.png)
+
+### Un gato con quien jugar
+
+Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Con lluvia se sacude y salpica, con frío se pone la bufanda y de noche duerme. También vive en su propio widget.
+
+![El gato de día, con frío, mojado, de noche y con nieve](docs/imagenes/gato.gif)
 
 ### Un icono que cambia de color
 
@@ -68,7 +75,9 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Forecast** hour by hour and for seven days, and “will it rain?” answered in one sentence.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
-- **Two home screen widgets**, one with a clock.
+- **A living cove:** the sea shimmers, gulls fly past and the reeds bend with the wind. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
+- **A cat to play with:** pet it, or slide your finger across the scene and it will chase a butterfly. In the rain it shakes itself dry.
+- **Three home screen widgets:** the weather, the weather with a clock, and the cat.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Up to five cities**, with the latest forecast available offline.
 - **An app icon that changes colour** with the time of day and the weather.

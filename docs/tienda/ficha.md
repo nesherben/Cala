@@ -18,7 +18,9 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Hasta cinco ciudades.
 - Sonido de la cala, si lo enciendes: olas, viento, lluvia, truenos y grillos según el tiempo.
 - Comparte la escena como imagen.
-- Dos widgets para la pantalla de inicio, desde 2×1: el tiempo, y el tiempo con reloj y fecha.
+- Un gato con quien jugar: acarícialo o haz que persiga una mariposa.
+- Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
+- Tres widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, y el gato.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
 - El icono de la aplicación cambia de color con la hora y el tiempo.
 - Sin conexión, conserva la última previsión.
@@ -48,7 +50,9 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Up to five cities.
 - Sound of the cove, if you turn it on: waves, wind, rain, thunder and crickets to match the weather.
 - Share the scene as an image.
-- Two home screen widgets, from 2×1: the weather, and the weather with clock and date.
+- A cat to play with: pet it, or let it chase a butterfly.
+- Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
+- Three home screen widgets: the weather, the weather with clock and date, and the cat.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
 - The app icon changes colour with the time of day and the weather.
 - Offline, it keeps the latest forecast.

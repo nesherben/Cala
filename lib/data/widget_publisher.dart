@@ -13,6 +13,7 @@ import '../domain/weather_icon.dart';
 import '../scene/bitmaps.dart';
 import '../scene/painters/digit_painter.dart';
 import '../scene/palettes.dart';
+import '../scene/pet_strip.dart';
 import '../scene/scene_colors.dart';
 import '../scene/scene_engine.dart';
 import '../scene/scene_params.dart';
@@ -100,12 +101,15 @@ List<SceneSize> widgetSizes(Directory folder) {
   }
 }
 
+/// Horas con la tira del gato.
+const _petHours = 48;
+
 /// Horas que se dibujan también en los formatos por defecto.
 const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v15';
+const _version = 'v21';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -164,7 +168,21 @@ void renderWidgetFiles(
         used.add(name);
         images[id] = name;
       }
+      // El gato de su propio widget: después de dos días se repiten.
+      final pet = hours.length < _petHours ? '${stamp}_${time}_pet.png' : null;
+      if (pet != null) {
+        File('${folder.path}/$pet').writeAsBytesSync(
+          encodeIndexedPng(
+            petStrip(state),
+            petWidth * petFrames * petMoods,
+            petHeight,
+            colors,
+          ),
+        );
+        used.add(pet);
+      }
       hours.add({
+        'pet': ?pet,
         'time': time,
         'hour': slot.hour,
         'temp': units.degrees(p.temp),
@@ -201,8 +219,8 @@ void renderWidgetFiles(
         'glyphs': {
           for (var size = 10; size <= 40; size += size < 20 ? 1 : 2)
             '$size': {
-              for (final c in '0123456789-°'.split('')) c: digitBitmap(c, size),
-              'unit': digitBitmap(units.temperature.letter, unitSize(size)),
+              for (final c in '0123456789-°'.split(''))
+                c: temperatureBitmap(c, size, units.temperature.letter),
             },
         },
       }),

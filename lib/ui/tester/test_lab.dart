@@ -62,6 +62,9 @@ class TestLab {
   SkyKind? sky = SkyKind.partly;
   double temperature = 18, cloud = 45, wind = 12;
 
+  /// Lluvia por hora, si el cielo la da, y humedad.
+  double rain = 1.4, humidity = 65;
+
   /// Días que se adelanta el reloj: cada noche tiene su fase de la luna.
   int days = 0;
   TestSun sun = TestSun.normal;
@@ -134,12 +137,12 @@ class TestLab {
       timeUtc: time,
       temp: temp,
       feelsLike: temp - wind / 10,
-      humidity: kind.isWet ? 90 : 55,
+      humidity: humidity,
       cloud: sky == null ? usualCloud(kind) : cloud,
       windKmh: wind,
       sky: kind,
       rainProbability: kind.isWet ? 80 : 0,
-      rainMm: kind.isWet ? 1.4 : 0,
+      rainMm: kind.isWet ? rain : 0,
       gustKmh: wind * 1.5,
       uv: math.max(0, 8 * math.sin((hour - 7) / 12 * math.pi)),
     );

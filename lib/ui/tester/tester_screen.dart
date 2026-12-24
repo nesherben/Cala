@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/units.dart';
 import '../../data/sound_player.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/palettes.dart';
@@ -36,7 +37,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
 
   final _lab = TestLab();
   final _colors = ValueNotifier(SceneColors(ScenePalette.night));
-  late ProviderContainer _app = _newApp();
+  late ProviderContainer _app = _newApp(ref.read(unitsProvider));
   var _navigator = GlobalKey<NavigatorState>();
   bool _open = true, _still = false, _empty = false, _update = false;
   double _letters = 1;
@@ -44,16 +45,14 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
   int _step = 0;
   String? _note;
 
-  ProviderContainer _newApp() => ProviderContainer(
+  ProviderContainer _newApp(Units units) => ProviderContainer(
     overrides: [
       clockProvider.overrideWithValue(_lab.now),
       repositoryProvider.overrideWithValue(TestRepository(_lab)),
       geocodingProvider.overrideWithValue(TestGeocoding(_lab)),
       locationProvider.overrideWithValue(TestLocationService(_lab)),
       placeStoreProvider.overrideWithValue(TestPlaceStore(empty: _empty)),
-      unitsStoreProvider.overrideWithValue(
-        TestUnitsStore(ref.read(unitsProvider)),
-      ),
+      unitsStoreProvider.overrideWithValue(TestUnitsStore(units)),
       soundStoreProvider.overrideWithValue(
         TestSoundStore(ref.read(soundProvider)),
       ),
@@ -89,7 +88,8 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       _stopTour();
       _empty = empty;
       _update = update;
-      _app = _newApp();
+      // Con las unidades que se hubieran elegido dentro.
+      _app = _newApp(old.read(unitsProvider));
       _navigator = GlobalKey();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
@@ -222,14 +222,20 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
           if (_open)
             SizedBox(
               height: media.size.height * .34,
-              child: SingleChildScrollView(child: _controls(t)),
+              child: SingleChildScrollView(
+                // Las mismas unidades que se ven arriba, en la aplicación.
+                child: Consumer(
+                  builder: (context, ref, _) =>
+                      _controls(t, ref.watch(unitsProvider)),
+                ),
+              ),
             ),
         ],
       ),
     );
   }
 
-  Widget _controls(Tones t) => Column(
+  Widget _controls(Tones t, Units units) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _title(t, 'Cielo'),
@@ -261,7 +267,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       ),
       _slider(
         t,
-        'Temperatura media: ${_lab.temperature.round()} °C',
+        'Temperatura media: ${units.temperatureOf(_lab.temperature)}',
         _lab.temperature,
         -30,
         50,
@@ -278,11 +284,27 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       ),
       _slider(
         t,
-        'Viento: ${_lab.wind.round()} km/h',
+        'Viento: ${units.speed(_lab.wind)}',
         _lab.wind,
         0,
         100,
         (v) => _change(() => _lab.wind = v),
+      ),
+      _slider(
+        t,
+        'Lluvia, si llueve: ${units.amount(_lab.rain)}',
+        _lab.rain,
+        0,
+        10,
+        (v) => _change(() => _lab.rain = v),
+      ),
+      _slider(
+        t,
+        'Humedad: ${_lab.humidity.round()} %',
+        _lab.humidity,
+        0,
+        100,
+        (v) => _change(() => _lab.humidity = v),
       ),
       _slider(
         t,

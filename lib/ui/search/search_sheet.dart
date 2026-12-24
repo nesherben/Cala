@@ -244,7 +244,10 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           child: Text(m.label, style: pixelText(17, t.text)),
                         ),
                       ),

@@ -9,6 +9,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -156,6 +157,84 @@ class WidgetPainter(private val context: Context, private val now: Long) {
     }
 
     val clockColor get() = ink
+    val plateColor get() = back
+
+    /** La tira del gato de esta hora. Pasados los dos primeros días, la de una hora igual. */
+    private val petStrip: String? = hour?.let { now ->
+        now.optString("pet").ifEmpty {
+            hours.firstOrNull { it.optString("pet") != "" && it.getInt("hour") == now.getInt("hour") }
+                ?.getString("pet")
+        }
+    }
+
+    val hasPet get() = petStrip != null
+
+    /** Las cuatro imágenes del gato: en reposo (0), con mimos (1) o con la mariposa (2). */
+    fun pet(widthDp: Float, heightDp: Float, mood: Int): List<Bitmap> {
+        density = screenDensity
+        val w = max(1, dp(widthDp).toInt())
+        val h = max(1, dp(heightDp).toInt())
+        val strip = petStrip?.let {
+            BitmapFactory.decodeFile(
+                File(folder, it).path,
+                BitmapFactory.Options().apply { inScaled = false },
+            )
+        } ?: return listOf(draw(widthDp, heightDp))
+        val frames = 4
+        val fw = strip.width / (frames * 3)
+        // Un número entero de píxeles por punto, hasta cubrir el hueco.
+        val dot = max(ceil(w / fw.toFloat()), ceil(h / strip.height.toFloat()))
+        val left = (w - fw * dot) / 2
+        // Lo que sobre se quita, a partes iguales, del cielo y de la roca.
+        val top = (h - strip.height * dot) / 2
+        val sharp = Paint().apply { isFilterBitmap = false }
+        val images = List(frames) { i ->
+            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(out)
+            val x = (mood * frames + i) * fw
+            c.drawBitmap(
+                strip,
+                Rect(x, 0, x + fw, strip.height),
+                RectF(left, top, left + fw * dot, top + strip.height * dot),
+                sharp,
+            )
+            drawPetWeather(c)
+            rounded(out)
+        }
+        strip.recycle()
+        return images
+    }
+
+    /** En pequeño, arriba a la izquierda: el icono del cielo y los grados. */
+    private fun drawPetWeather(c: Canvas) {
+        val now = hour ?: return
+        val icon = index!!.getJSONObject("icons").getJSONArray(now.getString("kind"))
+        val dot = max(1f, (dp(18f) / 9).toInt().toFloat())
+        // Sin decimales: si no, se ven costuras entre los puntos.
+        val x = dp(12f).toInt().toFloat()
+        val y = dp(10f).toInt().toFloat()
+        val paint = Paint()
+        for (outline in listOf(true, false)) {
+            paint.color = if (outline) back else ink
+            eachDot(icon) { i, j ->
+                val px = x + i * dot
+                val py = y + j * dot
+                val edge = if (outline) dot else 0f
+                c.drawRect(px - edge, py - edge, px + dot + edge, py + dot + edge, paint)
+            }
+        }
+        val text = textPaint(16f).apply { textSize = dp(16f) }
+        val temp = "${now.getInt("temp")}"
+        val at = x + dot * 9 + dp(5f)
+        val base = y + dot * 4.5f - (text.ascent() + text.descent()) / 2
+        label(c, "$temp°", at, base, dp(80f), text)
+        val letter = textPaint(8f).apply { textSize = dp(8f) }
+        label(c, index.optString("unit"), at + text.measureText(temp), base + dp(1f), dp(20f), letter)
+        if (stale) {
+            val small = textPaint(12f).apply { textSize = dp(12f) }
+            label(c, staleShort, x, y + dot * 9 + dp(16f), c.width - x * 2, small)
+        }
+    }
 
     /**
      * Dónde van la hora y la fecha, en píxeles de pantalla: esos textos los escribe el
@@ -205,10 +284,15 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         val paint = textPaint(16f).apply { textSize = dp(16f) }
         val text = when {
             hour == null -> message!!
-            stale -> "${hour.getInt("temp")}°${index!!.optString("unit")} $staleShort"
-            else -> "${hour.getInt("temp")}°${index!!.optString("unit")} $city"
+            else -> "${hour.getInt("temp")}°  ${if (stale) staleShort else city}"
         }
-        label(c, text, dp(12f), dp(8f) - paint.ascent(), w - dp(24f), paint)
+        val y = dp(8f) - paint.ascent()
+        label(c, text, dp(12f), y, w - dp(24f), paint)
+        if (hour == null) return
+        // La unidad, en pequeño debajo del grado.
+        val letter = textPaint(8f).apply { textSize = dp(8f) }
+        val x = dp(12f) + paint.measureText("${hour.getInt("temp")}")
+        label(c, index!!.optString("unit"), x, y + dp(1f), w - x, letter)
     }
 
     /**
@@ -427,9 +511,7 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         val dot = cell * density / screenDensity
         val options = all.keys().asSequence().map { it.toInt() }.sortedDescending().map { size ->
             val set = all.getJSONObject("$size")
-            // La unidad, pequeña; el índice de una versión anterior no la trae.
-            val glyphs = "$temp°".map { set.getJSONArray("$it") } + listOfNotNull(set.optJSONArray("unit"))
-            Digits(glyphs, max(1, (size * .07f).roundToInt()), dot)
+            Digits("$temp°".map { set.getJSONArray("$it") }, max(1, (size * .07f).roundToInt()), dot)
         }
         return options.firstOrNull { it.height <= height && it.width <= room } ?: options.last()
     }

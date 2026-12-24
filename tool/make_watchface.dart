@@ -1,11 +1,13 @@
 // Dibuja las imágenes de la esfera para Wear OS y escribe su watchface.xml.
 // Uso: dart run tool/make_watchface.dart
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cala/data/indexed_png.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/bitmaps.dart';
+import 'package:cala/scene/noise.dart';
 import 'package:cala/scene/painters/digit_painter.dart';
 import 'package:cala/scene/scene_colors.dart';
 import 'package:cala/scene/scene_engine.dart';
@@ -42,6 +44,23 @@ const _moonSkies = [SkyKind.clear, SkyKind.partly];
 
 const _ink = 0xFFFFF3CF, _edge = 0xFF0B1024;
 
+/// Lo que se mueve al mirar el reloj, y solo unos segundos para gastar poca batería. Google
+/// Play no admite más de 100 MB de imágenes, así que no cabe la escena entera: van dos
+/// recortes, en puntos, y una capa de lluvia o de nieve común a todas las horas.
+const _parts = {
+  'sea': (x: 12, y: 76, w: 126, h: 32),
+  'cat': (x: 102, y: 108, w: 26, h: 27),
+};
+
+/// Imágenes de cada recorte, que van y vuelven, y segundos entre una y otra.
+const _frames = 4, _gap = .34;
+
+/// Imágenes de la lluvia y de la nieve, que empalman con la primera.
+const _drops = 6;
+
+/// Imágenes por segundo, y cuántas en total.
+const _rate = 6, _total = 48;
+
 /// Alto de los números de la hora y de los grados, en puntos.
 const _big = 24, _small = 15;
 
@@ -49,7 +68,7 @@ void main() {
   final folder = Directory('$res/drawable-nodpi')..createSync(recursive: true);
   for (final f in folder.listSync()) {
     if (f.uri.pathSegments.last.startsWith(
-      RegExp('scene_|digit_|sky_|ambient'),
+      RegExp('scene_|digit_|sky_|ambient|fall_'),
     )) {
       f.deleteSync();
     }
@@ -65,23 +84,39 @@ void main() {
               hour: hour,
               sky: sky,
               cloud: _clouds[sky]!,
-              windKmh: 10,
+              // En calma: un recorte no puede partir los juncos.
+              windKmh: 5,
               sunrise: 7,
               sunset: 19,
               moonPhase: moon / 8,
             ),
             snap: true,
           );
-        final colors = SceneColors(engine.render(state, 4));
-        _saveScene(
-          'scene_${sky.name}_$phase${moons ? '_$moon' : ''}',
-          engine.pixels,
-          colors,
-        );
+        final name = 'scene_${sky.name}_$phase${moons ? '_$moon' : ''}';
+        final colors = SceneColors(engine.render(state, 4, falling: false));
+        _saveScene(name, engine.pixels, colors);
+        for (var i = 0; i < _frames; i++) {
+          engine.render(state, 4 + i * _gap, falling: false);
+          for (final MapEntry(key: part, value: r) in _parts.entries) {
+            final cut = Uint32List(r.w * r.h);
+            for (var p = 0; p < cut.length; p++) {
+              cut[p] = engine.pixels[(r.y + p ~/ r.w) * cells + r.x + p % r.w];
+            }
+            File('$res/drawable-nodpi/${name}_$part$i.png').writeAsBytesSync(
+              encodeIndexedPng(
+                _enlarge(cut, r.w, r.h),
+                r.w * dot,
+                r.h * dot,
+                colors,
+              ),
+            );
+          }
+        }
       }
     }
   }
   _saveAmbient(engine);
+  _saveFalling();
   _saveDigits('big', '0123456789:', _big);
   _saveDigits('small', '0123456789-°CF', _small);
   for (final MapEntry(:key, :value) in skyBitmaps.entries) {
@@ -147,10 +182,8 @@ void _saveAmbient(SceneEngine engine) {
 
 List<String> _glyph(String c, int size) {
   if (c == 'C' || c == 'F') {
-    // La unidad, pequeña y arriba, junto al grado.
-    final letter = digitBitmap(c, unitSize(size));
-    final blank = '.' * letter[0].length;
-    return [...letter, for (var y = letter.length; y < size; y++) blank];
+    // La unidad va con su grado, encima de ella: es un solo signo.
+    return temperatureBitmap('°', size, c);
   }
   if (c != ':') return digitBitmap(c, size);
   final at = {
@@ -259,9 +292,83 @@ const _skyCodes = {
   SkyKind.storm: [9],
 };
 
-String _image(String name) =>
-    '<PartImage x="0" y="0" width="$side" height="$side">'
-    '<Image resource="$name"/></PartImage>';
+String _image(String name) => [
+  '<PartImage x="0" y="0" width="$side" height="$side">'
+      '<Image resource="$name"/></PartImage>',
+  for (final MapEntry(key: part, value: r) in _parts.entries)
+    _animation(r.x * dot, r.y * dot, r.w * dot, r.h * dot, [
+      // Va y vuelve.
+      for (var i = 0; i < _frames; i++) '${name}_$part$i',
+      for (var i = _frames - 2; i > 0; i--) '${name}_$part$i',
+    ]),
+].join('\n');
+
+/// Se mueve unos segundos cuando se enciende la pantalla y vuelve a la primera imagen.
+String _animation(int x, int y, int w, int h, List<String> images) {
+  final loops = _total ~/ images.length;
+  return [
+    '<PartAnimatedImage x="$x" y="$y" width="$w" height="$h">',
+    '<AnimationController play="ON_VISIBLE" '
+        'beforePlaying="FIRST_FRAME" afterPlaying="FIRST_FRAME"/>',
+    '<SequenceImages loopCount="$loops" thumbnail="${images[0]}" '
+        'frameRate="$_rate">',
+    for (final image in images) '<Image resource="$image"/>',
+    '</SequenceImages>',
+    '</PartAnimatedImage>',
+  ].join('\n');
+}
+
+String _falling(SkyKind sky) => sky.isWet
+    ? _animation(0, 0, side, side, [
+        for (var i = 0; i < _drops; i++)
+          'fall_${sky == SkyKind.snow ? 'snow' : 'rain'}$i',
+      ])
+    : '';
+
+/// Gotas y copos sobre fondo transparente. Tras la última imagen cada uno está donde
+/// empezaba otro: el bucle no da un salto.
+void _saveFalling() {
+  for (final snow in const [false, true]) {
+    for (var i = 0; i < _drops; i++) {
+      final r = SceneRandom(snow ? 91 : 57), out = Uint32List(cells * cells);
+      void put(double x, double y, int color) {
+        final px = x.floor() % cells, py = y.floor();
+        if (py >= 0 && py < cells) out[py * cells + px] = color;
+      }
+
+      for (var q = 0; q < (snow ? 16 : 34); q++) {
+        final x = r.next() * cells, y = r.next(), near = r.next();
+        final color = _rgba(near > .45 ? 0xFFFFF3CF : 0xFFB9BDC4);
+        // Una gota cruza la pantalla en cada vuelta; un copo, la sexta parte.
+        for (var copy = 0; copy < (snow ? 6 : 1); copy++) {
+          final way = (y + (i / _drops + copy) / (snow ? 6 : 1)) % 1;
+          if (snow) {
+            final sway = math.sin((way + near) * math.pi * 2) * 4;
+            final big = near > .72;
+            for (final (dx, dy) in [
+              (0, 0),
+              if (big) ...[(1, 0), (0, 1), (1, 1)],
+            ]) {
+              put(x + sway + dx, way * cells + dy, color);
+            }
+          } else {
+            final long = 4 + near * 6;
+            for (var j = 0.0; j < long; j++) {
+              final py = way * (cells + 12) - 12 + j;
+              put(x - py * .25, py, color);
+            }
+          }
+        }
+      }
+      _savePng(
+        'fall_${snow ? 'snow' : 'rain'}$i',
+        _enlarge(out, cells, cells),
+        side,
+        side,
+      );
+    }
+  }
+}
 
 /// El primer caso que se cumpla o, si no hay ninguno, [otherwise].
 String _choose(
@@ -352,16 +459,17 @@ String _weather() => [
   ),
   _byUnit(
     (unit, letter) => _degrees(
-      '<Template>%d°$letter${_parameter('TEMPERATURE', unit)}</Template>',
+      '<Template>%d$letter${_parameter('TEMPERATURE', unit)}</Template>',
     ),
   ),
   _choose(
     {'range': '[CONFIGURATION.range] == "TRUE"'},
     (_) => _byUnit(
-      (unit, letter) => _line(
+      // Sin letra: la lleva el número de al lado.
+      (unit, _) => _line(
         180,
         27,
-        '%d° / %d°$letter${_parameter('DAY_TEMPERATURE_LOW', unit)}'
+        '%d° / %d°${_parameter('DAY_TEMPERATURE_LOW', unit)}'
         '${_parameter('DAY_TEMPERATURE_HIGH', unit)}',
       ),
     ),
@@ -370,11 +478,21 @@ String _weather() => [
   '</Group>',
 ].join('\n');
 
-String _line(int y, int size, String template) =>
-    '<PartText x="84" y="$y" width="180" height="42"><Text align="START">'
-    '<Font family="cala_pixel" size="$size" color="#fffff3cf">'
-    '<Outline color="#ff0b1024" width="9"><Template>$template</Template></Outline>'
-    '</Font></Text></PartText>';
+/// Un texto con su borde. El contorno del propio formato se corta en la primera y en la
+/// última letra: aquí son copias oscuras, corridas un punto de la escena hacia cada lado.
+String _line(int y, int size, String template) {
+  String text(int dx, int dy, int color) =>
+      '<PartText x="${72 + dx}" y="${y + dy}" width="190" height="42">'
+      '<Text align="START"><Font family="cala_pixel" size="$size" '
+      'color="#${color.toRadixString(16)}">'
+      '<Template>$template</Template></Font></Text></PartText>';
+  return [
+    for (final dx in const [-dot, 0, dot])
+      for (final dy in const [-dot, 0, dot])
+        if (dx != 0 || dy != 0) text(dx, dy, _edge),
+    text(0, 0, _ink),
+  ].join('\n');
+}
 
 String _xml() {
   const big = (_big + 2) * dot;
@@ -399,7 +517,7 @@ ${_bitmapFont('small', '0123456789-°CF', _small)}
 <Scene backgroundColor="#ff000000">
 <Group name="scene" x="0" y="0" width="$side" height="$side">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
-${_bySky((sky) => _skyScenes(sky))}
+${_bySky((sky) => _skyScenes(sky) + _falling(sky))}
 </Group>
 <PartImage x="0" y="0" width="$side" height="$side" alpha="0">
 <Variant mode="AMBIENT" target="alpha" value="150"/>

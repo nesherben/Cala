@@ -62,6 +62,7 @@ class Swap extends StatelessWidget {
           Positioned.fill(
             child: ExcludeSemantics(
               child: OverflowBox(
+                minWidth: 0,
                 alignment: alignment,
                 maxWidth: double.infinity,
                 child: before.last,
