@@ -50,7 +50,9 @@ class WeatherRepository {
     final now = _clock();
     final old = await saved(place);
     // Si alguien retrasa el reloj del móvil, lo guardado parecería eterno.
+    // Y lo de una versión anterior puede venir sin los días pasados.
     if (old != null &&
+        old.pastAsked &&
         now.isBefore(old.expiresAt) &&
         !now.isBefore(old.fetchedAt)) {
       // Puede venir sin aire o sin mar: de una versión anterior, o porque tardaron.

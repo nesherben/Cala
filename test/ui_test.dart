@@ -1265,15 +1265,16 @@ void main() {
           ),
     );
     await open(tester, w);
-    // Se abre en hoy, con ayer asomando y el resto a un lado.
+    // Se abre con ayer y hoy enteros, y anteayer asomando.
     final today = tester.getRect(find.text('Hoy 23'));
-    expect(today.left, inInclusiveRange(16, 60));
-    expect(tester.getRect(find.text('Mar 22')).right, greaterThan(0));
+    expect(tester.getRect(find.text('Mar 22')).left, inInclusiveRange(16, 60));
+    expect(tester.getRect(find.text('Lun 21')).right, greaterThan(0));
     expect(find.text('Sin lluvia prevista'), findsOneWidget);
-    // Solo asoma: al tocarlo entra entero.
+    // Lo que solo asoma, al tocarlo entra entero.
     await tester.tapAt(Offset(20, today.center.dy));
     await settle(tester);
-    expect(tester.getRect(find.text('Mar 22')).left, greaterThan(16));
+    expect(tester.getRect(find.text('Lun 21')).left, greaterThan(16));
+    await tapText(tester, 'Mar 22');
     expect(find.textContaining('ayer'), findsOneWidget);
     expect(find.text('Sin lluvia'), findsOneWidget);
     expect(find.text('Lluvia'), findsNothing);

@@ -227,6 +227,7 @@ class Forecast {
     required this.days,
     this.lastModified,
     this.seaAsked = false,
+    this.pastAsked = true,
   });
 
   /// Cuántos días anteriores a hoy se enseñan.
@@ -239,6 +240,7 @@ class Forecast {
     expiresAt: _date(j['expiresAt']),
     lastModified: j['lastModified'] as String?,
     seaAsked: j['seaAsked'] as bool? ?? false,
+    pastAsked: j['pastAsked'] as bool? ?? false,
     hours: [for (final h in j['hours'] as List) HourPoint.fromJson(h as List)],
     days: [
       for (final d in j['days'] as List)
@@ -255,6 +257,9 @@ class Forecast {
 
   /// Si el servicio del mar ha contestado, aunque sea que aquí no hay mar.
   final bool seaAsked;
+
+  /// Si se pidió con los días pasados. Falso en lo guardado antes de la 1.8.5.
+  final bool pastAsked;
   final List<HourPoint> hours;
   final List<DaySummary> days;
 
@@ -279,6 +284,7 @@ class Forecast {
           expiresAt: expiresAt,
           lastModified: lastModified,
           seaAsked: seaAsked,
+          pastAsked: pastAsked,
           hours: [
             for (final h in hours)
               h.withAir(air[h.timeUtc] ?? const AirPoint()),
@@ -298,6 +304,7 @@ class Forecast {
           expiresAt: expiresAt,
           lastModified: lastModified,
           seaAsked: true,
+          pastAsked: pastAsked,
           hours: [
             for (final h in hours)
               h.withSea(sea[h.timeUtc] ?? const SeaPoint()),
@@ -315,6 +322,7 @@ class Forecast {
     expiresAt: expiresAt,
     lastModified: lastModified,
     seaAsked: seaAsked,
+    pastAsked: pastAsked,
     hours: hours,
     days: days,
   );
@@ -326,6 +334,7 @@ class Forecast {
     'expiresAt': expiresAt.millisecondsSinceEpoch,
     'lastModified': lastModified,
     'seaAsked': seaAsked,
+    'pastAsked': pastAsked,
     'hours': [for (final h in hours) h.toJson()],
     'days': [for (final d in days) d.toJson()],
   };

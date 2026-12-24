@@ -379,8 +379,8 @@ class _Days extends StatelessWidget {
   }
 }
 
-/// Empieza con hoy delante, y asoman ayer por un lado y otro día por el otro: así se
-/// ve que se desliza.
+/// Empieza con ayer y hoy enteros, y asoma un día más por cada lado: así se ve que hay
+/// días pasados y que se desliza.
 class _DayRow extends StatefulWidget {
   const _DayRow(
     this.view,
@@ -402,7 +402,7 @@ class _DayRow extends StatefulWidget {
 class _DayRowState extends State<_DayRow> {
   late final double _home = math.max(
     0,
-    (widget.view.todayIndex - .25) * widget.width,
+    (widget.view.todayIndex - 1.25) * widget.width,
   );
   late final _scroll = ScrollController(initialScrollOffset: _home);
 

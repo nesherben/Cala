@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.8.4
+- **Puesta al día:** 24-12-2026, con la versión 1.8.5
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -47,7 +47,7 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora». En «Ahora», la hora real de la ciudad, al minuto |
 | Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
 | Barras | Una por hora real del día (23, 24 o 25); altura según temperatura. Detrás, el cielo de ese día con el sol o la luna |
-| Días | Fila que se desliza: los 7 días anteriores, hoy y los 6 siguientes. Se abre con hoy delante y asomando ayer; el día que se toca entra entero. Cada día, en tres líneas para que no quede alargado: día y número («Jue 24»), icono, y máxima y mínima juntas. Los pasados, más apagados |
+| Días | Fila que se desliza: los 7 días anteriores, hoy y los 6 siguientes. Se abre con ayer y hoy enteros, y anteayer asomando (petición del usuario, 24-12-2026: no se veía que los hubiera); el día que se toca entra entero. Cada día, en tres líneas para que no quede alargado: día y número («Jue 24»), icono, y máxima y mínima juntas. Los pasados, más apagados |
 | Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
 | Aviso | Encima de la hora, en un recuadro: qué falla, de cuándo son los datos y «Reintentar» |
 | Pie | «Compartir» con su interruptor; bajo el título «Más», tres botones iguales con icono: «Unidades», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
@@ -302,7 +302,7 @@ Comprobar en ese orden.
 
 ### 5.4 Caché y peticiones
 
-- Open-Meteo: válida 30 minutos.
+- Open-Meteo: válida 30 minutos. Lo guardado por una versión sin días pasados se pide otra vez al abrir.
 - MET Norway: hasta lo que diga la cabecera `Expires`, y con `If-Modified-Since` al renovar. Fuera de los países nórdicos piden un mínimo de 3 horas para esta previsión.
 - Pedir datos solo con la app abierta: al abrir, al volver a ella y al deslizar para actualizar, siempre que la caché haya caducado.
 - Sin reintentos automáticos en bucle. Con un 429, pasar al respaldo y no volver a Open-Meteo durante una hora, aunque se cierre la aplicación.

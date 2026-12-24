@@ -25,7 +25,7 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
 
 ### Tareas tuyas, en paralelo
 
-- **Antes del 28 dic:** nombre definitivo e identificador. Ahora «Cala» e `io.github.nesherben.cala`; quedan fijos con la primera subida.
+- **Nombre e identificador:** «Cala» e `io.github.nesherben.cala`, confirmados por el usuario el 24-12-2026. Quedan fijos con la primera subida.
 - **Antes del 2 ene:**
   - Correo de contacto creado para la app: lo piden MET Norway y la política de privacidad (`docs/tienda/privacidad.html`).
   - Clave de subida (`DESARROLLO.md`).
@@ -44,11 +44,11 @@ Google puede tardar en revisar la primera versión. Para salir a producción pid
 
 | N.º | Pregunta | Propuesta | Hace falta en |
 |---|---|---|---|
-| 1 | Identificador de la app | `io.github.nesherben.cala`, como KeepInventory en Google Play. Queda fijo desde la primera subida a Play, también en pruebas | Fase 8 |
+| 1 | Identificador de la app | Resuelta el 24-12-2026: `io.github.nesherben.cala` | – |
 | 2 | ¿Cómo cambian los fondos según la ubicación? | Lo definirás más adelante. Hasta entonces, siempre la cala | Sin fecha |
 | 3 | ¿El widget pide datos con la app cerrada? | Resuelta: no en la 1.0. Usa la previsión guardada (ver C9) | – |
 | 4 | Correo de contacto para MET Norway | Uno creado para la app, no el personal: viaja en cada petición y se puede extraer de la app | Fase 2 |
-| 5 | Nombre definitivo | «Cala» mientras se comprueba | Fase 7 (icono y ficha) |
+| 5 | Nombre definitivo | Resuelta el 24-12-2026: «Cala» | – |
 
 ## 3. Correcciones a las especificaciones
 
@@ -83,7 +83,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.8.4 de la app y 1.3.1 de la esfera, publicadas en GitHub el 24-12-2026.
+Versión 1.8.5 de la app y 1.3.1 de la esfera, publicadas en GitHub el 24-12-2026.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.

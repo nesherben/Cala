@@ -355,6 +355,20 @@ void main() {
       expect((await repo.load(madrid)).downloaded, isTrue);
     });
 
+    test('lo guardado sin días pasados se pide otra vez, una sola', () async {
+      final repo = build();
+      final fresh = (await repo.load(madrid)).forecast;
+      final cache = WeatherCache(() async => folder);
+      await cache.write(Forecast.fromJson(fresh.toJson()..remove('pastAsked')));
+      expect((await repo.load(madrid)).downloaded, isTrue);
+      expect((await repo.load(madrid)).downloaded, isFalse);
+      // Sin red vale lo que hubiera.
+      await cache.write(Forecast.fromJson(fresh.toJson()..remove('pastAsked')));
+      main = offline;
+      backup = offline;
+      expect((await repo.load(madrid)).forecast.days, isNotEmpty);
+    });
+
     test('con un 429 usa el respaldo y no insiste en una hora', () async {
       main = (_) => http.Response('', 429);
       final repo = build();
