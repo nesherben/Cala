@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../rain/rain_alerts_controller.dart';
 import '../../core/strings.dart';
 import '../../domain/landscape.dart';
+import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
 import '../../domain/sound_mix.dart';
 import '../../scene/palettes.dart';
@@ -16,6 +17,7 @@ import '../../scene/scene_params.dart';
 import '../diary/diary_controller.dart';
 import '../diary/diary_screen.dart';
 import '../onboarding/onboarding_panel.dart';
+import '../launch_curtain.dart';
 import '../providers.dart';
 import '../search/search_sheet.dart';
 import '../sound/sound_button.dart';
@@ -88,6 +90,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
+  /// Unos diez kilómetros: con «Mi ubicación», moverse un poco no es otro sitio.
+  static (int, int) _around(Place p) =>
+      ((p.lat * 10).round(), (p.lon * 10).round());
+
   void _takeColors() {
     final scene = ref.read(sceneProvider);
     if (scene == null) return;
@@ -112,6 +118,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
+    // Tapa la escena, que ya no avisará.
+    LaunchCurtain.open();
   }
 
   @override
@@ -414,6 +422,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ? soundMix(scene, celsius: view?.slot.point?.temp)
               : const {},
         );
+    // Aún no se sabe qué ciudad es: mejor nada que una cala que no es la suya.
+    if (state.starting) return const SizedBox.expand();
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -425,10 +435,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: PixelScene(
               playful: true,
               params:
-                  scene ??
-                  (!state.starting && place == null
-                      ? _welcomeScene()
-                      : _emptyScene()),
+                  scene ?? (place == null ? _welcomeScene() : _emptyScene()),
+              place: scene == null || place == null ? null : _around(place),
+              onReady: LaunchCurtain.open,
               temperatureTop: _headerBottom + 10,
               temperatureLeft: _margin,
               onPalette: (p) {

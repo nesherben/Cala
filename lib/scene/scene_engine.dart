@@ -37,24 +37,20 @@ typedef TemperatureLabel = ({
 /// La composición se adapta al ancho y al alto: en cada formato sale entera.
 class SceneEngine {
   SceneEngine(this.width, this.height, {this.round = false})
-    : _mixed = ToneBuffer(width, height, round: round),
-      pixels = Uint32List(width * height);
+    : pixels = Uint32List(width * height);
 
   final int width, height;
   final bool round;
-  final ToneBuffer _mixed;
 
-  /// El paisaje de ahora y, mientras se cambia de uno a otro, el anterior.
-  _Stage? _now, _before;
+  _Stage? _now;
 
   /// Resultado en RGBA. Se reutiliza en cada imagen.
   final Uint32List pixels;
 
   _Stage _stage(Landscape land) {
-    for (final stage in [_now, _before]) {
-      if (stage != null && stage.land == land) return stage;
-    }
-    return _Stage(width, height, round: round, land: land);
+    final now = _now;
+    if (now != null && now.land == land) return now;
+    return _now = _Stage(width, height, round: round, land: land);
   }
 
   ScenePalette render(
@@ -67,23 +63,8 @@ class SceneEngine {
     // Verdes: en los archivos de cinco colores no caben.
     bool motes = false,
   }) {
-    final shown = state.landShown;
-    final now = _stage(state.land);
-    final before = shown < 1 ? _stage(state.landBefore) : null;
-    _now = now;
-    _before = before;
-    var b = now.paint(state, seconds, play: play, falling: falling);
-    if (before != null) {
-      final to = b.tones, out = _mixed.tones;
-      final from = before
-          .paint(state, seconds, play: play, falling: falling)
-          .tones;
-      final t = smoothstep(0, 1, shown);
-      for (var i = 0; i < out.length; i++) {
-        out[i] = from[i] + (to[i] - from[i]) * t;
-      }
-      b = _mixed;
-    }
+    final b = _stage(state.land)
+        .paint(state, seconds, play: play, falling: falling);
     if (temperature case final t?) {
       paintTemperature(
         b,

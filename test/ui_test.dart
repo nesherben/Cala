@@ -415,8 +415,9 @@ class World {
 }
 
 /// La escena se mueve siempre: `pumpAndSettle` no acabaría nunca.
-Future<void> settle(WidgetTester tester) async {
+Future<void> settle(WidgetTester tester, [VoidCallback? onFrame]) async {
   for (var i = 0; i < 12; i++) {
+    onFrame?.call();
     await tester.pump(const Duration(milliseconds: 80));
   }
 }
@@ -424,6 +425,7 @@ Future<void> settle(WidgetTester tester) async {
 Future<void> open(
   WidgetTester tester,
   World w, {
+  VoidCallback? onFrame,
   double textScale = 1,
   bool still = false,
   Size size = const Size(411, 914),
@@ -442,7 +444,7 @@ Future<void> open(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   await tester.pumpWidget(w.app());
-  await settle(tester);
+  await settle(tester, onFrame);
 }
 
 Forecast saved({Duration age = const Duration(hours: 2)}) => OpenMeteoApi.parse(
@@ -625,6 +627,48 @@ void main() {
     await settle(tester);
     expect(find.text('08:30 hoy'), findsOneWidget);
     expect(find.text('Ahora'), findsNothing);
+  });
+
+  testWidgets('al abrir no se ve otra cala antes que la ciudad', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    final places = <Object?>{};
+    // De cero otra vez, mirando cada fotograma.
+    await tester.pumpWidget(const SizedBox());
+    await open(
+      tester,
+      w,
+      onFrame: () {
+        for (final s in tester.widgetList<PixelScene>(
+          find.byType(PixelScene),
+        )) {
+          places.add(s.place);
+        }
+      },
+    );
+    expect(places, hasLength(1));
+    expect(places, isNot(contains(null)));
+  });
+
+  testWidgets('moverse un poco no vacía la escena; ir a otra ciudad, sí', (
+    tester,
+  ) async {
+    final w = World(place: city('Una', 40.41));
+    await open(tester, w);
+    Object? shown() => tester.widget<PixelScene>(find.byType(PixelScene)).place;
+    final home = ProviderScope.containerOf(
+      tester.element(find.byType(HourBars)),
+    ).read(homeProvider.notifier);
+    final before = shown();
+    unawaited(home.choose(city('Una', 40.42)));
+    await settle(tester);
+    expect(w.store.place?.lat, 40.42);
+    expect(shown(), before);
+    unawaited(home.choose(city('Otra', 10)));
+    await settle(tester);
+    expect(shown(), isNot(before));
   });
 
   testWidgets('el widget de una ciudad abre esa ciudad', (tester) async {

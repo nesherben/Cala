@@ -201,8 +201,7 @@ class SceneState {
   double dress = 0;
 
   /// El paisaje, el que había antes y cuánto se ve ya el nuevo, de 0 a 1.
-  Landscape land = Landscape.cove, landBefore = Landscape.cove;
-  double landShown = 1;
+  Landscape land = Landscape.cove;
 
   bool has(Decor d) => dress > .02 && (feast?.decor.contains(d) ?? false);
 
@@ -263,16 +262,8 @@ class SceneState {
     } else {
       dress -= dress * e * 2;
     }
-    if (snap) {
-      land = p.land;
-      landShown = 1;
-    } else if (landShown < 1) {
-      landShown = math.min(1, landShown + .05);
-    } else if (p.land != land) {
-      landBefore = land;
-      land = p.land;
-      landShown = .05;
-    }
+    // De golpe: quien enseña la escena pasa de uno a otro con un barrido.
+    land = p.land;
     final felt = p.feelsLike ?? p.celsius, gusts = p.gustKmh ?? 0;
     surf = lerp(surf, smoothstep(.3, 3, p.wave ?? 0), e);
     heat = lerp(heat, felt == null ? 0 : smoothstep(30, 34, felt), e);

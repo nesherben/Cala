@@ -1,9 +1,9 @@
 import 'package:cala/scene/pet_strip.dart';
+import 'package:cala/scene/pixel_sweep.dart';
 
 import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:cala/data/climate_api.dart';
 import 'package:cala/data/geocoding_api.dart';
@@ -447,49 +447,31 @@ void main() {
     }
   });
 
-  test('al cambiar de paisaje se funden, sin saltos', () {
-    const w = 96, h = 124;
-    final e = SceneEngine(w, h);
-    const city = Landscape(LandKind.city, size: 3);
-    final state = SceneState()..advance(_scene(Landscape.cove), snap: true);
-    e.render(state, 4);
-    double mean(int x0, int y0) {
-      var sum = 0.0;
-      for (var y = y0; y < y0 + 12; y++) {
-        for (var x = x0; x < x0 + 12; x++) {
-          sum += (e.pixels[y * w + x] >> 8 & 255) / 144;
-        }
+  test(
+    'al cambiar de paisaje, se vacía y el nuevo se construye punto a punto',
+    () {
+      const w = 96, h = 124;
+      final now = Uint32List(w * h)..fillRange(0, w * h, 2);
+      final sweep = PixelSweep(1, w, w * h);
+      int fresh(int row) => [
+        for (var i = row * w; i < (row + 1) * w; i++)
+          if (sweep.pixels[i] == 2) i,
+      ].length;
+      var steps = 0;
+      while (!sweep.isOver) {
+        final low = fresh(h - 1), high = fresh(0);
+        sweep.advance(now);
+        steps++;
+        expect(sweep.pixels.every((p) => p == 1 || p == 2), isTrue);
+        expect(fresh(h - 1), greaterThanOrEqualTo(low));
+        expect(fresh(0), greaterThanOrEqualTo(high));
+        expect(fresh(h - 1), greaterThanOrEqualTo(fresh(0)));
       }
-      return sum;
-    }
-
-    List<double> blocks() => [
-      for (var y = 0; y < 120; y += 12)
-        for (var x = 0; x < w; x += 12) mean(x, y),
-    ];
-    var before = blocks(), worst = 0.0;
-    final first = before;
-    for (var i = 0; i < 30; i++) {
-      state.advance(_scene(city));
-      e.render(state, 4);
-      final now = blocks();
-      for (var j = 0; j < now.length; j++) {
-        worst = math.max(worst, (now[j] - before[j]).abs());
-      }
-      before = now;
-    }
-    expect(worst, lessThan(30));
-    expect(before, isNot(first));
-    expect(state.landShown, 1);
-    // Y acaba igual que si se abriera allí.
-    final fresh = SceneEngine(w, h);
-    fresh.render(SceneState()..advance(_scene(city), snap: true), 4);
-    var different = 0;
-    for (var i = 0; i < fresh.pixels.length; i++) {
-      if (fresh.pixels[i] != e.pixels[i]) different++;
-    }
-    expect(different, lessThan(fresh.pixels.length * .02));
-  });
+      // Tres cuartos de segundo, y acaba entero.
+      expect(steps, 12);
+      expect(sweep.pixels.every((p) => p == 2), isTrue);
+    },
+  );
 
   test('tierra adentro casi no se oye el agua ni suena la sirena', () {
     double waves(Landscape l) => soundMix(_scene(l))[SoundLayer.waves]!;

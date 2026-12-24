@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'cat_play.dart';
 import 'painters/digit_painter.dart';
 import 'palettes.dart';
+import 'pixel_sweep.dart';
 import 'scene_engine.dart';
 import 'scene_params.dart';
 
@@ -16,14 +17,23 @@ class PixelScene extends StatefulWidget {
   const PixelScene({
     super.key,
     required this.params,
+    this.place,
     this.temperatureTop,
     this.temperatureLeft = 0,
     this.playful = false,
     this.onPalette,
     this.onFrameCost,
+    this.onReady,
   });
 
   final SceneParams params;
+
+  /// De dónde es la escena. Al cambiar, no se pasa poco a poco del cielo y la hora de un
+  /// sitio a los de otro: se vacía y se construye la nueva.
+  final Object? place;
+
+  /// La primera imagen ya se puede ver.
+  final VoidCallback? onReady;
 
   /// Si se puede jugar con el gato.
   final bool playful;
@@ -57,6 +67,11 @@ class _PixelSceneState extends State<PixelScene> {
   late final _play = widget.playful ? CatPlay() : null;
   final _image = ValueNotifier<ui.Image?>(null);
   SceneEngine? _engine;
+  late Object? _place = widget.place;
+
+  /// La escena que se está construyendo, y si toca empezar otra.
+  PixelSweep? _sweep;
+  bool _emptied = false;
   double _pixel = 2;
   bool _busy = false, _first = true, _still = false, _pending = false;
 
@@ -144,20 +159,50 @@ class _PixelSceneState extends State<PixelScene> {
     _busy = true;
     if (_still) _state.windRun = _state.windDrift = null;
     final watch = Stopwatch()..start();
-    _state.advance(widget.params, snap: _first || !_moving);
+    final still = _first || !_moving;
+    final elsewhere =
+        !still && (widget.place != _place || widget.params.land != _state.land);
+    _place = widget.place;
+    if (still) {
+      _sweep = null;
+    } else if (elsewhere) {
+      _sweep = null;
+      _emptied = true;
+    }
+    _state.advance(widget.params, snap: still || elsewhere);
     _play?.still = _still;
     final palette = engine.render(
       motes: true,
       _state,
       seconds,
-      temperature: _temperature(engine),
+      temperature: _temperature(engine, snap: still || elsewhere),
       play: _play,
     );
     widget.onFrameCost?.call(watch.elapsed);
     widget.onPalette?.call(palette);
+    var pixels = engine.pixels;
+    if (_emptied) {
+      _emptied = false;
+      // El color más oscuro de la escena que llega.
+      final empty =
+          0xFF000000 |
+          palette.blue(0) << 16 |
+          palette.green(0) << 8 |
+          palette.red(0);
+      _sweep = PixelSweep(empty, engine.width, pixels.length);
+    }
+    if (_sweep case final sweep?) {
+      sweep.advance(pixels);
+      if (sweep.isOver) {
+        _sweep = null;
+      } else {
+        pixels = sweep.pixels;
+      }
+    }
+    final first = _first;
     _first = false;
     ui.decodeImageFromPixels(
-      Uint8List.sublistView(engine.pixels),
+      Uint8List.sublistView(pixels),
       engine.width,
       engine.height,
       ui.PixelFormat.rgba8888,
@@ -167,6 +212,7 @@ class _PixelSceneState extends State<PixelScene> {
         final old = _image.value;
         _image.value = image;
         old?.dispose();
+        if (first) widget.onReady?.call();
         if (_pending) {
           _pending = false;
           _render(_still ? _stillSeconds : _seconds);
@@ -179,12 +225,12 @@ class _PixelSceneState extends State<PixelScene> {
   int? _shown, _from;
   double _roll = 1;
 
-  TemperatureLabel? _temperature(SceneEngine engine) {
+  TemperatureLabel? _temperature(SceneEngine engine, {required bool snap}) {
     final now = widget.params.temperature;
     if (now != _shown) {
       _from = _shown;
       _shown = now;
-      _roll = _first || !_moving || _from == null ? 1 : 0;
+      _roll = snap || _from == null ? 1 : 0;
     }
     if (now == null) return null;
     _roll = math.min(1, _roll + .16);

@@ -14,6 +14,9 @@ final _threshold = Float64List.fromList([
   for (final v in _bayer) (v + .5) / 64,
 ]);
 
+/// Umbral de la trama en ese punto, entre 0 y 1.
+double bayerAt(int x, int y) => _threshold[(y & 7) * 8 + (x & 7)];
+
 /// Convierte cada tono en uno de los cinco colores, con trama Bayer 8×8.
 ///
 /// [out] se lee como `PixelFormat.rgba8888`. Android e iOS son little-endian,

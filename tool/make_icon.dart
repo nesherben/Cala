@@ -296,23 +296,23 @@ void _paintBack(ToneBuffer b) {
         final glow = (1 - (d - r) / 20).clamp(0.0, 1.0) * .3;
         b.put(x, y, d < r ? 1 : .2 + math.pow(y / horizon, 1.5) * .38 + glow);
       } else {
-        // Mar, con el reflejo del sol roto en franjas.
+        // Mar, sin reflejo: detrás del gato solo asomaban puntos sueltos.
         final g = (y - horizon) / (n - horizon);
-        final half = 4 + g * 9, stripe = (y * 7 % 5 - 2) * 1.6;
-        final shine = (x - sx - stripe).abs() < half && y % 3 != 2;
-        b.put(x, y, shine ? .97 : .42 - g * .3 + (y.isEven ? .06 : 0));
+        b.put(x, y, .42 - g * .3 + (y.isEven ? .06 : 0));
       }
     }
   }
 }
 
+/// Donde empieza la roca en esa columna. El llano sobresale un punto a cada lado del
+/// zócalo del faro: si no, por la esquina asoma el cielo y parece que flota.
+int _cliff(int x) => 34 - math.min(4, (x - 31) * 2);
+
 void _paintFront(ToneBuffer b) {
   // Acantilado y faro, a la derecha. Tonos múltiplos de 1/4: colores lisos, sin
   // trama, para que se distingan del cielo.
   for (var x = 31; x < n; x++) {
-    // Llano bajo el faro, para que se apoye entero.
-    final top = 34 - math.min(4, x - 31);
-    for (var y = top; y < 44; y++) {
+    for (var y = _cliff(x); y < 44; y++) {
       b.put(x, y, .25);
     }
   }
@@ -356,17 +356,17 @@ Uint32List _colors(ToneBuffer b, ScenePalette palette) {
 Uint32List _mono() {
   final b = ToneBuffer(n, n)..tones.fillRange(0, n * n, -1);
   b.bitmap(cat, catX, catY, 0);
-  for (var j = 0; j < 9; j++) {
-    if ((j ~/ 3).isEven) {
-      b.rect(towerX - 2 - (j > 5 ? 1 : 0), towerY + j, j > 5 ? 7 : 5, 1, 0);
-    }
-  }
-  b.rect(towerX - 1, towerY - 5, 3, 4, 0);
-  b.rect(towerX - 3, towerY + 9, 7, 1, 0);
+  // El mismo faro que en color, de una pieza: la franja y la luz son huecos por dentro.
+  b.rect(towerX - 1, towerY - 6, 3, 1, 0);
+  b.rect(towerX - 2, towerY - 5, 5, 5, 0);
+  b.rect(towerX - 3, towerY - 1, 7, 1, 0);
+  b.rect(towerX - 2, towerY, 5, 6, 0);
+  b.rect(towerX - 3, towerY + 6, 7, 4, 0);
+  b.rect(towerX - 1, towerY - 4, 3, 3, -1);
+  b.rect(towerX - 1, towerY + 3, 3, 3, -1);
   // La roca, hasta la loma.
   for (var x = 32; x < n; x++) {
-    final top = 34 - math.min(4, x - 31);
-    b.rect(x, top, 1, 12, 0);
+    b.rect(x, _cliff(x), 1, 12, 0);
   }
   for (var x = 0; x < n; x++) {
     final top = 39 + (math.pow((x - 22) / 15, 2) * 1.6).round();

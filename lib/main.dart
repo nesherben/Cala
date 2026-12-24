@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'background.dart';
 import 'core/strings.dart';
+import 'ui/launch_curtain.dart';
 
 /// Con la app cerrada. Android la busca aquí por su nombre.
 @pragma('vm:entry-point')
@@ -20,5 +21,5 @@ Future<void> main() async {
   });
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const ProviderScope(child: CalaApp()));
+  runApp(const ProviderScope(child: LaunchCurtain(child: CalaApp())));
 }

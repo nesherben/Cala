@@ -422,6 +422,11 @@ Elegidos por el usuario el 24-12-2026.
 ### Versión 1.8.1
 - El aire y el polen no salían hasta que caducaba la previsión guardada, si ésta venía sin ellos: al actualizar la app o si su servicio tardaba.
 
+### Versión 1.13.1
+- Al abrir la app se veía un momento una cala que no era la de la ciudad, y Android fundía el icono encima. Ahora la pantalla empieza vacía y se construye punto a punto.
+- Al cambiar de ciudad, los dos paisajes se mezclaban medio transparentes, con dos cielos a la vez. Ahora la escena se vacía y se construye la nueva.
+- En el icono, el faro asomaba un punto fuera de la roca y parecía flotar. Se apoya entero en los catorce colores, y el de una tinta lleva el mismo faro.
+
 Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 
 ## Descartado
