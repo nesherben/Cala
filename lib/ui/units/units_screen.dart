@@ -6,6 +6,7 @@ import '../../core/units.dart';
 import '../../scene/bitmaps.dart';
 import '../home/home_controller.dart';
 import '../widgets/measure_text.dart';
+import '../widgets/motion.dart';
 import '../widgets/pixel_card.dart';
 import '../widgets/pixel_options.dart';
 import '../widgets/scene_page.dart';
@@ -36,7 +37,13 @@ class UnitsScreen extends ConsumerWidget {
     final choose = ref.read(unitsProvider.notifier).choose;
     // El tiempo que se estaba mirando, para ver el cambio al momento.
     final view = ref.watch(homeProvider).view, p = view?.point;
-    Widget? value(Measure? m) => m == null ? null : MeasureText(m, size: 24);
+    Widget? value(Measure? m) => m == null
+        ? null
+        : Swap(
+            '$m',
+            alignment: Alignment.topRight,
+            child: MeasureText(m, size: 24),
+          );
     return ScenePage(
       title: tr.units,
       scene: view?.scene(units),

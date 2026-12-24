@@ -345,7 +345,7 @@ void main() {
     final w = World(place: madrid);
     await open(tester, w);
     expect(find.text('Madrid'), findsOneWidget);
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
     expect(find.text('Ahora'), findsNothing);
     expect(find.text('08:35'), findsOneWidget);
     expect(find.text('Hoy'), findsOneWidget);
@@ -372,7 +372,7 @@ void main() {
     await settle(tester);
     expect(find.text('23:00 viernes'), findsOneWidget);
     await tapText(tester, 'Ahora');
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
   });
 
   testWidgets('arrastrar hacia arriba sobre las barras desplaza la pantalla', (
@@ -386,7 +386,7 @@ void main() {
       tester.getTopLeft(find.byType(HourBars)).dy,
       lessThan(before.dy - 80),
     );
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
   });
 
   testWidgets('Ver el día avanza, se para al final y con otra acción', (
@@ -416,7 +416,7 @@ void main() {
     w.now = start.add(const Duration(minutes: 40));
     await tester.pump(const Duration(minutes: 1));
     await tester.pump();
-    expect(find.text('19:00 hoy'), findsOneWidget);
+    expect(find.text('19:10 hoy'), findsOneWidget);
   });
 
   testWidgets('sin conexión con datos guardados', (tester) async {
@@ -424,7 +424,7 @@ void main() {
       ..down = WeatherFailure.offline;
     await open(tester, w);
     expect(find.textContaining('Sin conexión. Datos de las'), findsOneWidget);
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
     w.down = null;
     await tapText(tester, 'Reintentar');
     expect(find.textContaining('Sin conexión'), findsNothing);
@@ -460,7 +460,7 @@ void main() {
     expect(find.text('Usar mi ubicación'), findsOneWidget);
     expect((w.location.asked, w.requests), (0, 0));
     await tapText(tester, 'Usar mi ubicación');
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
     expect(w.store.place?.name, Place.hereName);
   });
 
@@ -476,7 +476,7 @@ void main() {
     w.now = w.now.add(const Duration(hours: 14));
     home.resume();
     await settle(tester);
-    expect(find.text('08:00 hoy'), findsOneWidget);
+    expect(find.text('08:30 hoy'), findsOneWidget);
     expect(find.text('Ahora'), findsNothing);
   });
 
@@ -580,7 +580,7 @@ void main() {
     await settle(tester);
     expect(find.text('Sagunto'), findsOneWidget);
     // La previsión no se ha perdido por el camino.
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
     expect(w.requests, 1);
   });
 
@@ -669,7 +669,7 @@ void main() {
   ) async {
     final w = World(place: madrid)..now = DateTime.utc(2026, 12, 22, 22, 58);
     await open(tester, w);
-    expect(find.text('00:00 hoy'), findsOneWidget);
+    expect(find.text('23:58 hoy'), findsOneWidget);
     expect(find.text('Reintentar'), findsNothing);
   });
 
@@ -1010,7 +1010,7 @@ void main() {
   testWidgets('sin animaciones no hay Ver el día', (tester) async {
     await open(tester, World(place: madrid), still: true);
     expect(find.text('Ver el día'), findsNothing);
-    expect(find.text('18:00 hoy'), findsOneWidget);
+    expect(find.text('18:30 hoy'), findsOneWidget);
   });
 
   testWidgets('TalkBack lee y mueve las barras', (tester) async {

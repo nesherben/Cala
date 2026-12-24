@@ -19,6 +19,7 @@ import '../sound/sound_controller.dart';
 import '../units/units_controller.dart';
 import '../update/update_controller.dart';
 import '../update/update_notice.dart';
+import '../widgets/motion.dart';
 import '../widgets/scene_theme.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
@@ -236,9 +237,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _panel(BuildContext context, HomeState state) {
     final view = state.view;
-    if (view != null) return WeatherPanel(state: state, view: view);
+    if (view != null) {
+      // Otra ciudad entra de nuevo.
+      final p = view.forecast.place;
+      return Appear(
+        key: ValueKey((p.lat, p.lon)),
+        child: WeatherPanel(state: state, view: view),
+      );
+    }
     if (state.starting) return const SizedBox.shrink();
-    if (state.place == null) return const OnboardingPanel();
+    if (state.place == null) return const Appear(child: OnboardingPanel());
     if (state.failure != null) {
       return Padding(
         padding: const EdgeInsets.only(top: 16),
@@ -354,7 +362,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           style: pixelText(15, t.text).copyWith(shadows: outline),
         ),
       const SizedBox(height: 2),
-      Text(subtitle, style: pixelText(18, t.text).copyWith(shadows: outline)),
+      Swap(
+        subtitle,
+        child: Text(
+          subtitle,
+          style: pixelText(18, t.text).copyWith(shadows: outline),
+        ),
+      ),
     ];
     // Con letra grande, debajo del botón y a todo el ancho.
     final large = scaler.scale(10) > 13;

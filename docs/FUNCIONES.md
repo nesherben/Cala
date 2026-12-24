@@ -160,6 +160,15 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ### ☑ F12. Fuentes y privacidad, más visual
 - La cala arriba; lo que Cala no tiene (cuentas, anuncios, estadísticas) con dibujos; y una tarjeta por asunto con icono, título y resumen. Al tocarla se abre el texto completo, que es el mismo de antes.
 
+### ☑ F13. Cielo en la línea de tiempo
+- Detrás de las barras, el cielo del día elegido en trama: estrellas de noche, y clarea y oscurece a las horas reales de amanecer y anochecer.
+- Sobre la hora elegida va el sol, que sale, sube y se pone; de noche, la luna, con la misma fase que en la escena.
+- Encima, la hora elegida. En «Ahora» es la hora real de la ciudad, al minuto y con un relojito.
+
+### ☑ F14. Movimiento de la interfaz
+- El velero, el sol y la luna se deslizan de una hora a otra; las barras crecen al cambiar de día y el recuadro del día se desplaza. Los datos cambian con un fundido, las tarjetas se despliegan y las pantallas entran por partes.
+- Todo es corto y solo al tocar algo: nada se repite. Con «Quitar animaciones» de Android no hay ninguna. En la escena sigue moviéndose solo lo acordado.
+
 ### ☑ F7. Modo de pruebas
 - Escribir `@TEST` en «Buscar» abre la app de verdad con datos inventados y un panel para ver cada cielo, hora, luna, animación, fallo y aviso. No toca las ciudades guardadas ni se conecta. «Enviar al widget y al icono» sí cambia los del móvil, hasta la próxima previsión.
 - **Es temporal:** la versión definitiva se compila con `--dart-define=TESTER=false`.

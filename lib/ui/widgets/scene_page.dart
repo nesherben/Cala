@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/strings.dart';
 import '../../scene/pixel_scene.dart';
 import '../../scene/scene_params.dart';
+import 'motion.dart';
 import 'scene_theme.dart';
 
 /// Abre una pantalla con los colores vivos de la escena.
@@ -102,7 +103,10 @@ class _ScenePageState extends State<ScenePage> {
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
+                  children: [
+                    for (final (i, child) in children.indexed)
+                      Appear(order: i, child: child),
+                  ],
                 ),
               ),
             ],

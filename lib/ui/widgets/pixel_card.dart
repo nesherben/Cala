@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
 import '../../scene/bitmaps.dart';
+import 'motion.dart';
 import 'scene_theme.dart';
 import 'sky_icon.dart';
 
@@ -55,9 +56,30 @@ class PixelCard extends StatelessWidget {
               ?trailing,
             ],
           ),
-          if (child case final c?) ...[const SizedBox(height: 10), c],
+          _Unfold(child: child),
         ],
       ),
+    );
+  }
+}
+
+/// Lo de dentro se abre y se cierra creciendo.
+class _Unfold extends StatelessWidget {
+  const _Unfold({required this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = child == null
+        ? const SizedBox(width: double.infinity)
+        : Padding(padding: const EdgeInsets.only(top: 10), child: child);
+    if (MediaQuery.disableAnimationsOf(context)) return body;
+    return AnimatedSize(
+      duration: motion(context),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: body,
     );
   }
 }
@@ -96,10 +118,10 @@ class _PixelDetailsState extends State<PixelDetails> {
             icon: widget.icon,
             title: widget.title,
             text: widget.text,
-            trailing: PixelIcon(
-              _open ? upBitmap : downBitmap,
-              color: t.soft,
-              size: 18,
+            trailing: AnimatedRotation(
+              turns: _open ? .5 : 0,
+              duration: motion(context),
+              child: PixelIcon(downBitmap, color: t.soft, size: 18),
             ),
             child: _open
                 ? Text(widget.details, style: pixelText(16, t.text))

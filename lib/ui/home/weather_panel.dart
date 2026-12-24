@@ -13,10 +13,12 @@ import '../widgets/scene_theme.dart';
 import '../units/units_controller.dart';
 import '../units/units_screen.dart';
 import '../widgets/measure_text.dart';
+import '../widgets/motion.dart';
 import '../widgets/sky_icon.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
 import 'hour_bars.dart';
+import 'live_clock.dart';
 
 /// Hora, barras, datos, días y pie.
 class WeatherPanel extends ConsumerWidget {
@@ -40,10 +42,18 @@ class WeatherPanel extends ConsumerWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                '${two(view.slot.hour)}:00 ${view.dayName}',
-                style: pixelText(22, t.text, bold: true),
-              ),
+              // En «Ahora», la hora real; si no, la elegida.
+              if (view.isNow)
+                LiveClock(
+                  city: view.city,
+                  day: view.dayName,
+                  style: pixelText(22, t.text, bold: true),
+                )
+              else
+                Text(
+                  '${two(view.slot.hour)}:00 ${view.dayName}',
+                  style: pixelText(22, t.text, bold: true),
+                ),
               Wrap(
                 children: [
                   if (!still)
@@ -142,7 +152,7 @@ class _Facts extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(name, style: pixelText(14, t.soft)),
-                      MeasureText(value, size: 19),
+                      Swap('$value', child: MeasureText(value, size: 19)),
                     ],
                   ),
                 ),
@@ -176,21 +186,42 @@ class _Days extends StatelessWidget {
           physics: width * view.days.length <= box.maxWidth + .5
               ? const NeverScrollableScrollPhysics()
               : null,
-          child: Row(
-            children: [
-              for (var i = 0; i < view.days.length; i++)
-                SizedBox(width: width, child: _day(context, i)),
-            ],
+          // El recuadro se desliza de un día a otro.
+          child: TweenAnimationBuilder(
+            tween: Tween(end: view.dayIndex.toDouble()),
+            duration: motion(context),
+            curve: Curves.easeOutCubic,
+            builder: (context, at, _) => Stack(
+              children: [
+                Positioned(
+                  left: width * at + 1.5,
+                  width: width - 3,
+                  top: 0,
+                  bottom: 0,
+                  child: ColoredBox(color: SceneTheme.of(context).text),
+                ),
+                Row(
+                  children: [
+                    for (var i = 0; i < view.days.length; i++)
+                      SizedBox(
+                        width: width,
+                        child: _day(context, i, covered: (i - at).abs() < .5),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _day(BuildContext context, int i) {
+  /// [covered] si tiene detrás el recuadro.
+  Widget _day(BuildContext context, int i, {required bool covered}) {
     final t = SceneTheme.of(context);
     final d = view.days[i], chosen = i == view.dayIndex;
-    final color = chosen ? t.back : t.text;
+    final color = covered ? t.back : t.text;
     final max = units.degrees(d.max), min = units.degrees(d.min);
     final letter = units.temperature.letter;
     return Semantics(
@@ -207,7 +238,6 @@ class _Days extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 1.5),
           padding: const EdgeInsets.symmetric(vertical: 5),
-          color: chosen ? t.text : null,
           child: Column(
             spacing: 3,
             children: [
@@ -221,7 +251,7 @@ class _Days extends StatelessWidget {
               MeasureText(
                 Measure('$min°', letter),
                 size: 14,
-                color: chosen ? t.back : t.soft,
+                color: covered ? t.back : t.soft,
               ),
             ],
           ),
