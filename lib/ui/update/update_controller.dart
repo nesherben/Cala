@@ -11,6 +11,9 @@ enum UpdatePhase {
   unknown,
   available,
   downloading,
+
+  /// Detenida hasta que vuelva la conexión.
+  waiting,
   ready,
   failed,
 }
@@ -96,6 +99,7 @@ class UpdateController extends Notifier<UpdateState> {
     if (const {
       UpdatePhase.checking,
       UpdatePhase.downloading,
+      UpdatePhase.waiting,
       UpdatePhase.ready,
     }.contains(state.phase)) {
       if (byHand) _set(state.phase, progress: state.progress, hidden: false);
@@ -138,6 +142,22 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
+  /// Para la descarga y borra lo que se hubiera bajado.
+  Future<void> cancel() async {
+    _poll?.cancel();
+    try {
+      await _updater?.clear();
+    } catch (_) {
+      return _set(UpdatePhase.failed);
+    }
+    if (!ref.mounted) return;
+    _poll?.cancel();
+    if (_release != null) return _set(UpdatePhase.available);
+    // Venía de otra vez que se abrió la aplicación: hay que volver a buscarla.
+    _set(UpdatePhase.none);
+    await check(byHand: true);
+  }
+
   Future<void> _follow() async {
     _poll?.cancel();
     Download? d;
@@ -158,8 +178,8 @@ class UpdateController extends Notifier<UpdateState> {
         _set(UpdatePhase.failed, version: d!.version);
       default:
         _set(
-          UpdatePhase.downloading,
-          version: d!.version,
+          d!.state == 'waiting' ? UpdatePhase.waiting : UpdatePhase.downloading,
+          version: d.version,
           progress: d.progress,
         );
         _poll = Timer(const Duration(seconds: 1), _follow);

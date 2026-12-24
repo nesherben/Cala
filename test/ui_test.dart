@@ -1123,6 +1123,32 @@ void main() {
     expect(find.text('Instalar'), findsOneWidget);
   });
 
+  testWidgets('la descarga espera sin conexión y se puede cancelar', (
+    tester,
+  ) async {
+    final up = FakeUpdater();
+    final w = World(place: madrid)..updater = up;
+    await open(tester, w);
+    await tapText(tester, 'Actualizar');
+    up.going = (version: '2.0.0', state: 'waiting', progress: .42);
+    await settle(tester);
+    await settle(tester);
+    expect(find.textContaining('espera a que vuelva'), findsOneWidget);
+    await tapText(tester, 'Cancelar');
+    expect(up.going, isNull);
+    expect(find.text('Actualizar'), findsOneWidget);
+    // Y no vuelve a mirar una descarga que ya no existe.
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Actualizar'), findsOneWidget);
+    // Lo mismo si la descarga venía de otra vez.
+    await tapText(tester, 'Actualizar');
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, w);
+    await tapText(tester, 'Cancelar');
+    expect(up.going, isNull);
+    expect(find.text('Actualizar'), findsOneWidget);
+  });
+
   testWidgets('sin versión nueva o sin red, no molesta', (tester) async {
     final up = FakeUpdater()..broken = true;
     await open(tester, World(place: madrid)..updater = up);

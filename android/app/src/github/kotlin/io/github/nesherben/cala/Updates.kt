@@ -96,9 +96,11 @@ object Updates {
                     }
                 DownloadManager.STATUS_FAILED -> answer("failed")
                 else -> {
+                    // Sin conexión, Android la detiene y la sigue solo cuando vuelve.
+                    val paused = long(DownloadManager.COLUMN_STATUS).toInt() == DownloadManager.STATUS_PAUSED
                     val total = long(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
                     val done = long(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
-                    answer("downloading", if (total > 0) done.toDouble() / total else null)
+                    answer(if (paused) "waiting" else "downloading", if (total > 0) done.toDouble() / total else null)
                 }
             }
         }
@@ -136,7 +138,8 @@ object Updates {
         activity.startActivity(
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, APK)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                // En su propia tarea: en la de Cala, «Abrir» volvía a la pantalla de inicio.
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
 }

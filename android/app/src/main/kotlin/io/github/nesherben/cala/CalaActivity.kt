@@ -21,10 +21,23 @@ import kotlin.concurrent.thread
 class CalaActivity : FlutterActivity() {
     private var ambience: Ambience? = null
 
+    companion object {
+        /** Si la aplicación está abierta, aunque no se vea. */
+        @Volatile
+        var alive = false
+            private set
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        alive = true
         // Los botones de volumen mueven el multimedia, también cuando no suena nada.
         volumeControlStream = AudioManager.STREAM_MUSIC
+    }
+
+    override fun onDestroy() {
+        alive = false
+        super.onDestroy()
     }
 
     override fun onStart() {

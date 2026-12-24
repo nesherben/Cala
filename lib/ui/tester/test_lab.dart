@@ -285,8 +285,12 @@ class TestUpdater implements Updater {
       ? null
       : (
           version: '9.9.9',
-          state: ++_asked > 6 ? 'ready' : 'downloading',
-          progress: _asked / 6,
+          state: switch (++_asked) {
+            > 8 => 'ready',
+            4 || 5 => 'waiting',
+            _ => 'downloading',
+          },
+          progress: _asked / 8,
         );
   @override
   Future<void> clear() async => _asked = -1;

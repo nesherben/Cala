@@ -237,6 +237,10 @@ class Strings {
   String updateDownloading(String v, double? progress) =>
       '${_t('Descargando la', 'Downloading')} $v'
       '${progress == null ? '' : ': ${(progress * 100).floor()}$percent'}';
+  String updateWaiting(String v) => _t(
+    'La descarga de la $v espera a que vuelva la conexión',
+    'The download of $v is waiting for a connection',
+  );
   String updateReady(String v) =>
       _t('La $v está lista para instalar', '$v is ready to install');
   String get updateFailed => _t(
@@ -252,7 +256,7 @@ class Strings {
   String get update => _t('Actualizar', 'Update');
   String get install => _t('Instalar', 'Install');
   String get notNow => _t('Ahora no', 'Not now');
-  String get hide => _t('Ocultar', 'Hide');
+  String get cancel => _t('Cancelar', 'Cancel');
   String get updatePrivacy => _t(
     'Esta es la versión de GitHub: al usarla mira si hay otra más nueva, y '
         'GitHub recibe la dirección IP del móvil.',

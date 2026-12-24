@@ -24,6 +24,7 @@ class UpdateNotice extends ConsumerWidget {
         null,
         null,
       ),
+      UpdatePhase.waiting => (tr.updateWaiting(s.version), null, null),
       UpdatePhase.ready => (
         tr.updateReady(s.version),
         tr.install,
@@ -49,8 +50,8 @@ class UpdateNotice extends ConsumerWidget {
               if (action != null)
                 PixelButton(action, filled: true, onPressed: onPressed),
               PixelButton(
-                action == null ? tr.hide : tr.notNow,
-                onPressed: update.hide,
+                action == null ? tr.cancel : tr.notNow,
+                onPressed: action == null ? update.cancel : update.hide,
               ),
             ],
           ),

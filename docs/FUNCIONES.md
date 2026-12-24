@@ -201,6 +201,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ F8. Actualización desde GitHub
 - La versión de GitHub mira si hay otra publicada, la descarga si el usuario lo pide, comprueba su huella SHA-256 y abre el instalador de Android, que pide confirmación.
+- Si se va la conexión a la mitad, avisa, espera y sigue donde estaba. «Cancelar» para la descarga y borra lo bajado.
 - La de Google Play no lleva nada de esto, ni el permiso para instalar: allí actualiza Play. Son dos variantes, `github` y `play`.
 - Cada publicación debe llevar `Cala-<versión>.apk`, firmado con la misma clave.
 

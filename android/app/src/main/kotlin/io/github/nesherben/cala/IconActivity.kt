@@ -11,9 +11,11 @@ import android.os.Bundle
 class IconActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        startActivity(
-            Intent(this, CalaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        val open = Intent(this, CalaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Recién actualizada, en su tarea puede quedar solo el instalador, que al cerrarse
+        // llevaría a la pantalla de inicio: se empieza de cero.
+        if (!CalaActivity.alive) open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        startActivity(open)
         finish()
     }
 }
