@@ -22,12 +22,13 @@
 Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche. Cuando dejas de tocar, vuelve sola a la hora actual. También puedes mirar los siete días anteriores.
 
 <p align="center">
-  <img src="docs/tienda/captura_5.png" width="16%" alt="Amanecer despejado en Valencia">
-  <img src="docs/tienda/captura_2.png" width="16%" alt="Lluvia en Oslo">
-  <img src="docs/tienda/captura_4.png" width="16%" alt="Nieve en Sapporo">
-  <img src="docs/tienda/captura_1.png" width="16%" alt="Anochecer en Valencia">
-  <img src="docs/tienda/captura_3.png" width="16%" alt="Noche de luna en Valencia">
-  <img src="docs/tienda/captura_6.png" width="16%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
+  <img src="docs/tienda/captura_5.png" width="13%" alt="Amanecer despejado en Valencia">
+  <img src="docs/tienda/captura_2.png" width="13%" alt="Lluvia en Oslo">
+  <img src="docs/tienda/captura_4.png" width="13%" alt="Nieve en Sapporo">
+  <img src="docs/tienda/captura_1.png" width="13%" alt="Anochecer en Valencia">
+  <img src="docs/tienda/captura_3.png" width="13%" alt="Noche de luna en Valencia">
+  <img src="docs/tienda/captura_6.png" width="13%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
+  <img src="docs/tienda/captura_8.png" width="13%" alt="Diario: un paisaje por cada día del mes">
 </p>
 
 - **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
@@ -38,6 +39,9 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **El mar de verdad:** en la costa, la altura de las olas y la temperatura del agua. Con olas altas, el mar del dibujo se pica.
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
 - **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato. Se añaden desde la propia aplicación.
+- **Los widgets se actualizan solos**, aunque no abras la app.
+- **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
+- **Diario:** tu mes en píxeles, con un paisaje por día, para mirarlo o compartirlo. Se queda en tu móvil y no dice la ciudad.
 - **Comparte la escena** como imagen. Si es de tu ubicación, tú decides si dice la ciudad.
 - **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
@@ -102,6 +106,9 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
 - **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
+- **Widgets update on their own**, even if you do not open the app.
+- **Rain alerts**, if you turn them on: up to two hours ahead.
+- **Diary:** your month in pixels, one landscape per day, to look back on or share. It stays on your phone and does not name the city.
 - **Share the scene** as an image. If it shows your location, you decide whether it names the city.
 - **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.

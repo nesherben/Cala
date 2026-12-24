@@ -175,7 +175,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Se ve:** siempre el faro y el gato a contraluz. Solo cambian los colores: con el cielo abierto, los de la hora (amanecer, día, atardecer y noche); cubierto, con niebla, lluvia, nieve o tormenta, los de ese tiempo, más oscuros de noche. Son 14. El de la tienda es el del atardecer.
 - La 1.3.0 tenía nueve dibujos distintos con el velero; el usuario pidió volver al faro y el gato.
 - **Cuándo cambia:** al salir de la app y, con ella cerrada, a la hora en que toca otro según la previsión de la ciudad elegida. No con la app a la vista.
-- **Límites:** usa la previsión guardada, sin conectarse. Pasadas 24 horas sin abrir la app, vuelve al del atardecer. Tras reiniciar el móvil no cambia hasta abrir la app o hasta que se redibuje un widget: evitarlo pediría otro permiso. Con los iconos con tema de Android 13 manda el color del móvil.
+- **Límites:** usa la previsión guardada, sin conectarse. Pasadas 24 horas sin datos nuevos, vuelve al del atardecer. Sin widgets ni avisos de lluvia no hay datos nuevos hasta abrir la app. Con los iconos con tema de Android 13 manda el color del móvil.
 - **Cómo:** un alias por icono en el manifiesto y `WeatherIcon.kt`. Los alias no se pueden quitar ni cambiar de nombre en otra versión. `IconActivity` hace de puerta: sin ella, cada cambio quitaba Cala de «recientes».
 - Otros lanzadores que no sean el de Pixel pueden tardar en cambiarlo o moverlo de sitio.
 
@@ -290,6 +290,18 @@ Elegidos por el usuario el 24-12-2026.
 - Al acariciarlo o jugar deja lo que hacía y atiende. Al acariciarlo con lluvia sigue sacudiéndose.
 - Valen también para su widget, que en reposo enseña cuatro momentos del estado de esa hora. De noche, sin lluvia ni nieve, ahí duerme. En los demás widgets y en el reloj, el gato solo posa.
 
+### ☑ E12. Widgets que se actualizan solos
+- Petición del usuario del 24-12-2026. Antes solo pedían datos al abrir la app.
+- **Cómo:** `RefreshJob` (en `Background.kt`) usa el programador de Android, sin paquetes nuevos: arranca Cala sin pantalla, `runInBackground` hace el trabajo y se cierra. Sigue tras reiniciar el móvil.
+- **Límites:** Android retrasa estos trabajos si se usa poco la app o hay ahorro de batería, y algunas marcas los cortan. No hay forma honesta de prometer una hora exacta.
+
+### ☑ F20. Avisos de lluvia
+- Petición del usuario del 24-12-2026. En «Ajustes», apagados al instalar. Las reglas están en `rain_alert.dart` y `background_refresh.dart`.
+
+### ☑ F21. Diario: tu mes en píxeles
+- Petición del usuario del 24-12-2026. En el pie, sobre los tres botones. `diary.dart` decide qué se apunta y `diary_store.dart` lo guarda en `diary.json`.
+- No guarda por dónde se ha estado, igual que las previsiones, que se borran al quitar la ciudad.
+
 ## Propuestas
 
 ### ☐ P1. Música lofi
@@ -371,8 +383,6 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 
 | Qué | Por qué |
 |---|---|
-| Avisos de lluvia | Piden permiso y trabajo con la app cerrada; con datos viejos avisarían mal |
-| Widget que se conecta solo | Contradice la decisión 3 de la hoja de ruta; C14 evita el engaño |
 | Radar, avisos oficiales | Otro servicio, otra pantalla o una clave |
 | Más de 7 días, punto de rocío | Poco fiable o ruido para la mayoría |
 | Más idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |

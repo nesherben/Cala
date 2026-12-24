@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../rain/rain_alerts_controller.dart';
 import '../../core/strings.dart';
 import '../../domain/sky_kind.dart';
 import '../../domain/sound_mix.dart';
@@ -88,6 +89,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.read(homeProvider.notifier).resume();
+        // El permiso se puede haber quitado en los ajustes del móvil.
+        unawaited(ref.read(rainAlertsOnProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
       },
       onHide: () {

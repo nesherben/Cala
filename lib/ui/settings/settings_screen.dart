@@ -5,6 +5,8 @@ import '../../core/strings.dart';
 import '../../scene/bitmaps.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
+import '../providers.dart';
+import '../rain/rain_alerts_controller.dart';
 import '../share/share_spot_controller.dart';
 import '../sound/sound_controller.dart';
 import '../units/units_cards.dart';
@@ -40,6 +42,7 @@ class SettingsScreen extends ConsumerWidget {
       PageTitle(tr.units),
       const UnitsCards(),
       PageTitle(tr.general),
+      const _RainCard(),
       for (final (icon, title, label, note, on, toggle) in [
         (
           lanternBitmap,
@@ -79,4 +82,36 @@ class SettingsScreen extends ConsumerWidget {
         ),
     ],
   );
+}
+
+class _RainCard extends ConsumerWidget {
+  const _RainCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(rainAlertsOnProvider);
+    return PixelCard(
+      icon: dropBitmap,
+      title: tr.rainAlerts,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PixelToggle(
+            tr.rainAlertsOn,
+            on: state.on,
+            onChanged: ref.read(rainAlertsOnProvider.notifier).toggle,
+          ),
+          if (state.denied) ...[
+            Semantics(liveRegion: true, child: PageText(tr.rainAlertsDenied)),
+            PixelButton(
+              tr.openAppSettings,
+              framed: true,
+              onPressed: ref.read(locationProvider).openAppSettings,
+            ),
+          ],
+          PageText(tr.rainAlertsNote),
+        ],
+      ),
+    );
+  }
 }

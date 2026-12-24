@@ -59,6 +59,8 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       unitsStoreProvider.overrideWithValue(TestUnitsStore(units)),
       shareStoreProvider.overrideWithValue(TestShareStore()),
       festiveStoreProvider.overrideWithValue(TestFestiveStore()),
+      diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
+      rainAlertsProvider.overrideWithValue(TestRainAlerts()),
       forcedFeastProvider.overrideWith(
         (_) => switch (_lab.feast) {
           final feast? => (feast: feast, day: 1),

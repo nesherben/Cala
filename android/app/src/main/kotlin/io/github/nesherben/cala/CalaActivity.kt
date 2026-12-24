@@ -1,9 +1,11 @@
 package io.github.nesherben.cala
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
 import android.media.AudioManager
@@ -24,6 +26,8 @@ class CalaActivity : FlutterActivity() {
     private var ambience: Ambience? = null
 
     companion object {
+        private const val ASK_NOTIFY = 4101
+
         /** Si la aplicación está abierta, aunque no se vea. */
         @Volatile
         var alive = false
@@ -33,6 +37,7 @@ class CalaActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         alive = true
+        Background.plan(applicationContext)
         // Los botones de volumen mueven el multimedia, también cuando no suena nada.
         volumeControlStream = AudioManager.STREAM_MUSIC
     }
@@ -68,21 +73,51 @@ class CalaActivity : FlutterActivity() {
                     "placeName" -> placeName(call.arguments as List<*>, result)
                     "canAddWidget" -> result.success(canAddWidget())
                     "addWidget" -> result.success(addWidget(call.arguments as String))
-                    "updateWidget" -> {
-                        val main = Handler(Looper.getMainLooper())
-                        CalaWidget.updateAll(applicationContext) {
-                            main.post { result.success(null) }
-                        }
-                    }
+                    "setRainAlerts" -> setRainAlerts(call.arguments as Boolean, result)
                     "shareImage" -> try {
                         shareImage(call.arguments as String)
                         result.success(null)
                     } catch (e: Exception) {
                         result.error("share", e.message, null)
                     }
-                    else -> result.notImplemented()
+                    else -> if (!Background.answer(applicationContext, call, result)) {
+                        result.notImplemented()
+                    }
                 }
             }
+    }
+
+    private var asking: MethodChannel.Result? = null
+
+    /** Contesta si han quedado encendidos. Desde Android 13 hay que preguntar. */
+    private fun setRainAlerts(on: Boolean, result: MethodChannel.Result) {
+        val ask = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (ask) {
+            asking?.success(false)
+            asking = result
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFY)
+            return
+        }
+        answerAlerts(on, result)
+    }
+
+    private fun answerAlerts(on: Boolean, result: MethodChannel.Result) {
+        val works = on && Background.canNotify(this)
+        Background.setAlerts(applicationContext, works)
+        result.success(works)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_NOTIFY) return
+        asking?.let { answerAlerts(true, it) }
+        asking = null
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

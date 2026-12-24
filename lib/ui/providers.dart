@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../core/trusted_client.dart';
 import '../data/air_quality_api.dart';
 import '../data/app_version.dart';
+import '../data/diary_store.dart';
 import '../data/festive_store.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
@@ -13,6 +14,7 @@ import '../data/marine_api.dart';
 import '../data/met_norway_api.dart';
 import '../data/open_meteo_api.dart';
 import '../data/place_store.dart';
+import '../data/rain_alerts.dart';
 import '../data/share_store.dart';
 import '../data/sound_player.dart';
 import '../data/sound_store.dart';
@@ -61,6 +63,10 @@ final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
 final unitsStoreProvider = Provider<UnitsStore>((_) => UnitsStore());
 final shareStoreProvider = Provider<ShareStore>((_) => ShareStore());
 final festiveStoreProvider = Provider<FestiveStore>((_) => FestiveStore());
+final diaryStoreProvider = Provider<DiaryStore>(
+  (_) => DiaryStore(getApplicationSupportDirectory),
+);
+final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
 

@@ -24,6 +24,8 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Dirección del viento, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Tres widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, y el gato.
+- Los widgets se actualizan solos, y si quieres te avisa antes de que llueva.
+- Diario: tu mes en píxeles, un paisaje por día, para mirarlo o compartirlo.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
 - El icono de la aplicación cambia de color con la hora y el tiempo.
 - Sin conexión, conserva la última previsión.
@@ -59,6 +61,8 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Wind direction, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Three home screen widgets: the weather, the weather with clock and date, and the cat.
+- Widgets update on their own and, if you want, Cala tells you before it rains.
+- Diary: your month in pixels, one landscape per day, to look back on or share.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
 - The app icon changes colour with the time of day and the weather.
 - Offline, it keeps the latest forecast.
@@ -71,6 +75,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | Pregunta | Respuesta |
 |---|---|
 | ¿Recoge o comparte datos? | Sí: ubicación aproximada y texto de la búsqueda de ciudades, enviados al servicio del tiempo; la ubicación aproximada, también al servicio de mapas del móvil, para saber la ciudad |
+| ¿Con la aplicación cerrada? | Solo con un widget puesto o los avisos de lluvia encendidos: envía las coordenadas redondeadas de la última ciudad mirada. Nunca lee la ubicación en segundo plano |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
 | ¿Va cifrada? | Sí |
@@ -81,7 +86,7 @@ Antes de enviarlo, contrastar estas respuestas con las opciones exactas del form
 ## Archivos
 
 - `icono_512.png`: icono, el del atardecer.
-- `captura_*.png`: capturas de móvil.
+- `captura_1..8.png`: capturas de móvil en español (1080 × 2150). `en/captura_1..8.png`: las mismas en inglés, para la ficha en inglés. La 8 es el diario con días de muestra.
 - `grafico_1024x500.png`: gráfico de funciones.
 - `privacidad.html`: en español e inglés, para la app y la esfera. Se publica sola en https://nesherben.github.io/Cala/ al subir un cambio. Falta el correo, que sale dos veces; mientras, remite a las incidencias de GitHub.
 - `reloj/`: ficha, icono y capturas de la esfera, que en Play es otra aplicación.

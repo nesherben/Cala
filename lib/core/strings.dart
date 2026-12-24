@@ -428,6 +428,53 @@ class Strings {
   String get general => 'General';
   String get festive => _t('Fiestas y estaciones', 'Holidays and seasons');
   String get festiveOn => _t('Adornar la cala', 'Decorate the cove');
+  String get rainAlerts => _t('Avisos de lluvia', 'Rain alerts');
+  String get rainAlertsOn =>
+      _t('Avisar si va a llover', 'Tell me before it rains');
+  String get rainAlertsNote => _t(
+    'Hasta dos horas antes, para la última ciudad que hayas mirado. De 22 a 8 '
+        'no suena. Android puede retrasarlo para ahorrar batería.',
+    'Up to two hours ahead, for the last city you viewed. Silent from 22:00 to '
+        '08:00. Android may delay it to save battery.',
+  );
+  String get rainAlertsDenied => _t(
+    'Android no deja que Cala avise. Permite sus notificaciones en los ajustes '
+        'del móvil.',
+    'Android is not letting Cala notify you. Allow its notifications in your '
+        'phone\'s settings.',
+  );
+
+  /// [city] es `null` si no se sabe dónde está el móvil.
+  String rainAlert(String sky, String? city) => city == null
+      ? _t('$sky donde estás', '$sky where you are')
+      : _t('$sky en $city', '$sky in $city');
+  String rainAlertStart(int h) =>
+      _t('Empieza hacia ${_at(h)}.', 'Starting around ${_at(h)}.');
+
+  // Diario.
+  String get diary => _t('Diario', 'Diary');
+  String get diaryTile =>
+      _t('Diario: tu mes en píxeles', 'Diary: your month in pixels');
+  String get diaryNote => _t(
+    'Cada día se guarda como lo viste la última vez que abriste Cala. Si no la '
+        'abres, se rellena con el tiempo que hizo, hasta siete días atrás. Solo '
+        'en este móvil y sin decir la ciudad.',
+    'Each day is saved the way you last saw it in Cala. If you do not open the '
+        'app, it is filled in with the weather that day, up to seven days back. '
+        'Only on this phone, and without naming the city.',
+  );
+  String get diaryEmpty => _t('Aún no hay ningún día.', 'No days yet.');
+  String get diaryShare => _t('Compartir el mes', 'Share the month');
+  String get diaryClear => _t('Borrar el diario', 'Delete the diary');
+  String get diaryClearSure => _t('¿Borrarlo todo?', 'Delete everything?');
+  String get monthBefore => _t('Mes anterior', 'Previous month');
+  String get monthAfter => _t('Mes siguiente', 'Next month');
+
+  /// «Diciembre de 2026».
+  String month(DateTime d) => _t(
+    '${_capital(_monthsEs[d.month - 1])} de ${d.year}',
+    '${_monthsEn[d.month - 1]} ${d.year}',
+  );
   String get soundTitle => _t('Sonido', 'Sound');
   String get soundNote => _t(
     'Suena con la app abierta, al volumen multimedia.',
@@ -504,14 +551,14 @@ class Strings {
           ('Tu ubicación', 'Solo la aproximada, y redondeada'),
           ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
           ('Lo que se envía', 'Coordenadas, IP y lo que busques'),
-          ('Lo que se guarda', 'Tus ciudades, solo en este móvil'),
+          ('Lo que se guarda', 'Tus ciudades y el diario, solo en este móvil'),
           ('Al compartir', 'La imagen va a la app que elijas'),
         ]
       : const [
           ('Your location', 'Only approximate, and rounded'),
           ('The name of your city', 'From your phone\'s map service'),
           ('What is sent', 'Coordinates, IP and what you search for'),
-          ('What is saved', 'Your cities, only on this phone'),
+          ('What is saved', 'Your cities and diary, only on this phone'),
           ('When you share', 'The image goes to the app you choose'),
         ];
   String get updatesTitle => _t('Actualizaciones', 'Updates');
@@ -544,10 +591,13 @@ class Strings {
         'llegan al servicio de mapas del móvil, que suele ser el de Google.',
     'Para darte la previsión, esas coordenadas y la dirección IP del móvil '
         'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
-        'nombre que escribes.',
+        'nombre que escribes. Con un widget puesto o los avisos de lluvia '
+        'encendidos, también se pide con la app cerrada, cada una a tres horas, '
+        'para la última ciudad que hayas mirado.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
         'móvil. Los datos de una ciudad se borran al quitarla, y todos, al '
-        'desinstalar la app o borrar sus datos.',
+        'desinstalar la app o borrar sus datos. El diario también se queda aquí: '
+        'guarda el tiempo de cada día, sin la ciudad, y se puede borrar.',
     'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
         'ubicación, no dice el lugar, salvo que enciendas «Compartir con ubicación».',
   ];
@@ -562,10 +612,14 @@ class Strings {
         'your phone\'s map service, usually Google\'s.',
     'To give you the forecast, those coordinates and your phone\'s IP address '
         'reach the weather service. If you search for a city, so does the name '
-        'you type.',
+        'you type. With a widget on your home screen or rain alerts turned on, '
+        'it is also requested while the app is closed, every one to three hours, '
+        'for the last city you viewed.',
     'Your cities and the latest forecast for each one are saved only on this '
         'phone. A city\'s data is deleted when you remove it, and everything is '
-        'deleted when you uninstall the app or clear its data.',
+        'deleted when you uninstall the app or clear its data. The diary stays '
+        'here too: it saves each day\'s weather, without the city, and you can '
+        'delete it.',
     'When you share, the image goes to the app you choose. If it shows your '
         'location, it does not name the place unless you turn on “Share with '
         'location”.',

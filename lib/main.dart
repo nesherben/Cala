@@ -4,7 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'background.dart';
 import 'core/strings.dart';
+
+/// Con la app cerrada. Android la busca aquí por su nombre.
+@pragma('vm:entry-point')
+Future<void> refreshInBackground() => runInBackground();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

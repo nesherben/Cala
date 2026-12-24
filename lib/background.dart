@@ -1,0 +1,34 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/strings.dart';
+import 'core/units.dart';
+import 'data/background_refresh.dart';
+import 'ui/providers.dart';
+
+/// Lo arranca `RefreshJob.kt`, sin pantalla. Pase lo que pase, dice que ha acabado:
+/// así Android puede cerrarlo.
+Future<void> runInBackground() async {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  final phone = binding.platformDispatcher;
+  tr = Strings(pickLanguage(phone.locales.map((l) => l.languageCode)));
+  final box = ProviderContainer();
+  try {
+    await BackgroundRefresh(
+      places: box.read(placeStoreProvider),
+      units: box.read(unitsStoreProvider),
+      festive: box.read(festiveStoreProvider),
+      repository: box.read(repositoryProvider),
+      publisher: box.read(widgetPublisherProvider),
+      alerts: box.read(rainAlertsProvider),
+      clock: box.read(clockProvider),
+      usualUnits: Units.of(phone.locale.countryCode),
+    ).run();
+  } catch (e) {
+    debugPrint('Sin actualizar en segundo plano: $e');
+  } finally {
+    box.dispose();
+    await const MethodChannel('cala/platform').invokeMethod<void>('done');
+  }
+}

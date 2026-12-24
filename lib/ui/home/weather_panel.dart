@@ -9,6 +9,7 @@ import '../../domain/air.dart';
 import '../../domain/forecast.dart';
 import '../../scene/bitmaps.dart';
 import '../about/about_button.dart';
+import '../diary/diary_screen.dart';
 import '../providers.dart';
 import '../settings/settings_screen.dart';
 import '../share/share_button.dart';
@@ -563,6 +564,7 @@ class PanelFooter extends ConsumerWidget {
       children: [
         if (view?.point != null) const ShareButton(),
         _GroupTitle(tr.more, first: false),
+        if (view != null) ...[const DiaryButton(), const SizedBox(height: 8)],
         _Menu([
           if (view != null) const SettingsButton(),
           if (view != null && ref.watch(canAddWidgetsProvider).value == true)

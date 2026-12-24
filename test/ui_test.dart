@@ -7,7 +7,10 @@ import 'package:cala/core/strings.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/domain/air.dart';
+import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
+import 'package:cala/data/rain_alerts.dart';
+import 'package:cala/domain/diary.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
 import 'package:cala/data/location_service.dart';
@@ -230,6 +233,40 @@ class FakeFestiveStore implements FestiveStore {
   Future<void> write(bool value) async => on = value;
 }
 
+class FakeDiary implements DiaryStore {
+  final days = <DateTime, DiaryDay>{};
+  @override
+  Future<List<DiaryDay>> read() async =>
+      days.values.toList()..sort((a, b) => a.date.compareTo(b.date));
+  @override
+  Future<void> add(({DiaryDay? today, List<DiaryDay> past}) seen) async {
+    for (final d in seen.past) {
+      days.putIfAbsent(d.date, () => d);
+    }
+    if (seen.today case final d?) days[d.date] = d;
+  }
+
+  @override
+  Future<void> clear() async => days.clear();
+}
+
+class FakeAlerts implements RainAlerts {
+  bool on = false, allowed = true;
+  @override
+  Future<bool> isOn() async => on;
+  @override
+  Future<bool> set(bool value) async => on = value && allowed;
+  @override
+  Future<DateTime?> last() async => null;
+  @override
+  Future<void> show(
+    String title,
+    String text,
+    DateTime start, {
+    required String channel,
+  }) async {}
+}
+
 class FakeSoundStore implements SoundStore {
   bool on = false;
   @override
@@ -264,6 +301,8 @@ class World {
   final pinner = FakePinner();
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
+  final diary = FakeDiary();
+  final alerts = FakeAlerts();
   final soundStore = FakeSoundStore();
   final sounds = FakeSounds();
   FakeUpdater? updater;
@@ -302,6 +341,8 @@ class World {
       widgetPinnerProvider.overrideWithValue(pinner),
       shareStoreProvider.overrideWithValue(shareStore),
       festiveStoreProvider.overrideWithValue(festiveStore),
+      diaryStoreProvider.overrideWithValue(diary),
+      rainAlertsProvider.overrideWithValue(alerts),
       widgetPublisherProvider.overrideWithValue(publisher),
       imageSharerProvider.overrideWithValue(sharer),
       unitsStoreProvider.overrideWithValue(units),
@@ -371,6 +412,7 @@ void expectNoCuts(WidgetTester tester) {
 
 Future<void> tapText(WidgetTester tester, String text) async {
   await tester.ensureVisible(find.text(text));
+  await tester.pump();
   await tester.tap(find.text(text));
   await settle(tester);
 }
@@ -1221,6 +1263,66 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, w);
     expect(find.textContaining('Navidad'), findsNothing);
+  });
+
+  testWidgets('el diario apunta el día, se comparte y se borra', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    expect(w.diary.days, isNotEmpty);
+    await tapText(tester, 'Diario: tu mes en píxeles');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 1)),
+    );
+    await settle(tester);
+    expect(find.byType(RawImage), findsWidgets);
+    expect(find.textContaining('Madrid'), findsNothing);
+    expectNoCuts(tester);
+    await tapText(tester, 'Borrar el diario');
+    // Un toque sin querer no borra nada.
+    expect(w.diary.days, isNotEmpty);
+    await tapText(tester, '¿Borrarlo todo?');
+    expect(w.diary.days, isEmpty);
+    expect(find.text('Aún no hay ningún día.'), findsOneWidget);
+  });
+
+  testWidgets('con la ubicación en la lista, otra ciudad no toca el diario', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    w.store.saved = (
+      all: [
+        madrid,
+        Place(
+          name: Place.hereName,
+          lat: 41,
+          lon: 2,
+          timezone: 'Europe/Madrid',
+          isHere: true,
+        ),
+      ],
+      active: 0,
+    );
+    await open(tester, w);
+    expect(w.diary.days, isEmpty);
+  });
+
+  testWidgets('los avisos de lluvia se encienden, o dicen por qué no', (
+    tester,
+  ) async {
+    final w = World(place: madrid)..alerts.allowed = false;
+    await open(tester, w);
+    await tapText(tester, 'Ajustes');
+    await tapText(tester, 'Avisar si va a llover');
+    expect(w.alerts.on, isFalse);
+    expect(find.textContaining('Android no deja'), findsOneWidget);
+    await tapText(tester, 'Abrir ajustes de la app');
+    expect(w.location.openedApp, isTrue);
+    w.alerts.allowed = true;
+    await tapText(tester, 'Avisar si va a llover');
+    expect(w.alerts.on, isTrue);
+    expect(find.textContaining('Android no deja'), findsNothing);
   });
 
   testWidgets('aire y polen, solo si hay datos', (tester) async {

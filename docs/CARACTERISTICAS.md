@@ -58,6 +58,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - También a petición suya, el mismo día: escena más viva, detalles según el tiempo, juego con el gato y widget del gato (E5 a E8 de `FUNCIONES.md`).
 - Y también: añadir widgets desde la app, decir la ciudad al compartir, y aire y polen con su dibujo, y más datos por grupos (C15, F16, F17, F18 y E9 de `FUNCIONES.md`).
 - Y también: adornos ligeros en las fiestas de cada país y con las estaciones, y una pantalla de ajustes generales (E11 y F19 de `FUNCIONES.md`).
+- Y también: widgets que se actualizan solos, avisos de lluvia y diario (E12, F20 y F21 de `FUNCIONES.md`).
 
 ### C9. Widget de pantalla de inicio
 - Desde el 23-12-2026 hay un segundo widget con reloj, a petición del usuario (E4 de `FUNCIONES.md`).
@@ -72,7 +73,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 | 4×2 o más | Lo anterior y las próximas horas |
 
 - La escena es una imagen fija que cambia cada hora: Android no permite animarla como en la app.
-- Usa la previsión guardada, sin pedir datos con la app cerrada. Si se queda sin horas, dice «Abre Cala para actualizar».
+- Desde el 24-12-2026 se actualiza solo con la app cerrada, a petición del usuario (E12 de `FUNCIONES.md`). Sin red usa la previsión guardada y, si se queda sin horas, dice «Abre Cala para actualizar».
 - Tocarlo abre la app. Sin ciudad elegida, dice «Elige tu ciudad».
 - **Hecha cuando:** se ve bien en 2×1, 3×1, 4×1, 2×2 y 4×2, y cambia de hora con la app cerrada.
 
@@ -83,7 +84,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 | Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
 | Fondos según la ubicación | Faltan por definir | Cuando lleguen sus especificaciones |
 | Más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
-| Otros paisajes, avisos, iOS, tableta | Igual | Sin fecha |
+| Otros paisajes, avisos oficiales, iOS, tableta | Igual | Sin fecha |
 | Música lofi | Propuesta del usuario para más adelante (`FUNCIONES.md`, «Propuestas») | Después de la 1.0 |
 | Icono que se estira y se hace widget | Igual; depende de cada marca de móvil | Sin fecha |
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/weather_failure.dart';
 import '../../data/weather_repository.dart';
+import '../../domain/diary.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
 import '../providers.dart';
@@ -79,6 +80,13 @@ class HomeController extends Notifier<HomeState> {
         ),
   );
 
+  /// Apunta el día en el diario. Con la ubicación del móvil en la lista, solo cuenta
+  /// ella: mirar otra ciudad no cambia el día que has tenido.
+  void _remember(Place place, Forecast forecast) {
+    if (!place.isHere && state.places.any((p) => p.isHere)) return;
+    unawaited(ref.read(diaryStoreProvider).add(diaryFrom(forecast, _now)));
+  }
+
   Future<void> _start() async {
     await ref.read(unitsProvider.notifier).ready;
     await ref.read(festiveProvider.notifier).ready;
@@ -153,6 +161,7 @@ class HomeController extends Notifier<HomeState> {
       }
       _show(place, r);
       _publish(r.forecast);
+      _remember(place, r.forecast);
       unawaited(_nameHere(place));
       failure = state.failure;
       if (failure == null) {
@@ -253,6 +262,7 @@ class HomeController extends Notifier<HomeState> {
     // La zona horaria buena es la que devuelve el servicio.
     _open(place.withTimezone(r.forecast.place.timezone), r);
     _publish(r.forecast);
+    _remember(state.place!, r.forecast);
     unawaited(tidy());
     unawaited(_nameHere(state.place!));
   }

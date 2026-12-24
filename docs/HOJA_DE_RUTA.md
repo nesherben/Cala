@@ -46,7 +46,7 @@ Google puede tardar en revisar la primera versión. Para salir a producción pid
 |---|---|---|---|
 | 1 | Identificador de la app | Resuelta el 24-12-2026: `io.github.nesherben.cala` | – |
 | 2 | ¿Cómo cambian los fondos según la ubicación? | Lo definirás más adelante. Hasta entonces, siempre la cala | Sin fecha |
-| 3 | ¿El widget pide datos con la app cerrada? | Resuelta: no en la 1.0. Usa la previsión guardada (ver C9) | – |
+| 3 | ¿El widget pide datos con la app cerrada? | Cambiada por el usuario el 24-12-2026: sí, y también hay avisos de lluvia (E12 y F20 de `FUNCIONES.md`) | – |
 | 4 | Correo de contacto para MET Norway | Uno creado para la app, no el personal: viaja en cada petición y se puede extraer de la app | Fase 2 |
 | 5 | Nombre definitivo | Resuelta el 24-12-2026: «Cala» | – |
 
@@ -83,7 +83,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.9.0 de la app y 1.3.1 de la esfera, publicadas en GitHub el 24-12-2026.
+Versión 1.10.0 de la app y 1.3.1 de la esfera, publicadas en GitHub el 24-12-2026.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
@@ -91,7 +91,7 @@ Versión 1.9.0 de la app y 1.3.1 de la esfera, publicadas en GitHub el 24-12-202
 - **Widgets:** tiempo, tiempo con reloj y gato. El del tiempo, con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
 - **Idiomas:** español e inglés, según el móvil (F1 de `FUNCIONES.md`).
 - **Reloj:** esfera para Wear OS 5 en `watchface/` (F3), vista en el emulador.
-- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Capturas del móvil rehechas con la 1.8.0.
+- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Capturas del móvil en español y en inglés; la del diario se hizo con la 1.10.0.
 - **Comprobado en el emulador el 24-12-2026:** tamaño de tableta en vertical y variante de Play sin el actualizador ni su permiso. En Android 7.0 fallaba la conexión: corregido, sin repetir la prueba allí.
 - **Pruebas automáticas** en GitHub con cada subida.
 - **Sin comprobar:** reloj real, móvil real de gama media y TalkBack con una persona.

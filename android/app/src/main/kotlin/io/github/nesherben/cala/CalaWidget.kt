@@ -21,7 +21,7 @@ import kotlin.math.sqrt
 
 /**
  * Widget de inicio. Enseña la hora actual de la previsión que dejó guardada la
- * aplicación: ni arranca Flutter ni se conecta.
+ * aplicación, abierta o con [RefreshJob]: él mismo ni arranca Flutter ni se conecta.
  */
 open class CalaWidget : AppWidgetProvider() {
 
@@ -46,8 +46,8 @@ open class CalaWidget : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) {
         // La alarma es de todos los widgets.
-        val manager = AppWidgetManager.getInstance(context)
-        if (providers.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }) return
+        if (anyPlaced(context)) return
+        Background.plan(context)
         context.getSystemService(AlarmManager::class.java).cancel(hourIntent(context))
     }
 
@@ -63,6 +63,11 @@ open class CalaWidget : AppWidgetProvider() {
         private val providers = listOf(CalaWidget::class.java, ClockWidget::class.java, PetWidget::class.java)
         internal val worker = Executors.newSingleThreadExecutor()
 
+        fun anyPlaced(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context) ?: return false
+            return providers.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
+        }
+
         fun updateAll(context: Context, done: () -> Unit) {
             worker.execute {
                 try {
@@ -74,6 +79,7 @@ open class CalaWidget : AppWidgetProvider() {
                     val pets = manager
                         ?.getAppWidgetIds(ComponentName(context, PetWidget::class.java))?.size ?: 0
                     if (ids.isNotEmpty() || pets > 0) {
+                        Background.plan(context)
                         val painter = WidgetPainter(context, System.currentTimeMillis())
                         if (pets > 0) PetWidget.update(context, painter)
                         ids.forEach { (id, clock) -> show(context, manager!!, id, painter, clock) }

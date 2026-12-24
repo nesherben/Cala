@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.9.0
+- **Puesta al día:** 24-12-2026, con la versión 1.10.0
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -26,7 +26,7 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 
 ### Fuera de la versión 1
 
-Avisos y notificaciones, otros paisajes, más idiomas, tableta y horizontal.
+Avisos oficiales, otros paisajes, más idiomas, tableta y horizontal.
 
 ### Plataforma
 
@@ -50,7 +50,7 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Días | Fila que se desliza: los 7 días anteriores, hoy y los 6 siguientes. Se abre con ayer y hoy enteros, y anteayer asomando (petición del usuario, 24-12-2026: no se veía que los hubiera); el día que se toca entra entero. Cada día, en tres líneas para que no quede alargado: día y número («Jue 24»), icono, y máxima y mínima juntas. Los pasados, más apagados |
 | Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
 | Aviso | Encima de la hora, en un recuadro: qué falla, de cuándo son los datos y «Reintentar» |
-| Pie | «Compartir» con su interruptor; bajo el título «Más», tres botones iguales con icono: «Ajustes», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
+| Pie | «Compartir» con su interruptor; bajo el título «Más», «Diario: tu mes en píxeles» a lo ancho y, debajo, tres botones iguales con icono: «Ajustes», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
 | Fuentes y privacidad | Por este orden: privacidad (ubicación, nombre de la ciudad, lo que se envía, lo que se guarda, al compartir y actualizaciones), de dónde salen los datos, licencias, código fuente (enlace al repositorio de GitHub, diciendo que se reservan todos los derechos) y la aplicación |
 
 **Reglas**
@@ -108,7 +108,10 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Compartir con ubicación», al lado del botón (debajo, con la letra muy grande): apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |
 | Gato | Se llama Cala, como la app (24-12-2026). El toque es una caricia y el arrastre lateral, una mariposa. El arrastre vertical es de la pantalla | E7 |
-| Widgets | Tres: tiempo, tiempo con reloj y gato. Usan la previsión guardada, sin conectarse. Pasadas 24 horas dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4 y E8 |
+| Widgets | Tres: tiempo, tiempo con reloj y gato. Dibujan la previsión guardada, que se renueva sola cada tres horas (cada hora con los avisos encendidos). Pasadas 24 horas sin red dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4, E8 y E12 |
+| Con la app cerrada | Solo hay trabajo si se ha puesto un widget o se han encendido los avisos; si no, ninguno. Pide la previsión de la última ciudad mirada, sin leer dónde está el móvil, y rehace widgets e icono. Con la app a la vista no hace nada. Sin red o con un fallo, deja lo que había. Android decide el momento exacto | E12 |
+| Avisos de lluvia | Apagados al instalar. «Lluvia en Valencia. Empieza hacia las 17.», hasta dos horas antes. Solo si ahora no cae nada, la probabilidad es del 50 % o más y la cantidad, 0,2 mm o más. No avisa con datos viejos, de 22 a 8 (hora del móvil) ni dos veces en 6 horas por la misma lluvia. El permiso se pide al encenderlos; si Android lo niega, se dice y se ofrece abrir sus ajustes | F20 |
+| Diario | Un mes en casillas de 48×48 puntos, de lunes a domingo, con la cala de cada día; el elegido, en grande arriba, con fecha, cielo, máxima, mínima y fiesta. Cada día queda como se vio la última vez que se abrió la app; los que faltan de los últimos siete, con el tiempo que hizo. Si la lista tiene la ubicación del móvil, solo cuenta ella. Se comparte el mes en una imagen y se borra con dos toques. **No guarda** ciudad, coordenadas ni la hora del amanecer: la del día se traslada a un sol fijo de 7:30 a 19:30, a cuartos de hora. Máximo, 400 días | F21 |
 | Añadir widget | «Widgets» en el pie, solo si la pantalla de inicio lo admite: los tres con su dibujo y «Añadir». Android pide la confirmación. Si no se puede, explica cómo ponerlo a mano | F16 |
 | Icono | Cambia de color con la hora y el tiempo, nunca con la app a la vista | F5 |
 | Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj | F3 |
@@ -325,7 +328,7 @@ Fuentes: https://open-meteo.com/en/terms · https://docs.api.met.no/doc/TermsOfS
 
 ## 6. Ubicación
 
-- Permiso: solo `ACCESS_COARSE_LOCATION`. La ubicación aproximada basta para el tiempo. Sin permiso en segundo plano.
+- Permiso: solo `ACCESS_COARSE_LOCATION`. La ubicación aproximada basta para el tiempo. Sin permiso de ubicación en segundo plano.
 - Añadir también `INTERNET` en el manifiesto principal: la plantilla puede traerlo solo en depuración, y entonces la versión final no conecta.
 - Orden: última posición conocida si tiene menos de 30 minutos; si no, posición actual con precisión media y límite de 6 s; si falla, un segundo intento directo a Android.
 - Con «Mi ubicación» elegida, al abrir, volver o actualizar mira si el móvil se ha movido 2 km o más, cada 5 minutos como mucho. Nunca pide el permiso por su cuenta.

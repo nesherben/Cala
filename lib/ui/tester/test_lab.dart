@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import '../../core/units.dart';
 import '../../core/weather_failure.dart';
+import '../../data/diary_store.dart';
 import '../../data/festive_store.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/place_store.dart';
+import '../../data/rain_alerts.dart';
 import '../../data/share_store.dart';
 import '../../data/sound_store.dart';
 import '../../data/units_store.dart';
@@ -14,6 +16,7 @@ import '../../data/weather_repository.dart';
 import '../../data/widget_publisher.dart';
 import '../../domain/air.dart';
 import '../../domain/city_time.dart';
+import '../../domain/diary.dart';
 import '../../domain/feast.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
@@ -296,6 +299,59 @@ class TestFestiveStore implements FestiveStore {
   Future<bool> read() async => true;
   @override
   Future<void> write(bool on) async {}
+}
+
+/// Mes y medio inventado, para ver el diario lleno.
+class TestDiaryStore implements DiaryStore {
+  TestDiaryStore(this._lab);
+
+  final TestLab _lab;
+  bool _cleared = false;
+
+  @override
+  Future<List<DiaryDay>> read() async {
+    if (_cleared) return [];
+    final now = _lab.now(), city = CityTime(TestLab.place.timezone);
+    final today = city.dateOf(now);
+    return [
+      for (var i = 45; i >= 0; i--)
+        if (today.subtract(Duration(days: i)) case final date)
+          DiaryDay(
+            date: date,
+            hour: const [9.0, 18.75, 13.0, 22.0, 7.75][i * 3 % 5],
+            sky: SkyKind.values[(i * i + i ~/ 3) % 7],
+            cloud: TestLab.usualCloud(SkyKind.values[(i * i + i ~/ 3) % 7]),
+            windKmh: 12,
+            min: 6 + i % 5,
+            max: 14 + i % 7,
+            moon: i / 29.5 % 1,
+            feast: feastOn(city, date, lat: TestLab.place.lat, country: 'ES'),
+          ),
+    ];
+  }
+
+  @override
+  Future<void> add(({List<DiaryDay> past, DiaryDay? today}) seen) async {}
+  @override
+  Future<void> clear() async => _cleared = true;
+}
+
+class TestRainAlerts implements RainAlerts {
+  bool _on = false;
+
+  @override
+  Future<bool> isOn() async => _on;
+  @override
+  Future<bool> set(bool on) async => _on = on;
+  @override
+  Future<DateTime?> last() async => null;
+  @override
+  Future<void> show(
+    String title,
+    String text,
+    DateTime start, {
+    required String channel,
+  }) async {}
 }
 
 class TestSoundStore implements SoundStore {

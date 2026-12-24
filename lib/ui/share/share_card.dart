@@ -52,7 +52,7 @@ Future<Uint8List> renderShareCard(
           ),
   );
   final colors = Tones(SceneColors(palette));
-  final scene = await _toImage(engine);
+  final scene = await engineImage(engine);
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)
     ..drawColor(colors.back, BlendMode.src)
@@ -137,7 +137,8 @@ Future<Uint8List> renderShareCard(
   }
 }
 
-Future<ui.Image> _toImage(SceneEngine engine) {
+/// Lo último que ha dibujado el motor.
+Future<ui.Image> engineImage(SceneEngine engine) {
   final done = Completer<ui.Image>();
   ui.decodeImageFromPixels(
     Uint8List.sublistView(engine.pixels),
