@@ -559,6 +559,11 @@ void paintCat(
     ..top = top
     ..scale = c;
   final light = lerp(.8, 1, s.night), wet = s.rain > .4;
+  final shelter = play == null
+      ? 0.0
+      : smoothstep(.3, .7, s.rain) * (1 - smoothstep(.1, .6, s.storm));
+  final turn =
+      play?.umbrellaTurn(seconds, open: shelter, gusty: s.gust > .1) ?? 0;
   if (play != null &&
       play.asleep(night: s.night > .5, wet: wet || s.snow > .4)) {
     final y = top + _lying * c;
@@ -587,10 +592,6 @@ void paintCat(
     return;
   }
   // El paraguas, que la racha vuelve del revés.
-  final shelter = play == null
-      ? 0.0
-      : smoothstep(.3, .7, s.rain) * (1 - smoothstep(.1, .6, s.storm));
-  final turn = shelter > 0 && s.gust > .1 && !play!.still ? seconds % 16 : 0.0;
   final flip = 1 - 2 * (smoothstep(9, 9.3, turn) - smoothstep(12, 12.4, turn));
   if (shelter > .02) _paintUmbrella(b, s, seconds, cx, y, c, shelter, flip);
   final soaked = wet && (shelter < .5 || flip < 0 || petted || turn > 12);

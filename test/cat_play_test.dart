@@ -81,6 +81,36 @@ void main() {
     }
   });
 
+  test('el paraguas se abre siempre del derecho y el viento lo vuelve después', () {
+    const step = .062;
+    bool turned(double turn) => turn > 9 && turn < 12.4;
+    // Empieza a llover con rachas en cualquier momento, poco a poco o de golpe.
+    for (final opening in const [0.0, 1.5]) {
+      for (var start = 1.0; start < 20; start += .5) {
+        final play = CatPlay();
+        double? first;
+        for (var t = 0.0; t < start + 40; t += step) {
+          final open = t < start
+              ? 0.0
+              : opening == 0
+              ? 1.0
+              : ((t - start) / opening).clamp(0.0, 1.0);
+          final turn = play.umbrellaTurn(t, open: open, gusty: true);
+          if (turned(turn)) first ??= t;
+        }
+        expect(first, isNotNull, reason: 'empieza en $start');
+        expect(first! - start - opening, greaterThan(8), reason: '$start');
+      }
+    }
+    // Una vuelta empezada no se corta porque amaine.
+    final play = CatPlay();
+    var last = 0.0;
+    for (var t = 0.0; t < 30; t += step) {
+      last = play.umbrellaTurn(t, open: 1, gusty: t < 26);
+      if (t > 25.2 && t < 29.8) expect(last, closeTo(t - 16, .001));
+    }
+  });
+
   test('se sacude si se le vuelve el paraguas o al tocarlo, y seco no', () {
     final engine = SceneEngine(216, 278);
     Uint32List at(

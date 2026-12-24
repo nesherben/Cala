@@ -13,6 +13,27 @@ class CatPlay {
   /// Sin animaciones: la postura solo depende del tiempo.
   bool still = false;
 
+  /// Desde cuándo puede volverle el viento el paraguas, y si se lo está volviendo.
+  double _turnFrom = 0;
+  bool _turning = false;
+
+  /// Por dónde va la vuelta del paraguas, que el viento repite cada 16 segundos; 0 si no
+  /// toca. Se abre siempre del derecho: hasta la ronda siguiente no se vuelve. Una vuelta
+  /// empezada se acaba, aunque escampe.
+  double umbrellaTurn(
+    double seconds, {
+    required double open,
+    required bool gusty,
+  }) {
+    const every = 16.0;
+    if ((open < .98 || !gusty) && !(_turning && open > .02)) {
+      _turnFrom = ((seconds / every).floorToDouble() + 1) * every;
+    }
+    final turn = still || seconds < _turnFrom ? 0.0 : seconds % every;
+    _turning = turn > 9 && turn < 14;
+    return turn;
+  }
+
   bool get visible => _life > 0;
   bool get petted => _pet > 0;
 
