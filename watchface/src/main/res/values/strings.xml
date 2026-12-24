@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="name" translatable="false">Cala</string>
+    <!-- Los ajustes de la esfera. -->
+    <string name="units">Temperature</string>
+    <string name="units_auto">Same as watch</string>
+    <string name="units_celsius">°C</string>
+    <string name="units_fahrenheit">°F</string>
+    <string name="range">Low and high</string>
 </resources>

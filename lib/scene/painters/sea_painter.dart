@@ -93,7 +93,7 @@ void paintDinghy(ToneBuffer b, SceneState s) {
 }
 
 /// Capa 8: el velero, que se mece.
-void paintBoat(ToneBuffer b, SceneState s, double seconds) {
+void paintBoat(ToneBuffer b, SceneState s, double seconds, Glow? glow) {
   final k = b.unit, hy = b.horizon, depth = b.height - hy;
   // En los formatos apaisados, a la derecha de los números del widget.
   final at = switch (b.width / b.height) {
@@ -106,6 +106,10 @@ void paintBoat(ToneBuffer b, SceneState s, double seconds) {
   final y = hy + depth * (b.round ? .13 : .27) + bob,
       lean = math.sin(seconds * .8) * 1.2 * k;
   final sail = lerp(1, .82, s.night), shade = lerp(.72, .46, s.night);
+  // El foque queda a la izquierda del mástil y la mayor, a la derecha.
+  final side = glow == null
+      ? 0.0
+      : sideLight(b, glow.x, lightPower(glow), x) * lerp(.14, .1, s.night);
   final mast = y - 31 * k;
   // Mayor y foque, curvados por el viento y con costuras.
   for (var j = 0.0; j < 26 * k; j++) {
@@ -114,10 +118,18 @@ void paintBoat(ToneBuffer b, SceneState s, double seconds) {
     final main = t * 13 * k + belly, jib = math.max(0, t - .18) * 11 * k;
     final seam = (j / k).round() % 7 == 6;
     for (var i = 0.0; i < main; i++) {
-      b.put(x + shift + 1.5 + i, top, seam || i > main * .8 ? shade : sail);
+      b.put(
+        x + shift + 1.5 + i,
+        top,
+        (seam || i > main * .8 ? shade : sail) + math.min(0, side),
+      );
     }
     for (var i = 0.0; i < jib; i++) {
-      b.put(x + shift - 1.5 - i, top, i < jib * .4 ? sail : shade);
+      b.put(
+        x + shift - 1.5 - i,
+        top,
+        (i < jib * .4 ? sail : shade) - math.max(0, side),
+      );
     }
   }
   b.line(x + lean, mast, x, y, .08, thick: math.max(1, k));

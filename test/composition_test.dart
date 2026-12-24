@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/painters/digit_painter.dart';
@@ -6,6 +7,7 @@ import 'package:cala/scene/painters/land_painter.dart';
 import 'package:cala/scene/painters/orb_painter.dart';
 import 'package:cala/scene/noise.dart';
 import 'package:cala/scene/scene_engine.dart';
+import 'package:cala/scene/scenery.dart';
 import 'package:cala/scene/scene_params.dart';
 import 'package:cala/scene/tone_buffer.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,23 +79,55 @@ void main() {
     expect(e.pixels.take(216 * 100), isNot(dark));
   });
 
-  test('las casas no cambian con la posición del sol', () {
-    LandLook look(double hour) => landLook(
-      SceneState()..advance(
-        SceneParams(
-          hour: hour,
-          sky: SkyKind.clear,
-          cloud: 0,
-          windKmh: 5,
-          sunrise: 7.5,
-          sunset: 18.5,
-        ),
-        snap: true,
-      ),
-    );
-    for (var hour = 9.0; hour < 17; hour++) {
-      expect(look(hour), look(13));
+  test('la luz sigue al sol y las formas no se mueven', () {
+    final noise = Scenery().noise,
+        map = landRelief(ToneBuffer(216, 272), Scenery().noise);
+    List<double> land(double hour) {
+      final b = ToneBuffer(216, 272);
+      final s = SceneState()
+        ..advance(
+          SceneParams(
+            hour: hour,
+            sky: SkyKind.clear,
+            cloud: 0,
+            windKmh: 5,
+            sunrise: 6,
+            sunset: 20,
+          ),
+          snap: true,
+        );
+      paintLand(b, map, landLook(b, s, orbGlow(b, s)), noise);
+      return [...b.tones];
     }
+
+    final morning = land(8), evening = land(18);
+    // El tono exacto del cristal de las ventanas, tal como cabe en 32 bits.
+    final glass = Float32List.fromList([.12]).first;
+    expect(morning.where((t) => t == glass).length, greaterThan(60));
+    for (final other in [land(13), evening]) {
+      for (var i = 0; i < other.length; i++) {
+        // El mismo contorno, y puertas y ventanas en su sitio.
+        expect(other[i] < 0, morning[i] < 0);
+        if (morning[i] == glass) expect(other[i], glass);
+      }
+    }
+    // El islote: por la mañana brilla su cara izquierda; por la tarde, la otra.
+    double face(List<double> tones, int from, int to) {
+      var sum = 0.0, count = 0;
+      for (var y = 0; y < 272; y++) {
+        for (var x = from; x < to; x++) {
+          final t = tones[y * 216 + x];
+          if (t >= 0 && y < 150) {
+            sum += t;
+            count++;
+          }
+        }
+      }
+      return sum / count;
+    }
+
+    expect(face(morning, 30, 52), greaterThan(face(evening, 30, 52)));
+    expect(face(morning, 66, 88), lessThan(face(evening, 66, 88)));
   });
 
   test('se dibuja en cualquier formato y cielo', () {

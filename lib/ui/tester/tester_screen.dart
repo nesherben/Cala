@@ -1,0 +1,396 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/sound_player.dart';
+import '../../domain/sky_kind.dart';
+import '../../scene/palettes.dart';
+import '../../scene/scene_colors.dart';
+import '../home/home_controller.dart';
+import '../home/home_screen.dart';
+import '../providers.dart';
+import '../sound/sound_controller.dart';
+import '../units/units_controller.dart';
+import '../widgets/pixel_options.dart';
+import '../widgets/scene_theme.dart';
+import 'test_lab.dart';
+
+void openTester(NavigatorState navigator) => navigator.push(
+  MaterialPageRoute<void>(builder: (_) => const TesterScreen()),
+);
+
+/// La aplicación de verdad con un tiempo inventado, y un panel para cambiarlo. Todo
+/// ocurre aparte: no toca las ciudades, las unidades ni la previsión guardadas. Es
+/// solo para probar, así que sus textos no se traducen.
+class TesterScreen extends ConsumerStatefulWidget {
+  const TesterScreen({super.key});
+
+  @override
+  ConsumerState<TesterScreen> createState() => _TesterScreenState();
+}
+
+class _TesterScreenState extends ConsumerState<TesterScreen> {
+  static const _tourStep = Duration(milliseconds: 2500);
+  static const _tourHours = [9, 14, 19, 23];
+
+  final _lab = TestLab();
+  final _colors = ValueNotifier(SceneColors(ScenePalette.night));
+  late ProviderContainer _app = _newApp();
+  var _navigator = GlobalKey<NavigatorState>();
+  bool _open = true, _still = false, _empty = false, _update = false;
+  double _letters = 1;
+  Timer? _tour;
+  int _step = 0;
+  String? _note;
+
+  ProviderContainer _newApp() => ProviderContainer(
+    overrides: [
+      clockProvider.overrideWithValue(_lab.now),
+      repositoryProvider.overrideWithValue(TestRepository(_lab)),
+      geocodingProvider.overrideWithValue(TestGeocoding(_lab)),
+      locationProvider.overrideWithValue(TestLocationService(_lab)),
+      placeStoreProvider.overrideWithValue(TestPlaceStore(empty: _empty)),
+      unitsStoreProvider.overrideWithValue(
+        TestUnitsStore(ref.read(unitsProvider)),
+      ),
+      soundStoreProvider.overrideWithValue(
+        TestSoundStore(ref.read(soundProvider)),
+      ),
+      widgetPublisherProvider.overrideWithValue(TestPublisher()),
+      updaterProvider.overrideWithValue(_update ? TestUpdater() : null),
+    ],
+  );
+
+  late final SoundPlayer _player;
+
+  @override
+  void initState() {
+    super.initState();
+    _player = ref.read(soundPlayerProvider)..lend(true);
+  }
+
+  @override
+  void dispose() {
+    _tour?.cancel();
+    _player.lend(false);
+    _colors.dispose();
+    // Cuando ya no quede nada en pantalla que lo use.
+    Future.microtask(_app.dispose);
+    super.dispose();
+  }
+
+  HomeController get _home => _app.read(homeProvider.notifier);
+
+  /// Abre la aplicación desde cero, con ciudad o como la primera vez.
+  void _restart({required bool empty, bool update = false}) {
+    final old = _app;
+    setState(() {
+      _stopTour();
+      _empty = empty;
+      _update = update;
+      _app = _newApp();
+      _navigator = GlobalKey();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  void _change(VoidCallback change) {
+    setState(change);
+    if (_app.read(homeProvider).place != null) unawaited(_home.refresh());
+  }
+
+  void _stopTour() {
+    _tour?.cancel();
+    _tour = null;
+  }
+
+  /// Todos los cielos, cada uno a cuatro horas del día.
+  void _toggleTour() {
+    if (_tour != null) return setState(_stopTour);
+    _step = 0;
+    setState(() => _tour = Timer.periodic(_tourStep, (_) => _nextStep()));
+    _nextStep();
+  }
+
+  Future<void> _nextStep() async {
+    final step = _step++;
+    final kinds = SkyKind.values;
+    setState(() {
+      _lab
+        ..setSky(kinds[step ~/ _tourHours.length % kinds.length])
+        ..temperature = _lab.sky == SkyKind.snow ? -3 : 12.0 + step % 5 * 4;
+    });
+    if (_app.read(homeProvider).place == null) return;
+    final app = _app;
+    await _home.refresh();
+    if (!mounted || app != _app) return;
+    _home.selectSlot(_tourHours[step % _tourHours.length]);
+  }
+
+  /// Los de verdad: el widget y el icono del móvil, con el tiempo inventado.
+  Future<void> _toPhone() async {
+    setState(() => _note = 'Preparando');
+    await ref
+        .read(widgetPublisherProvider)
+        .publish(
+          _lab.forecast(TestLab.place, DateTime.now().toUtc()),
+          ref.read(unitsProvider),
+        );
+    if (!mounted) return;
+    setState(
+      () => _note =
+          'Listo. Sal a la pantalla de inicio para verlos. Al volver a Cala se '
+          'recuperan los tuyos.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return UncontrolledProviderScope(
+      container: _app,
+      child: SceneTheme(
+        notifier: _colors,
+        child: Builder(
+          builder: (context) => Material(
+            color: SceneTheme.of(context).back,
+            child: Column(
+              children: [
+                Expanded(
+                  child: MediaQuery(
+                    data: media.copyWith(
+                      padding: media.padding.copyWith(bottom: 0),
+                      disableAnimations: _still || media.disableAnimations,
+                      textScaler: _letters == 1
+                          ? media.textScaler
+                          : TextScaler.linear(_letters),
+                    ),
+                    child: ClipRect(
+                      // Con navegador y avisos propios, nada de lo que se abra
+                      // dentro llega a la aplicación de verdad.
+                      child: NavigatorPopHandler<Object?>(
+                        onPopWithResult: (_) =>
+                            _navigator.currentState?.maybePop(),
+                        child: ScaffoldMessenger(
+                          key: ObjectKey(_app),
+                          child: Navigator(
+                            key: _navigator,
+                            onGenerateRoute: (_) => MaterialPageRoute<void>(
+                              builder: (_) => const HomeScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                _panel(context, media),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _panel(BuildContext context, MediaQueryData media) {
+    final t = SceneTheme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.text, width: 3)),
+      ),
+      padding: EdgeInsets.fromLTRB(12, 4, 12, media.padding.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              PixelButton(
+                _open ? 'Ocultar panel' : 'Panel TEST',
+                onPressed: () => setState(() => _open = !_open),
+              ),
+              PixelButton(
+                _tour == null ? 'Recorrido' : 'Parar recorrido',
+                onPressed: _toggleTour,
+              ),
+              PixelButton('Salir', onPressed: () => Navigator.pop(context)),
+            ],
+          ),
+          if (_open)
+            SizedBox(
+              height: media.size.height * .34,
+              child: SingleChildScrollView(child: _controls(t)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _controls(Tones t) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _title(t, 'Cielo'),
+      PixelOptions<SkyKind?>(
+        const [...SkyKind.values, null],
+        chosen: _lab.sky,
+        label: (s) => s?.label ?? 'Variado',
+        onChoose: (s) => _change(() {
+          _stopTour();
+          _lab.setSky(s);
+        }),
+      ),
+      Consumer(
+        builder: (context, ref, _) {
+          final view = ref.watch(homeProvider.select((s) => s.view));
+          if (view == null) return const SizedBox.shrink();
+          return _slider(
+            t,
+            'Hora: ${view.slot.hour}:00',
+            view.slotIndex.toDouble(),
+            0,
+            view.slots.length - 1,
+            (v) {
+              if (_tour != null) setState(_stopTour);
+              _home.selectSlot(v.round());
+            },
+          );
+        },
+      ),
+      _slider(
+        t,
+        'Temperatura media: ${_lab.temperature.round()} °C',
+        _lab.temperature,
+        -30,
+        50,
+        (v) => _change(() => _lab.temperature = v),
+      ),
+      _slider(
+        t,
+        'Nubes: ${_lab.cloud.round()} %',
+        _lab.cloud,
+        0,
+        100,
+        // Con el cielo variado, cada uno lleva las suyas.
+        _lab.sky == null ? null : (v) => _change(() => _lab.cloud = v),
+      ),
+      _slider(
+        t,
+        'Viento: ${_lab.wind.round()} km/h',
+        _lab.wind,
+        0,
+        100,
+        (v) => _change(() => _lab.wind = v),
+      ),
+      _slider(
+        t,
+        'Luna: dentro de ${_lab.days} días',
+        _lab.days.toDouble(),
+        0,
+        29,
+        (v) => _change(() => _lab.days = v.round()),
+      ),
+      _title(t, 'Sol'),
+      PixelOptions(
+        TestSun.values,
+        chosen: _lab.sun,
+        label: (s) => s.label,
+        onChoose: (s) => _change(() => _lab.sun = s),
+      ),
+      _title(t, 'Respuesta del servicio'),
+      PixelOptions(
+        TestAnswer.values,
+        chosen: _lab.answer,
+        label: (a) => a.label,
+        onChoose: (a) => _change(() => _lab.answer = a),
+      ),
+      _title(t, 'Si falla'),
+      PixelOptions(
+        const [true, false],
+        chosen: _lab.saved,
+        label: (s) => s ? 'Hay datos guardados' : 'No hay nada guardado',
+        onChoose: (s) => _change(() => _lab.saved = s),
+      ),
+      _title(t, 'Ubicación del móvil'),
+      PixelOptions(
+        TestLocation.values,
+        chosen: _lab.location,
+        label: (l) => l.label,
+        onChoose: (l) => setState(() => _lab.location = l),
+      ),
+      _title(t, 'Abrir la app de nuevo'),
+      Wrap(
+        spacing: 8,
+        children: [
+          PixelButton(
+            'Con ciudad',
+            framed: true,
+            onPressed: () => _restart(empty: false),
+          ),
+          PixelButton(
+            'Primera vez',
+            framed: true,
+            onPressed: () => _restart(empty: true),
+          ),
+          PixelButton(
+            'Con versión nueva',
+            framed: true,
+            onPressed: () => _restart(empty: false, update: true),
+          ),
+        ],
+      ),
+      _title(t, 'Accesibilidad'),
+      PixelOptions(
+        const [false, true],
+        chosen: _still,
+        label: (s) => s ? 'Sin animaciones' : 'Con animaciones',
+        onChoose: (s) => setState(() => _still = s),
+      ),
+      const SizedBox(height: 4),
+      PixelOptions(
+        const [1.0, 1.3, 2.0],
+        chosen: _letters,
+        label: (l) => l == 1 ? 'Letra normal' : 'Letra ${(l * 100).round()} %',
+        onChoose: (l) => setState(() => _letters = l),
+      ),
+      _title(t, 'Pantalla de inicio'),
+      PixelButton(
+        'Enviar al widget y al icono',
+        framed: true,
+        onPressed: _toPhone,
+      ),
+      if (_note case final note?) Text(note, style: pixelText(16, t.text)),
+      const SizedBox(height: 16),
+    ],
+  );
+
+  Widget _title(Tones t, String text) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 4),
+    child: Text(text, style: pixelText(16, t.soft)),
+  );
+
+  Widget _slider(
+    Tones t,
+    String label,
+    double value,
+    num min,
+    num max,
+    ValueChanged<double>? onChanged,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _title(t, label),
+      Slider(
+        value: value,
+        min: min.toDouble(),
+        max: max.toDouble(),
+        divisions: (max - min).round(),
+        activeColor: t.text,
+        inactiveColor: t.mid,
+        onChanged: onChanged,
+      ),
+    ],
+  );
+}

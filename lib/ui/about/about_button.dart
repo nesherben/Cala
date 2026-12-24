@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
 import '../home/home_controller.dart';
+import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
 import 'about_screen.dart';
 
@@ -14,14 +15,7 @@ class AboutButton extends ConsumerWidget {
     tr.about,
     onPressed: () {
       ref.read(homeProvider.notifier).pause();
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => SceneTheme(
-            notifier: SceneTheme.notifierOf(context),
-            child: const AboutScreen(),
-          ),
-        ),
-      );
+      openScenePage(context, const AboutScreen());
     },
   );
 }

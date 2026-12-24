@@ -40,16 +40,19 @@ class ScenePalette {
     0x231942, 0x5e3370, 0xb8476f, 0xf08a5d, 0xffe2a8, //
   ]);
   static final rain = ScenePalette.hex(const [
-    0x0f2029, 0x24434f, 0x47707a, 0x8caaa6, 0xeef0d8, //
+    0x101d2a, 0x263f58, 0x496a87, 0x8ea8b8, 0xe9f0ee, //
   ]);
   static final snow = ScenePalette.hex(const [
     0x26324a, 0x4c6084, 0x869fbb, 0xc6d6e2, 0xffffff, //
   ]);
   static final fog = ScenePalette.hex(const [
-    0x2e3840, 0x56646b, 0x87959a, 0xbac3c0, 0xf2f0e4, //
+    0x30383e, 0x5b656b, 0x8c9599, 0xbfc4c4, 0xf3f1ea, //
   ]);
   static final storm = ScenePalette.hex(const [
-    0x0c0a1d, 0x2a2148, 0x4b3f78, 0x8479a8, 0xfff3b0, //
+    0x101317, 0x2a2f36, 0x4c535c, 0x868e97, 0xfff1b8, //
+  ]);
+  static final cloudy = ScenePalette.hex(const [
+    0x1e2a34, 0x455868, 0x758995, 0xb5c1c7, 0xf5f2e8, //
   ]);
 
   /// Paleta del momento (sección 7.2 de las especificaciones).
@@ -67,14 +70,16 @@ class ScenePalette {
     final gold = math.max(rising, setting);
     var p = day.mix(night, dark);
     p = p.mix(dawn.mix(dusk, setting / (rising + setting + 1e-9)), gold * .95);
-    for (final (amount, weather, weight) in [
-      (s.rain * (1 - s.storm), rain, .85),
-      (s.snow, snow, .8),
-      (s.fog, fog, .75),
-      (s.storm, storm, .9),
+    // [blue]: cuánto azul de la noche toma. La tormenta sigue gris también a oscuras.
+    for (final (amount, weather, weight, blue) in [
+      (s.overcast, cloudy, .75, .7),
+      (s.rain * (1 - s.storm), rain, .88, .6),
+      (s.snow, snow, .8, .6),
+      (s.fog, fog, .85, .5),
+      (s.storm, storm, .96, .25),
     ]) {
       if (amount > .01) {
-        p = p.mix(weather.mix(night, dark * .6), amount * weight);
+        p = p.mix(weather.mix(night, dark * blue), amount * weight);
       }
     }
     return p;

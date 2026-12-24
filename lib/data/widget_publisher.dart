@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../core/units.dart';
 import '../domain/city_time.dart';
 import '../domain/forecast.dart';
 import '../domain/scene_mapping.dart';
@@ -28,17 +29,18 @@ class WidgetPublisher {
   final Future<Directory> Function() _folder;
   Future<void> _last = Future.value();
   Object? _done;
-  Forecast? _wanted;
+  (Forecast, Units)? _wanted;
 
   /// Nunca falla hacia fuera: el widget es un extra. Va en orden, para que una
   /// ciudad antigua no pise a la nueva, y solo se dibuja la última pedida.
-  Future<void> publish(Forecast forecast) {
-    _wanted = forecast;
-    return _last = _last.then((_) => _publish(forecast));
+  Future<void> publish(Forecast forecast, Units units) {
+    final job = _wanted = (forecast, units);
+    return _last = _last.then((_) async {
+      if (job == _wanted) await _publish(forecast, units);
+    });
   }
 
-  Future<void> _publish(Forecast forecast) async {
-    if (!identical(_wanted, forecast)) return;
+  Future<void> _publish(Forecast forecast, Units units) async {
     try {
       final root = await _folder();
       final folder = Directory('${root.path}/widget');
@@ -50,10 +52,11 @@ class WidgetPublisher {
           forecast.place.lat,
           forecast.place.lon,
           forecast.fetchedAt,
+          units.temperature,
           widgetSizes(folder).toString(),
         );
         if (key == _done) return;
-        await compute(_render, (forecast.toJson(), folder.path));
+        await compute(_render, (forecast.toJson(), folder.path, units));
         _done = key;
         await _platform.invokeMethod<void>('updateWidget');
       }
@@ -66,8 +69,8 @@ class WidgetPublisher {
 
 /// Fuera de la clase: una función anónima arrastraría objetos que no se pueden
 /// enviar a otro isolate.
-void _render((Map<String, dynamic>, String) job) =>
-    renderWidgetFiles(Forecast.fromJson(job.$1), Directory(job.$2));
+void _render((Map<String, dynamic>, String, Units) job) =>
+    renderWidgetFiles(Forecast.fromJson(job.$1), Directory(job.$2), job.$3);
 
 typedef SceneSize = (int width, int height);
 
@@ -102,7 +105,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v12';
+const _version = 'v13';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -112,7 +115,11 @@ int _hash(String s) => s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
 const staleAfter = Duration(hours: 24);
 
 /// Escribe las imágenes y, al final, el índice que las hace visibles.
-void renderWidgetFiles(Forecast f, Directory folder) {
+void renderWidgetFiles(
+  Forecast f,
+  Directory folder, [
+  Units units = const Units(),
+]) {
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
   final exact = widgetSizes(folder);
@@ -120,6 +127,7 @@ void renderWidgetFiles(Forecast f, Directory folder) {
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
       '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
+      '${units.temperature.name}_'
       '${exact.map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
     if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;
@@ -159,12 +167,17 @@ void renderWidgetFiles(Forecast f, Directory folder) {
       hours.add({
         'time': time,
         'hour': slot.hour,
-        'temp': p.temp.round(),
+        'temp': units.degrees(p.temp),
         'kind': p.sky == SkyKind.clear && dark ? 'moon' : p.sky.name,
         // El de la aplicación, que también cambia con el tiempo.
-        'icon': WeatherIcon.of(p.sky, dark: dark).name,
-        'min': day.min.round(),
-        'max': day.max.round(),
+        'icon': WeatherIcon.of(
+          p.sky,
+          hour: middle,
+          sunrise: scene.sunrise,
+          sunset: scene.sunset,
+        ).name,
+        'min': units.degrees(day.min),
+        'max': units.degrees(day.max),
         'images': images,
         'colors': [...colors.argb, colors.soft],
       });

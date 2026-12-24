@@ -1,0 +1,47 @@
+Copyright (c) 2026 Nestor Hernandez. Todos los derechos reservados.
+All rights reserved.
+
+ESPAÑOL
+
+El código, los dibujos, los textos y el resto del contenido de este repositorio
+son propiedad de su autor. Se publican para que se puedan consultar y para
+descargar la aplicación. No es un proyecto de código abierto.
+
+Se permite:
+- Ver el contenido en GitHub y usar las funciones que GitHub da a cualquier
+  usuario según sus condiciones del servicio.
+- Descargar, instalar y usar, sin fines comerciales, los archivos APK
+  publicados en el apartado "Releases".
+
+Sin permiso previo y por escrito del autor no se permite copiar, modificar,
+publicar, distribuir, vender ni usar en otros proyectos, en todo o en parte, el
+código, los dibujos, el nombre o los iconos de Cala.
+
+La aplicación se ofrece tal cual, sin garantías de ningún tipo.
+
+ENGLISH
+
+The code, artwork, texts and all other content in this repository belong to
+their author. They are published so that they can be viewed and so that the app
+can be downloaded. This is not an open source project.
+
+You may:
+- View the content on GitHub and use the features GitHub gives every user under
+  its Terms of Service.
+- Download, install and use, for non-commercial purposes, the APK files
+  published under "Releases".
+
+Without the author's prior written permission you may not copy, modify, publish,
+distribute, sell or use in other projects, in whole or in part, the code, the
+artwork, the name or the icons of Cala.
+
+The app is provided as is, without warranty of any kind.
+
+MATERIAL DE TERCEROS / THIRD-PARTY MATERIAL
+
+Conserva su propia licencia / Keeps its own licence:
+- assets/fonts: letra derivada de / typeface derived from Pixelify Sans,
+  SIL Open Font License 1.1 (assets/fonts/OFL.txt).
+- test/data: Open-Meteo y/and MET Norway, CC BY 4.0.
+- Flutter y los paquetes de / and the packages in pubspec.yaml.
+- android/gradlew y/and gradle-wrapper: Apache License 2.0.

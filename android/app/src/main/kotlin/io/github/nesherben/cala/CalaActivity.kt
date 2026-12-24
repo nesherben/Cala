@@ -4,7 +4,9 @@ import android.content.ClipData
 import android.content.Intent
 import android.location.Address
 import android.location.Geocoder
+import android.media.AudioManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.FileProvider
@@ -17,20 +19,32 @@ import java.util.TimeZone
 import kotlin.concurrent.thread
 
 class CalaActivity : FlutterActivity() {
+    private var ambience: Ambience? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Los botones de volumen mueven el multimedia, también cuando no suena nada.
+        volumeControlStream = AudioManager.STREAM_MUSIC
+    }
+
     override fun onStart() {
         super.onStart()
         WeatherIcon.appVisible = true
+        ambience?.onStart()
     }
 
     override fun onStop() {
         super.onStop()
         WeatherIcon.appVisible = false
+        ambience?.onStop()
         val context = applicationContext
         CalaWidget.worker.execute { WeatherIcon.update(context) }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        ambience = Ambience(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        Updates.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "cala/platform")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -51,6 +65,12 @@ class CalaActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        ambience?.release()
+        ambience = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     /** El pueblo o la ciudad de unas coordenadas, o `null`. Contesta una sola vez. */

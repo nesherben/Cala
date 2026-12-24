@@ -16,9 +16,11 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
 - La luna, en su fase de esa noche.
 - Hasta cinco ciudades.
+- Sonido de la cala, si lo enciendes: olas, viento, lluvia, truenos y grillos según el tiempo.
 - Comparte la escena como imagen.
 - Dos widgets para la pantalla de inicio, desde 2×1: el tiempo, y el tiempo con reloj y fecha.
-- El icono de la aplicación cambia con el tiempo.
+- Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
+- El icono de la aplicación cambia de color con la hora y el tiempo.
 - Sin conexión, conserva la última previsión.
 - Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
 
@@ -44,9 +46,11 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Temperature, feels like, rain, wind and gusts, humidity, UV index, sunrise and sunset.
 - The moon, in that night's phase.
 - Up to five cities.
+- Sound of the cove, if you turn it on: waves, wind, rain, thunder and crickets to match the weather.
 - Share the scene as an image.
 - Two home screen widgets, from 2×1: the weather, and the weather with clock and date.
-- The app icon changes with the weather.
+- Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
+- The app icon changes colour with the time of day and the weather.
 - Offline, it keeps the latest forecast.
 - No ads and no accounts. It only asks for your approximate location, and only if you want.
 
@@ -66,7 +70,7 @@ Antes de enviarlo, contrastar estas respuestas con las opciones exactas del form
 
 ## Archivos
 
-- `icono_512.png`: icono, el de sol y nubes.
+- `icono_512.png`: icono, el del atardecer.
 - `captura_*.png`: capturas de móvil.
 - `grafico_1024x500.png`: gráfico de funciones.
 - `privacidad.html`: en español e inglés, para la app y la esfera. Publicarla en una dirección pública y completar el correo, que sale dos veces.

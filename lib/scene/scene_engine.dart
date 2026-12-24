@@ -38,7 +38,9 @@ class SceneEngine {
 
   final ToneBuffer _buffer, _land, _base;
   Object? _drawn;
+  late final _relief = landRelief(_land, _scenery.noise);
   LandLook? _look;
+  Glow? _glow;
 
   /// Resultado en RGBA. Se reutiliza en cada imagen.
   final Uint32List pixels;
@@ -58,7 +60,7 @@ class SceneEngine {
     // Solo se mueven el velero, la luz del faro y lo que cae del cielo.
     paintLightning(b, state, _land, seconds);
     paintBeam(b, state, noise, seconds);
-    paintBoat(b, state, seconds);
+    paintBoat(b, state, seconds, _glow);
     paintFog(b, state, noise);
     paintPrecipitation(b, state, drops, seconds);
     paintForeground(b, state, noise);
@@ -99,13 +101,13 @@ class SceneEngine {
     if (now == _drawn) return;
     _drawn = now;
     final Scenery(:noise, :stars) = _scenery;
-    final b = _base, glow = orbGlow(b, s);
+    final b = _base, glow = _glow = orbGlow(b, s);
     paintSky(b, s, noise);
     paintStars(b, s, stars);
     if (glow != null) paintOrb(b, s, glow);
-    paintClouds(b, s, _scenery);
+    paintClouds(b, s, _scenery, glow);
     paintGulls(b, s);
-    _copyLand(landLook(s), b);
+    _copyLand(landLook(b, s, glow), b);
     paintSea(b, s, noise, glow);
     paintShore(b, s, noise);
     paintDinghy(b, s);
@@ -113,7 +115,7 @@ class SceneEngine {
 
   void _copyLand(LandLook look, ToneBuffer b) {
     if (look != _look) {
-      paintLand(_land, look, _scenery.noise);
+      paintLand(_land, _relief, look, _scenery.noise);
       _look = look;
     }
     final from = _land.tones, to = b.tones;

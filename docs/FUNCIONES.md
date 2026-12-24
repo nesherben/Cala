@@ -60,7 +60,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - ✗ La «marea» (transformar los dígitos fila a fila) se descarta: apenas se notaría fuera de «Ver el día» y, al arrastrar rápido, enseñaría cifras falsas a medias.
 
 ### ☑ D5. Cubierto de verdad
-- Con más del 95 % de nubes no se ve el disco del sol ni de la luna, solo un halo. Es una excepción, decidida por el asistente en este ciclo, a «en dibujo manda el prototipo»; hasta el 95 % se dibuja igual que él.
+- Con el cielo cubierto, o con más del 95 % de nubes, no se ve el disco del sol ni de la luna, solo un halo.
 
 ### ☑ D6. Icono más claro
 - El gato con la cola a la izquierda, a contraluz, y el faro dentro de la máscara circular. **Sustituido por F5.**
@@ -130,7 +130,8 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Aplicación aparte, en `watchface/`: Google Play no admite la esfera dentro de la del móvil. Funciona sola, sin el móvil ni la app Cala.
 - Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
 - Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y la cala según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
-- El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y sin grados. Con datos viejos tampoco salen los grados, y con un cielo desconocido, nubes y claros.
+- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
+- El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y «--°». Con datos viejos siguen saliendo, más apagados; con un cielo desconocido, nubes y claros.
 - Paisaje quieto, para no gastar batería.
 - En reposo: fondo negro con la hora, la fecha, los grados y las luces de la cala.
 - En el hemisferio sur la luna sale como en el norte.
@@ -143,12 +144,48 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Al compartir sigue sin decirse el lugar.
 - Sigue al móvil: al abrir la app, volver a ella o actualizar, mira dónde está (cada cinco minutos como mucho) y, si se ha movido 2 km o más, cambia de sitio. Solo si ya hay permiso: el permiso se pide únicamente al tocar «Usar mi ubicación».
 
-### ☑ F5. Icono que sigue al tiempo
-- **Se ve:** nueve iconos con el velero sobre el mar: sol, luna, sol y nubes, luna y nubes, cubierto, niebla, lluvia, nieve y tormenta. El de la tienda es el de sol y nubes.
-- **Cuándo cambia:** al salir de la app y, con ella cerrada, a la hora en que cambia el cielo previsto en la ciudad elegida. No con la app a la vista.
-- **Límites:** usa la previsión guardada, sin conectarse. Pasadas 24 horas sin abrir la app, vuelve al de sol y nubes. Tras reiniciar el móvil no cambia hasta abrir la app o hasta que se redibuje un widget: evitarlo pediría otro permiso.
+### ☑ F5. Icono que cambia de color
+- **Se ve:** siempre el faro y el gato a contraluz. Solo cambian los colores: con el cielo abierto, los de la hora (amanecer, día, atardecer y noche); cubierto, con niebla, lluvia, nieve o tormenta, los de ese tiempo, más oscuros de noche. Son 14. El de la tienda es el del atardecer.
+- La 1.3.0 tenía nueve dibujos distintos con el velero; el usuario pidió volver al faro y el gato.
+- **Cuándo cambia:** al salir de la app y, con ella cerrada, a la hora en que toca otro según la previsión de la ciudad elegida. No con la app a la vista.
+- **Límites:** usa la previsión guardada, sin conectarse. Pasadas 24 horas sin abrir la app, vuelve al del atardecer. Tras reiniciar el móvil no cambia hasta abrir la app o hasta que se redibuje un widget: evitarlo pediría otro permiso. Con los iconos con tema de Android 13 manda el color del móvil.
 - **Cómo:** un alias por icono en el manifiesto y `WeatherIcon.kt`. Los alias no se pueden quitar ni cambiar de nombre en otra versión. `IconActivity` hace de puerta: sin ella, cada cambio quitaba Cala de «recientes».
-- **Comprobado:** en el lanzador de Pixel el icono puesto en el escritorio no se mueve. Otros lanzadores pueden tardar en cambiarlo o moverlo de sitio.
+- Otros lanzadores que no sean el de Pixel pueden tardar en cambiarlo o moverlo de sitio.
+
+### ☑ F6. Unidades
+- **Se ve:** «Unidades» en el pie: temperatura (°C, °F), viento (km/h, mph, m/s, nudos) y lluvia (mm, in).
+- Al instalar se eligen solas según el país del móvil. Valen para la app, los widgets y la imagen de compartir. Los datos se guardan siempre en las unidades del servicio.
+
+### ☑ F7. Modo de pruebas
+- Escribir `@TEST` en «Buscar» abre la app de verdad con datos inventados y un panel para ver cada cielo, hora, luna, animación, fallo y aviso. No toca las ciudades guardadas ni se conecta. «Enviar al widget y al icono» sí cambia los del móvil, hasta la próxima previsión.
+- **Es temporal:** la versión definitiva se compila con `--dart-define=TESTER=false`.
+
+### ☑ F8. Actualización desde GitHub
+- La versión de GitHub mira si hay otra publicada, la descarga si el usuario lo pide, comprueba su huella SHA-256 y abre el instalador de Android, que pide confirmación.
+- La de Google Play no lleva nada de esto, ni el permiso para instalar: allí actualiza Play. Son dos variantes, `github` y `play`.
+- Cada publicación debe llevar `Cala-<versión>.apk`, firmado con la misma clave.
+
+### ☑ F9. Colores de cada cielo
+- La tormenta es gris plomo, también de noche; antes era morada. El cubierto tiene sus propios grises y no enseña el sol; antes salía con los colores del despejado. La lluvia es azul grisácea y la niebla, gris neutra.
+- Vale para la escena, los widgets, el icono y la esfera.
+
+### ☑ F10. Sonido de la cala
+- **Se ve:** un altavoz junto a «Buscar». Empieza apagado y se recuerda. Al encenderlo aparece el volumen multimedia del móvil, que es el que manda.
+- **Capas:** olas siempre; viento según su fuerza; lluvia; truenos al azar en la tormenta; sirena del faro con niebla; grillos en noches despejadas, sin viento y con 12 °C o más. Pasan de una a otra poco a poco, también al arrastrar por las horas.
+- **Límites:** suena solo con Cala a la vista. Calla con una llamada, si otra aplicación empieza a sonar o al quitar los auriculares. Si ya sonaba música, la acompaña.
+- **Cómo:** `lib/domain/sound_mix.dart` decide cuánto suena cada capa y `Ambience.kt` las mezcla. Los sonidos los genera `python tool/make_sounds.py`: no hay grabaciones de nadie.
+
+### ☑ F11. Luz que sigue al sol
+- **Se ve:** la roca, las casas, el faro, los árboles, las nubes y las velas se aclaran por el lado del sol o de la luna. Las formas, puertas y ventanas no se mueven nunca.
+- Sustituye a la luz fija de E5, que se puso porque antes la pared en sombra cambiaba de sitio y las casas parecían girar.
+- **Cómo:** un mapa de normales en píxeles (`lib/scene/relief_map.dart`), idea del usuario. La tierra se dibuja una vez y la luz se calcula aparte.
+- Vale también para los widgets, compartir y la esfera, que la lleva en sus siete momentos del día.
+
+## Propuestas
+
+### ☐ P1. Música lofi
+- **Idea del usuario (24-12-2026), para después de la 1.0:** una base lofi en bucle bajo las capas de sonido de F10, más apagada con niebla y nieve.
+- **Por decidir:** música de licencia libre o propia, si va aparte del sonido de la cala, peso y batería.
 
 ## Fallos corregidos
 
@@ -198,4 +235,4 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 | Radar, avisos oficiales | Otro servicio, otra pantalla o una clave |
 | Calidad del aire y polen | Otro servicio; polen solo en Europa y en temporada. Primer candidato para la 1.1 |
 | Más de 7 días, presión, rocío, visibilidad | Poco fiable o ruido para la mayoría |
-| °F, más idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |
+| Más idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |

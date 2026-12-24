@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:cala/data/indexed_png.dart';
 import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/scene/bitmaps.dart';
 import 'package:cala/scene/painters/digit_painter.dart';
 import 'package:cala/scene/scene_colors.dart';
 import 'package:cala/scene/scene_engine.dart';
@@ -47,7 +48,9 @@ const _big = 24, _small = 15;
 void main() {
   final folder = Directory('$res/drawable-nodpi')..createSync(recursive: true);
   for (final f in folder.listSync()) {
-    if (f.uri.pathSegments.last.startsWith(RegExp('scene_|digit_|ambient'))) {
+    if (f.uri.pathSegments.last.startsWith(
+      RegExp('scene_|digit_|sky_|ambient'),
+    )) {
       f.deleteSync();
     }
   }
@@ -81,6 +84,10 @@ void main() {
   _saveAmbient(engine);
   _saveDigits('big', '0123456789:', _big);
   _saveDigits('small', '0123456789-°', _small);
+  for (final MapEntry(:key, :value) in skyBitmaps.entries) {
+    _saveIcon('sky_${key.name}', value);
+  }
+  _saveIcon('sky_moon', moonBitmap);
   File('assets/fonts/CalaPixel-Regular.ttf').copySync(
     (File('$res/font/cala_pixel.ttf')..createSync(recursive: true)).path,
   );
@@ -160,25 +167,34 @@ String _glyphName(String set, String c) =>
 /// Los números de Cala, con el contorno oscuro que los separa del paisaje.
 void _saveDigits(String set, String signs, int size) {
   for (final c in signs.split('')) {
-    final rows = _glyph(c, size);
-    final w = rows[0].length + 2, h = size + 2;
-    final out = Uint32List(w * h);
-    bool on(int x, int y) =>
-        y >= 0 && y < size && x >= 0 && x < w - 2 && rows[y][x] == '#';
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        if (on(x - 1, y - 1)) {
-          out[y * w + x] = _rgba(_ink);
-        } else if ([
-          for (var j = -2; j <= 0; j++)
-            for (var i = -2; i <= 0; i++) on(x + i, y + j),
-        ].contains(true)) {
-          out[y * w + x] = _rgba(_edge);
-        }
+    _saveOutlined(_glyphName(set, c), _glyph(c, size));
+  }
+}
+
+/// Los iconos de 9×9 de la aplicación, al doble para que hagan juego con los grados.
+void _saveIcon(String name, List<String> rows) => _saveOutlined(name, [
+  for (final row in rows)
+    for (var i = 0; i < 2; i++) row.split('').map((c) => c * 2).join(),
+]);
+
+void _saveOutlined(String name, List<String> rows) {
+  final w = rows[0].length + 2, h = rows.length + 2;
+  final out = Uint32List(w * h);
+  bool on(int x, int y) =>
+      y >= 0 && y < h - 2 && x >= 0 && x < w - 2 && rows[y][x] == '#';
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      if (on(x - 1, y - 1)) {
+        out[y * w + x] = _rgba(_ink);
+      } else if ([
+        for (var j = -2; j <= 0; j++)
+          for (var i = -2; i <= 0; i++) on(x + i, y + j),
+      ].contains(true)) {
+        out[y * w + x] = _rgba(_edge);
       }
     }
-    _savePng(_glyphName(set, c), _enlarge(out, w, h), w * dot, h * dot);
   }
+  _savePng(name, _enlarge(out, w, h), w * dot, h * dot);
 }
 
 void _savePng(String name, Uint32List pixels, int width, int height) {
@@ -253,7 +269,8 @@ String _choose(
   '</Expressions>',
   for (final key in tests.keys)
     '<Compare expression="$key">${body(key)}</Compare>',
-  '<Default>$otherwise</Default></Condition>',
+  if (otherwise.isNotEmpty) '<Default>$otherwise</Default>',
+  '</Condition>',
 ].join('\n');
 
 String _scene(SkyKind sky, String phase) {
@@ -278,8 +295,85 @@ String _bitmapFont(String set, String signs, int size) => [
   '</BitmapFont>',
 ].join('\n');
 
+/// Lo de [body] para el cielo que da el reloj; si no lo da, el despejado.
+String _bySky(String Function(SkyKind) body) => _choose(
+  {
+    for (final MapEntry(:key, :value) in _skyCodes.entries)
+      key.name:
+          '[WEATHER.IS_AVAILABLE] && '
+          '(${value.map((v) => '[WEATHER.CONDITION] == $v').join(' || ')})',
+  },
+  (name) => body(SkyKind.values.byName(name)),
+  body(SkyKind.clear),
+);
+
+String _degrees(String content) =>
+    '<PartText x="138" y="81" width="180" height="${(_small + 2) * dot}">'
+    '<Text align="START"><BitmapFont family="small" size="${(_small + 2) * dot}">'
+    '$content</BitmapFont></Text></PartText>';
+
+/// Un dato en °C (1), en °F (2) o, sin [unit], en la unidad del reloj.
+String _parameter(String source, int? unit) {
+  final value = '[WEATHER.$source]', now = '[WEATHER.TEMPERATURE_UNIT]';
+  return '<Parameter expression="${switch (unit) {
+    1 => '$now == 2 ? round(($value - 32) * 5 / 9) : $value',
+    2 => '$now == 1 ? round($value * 9 / 5 + 32) : $value',
+    _ => value,
+  }}"/>';
+}
+
+/// La unidad se elige al mantener pulsada la esfera. Los nombres están en
+/// `strings.xml`.
+String _byUnit(String Function(int? unit) body) => _choose(
+  {
+    'celsius': '[CONFIGURATION.units] == "celsius"',
+    'fahrenheit': '[CONFIGURATION.units] == "fahrenheit"',
+  },
+  (unit) => body(unit == 'celsius' ? 1 : 2),
+  body(null),
+);
+
+String _icon(String name) =>
+    '<PartImage x="72" y="75" width="60" height="60">'
+    '<Image resource="sky_$name"/></PartImage>';
+
+/// Icono, grados y, debajo de la fecha, mínima y máxima, en la unidad del reloj. Si
+/// la última actualización ha fallado se siguen viendo, más apagados.
+String _weather() => [
+  '<Group name="weather" x="0" y="0" width="$side" height="$side">',
+  '<Transform target="alpha" value="[WEATHER.IS_ERROR] ? 160 : 255"/>',
+  _bySky(
+    (sky) => sky == SkyKind.clear
+        ? _choose({'day': _day(0)}, (_) => _icon('clear'), _icon('moon'))
+        : _icon(sky.name),
+  ),
+  _byUnit(
+    (unit) =>
+        _degrees('<Template>%d°${_parameter('TEMPERATURE', unit)}</Template>'),
+  ),
+  _choose(
+    {'range': '[CONFIGURATION.range] == "TRUE"'},
+    (_) => _byUnit(
+      (unit) => _line(
+        180,
+        27,
+        '%d° / %d°${_parameter('DAY_TEMPERATURE_LOW', unit)}'
+        '${_parameter('DAY_TEMPERATURE_HIGH', unit)}',
+      ),
+    ),
+    '',
+  ),
+  '</Group>',
+].join('\n');
+
+String _line(int y, int size, String template) =>
+    '<PartText x="84" y="$y" width="180" height="42"><Text align="START">'
+    '<Font family="cala_pixel" size="$size" color="#fffff3cf">'
+    '<Outline color="#ff0b1024" width="9"><Template>$template</Template></Outline>'
+    '</Font></Text></PartText>';
+
 String _xml() {
-  const big = (_big + 2) * dot, small = (_small + 2) * dot;
+  const big = (_big + 2) * dot;
   return '''
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lo escribe tool/make_watchface.dart: no cambiar a mano. -->
@@ -290,26 +384,25 @@ String _xml() {
 ${_bitmapFont('big', '0123456789:', _big)}
 ${_bitmapFont('small', '0123456789-°', _small)}
 </BitmapFonts>
+<UserConfigurations>
+<ListConfiguration id="units" displayName="units" defaultValue="auto">
+<ListOption id="auto" displayName="units_auto"/>
+<ListOption id="celsius" displayName="units_celsius"/>
+<ListOption id="fahrenheit" displayName="units_fahrenheit"/>
+</ListConfiguration>
+<BooleanConfiguration id="range" displayName="range" defaultValue="TRUE"/>
+</UserConfigurations>
 <Scene backgroundColor="#ff000000">
 <Group name="scene" x="0" y="0" width="$side" height="$side">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
-${_choose({for (final MapEntry(:key, :value) in _skyCodes.entries) key.name: '[WEATHER.IS_AVAILABLE] && (${value.map((v) => '[WEATHER.CONDITION] == $v').join(' || ')})'}, (sky) => _skyScenes(SkyKind.values.byName(sky)), _skyScenes(SkyKind.clear))}
+${_bySky((sky) => _skyScenes(sky))}
 </Group>
 <PartImage x="0" y="0" width="$side" height="$side" alpha="0">
 <Variant mode="AMBIENT" target="alpha" value="150"/>
 <Image resource="ambient"/>
 </PartImage>
-<Condition>
-<Expressions><Expression name="weather"><![CDATA[[WEATHER.IS_AVAILABLE] && ![WEATHER.IS_ERROR]]]></Expression></Expressions>
-<Compare expression="weather">
-<PartText x="81" y="84" width="150" height="$small">
-<Text align="START"><BitmapFont family="small" size="$small"><Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text>
-</PartText>
-</Compare>
-</Condition>
-<PartText x="84" y="138" width="180" height="42">
-<Text align="START"><Font family="cala_pixel" size="33" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%s %s<Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/></Template></Outline></Font></Text>
-</PartText>
+${_choose({'weather': '[WEATHER.IS_AVAILABLE]'}, (_) => _weather(), _degrees('--°'))}
+${_line(138, 33, '%s %s<Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/>')}
 <DigitalClock x="0" y="0" width="$side" height="$side">
 <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="81" y="315" width="228" height="$big">
 <BitmapFont family="big" size="$big"/>

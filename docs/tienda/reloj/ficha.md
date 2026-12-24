@@ -16,7 +16,8 @@ El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, niev
 
 - Hora en formato de 12 o 24 horas, según tu reloj.
 - Fecha, en el idioma del reloj.
-- Temperatura actual, en la unidad de tu reloj.
+- Icono del tiempo, temperatura actual, mínima y máxima.
+- Ajustes: °C, °F o la unidad del reloj, y con o sin mínima y máxima.
 - Siete cielos: despejado, nubes y claros, cubierto, niebla, lluvia, nieve y tormenta.
 - Siete momentos del día, del alba a la noche.
 - La luna, en su fase, en las noches despejadas o con claros.
@@ -24,7 +25,7 @@ El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, niev
 - Paisaje quieto, para gastar menos batería.
 - Funciona sin instalar nada en el móvil. Sin anuncios, sin cuentas y sin permisos.
 
-Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, la cala sale despejada y sin grados. Si el dato es viejo, tampoco enseña los grados.
+Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, la cala sale despejada y sin grados. Si el dato es viejo, sale más apagado.
 
 ## Inglés
 
@@ -40,7 +41,8 @@ The landscape follows the weather on your watch: the sun rises, clouds gather, r
 
 - 12 or 24-hour time, following your watch.
 - Date, in your watch's language.
-- Current temperature, in your watch's unit.
+- Weather icon, current temperature, low and high.
+- Settings: °C, °F or your watch's unit, with or without low and high.
 - Seven skies: clear, partly cloudy, overcast, fog, rain, snow and thunderstorm.
 - Seven times of day, from dawn to night.
 - The moon, in its phase, on clear or partly cloudy nights.
@@ -48,7 +50,7 @@ The landscape follows the weather on your watch: the sun rises, clouds gather, r
 - A still landscape, to use less battery.
 - Nothing to install on your phone. No ads, no accounts and no permissions.
 
-Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the cove appears under a clear sky, with no temperature. Outdated temperatures are not shown either.
+Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the cove appears under a clear sky, with no temperature. Outdated weather is shown dimmed.
 
 ## Datos de la ficha
 

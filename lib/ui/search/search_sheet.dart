@@ -9,6 +9,8 @@ import '../../data/geocoding_api.dart';
 import '../../domain/place.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
+import '../tester/test_lab.dart';
+import '../tester/tester_screen.dart';
 import '../widgets/scene_theme.dart';
 import 'locate_button.dart';
 import 'your_places.dart';
@@ -58,9 +60,19 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
     super.dispose();
   }
 
+  /// Ninguna ciudad empieza por arroba: no se envía.
+  static bool _canSearch(String text) =>
+      text.trim().length > 1 && !text.trim().startsWith('@');
+
   void _typed(String text) {
     _wait?.cancel();
-    if (text.trim().length < 2) {
+    if (isTesterCode(text)) {
+      final navigator = Navigator.of(context);
+      _close();
+      openTester(navigator);
+      return;
+    }
+    if (!_canSearch(text)) {
       _asked = '';
       setState(() {
         _writing = _full = false;
@@ -82,7 +94,7 @@ class _SearchSheetState extends ConsumerState<SearchSheet> {
   Future<void> _search(String text) async {
     _wait?.cancel();
     final name = text.trim();
-    if (name.length < 2 || name == _asked) return;
+    if (!_canSearch(name) || name == _asked) return;
     _asked = name;
     setState(() => _message = tr.searching);
     var found = const <CityMatch>[];

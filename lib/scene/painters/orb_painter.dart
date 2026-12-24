@@ -45,6 +45,16 @@ Glow? orbGlow(ToneBuffer b, SceneState s) {
   );
 }
 
+/// Por qué lado le da la luz a lo que está en la columna [x]: −1 por la izquierda, 1
+/// por la derecha y 0 desde arriba o sin luz directa. La forma de las cosas no cambia
+/// nunca, solo cuánto se aclara cada cara.
+double sideLight(ToneBuffer b, double lightX, double power, double x) =>
+    ((lightX - x) / (b.span * .4)).clamp(-1.0, 1.0) * power;
+
+/// Fuerza de la luz directa, de 0 a 1.
+double lightPower(Glow? g) =>
+    g == null ? 0 : smoothstep(.3, .85, g.strength) * smoothstep(0, .8, g.up);
+
 /// Capa 3: sol o luna con su halo.
 void paintOrb(ToneBuffer b, SceneState s, Glow g) {
   final r = (g.moon ? 14.5 : 17) * math.max(.42, b.unit);

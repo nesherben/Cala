@@ -1,0 +1,297 @@
+import 'dart:math' as math;
+
+import '../../core/units.dart';
+import '../../core/weather_failure.dart';
+import '../../data/geocoding_api.dart';
+import '../../data/location_service.dart';
+import '../../data/place_store.dart';
+import '../../data/sound_store.dart';
+import '../../data/units_store.dart';
+import '../../data/updater.dart';
+import '../../data/weather_repository.dart';
+import '../../data/widget_publisher.dart';
+import '../../domain/city_time.dart';
+import '../../domain/forecast.dart';
+import '../../domain/place.dart';
+import '../../domain/sky_kind.dart';
+
+/// `@TEST` en el buscador abre el modo tester. En la versión definitiva se quita al
+/// compilar, con `--dart-define=TESTER=false`.
+const testerMode = bool.fromEnvironment('TESTER', defaultValue: true);
+
+bool isTesterCode(String text) =>
+    testerMode && text.trim().toUpperCase() == '@TEST';
+
+enum TestSun {
+  normal('Normal'),
+  always('Sol de medianoche'),
+  never('Noche polar');
+
+  const TestSun(this.label);
+  final String label;
+}
+
+enum TestAnswer {
+  ok('Bien'),
+  slow('Lenta'),
+  offline('Sin conexión', WeatherFailure.offline),
+  timeout('Tarda demasiado', WeatherFailure.timeout),
+  limited('Saturado', WeatherFailure.limited),
+  service('Caído', WeatherFailure.service);
+
+  const TestAnswer(this.label, [this.failure]);
+  final String label;
+  final WeatherFailure? failure;
+}
+
+enum TestLocation {
+  ok('La encuentra'),
+  denied('Sin permiso', LocationFailure.denied),
+  forever('Denegado siempre', LocationFailure.deniedForever),
+  off('Apagada', LocationFailure.turnedOff),
+  lost('No la encuentra', LocationFailure.notFound);
+
+  const TestLocation(this.label, [this.failure]);
+  final String label;
+  final LocationFailure? failure;
+}
+
+/// El tiempo inventado del modo tester y cómo contestan los servicios.
+class TestLab {
+  /// Con `null`, un cielo distinto cada tres horas.
+  SkyKind? sky = SkyKind.partly;
+  double temperature = 18, cloud = 45, wind = 12;
+
+  /// Días que se adelanta el reloj: cada noche tiene su fase de la luna.
+  int days = 0;
+  TestSun sun = TestSun.normal;
+  TestAnswer answer = TestAnswer.ok;
+  TestLocation location = TestLocation.ok;
+
+  /// Si un fallo encuentra una previsión anterior guardada.
+  bool saved = true;
+
+  static final place = Place(
+    name: 'TEST',
+    lat: 40.42,
+    lon: -3.7,
+    timezone: 'Europe/Madrid',
+  );
+
+  DateTime now() => DateTime.now().toUtc().add(Duration(days: days));
+
+  static double usualCloud(SkyKind sky) => switch (sky) {
+    SkyKind.clear => 5,
+    SkyKind.partly => 45,
+    SkyKind.cloudy => 100,
+    SkyKind.fog => 80,
+    SkyKind.rain || SkyKind.snow => 90,
+    SkyKind.storm => 95,
+  };
+
+  void setSky(SkyKind? value) {
+    sky = value;
+    if (value != null) cloud = usualCloud(value);
+  }
+
+  Forecast forecast(Place place, DateTime now, {Duration age = Duration.zero}) {
+    final city = CityTime(place.timezone);
+    final today = city.dateOf(now);
+    final hours = <HourPoint>[], summaries = <DaySummary>[];
+    for (var d = 0; d < 7; d++) {
+      final date = today.add(Duration(days: d));
+      final start = city.startOf(date), end = city.endOf(date);
+      final ofDay = [
+        for (var i = 0; start.add(Duration(hours: i)).isBefore(end); i++)
+          _hour(start.add(Duration(hours: i)), i, d),
+      ];
+      hours.addAll(ofDay);
+      final normal = sun == TestSun.normal;
+      summaries.add(
+        DaySummary.fromHours(
+          date,
+          ofDay,
+          sunrise: normal ? start.add(const Duration(minutes: 450)) : null,
+          sunset: normal ? start.add(const Duration(hours: 19)) : null,
+          alwaysUp: sun == TestSun.always,
+        ),
+      );
+    }
+    return Forecast(
+      place: place,
+      source: WeatherSource.openMeteo,
+      fetchedAt: now.subtract(age),
+      expiresAt: now,
+      hours: hours,
+      days: summaries,
+    );
+  }
+
+  HourPoint _hour(DateTime time, int hour, int day) {
+    final kind = sky ?? SkyKind.values[(hour ~/ 3 + day) % 7];
+    final temp = temperature + 4 * math.sin((hour - 9) / 12 * math.pi);
+    return HourPoint(
+      timeUtc: time,
+      temp: temp,
+      feelsLike: temp - wind / 10,
+      humidity: kind.isWet ? 90 : 55,
+      cloud: sky == null ? usualCloud(kind) : cloud,
+      windKmh: wind,
+      sky: kind,
+      rainProbability: kind.isWet ? 80 : 0,
+      rainMm: kind.isWet ? 1.4 : 0,
+      gustKmh: wind * 1.5,
+      uv: math.max(0, 8 * math.sin((hour - 7) / 12 * math.pi)),
+    );
+  }
+}
+
+/// Los servicios de la aplicación, sin red y sin guardar nada en el móvil.
+class TestRepository implements WeatherRepository {
+  TestRepository(this._lab);
+
+  final TestLab _lab;
+
+  @override
+  Future<Forecast?> saved(Place place) async => null;
+  @override
+  Future<void> keepOnly(List<Place> places) async {}
+
+  @override
+  Future<WeatherLoad> load(Place place) async {
+    if (_lab.answer != TestAnswer.ok && _lab.answer != TestAnswer.offline) {
+      await Future<void>.delayed(
+        Duration(seconds: _lab.answer == TestAnswer.slow ? 4 : 1),
+      );
+    }
+    final failure = _lab.answer.failure;
+    if (failure != null && !_lab.saved) throw failure;
+    return (
+      forecast: _lab.forecast(
+        place,
+        _lab.now(),
+        age: Duration(hours: failure == null ? 0 : 5),
+      ),
+      failure: failure,
+      downloaded: failure == null,
+    );
+  }
+}
+
+class TestGeocoding implements GeocodingApi {
+  TestGeocoding(this._lab);
+
+  final TestLab _lab;
+
+  @override
+  Future<List<CityMatch>> search(String name) async {
+    if (_lab.answer == TestAnswer.slow) {
+      await Future<void>.delayed(const Duration(seconds: 4));
+    }
+    if (_lab.answer.failure case final failure?) throw failure;
+    return [
+      for (final (i, region) in const ['Norte', 'Centro', 'Sur'].indexed)
+        (
+          place: Place(
+            name: name,
+            lat: 40.0 + i,
+            lon: -3.7,
+            timezone: 'Europe/Madrid',
+            region: region,
+          ),
+          label: '$name, $region',
+        ),
+    ];
+  }
+}
+
+class TestLocationService implements LocationService {
+  TestLocationService(this._lab);
+
+  final TestLab _lab;
+
+  @override
+  Future<Place> locate() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (_lab.location.failure case final failure?) throw failure;
+    return Place(
+      name: Place.hereName,
+      lat: 39.68,
+      lon: -.28,
+      timezone: 'Europe/Madrid',
+      isHere: true,
+    );
+  }
+
+  @override
+  Future<Place?> current() async => null;
+  @override
+  Future<String?> nameOf(Place place) async => 'Pueblo TEST';
+  @override
+  Future<void> openAppSettings() async {}
+  @override
+  Future<void> openLocationSettings() async {}
+}
+
+class TestPlaceStore implements PlaceStore {
+  TestPlaceStore({required this.empty});
+
+  final bool empty;
+
+  @override
+  Future<SavedPlaces?> read() async =>
+      empty ? null : (all: [TestLab.place], active: 0);
+  @override
+  Future<void> write(SavedPlaces places) async {}
+}
+
+class TestUnitsStore implements UnitsStore {
+  TestUnitsStore(this._units);
+
+  final Units _units;
+
+  @override
+  Future<Units?> read() async => _units;
+  @override
+  Future<void> write(Units units) async {}
+}
+
+class TestSoundStore implements SoundStore {
+  TestSoundStore(this._on);
+
+  final bool _on;
+
+  @override
+  Future<bool> read() async => _on;
+  @override
+  Future<void> write(bool on) async {}
+}
+
+/// Una versión nueva que tarda unos segundos en bajar y no instala nada.
+class TestUpdater implements Updater {
+  int _asked = -1;
+
+  @override
+  Future<String> installed() async => '1.0.0';
+  @override
+  Future<Release?> latest() async => (version: '9.9.9', url: '', sha256: '');
+  @override
+  Future<void> start(Release r) async => _asked = 0;
+  @override
+  Future<Download?> status() async => _asked < 0
+      ? null
+      : (
+          version: '9.9.9',
+          state: ++_asked > 6 ? 'ready' : 'downloading',
+          progress: _asked / 6,
+        );
+  @override
+  Future<void> clear() async => _asked = -1;
+  @override
+  Future<void> install() async {}
+}
+
+class TestPublisher implements WidgetPublisher {
+  @override
+  Future<void> publish(Forecast forecast, Units units) async {}
+}

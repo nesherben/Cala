@@ -34,7 +34,7 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay"/>
-        <!-- Un icono por cielo; `WeatherIcon.kt` deja activo solo uno. No se puede quitar ni
+        <!-- Un icono por color; `WeatherIcon.kt` deja activo solo uno. No se puede quitar ni
              cambiar de nombre ninguno: quien lo tuviera activo se quedaría sin icono. -->
         <activity-alias
             android:name=".MainActivity"
@@ -130,6 +130,61 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_storm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconDawn"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_dawn">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconFogNight"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_fog_night">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconRainNight"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_rain_night">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSnowNight"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_snow_night">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconStormNight"
+            android:targetActivity=".IconActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_storm_night">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

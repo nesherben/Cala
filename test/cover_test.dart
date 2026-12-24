@@ -9,13 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   /// Solo el astro, sobre un cielo negro.
-  double brightest(double hour, double cloud) {
+  double brightest(double hour, SkyKind sky, double cloud) {
     final b = ToneBuffer(165, 220);
     final s = SceneState()
       ..advance(
         SceneParams(
           hour: hour,
-          sky: SkyKind.cloudy,
+          sky: sky,
           cloud: cloud,
           windKmh: 5,
           sunrise: 7.5,
@@ -29,9 +29,10 @@ void main() {
 
   test('cubierto del todo no se ve el disco, ni de día ni de noche', () {
     for (final hour in [13.0, 0.0]) {
-      expect(brightest(hour, 95), 1);
-      expect(brightest(hour, 96), inExclusiveRange(0, .5));
-      expect(brightest(hour, 100), inExclusiveRange(0, .5));
+      expect(brightest(hour, SkyKind.partly, 60), 1);
+      for (final cloud in [85.0, 95.0, 100.0]) {
+        expect(brightest(hour, SkyKind.cloudy, cloud), inExclusiveRange(0, .5));
+      }
     }
   });
 

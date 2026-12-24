@@ -23,10 +23,13 @@ class ToneBuffer {
   /// Tamaño de lo dibujado: 1 en la pantalla de un móvil, menos en el widget.
   late final double unit = math.min(width / 240, height / 205).clamp(.38, 1.25);
 
+  /// Por aquí pasa todo lo que se dibuja con formas.
+  void set(int p, double tone) => tones[p] = tone;
+
   void put(num px, num py, double tone) {
     final x = px.floor(), y = py.floor();
     if (x >= 0 && x < width && y >= 0 && y < height) {
-      tones[y * width + x] = tone;
+      set(y * width + x, tone);
     }
   }
 
@@ -45,7 +48,7 @@ class ToneBuffer {
     final y1 = math.max(y0 + 1, (y + h).round());
     for (var j = math.max(0, y0); j < math.min(height, y1); j++) {
       for (var i = math.max(0, x0); i < math.min(width, x1); i++) {
-        tones[j * width + i] = tone;
+        set(j * width + i, tone);
       }
     }
   }

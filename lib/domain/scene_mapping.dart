@@ -1,3 +1,4 @@
+import '../core/units.dart';
 import '../scene/scene_params.dart';
 import 'city_time.dart';
 import 'forecast.dart';
@@ -10,8 +11,9 @@ SceneParams sceneFor(
   CityTime city,
   Place place,
   DaySummary day,
-  HourSlot slot,
-) {
+  HourSlot slot, {
+  Units units = const Units(),
+}) {
   final p = slot.point;
   final rise = day.sunrise, set = day.sunset;
   final (sunrise, sunset) = rise != null && set != null
@@ -32,7 +34,7 @@ SceneParams sceneFor(
     windKmh: p?.windKmh ?? 10,
     sunrise: sunrise,
     sunset: sunset,
-    temperature: p?.temp.round(),
+    temperature: p == null ? null : units.degrees(p.temp),
     moonPhase: place.lat < 0 ? 1 - phase : phase,
   );
 }

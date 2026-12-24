@@ -16,29 +16,34 @@ import java.io.File
 import org.json.JSONObject
 
 /**
- * El icono de la aplicación sigue al tiempo de la ciudad elegida. Cada icono es un alias
+ * El icono de la aplicación toma los colores de la hora y del tiempo de la ciudad elegida. Cada icono es un alias
  * del manifiesto y solo uno está activo. Usa la previsión guardada para el widget: ni
  * arranca Flutter ni se conecta.
  */
 object WeatherIcon {
     /** El de siempre. Es el nombre que tenía la actividad: así el icono puesto no se pierde. */
-    private const val USUAL = "partly"
+    private const val USUAL = "dusk"
     private const val PACKAGE = "io.github.nesherben.cala"
 
     /**
      * Los nombres del índice y sus alias. No hay que quitar ninguno en otra versión: quien
-     * lo tuviera activo se quedaría sin icono.
+     * lo tuviera activo se quedaría sin icono. Los nombres raros son los de la 1.3.0.
      */
     private val aliases = mapOf(
         USUAL to "MainActivity",
-        "partlyNight" to "IconPartlyNight",
-        "clear" to "IconClear",
-        "moon" to "IconMoon",
+        "dawn" to "IconDawn",
+        "day" to "IconClear",
+        "night" to "IconMoon",
         "cloudy" to "IconCloudy",
+        "cloudyNight" to "IconPartlyNight",
         "fog" to "IconFog",
+        "fogNight" to "IconFogNight",
         "rain" to "IconRain",
+        "rainNight" to "IconRainNight",
         "snow" to "IconSnow",
+        "snowNight" to "IconSnowNight",
         "storm" to "IconStorm",
+        "stormNight" to "IconStormNight",
     )
 
     /** Con la aplicación a la vista no se toca: el cambio se hace al salir. */

@@ -32,6 +32,7 @@ class Strings {
   String get search => _t('Buscar', 'Search');
   String get searchLabel =>
       _t('Buscar o cambiar de ciudad', 'Search or change city');
+  String get sound => _t('Sonido de la cala', 'Sound of the cove');
   String get stop => _t('Parar', 'Stop');
   String get playDay => _t('Ver el día', 'Play the day');
   String get now => _t('Ahora', 'Now');
@@ -63,8 +64,8 @@ class Strings {
   String get sunAllDay => _t('Sol todo el día', 'Sun all day');
   String get polarNight => _t('Noche polar', 'Polar night');
   String get percent => _t(' %', '%');
-  String decimal(double v) =>
-      v.toStringAsFixed(1).replaceAll('.', _t(',', '.'));
+  String decimal(double v, [int places = 1]) =>
+      v.toStringAsFixed(places).replaceAll('.', _t(',', '.'));
   String uvLevel(int uv) => switch (uv) {
     <= 2 => _t('bajo', 'low'),
     <= 5 => _t('moderado', 'moderate'),
@@ -228,6 +229,44 @@ class Strings {
     'Data from $source (CC BY 4.0), adapted by Cala',
   );
   String get madeBy => _t('Hecho por $authorName', 'Made by $authorName');
+
+  // Actualización, solo en la versión de GitHub.
+  String version(String v) => _t('Versión $v', 'Version $v');
+  String updateAvailable(String v) =>
+      _t('Hay una versión nueva: $v', 'New version available: $v');
+  String updateDownloading(String v, double? progress) =>
+      '${_t('Descargando la', 'Downloading')} $v'
+      '${progress == null ? '' : ': ${(progress * 100).floor()}$percent'}';
+  String updateReady(String v) =>
+      _t('La $v está lista para instalar', '$v is ready to install');
+  String get updateFailed => _t(
+    'No se ha podido descargar la versión nueva.',
+    'The new version could not be downloaded.',
+  );
+  String get updateNone => _t('Es la más nueva.', 'It is the latest one.');
+  String get updateUnknown => _t(
+    'No he podido mirar si hay otra más nueva.',
+    'Could not check for a newer one.',
+  );
+  String get updateSearch => _t('Buscar actualizaciones', 'Check for updates');
+  String get update => _t('Actualizar', 'Update');
+  String get install => _t('Instalar', 'Install');
+  String get notNow => _t('Ahora no', 'Not now');
+  String get hide => _t('Ocultar', 'Hide');
+  String get updatePrivacy => _t(
+    'Esta es la versión de GitHub: al usarla mira si hay otra más nueva, y '
+        'GitHub recibe la dirección IP del móvil.',
+    'This is the GitHub version: when you use it, it checks for a newer one, '
+        'and GitHub receives your phone\'s IP address.',
+  );
+
+  // Unidades.
+  String get units => _t('Unidades', 'Units');
+  String get temperature => _t('Temperatura', 'Temperature');
+  String get unitsNote => _t(
+    'También cambian en los widgets y al compartir.',
+    'They also change in the widgets and when you share.',
+  );
 
   // Fuentes y privacidad.
   String get about => _t('Fuentes y privacidad', 'Sources and privacy');

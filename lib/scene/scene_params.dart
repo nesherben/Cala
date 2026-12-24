@@ -66,6 +66,9 @@ class SceneParams {
 class SceneState {
   double hour = 12, sunrise = 7.5, sunset = 18.5;
   double cloud = 0, rain = 0, snow = 0, fog = 0, storm = 0;
+
+  /// Cielo cubierto sin lluvia: apaga los colores.
+  double overcast = 0;
   double wind = 3;
 
   /// 1 con el cielo tapado del todo: no se ve el disco del sol ni de la luna.
@@ -104,8 +107,9 @@ class SceneState {
     cloud = lerp(cloud, math.max(p.cloud / 100, wet ? .85 : 0), e);
     // De golpe: de .98 a .02 poco a poco pasaría por llena.
     moonPhase = p.moonPhase ?? .8;
-    // Las referencias del prototipo llegan hasta el 95 % justo.
-    cover = lerp(cover, p.cloud > 95 ? 1 : 0, e);
+    final gray = p.sky == SkyKind.cloudy;
+    cover = lerp(cover, gray || p.cloud > 95 ? 1 : 0, e);
+    overcast = lerp(overcast, gray ? 1 : 0, e);
     rain = lerp(rain, switch (p.sky) {
       SkyKind.rain => .75,
       SkyKind.storm => 1,

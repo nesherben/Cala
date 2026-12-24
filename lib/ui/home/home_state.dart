@@ -1,4 +1,5 @@
 import '../../core/strings.dart';
+import '../../core/units.dart';
 import '../../core/weather_failure.dart';
 import '../../domain/city_time.dart';
 import '../../domain/forecast.dart';
@@ -82,14 +83,15 @@ class ForecastView {
   SkyKind? get sky => point?.sky;
   String get skyLabel => sky?.label ?? tr.noData;
   String get dayName => isToday ? tr.today.toLowerCase() : tr.weekday(day.date);
-  SceneParams get scene => sceneFor(city, forecast.place, day, slot);
+  SceneParams scene(Units units) =>
+      sceneFor(city, forecast.place, day, slot, units: units);
 
   /// «16 horas, 18 grados, lluvia», para TalkBack.
-  String spoken(int i) {
+  String spoken(int i, Units units) {
     final s = slots[i], p = s.point;
     final hour = tr.hours(s.hour);
     if (p == null) return '$hour, ${tr.noData.toLowerCase()}';
-    return '$hour, ${tr.degrees(p.temp.round())}, '
+    return '$hour, ${tr.degrees(units.degrees(p.temp))}, '
         '${p.sky.label.toLowerCase()}';
   }
 

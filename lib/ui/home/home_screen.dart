@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
 import '../../domain/sky_kind.dart';
+import '../../domain/sound_mix.dart';
 import '../../scene/palettes.dart';
 import '../../scene/pixel_scene.dart';
 import '../../scene/scene_colors.dart';
@@ -13,6 +14,11 @@ import '../../scene/scene_params.dart';
 import '../onboarding/onboarding_panel.dart';
 import '../providers.dart';
 import '../search/search_sheet.dart';
+import '../sound/sound_button.dart';
+import '../sound/sound_controller.dart';
+import '../units/units_controller.dart';
+import '../update/update_controller.dart';
+import '../update/update_notice.dart';
 import '../widgets/scene_theme.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
@@ -72,7 +78,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(homeProvider.notifier).resume(),
+      onResume: () {
+        ref.read(homeProvider.notifier).resume();
+        unawaited(ref.read(updateProvider.notifier).check());
+      },
       onHide: () {
         _hidden = true;
         ref.read(homeProvider.notifier).pause();
@@ -195,7 +204,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 18,
                                 20 + MediaQuery.paddingOf(context).bottom,
                               ),
-                              child: _panel(context, state),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (!state.starting) const UpdateNotice(),
+                                  _panel(context, state),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -264,7 +279,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : state.failure != null
         ? tr.noData
         : tr.loading;
-    final degrees = view?.point?.temp.round();
+    final scene = view?.scene(ref.watch(unitsProvider));
+    final degrees = scene?.temperature;
+    // Suena lo mismo que se ve. Sin previsión, nada.
+    ref
+        .read(soundPlayerProvider)
+        .play(
+          scene != null && ref.watch(soundProvider)
+              ? soundMix(scene, celsius: view?.slot.point?.temp)
+              : const {},
+        );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -275,7 +299,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             enabled: _sceneVisible,
             child: PixelScene(
               params:
-                  view?.scene ??
+                  scene ??
                   (!state.starting && place == null
                       ? _welcomeScene()
                       : _emptyScene()),
@@ -348,7 +372,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: large ? title : column([title, below]),
           ),
         ),
-        if (place != null)
+        if (place != null) ...[
+          if (!large) const SoundButton(),
           PixelButton(
             tr.search,
             semanticsLabel: tr.searchLabel,
@@ -358,11 +383,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               showSearchSheet(context);
             },
           ),
+        ],
       ],
     );
     return KeyedSubtree(
       key: _headerKey,
-      child: large ? column([row, below]) : row,
+      child: large
+          ? column([
+              row,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: below),
+                  if (place != null) const SoundButton(),
+                ],
+              ),
+            ])
+          : row,
     );
   }
 }

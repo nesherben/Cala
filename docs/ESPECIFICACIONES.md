@@ -23,7 +23,7 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 
 ### Fuera de la versión 1
 
-°F, avisos y notificaciones, otros paisajes, más idiomas, tableta y horizontal.
+Avisos y notificaciones, otros paisajes, más idiomas, tableta y horizontal.
 
 ### Plataforma
 
@@ -300,10 +300,11 @@ De oscuro a claro. El color 0 es también el fondo de la app; el 4, el texto pri
 | Amanecer | `#2a1f3d` | `#7a3556` | `#cf5d5a` | `#f4a26b` | `#ffe8bd` |
 | Día | `#12324a` | `#1f6f9c` | `#4fa9c4` | `#a9dcd6` | `#fff7dd` |
 | Atardecer | `#231942` | `#5e3370` | `#b8476f` | `#f08a5d` | `#ffe2a8` |
-| Lluvia | `#0f2029` | `#24434f` | `#47707a` | `#8caaa6` | `#eef0d8` |
+| Cubierto | `#1e2a34` | `#455868` | `#758995` | `#b5c1c7` | `#f5f2e8` |
+| Lluvia | `#101d2a` | `#263f58` | `#496a87` | `#8ea8b8` | `#e9f0ee` |
 | Nieve | `#26324a` | `#4c6084` | `#869fbb` | `#c6d6e2` | `#ffffff` |
-| Niebla | `#2e3840` | `#56646b` | `#87959a` | `#bac3c0` | `#f2f0e4` |
-| Tormenta | `#0c0a1d` | `#2a2148` | `#4b3f78` | `#8479a8` | `#fff3b0` |
+| Niebla | `#30383e` | `#5b656b` | `#8c9599` | `#bfc4c4` | `#f3f1ea` |
+| Tormenta | `#101317` | `#2a2f36` | `#4c535c` | `#868e97` | `#fff1b8` |
 
 **Mezcla**, con `h` hora, `sr` amanecer, `ss` anochecer y `S` = smoothstep:
 
@@ -316,7 +317,7 @@ por cada tiempo activo:
   paleta = mezcla(paleta, mezcla(PaletaTiempo, Noche, noche*0.6), intensidad * peso)
 ```
 
-Pesos: lluvia 0,85; nieve 0,80; niebla 0,75; tormenta 0,90.
+Pesos: cubierto 0,75; lluvia 0,88; nieve 0,80; niebla 0,85; tormenta 0,96.
 
 ### 7.3 Suavizado
 

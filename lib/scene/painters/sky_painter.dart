@@ -4,6 +4,7 @@ import '../noise.dart';
 import '../scene_params.dart';
 import '../scenery.dart';
 import '../tone_buffer.dart';
+import 'orb_painter.dart';
 
 /// Capa 1: degradado del cielo, con bancos de nubes cuanto más cubierto.
 void paintSky(ToneBuffer b, SceneState s, Noise noise) {
@@ -53,8 +54,9 @@ void paintStars(ToneBuffer b, SceneState s, List<Star> stars) {
   }
 }
 
-/// Capa 4: cúmulos quietos, más cuantas más nubes.
-void paintClouds(ToneBuffer b, SceneState s, Scenery scenery) {
+/// Capa 4: cúmulos quietos, más cuantas más nubes, con el lado del sol más claro.
+void paintClouds(ToneBuffer b, SceneState s, Scenery scenery, Glow? glow) {
+  final power = lightPower(glow) * lerp(.16, .1, s.night);
   final sprites = scenery.spritesFor(b.unit);
   // Las últimas aún se están formando: así ninguna aparece de golpe.
   final many = math.min(s.cloud * 13, scenery.clouds.length + 3.0);
@@ -70,13 +72,20 @@ void paintClouds(ToneBuffer b, SceneState s, Scenery scenery) {
     for (var y = 0; y < sprite.height; y++) {
       final py = y0 + y;
       if (py < 0 || py >= b.horizon) continue;
+      final side = glow == null
+          ? 0.0
+          : sideLight(b, glow.x, power, left + sprite.width / 2);
       final from = math.max(0, -left);
       final to = math.min(sprite.width, b.width - left);
       for (var x = from; x < to; x++) {
         final v = sprite.shade[y * sprite.width + x];
         if (v < 0) continue;
         final p = py * b.width + left + x;
-        b.tones[p] = lerp(b.tones[p], lerp(low, top, v), solid);
+        b.tones[p] = lerp(
+          b.tones[p],
+          (lerp(low, top, v) + (x / sprite.width * 2 - 1) * side).clamp(0, 1),
+          solid,
+        );
       }
     }
   }

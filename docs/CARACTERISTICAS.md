@@ -53,7 +53,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 
 ### C8. Lista para Google Play
 - Icono pixelado, pantalla de arranque, política de privacidad y ficha con capturas.
-- Desde el 24-12-2026 el icono cambia con el tiempo, a petición del usuario (F5 de `FUNCIONES.md`).
+- Desde el 24-12-2026, a petición del usuario: icono que cambia de color con la hora y el tiempo, unidades, esfera para Wear OS, sonido, modo de pruebas y actualización desde GitHub (F3 y F5 a F11 de `FUNCIONES.md`).
 
 ### C9. Widget de pantalla de inicio
 - Desde el 23-12-2026 hay un segundo widget con reloj, a petición del usuario (E4 de `FUNCIONES.md`).
@@ -78,8 +78,9 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 |---|---|---|
 | Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
 | Fondos según la ubicación | Faltan por definir | Cuando lleguen sus especificaciones |
-| °F, más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
+| Más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
 | Otros paisajes, avisos, iOS, tableta | Igual | Sin fecha |
+| Música lofi | Propuesta del usuario para más adelante (`FUNCIONES.md`, «Propuestas») | Después de la 1.0 |
 
 ## 4. Si falta tiempo
 

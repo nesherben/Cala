@@ -2,7 +2,7 @@ name: cala
 description: "El tiempo en píxeles"
 publish_to: 'none'
 
-version: 1.3.0+7
+version: 1.4.0+8
 
 environment:
   sdk: ^3.13.2
@@ -29,6 +29,8 @@ dev_dependencies:
   shared_preferences_platform_interface: ^2.4.2
 
 flutter:
+  # La de GitHub; la de la tienda, con `--flavor play`.
+  default-flavor: github
 
   uses-material-design: true
   assets:

@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
+import '../../core/units.dart';
 import '../../domain/forecast.dart';
 import '../about/about_button.dart';
 import '../share/share_button.dart';
 import '../dates.dart';
 import '../widgets/scene_theme.dart';
+import '../units/units_controller.dart';
+import '../units/units_screen.dart';
 import '../widgets/sky_icon.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
@@ -25,6 +28,7 @@ class WeatherPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = SceneTheme.of(context);
     final home = ref.read(homeProvider.notifier);
+    final units = ref.watch(unitsProvider);
     final still = MediaQuery.disableAnimationsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,11 +60,11 @@ class WeatherPanel extends ConsumerWidget {
           Text(rain, style: pixelText(17, t.text)),
           const SizedBox(height: 6),
         ],
-        HourBars(view: view, onSelect: home.selectSlot),
+        HourBars(view: view, units: units, onSelect: home.selectSlot),
         const SizedBox(height: 12),
-        _Days(view, onSelect: home.selectDay),
+        _Days(view, units, onSelect: home.selectDay),
         const SizedBox(height: 14),
-        _Facts(view),
+        _Facts(view, units),
         const SizedBox(height: 14),
         PanelFooter(state: state),
       ],
@@ -69,16 +73,17 @@ class WeatherPanel extends ConsumerWidget {
 }
 
 class _Facts extends StatelessWidget {
-  const _Facts(this.view);
+  const _Facts(this.view, this.units);
 
   final ForecastView view;
+  final Units units;
 
   static const _none = '–';
 
-  String _unit(double? v, String unit) =>
-      v == null ? _none : '${v.round()}$unit';
+  String _or(double? v, String Function(double) text) =>
+      v == null ? _none : text(v);
 
-  String _millimetres(double? v) => v == null ? _none : '${tr.decimal(v)} mm';
+  String _percent(double? v) => _or(v, (v) => '${v.round()}${tr.percent}');
 
   String _uv(double? v) {
     if (v == null) return _none;
@@ -102,13 +107,13 @@ class _Facts extends StatelessWidget {
         .skip(from)
         .any((s) => s.point != null && of(s.point!) != null);
     final facts = [
-      (tr.feelsLike, _unit(p?.feelsLike, '°')),
+      (tr.feelsLike, _or(p?.feelsLike, (v) => '${units.degrees(v)}°')),
       if (has((h) => h.rainProbability))
-        (tr.rain, _unit(p?.rainProbability, tr.percent)),
-      (tr.wind, _unit(p?.windKmh, ' km/h')),
-      if (has((h) => h.rainMm)) (tr.amount, _millimetres(p?.rainMm)),
-      if (has((h) => h.gustKmh)) (tr.gusts, _unit(p?.gustKmh, ' km/h')),
-      (tr.humidity, _unit(p?.humidity, tr.percent)),
+        (tr.rain, _percent(p?.rainProbability)),
+      (tr.wind, _or(p?.windKmh, units.speed)),
+      if (has((h) => h.rainMm)) (tr.amount, _or(p?.rainMm, units.amount)),
+      if (has((h) => h.gustKmh)) (tr.gusts, _or(p?.gustKmh, units.speed)),
+      (tr.humidity, _percent(p?.humidity)),
       if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
       (tr.sunrise, _sun(view.day.sunrise)),
       (tr.sunset, _sun(view.day.sunset)),
@@ -148,9 +153,10 @@ class _Facts extends StatelessWidget {
 }
 
 class _Days extends StatelessWidget {
-  const _Days(this.view, {required this.onSelect});
+  const _Days(this.view, this.units, {required this.onSelect});
 
   final ForecastView view;
+  final Units units;
   final ValueChanged<int> onSelect;
 
   @override
@@ -183,12 +189,13 @@ class _Days extends StatelessWidget {
     final t = SceneTheme.of(context);
     final d = view.days[i], chosen = i == view.dayIndex;
     final color = chosen ? t.back : t.text;
+    final max = units.degrees(d.max), min = units.degrees(d.min);
     return Semantics(
       button: true,
       selected: chosen,
       label:
           '${i == 0 ? tr.today : tr.weekday(d.date)}, ${d.sky.label}, '
-          '${tr.maxMin(d.max.round(), d.min.round())}',
+          '${tr.maxMin(max, min)}',
       onTap: () => onSelect(i),
       excludeSemantics: true,
       child: GestureDetector(
@@ -207,13 +214,9 @@ class _Days extends StatelessWidget {
                 style: pixelText(15, color),
               ),
               SkyIcon(d.sky, color: color),
+              Text('$max°', maxLines: 1, style: pixelText(15, color)),
               Text(
-                '${d.max.round()}°',
-                maxLines: 1,
-                style: pixelText(15, color),
-              ),
-              Text(
-                '${d.min.round()}°',
+                '$min°',
                 maxLines: 1,
                 style: pixelText(14, chosen ? t.back : t.soft),
               ),
@@ -270,7 +273,12 @@ class PanelFooter extends ConsumerWidget {
           ),
         Transform.translate(
           offset: const Offset(-12, 0),
-          child: const AboutButton(),
+          child: Wrap(
+            children: [
+              if (view != null) const UnitsButton(),
+              const AboutButton(),
+            ],
+          ),
         ),
         const MadeBy(),
       ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/strings.dart';
+import '../../core/units.dart';
 import '../../scene/bitmaps.dart';
 import '../widgets/scene_theme.dart';
 import '../dates.dart';
@@ -11,9 +12,15 @@ import 'home_state.dart';
 
 /// Una barra por hora real del día. Se toca o se arrastra de lado.
 class HourBars extends StatelessWidget {
-  const HourBars({super.key, required this.view, required this.onSelect});
+  const HourBars({
+    super.key,
+    required this.view,
+    required this.units,
+    required this.onSelect,
+  });
 
   final ForecastView view;
+  final Units units;
   final ValueChanged<int> onSelect;
 
   @override
@@ -25,9 +32,9 @@ class HourBars extends StatelessWidget {
       container: true,
       slider: true,
       label: tr.hourOfDay,
-      value: view.spoken(i),
-      increasedValue: i < last ? view.spoken(i + 1) : null,
-      decreasedValue: i > 0 ? view.spoken(i - 1) : null,
+      value: view.spoken(i, units),
+      increasedValue: i < last ? view.spoken(i + 1, units) : null,
+      decreasedValue: i > 0 ? view.spoken(i - 1, units) : null,
       onIncrease: i < last ? () => onSelect(i + 1) : null,
       onDecrease: i > 0 ? () => onSelect(i - 1) : null,
       excludeSemantics: true,

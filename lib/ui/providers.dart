@@ -8,6 +8,10 @@ import '../data/location_service.dart';
 import '../data/met_norway_api.dart';
 import '../data/open_meteo_api.dart';
 import '../data/place_store.dart';
+import '../data/sound_player.dart';
+import '../data/sound_store.dart';
+import '../data/units_store.dart';
+import '../data/updater.dart';
 import '../data/weather_cache.dart';
 import '../data/weather_repository.dart';
 import '../data/widget_publisher.dart';
@@ -45,6 +49,14 @@ final imageSharerProvider = Provider<ImageSharer>(
   (_) => ImageSharer(getTemporaryDirectory),
 );
 final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
+final unitsStoreProvider = Provider<UnitsStore>((_) => UnitsStore());
+final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
+final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
+
+/// `null` en la versión de Google Play, donde actualiza la tienda.
+final updaterProvider = Provider<Updater?>(
+  (ref) => selfUpdates ? Updater(ref.watch(httpProvider)) : null,
+);
 final widgetPublisherProvider = Provider<WidgetPublisher>(
   (_) => WidgetPublisher(getApplicationSupportDirectory),
 );

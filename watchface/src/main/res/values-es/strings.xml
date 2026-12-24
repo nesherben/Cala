@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="units">Temperatura</string>
+    <string name="units_auto">La del reloj</string>
+    <string name="units_celsius">°C</string>
+    <string name="units_fahrenheit">°F</string>
+    <string name="range">Mínima y máxima</string>
+</resources>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo la carpeta de las imágenes que se comparten. -->
+<!-- Solo las imágenes que se comparten y, en la versión de GitHub, la actualización. -->
 <paths>
     <cache-path name="share" path="share/" />
+    <external-files-path name="update" path="Download/cala.apk" />
 </paths>

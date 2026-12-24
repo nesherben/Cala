@@ -1,0 +1,95 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'scene_params.dart';
+import 'tone_buffer.dart';
+
+/// Con qué se pinta en un [ReliefMap]: tono a oscuras, hacia dónde mira la superficie y,
+/// si es una luz, cuándo se enciende.
+typedef Surface = ({
+  double dark,
+  double nx,
+  double ny,
+  double lamp,
+  double lit,
+});
+
+/// La luz del momento. [x] e [y] son la posición del sol o la luna y [power], su fuerza;
+/// [night] y [lamps] van de 0 a 1.
+typedef Light = ({
+  double x,
+  double y,
+  double power,
+  double night,
+  double lamps,
+});
+
+/// Mapa de normales en píxeles. Cada punto guarda su tono de día ([tones]) y de noche, y
+/// hacia dónde mira: [_nx] a la derecha y [_ny] hacia arriba, tanto más cuanto más
+/// inclinado. Se dibuja una sola vez; [shade] lo ilumina después desde cualquier sitio,
+/// así que con el sol cambia la luz pero nunca la forma.
+class ReliefMap extends ToneBuffer {
+  ReliefMap(super.width, super.height, {super.round})
+    : _dark = Float32List(width * height),
+      _nx = Float32List(width * height),
+      _ny = Float32List(width * height),
+      _lamp = Float32List(width * height),
+      _lit = Float32List(width * height) {
+    // Donde no hay nada queda negativo.
+    tones.fillRange(0, tones.length, -1);
+  }
+
+  static const Surface plain = (dark: 0, nx: 0, ny: 0, lamp: 0, lit: 0);
+
+  final Float32List _dark, _nx, _ny, _lamp, _lit;
+
+  /// Lo que se está pintando.
+  Surface surface = plain;
+
+  @override
+  void set(int p, double tone) {
+    tones[p] = tone;
+    final s = surface;
+    _dark[p] = s.dark;
+    _nx[p] = s.nx;
+    _ny[p] = s.ny;
+    _lamp[p] = s.lamp;
+    _lit[p] = s.lit;
+  }
+
+  /// Deja en [out] los tonos con esa luz, y negativo donde no hay nada.
+  void shade(Light light, Float32List out) {
+    final Light(:power, :night, :lamps) = light;
+    final gain = lerp(1, .6, night);
+    // Cuanto menos sol, más manda la claridad que cae del cielo.
+    final sky = .25 + .45 * (1 - power);
+    // Que la luz venga también de delante evita saltos al pasar por encima.
+    final front = span * .25, front2 = front * front;
+    for (var y = 0; y < horizon; y++) {
+      final dy = y - light.y, row = y * width;
+      for (var x = 0; x < width; x++) {
+        final p = row + x, day = tones[p];
+        if (day < 0) {
+          out[p] = -1;
+          continue;
+        }
+        if (_lamp[p] > 0 && lamps > _lamp[p]) {
+          out[p] = _lit[p];
+          continue;
+        }
+        var tone = day + (_dark[p] - day) * night;
+        final nx = _nx[p], ny = _ny[p];
+        if (nx != 0 || ny != 0) {
+          final dx = light.x - x;
+          final near = power / math.sqrt(dx * dx + dy * dy + front2);
+          tone += ((nx * dx + ny * dy) * near + ny * sky) * gain;
+        }
+        out[p] = tone < .03
+            ? .03
+            : tone > 1
+            ? 1
+            : tone;
+      }
+    }
+  }
+}

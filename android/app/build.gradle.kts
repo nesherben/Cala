@@ -59,8 +59,17 @@ android {
         disable += "PropertyEscape"
     }
 
-    buildTypes {
-        release {
+    // Dos versiones del mismo código. La de GitHub se actualiza sola; la de Play no puede:
+    // allí lo hace la tienda.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            // No cambiar: con otra firma no se podría instalar encima de las publicadas.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("play") {
+            dimension = "store"
             signingConfig = signingConfigs.getByName(if (keyFile.exists()) "upload" else "debug")
         }
     }
@@ -79,7 +88,10 @@ dependencies {
 
 // Mejor fallar aquí que descubrirlo al subirlo a Play.
 gradle.taskGraph.whenReady {
-    if (!keyFile.exists() && allTasks.any { it.name == "bundleRelease" }) {
+    if (allTasks.any { it.name == "bundleGithubRelease" }) {
+        throw GradleException("El paquete para Play se genera con --flavor play")
+    }
+    if (!keyFile.exists() && allTasks.any { it.name == "bundlePlayRelease" }) {
         throw GradleException("Falta android/key.properties: ver docs/TRASPASO.md")
     }
 }

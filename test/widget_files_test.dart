@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cala/core/units.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/place.dart';
@@ -34,7 +35,7 @@ void main() {
     // El icono de la aplicación distingue la noche.
     final icons = {for (final h in hours) h['icon'] as String};
     expect(WeatherIcon.values.map((i) => i.name), containsAll(icons));
-    expect(icons.any(const {'moon', 'partlyNight'}.contains), isTrue);
+    expect(icons.any((i) => i == 'night' || i.endsWith('Night')), isTrue);
     expect(index['here'], isFalse);
     expect(
       index['staleFrom'],
@@ -90,11 +91,25 @@ void main() {
       DateTime.utc(2026, 12, 23, 17, 30),
     );
     final publisher = WidgetPublisher(() async => folder);
-    await tester.runAsync(() => publisher.publish(f));
+    await tester.runAsync(() => publisher.publish(f, const Units()));
     expect(File('${folder.path}/widget/index.json').existsSync(), isTrue);
     // La misma previsión no se vuelve a dibujar.
-    await tester.runAsync(() => publisher.publish(f));
+    await tester.runAsync(() => publisher.publish(f, const Units()));
     expect(calls, ['updateWidget']);
+    // En otra unidad, sí.
+    List<dynamic> hours() =>
+        (jsonDecode(File('${folder.path}/widget/index.json').readAsStringSync())
+                as Map)['hours']
+            as List;
+    final celsius = hours().first['temp'] as int;
+    await tester.runAsync(
+      () => publisher.publish(
+        f,
+        const Units(temperature: TemperatureUnit.fahrenheit),
+      ),
+    );
+    expect(calls, hasLength(2));
+    expect(hours().first['temp'], closeTo(celsius * 1.8 + 32, 1));
   });
 
   test('cada icono tiene su alias y sus imágenes', () {
@@ -109,7 +124,7 @@ void main() {
     expect(aliases, hasLength(WeatherIcon.values.length));
     for (final icon in WeatherIcon.values) {
       final alias = aliases.singleWhere((m) => m[3] == icon.resource);
-      final usual = icon == WeatherIcon.partly;
+      final usual = icon == WeatherIcon.dusk;
       // Solo uno activo al instalar, con el nombre que ya tenía la actividad.
       expect(alias[2], '$usual');
       expect(alias[1] == 'MainActivity', usual);
@@ -121,8 +136,9 @@ void main() {
         'mipmap-anydpi-v26/${icon.resource}.xml',
         for (final d in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'])
           'mipmap-$d/${icon.resource}.png',
-        for (final layer in ['back', 'front', 'mono'])
+        for (final layer in ['back', 'front'])
           'drawable-nodpi/${icon.resource}_$layer.png',
+        'drawable-nodpi/ic_mono.png',
       ];
       for (final f in files) {
         expect(File('$main/res/$f').existsSync(), isTrue, reason: f);
@@ -130,7 +146,8 @@ void main() {
     }
     expect({
       for (final sky in SkyKind.values)
-        for (final dark in [true, false]) WeatherIcon.of(sky, dark: dark),
+        for (var hour = 0.0; hour < 24; hour++)
+          WeatherIcon.of(sky, hour: hour + .5, sunrise: 7.5, sunset: 18),
     }, hasLength(WeatherIcon.values.length));
   });
 

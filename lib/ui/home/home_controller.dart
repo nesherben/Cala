@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/weather_failure.dart';
 import '../../data/weather_repository.dart';
+import '../../domain/forecast.dart';
 import '../../domain/place.dart';
 import '../providers.dart';
 import '../dates.dart';
+import '../units/units_controller.dart';
 import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
@@ -47,12 +49,23 @@ class HomeController extends Notifier<HomeState> {
       _player?.cancel();
       _minute?.cancel();
     });
+    // Con otras unidades, el widget se dibuja de nuevo.
+    ref.listen(unitsProvider, (_, _) {
+      if (state.forecast case final f?) _publish(f);
+    });
     _minute = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
     unawaited(Future.microtask(_start));
     return const HomeState(starting: true);
   }
 
+  void _publish(Forecast forecast) => unawaited(
+    ref
+        .read(widgetPublisherProvider)
+        .publish(forecast, ref.read(unitsProvider)),
+  );
+
   Future<void> _start() async {
+    await ref.read(unitsProvider.notifier).ready;
     final stored = await ref.read(placeStoreProvider).read();
     // Con el guardado roto se ha podido elegir ciudad entretanto.
     if (!ref.mounted || state.place != null) return;
@@ -123,7 +136,7 @@ class HomeController extends Notifier<HomeState> {
         return null;
       }
       _show(place, r);
-      unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
+      _publish(r.forecast);
       unawaited(_nameHere(place));
       failure = state.failure;
       if (failure == null) {
@@ -205,7 +218,7 @@ class HomeController extends Notifier<HomeState> {
       if (!ref.mounted || choice != _choice) return;
       if (saved != null && ForecastView.of(saved, _now) != null) {
         _open(known, (forecast: saved, failure: null, downloaded: false));
-        unawaited(ref.read(widgetPublisherProvider).publish(saved));
+        _publish(saved);
         unawaited(refresh());
         return;
       }
@@ -220,7 +233,7 @@ class HomeController extends Notifier<HomeState> {
     if (known == null && !_canAdd(here: asked.isHere)) throw const PlacesFull();
     // La zona horaria buena es la que devuelve el servicio.
     _open(place.withTimezone(r.forecast.place.timezone), r);
-    unawaited(ref.read(widgetPublisherProvider).publish(r.forecast));
+    _publish(r.forecast);
     unawaited(tidy());
     unawaited(_nameHere(state.place!));
   }
@@ -248,7 +261,7 @@ class HomeController extends Notifier<HomeState> {
         failure: state.failure,
         downloaded: false,
       ), places: places);
-      unawaited(ref.read(widgetPublisherProvider).publish(now));
+      _publish(now);
     } else if (!identical(state.place, place)) {
       state = state.copy(places: places);
     }

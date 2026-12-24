@@ -1,0 +1,4 @@
+<!-- Versión de GitHub: se actualiza sola desde las publicaciones del repositorio. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+</manifest>

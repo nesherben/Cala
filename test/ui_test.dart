@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cala/app.dart';
 import 'package:cala/core/strings.dart';
+import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
@@ -10,15 +11,22 @@ import 'package:cala/data/location_service.dart';
 import 'package:cala/data/met_norway_api.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/place_store.dart';
+import 'package:cala/data/sound_player.dart';
+import 'package:cala/data/sound_store.dart';
+import 'package:cala/data/units_store.dart';
+import 'package:cala/data/updater.dart';
 import 'package:cala/data/weather_cache.dart';
 import 'package:cala/data/weather_repository.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
+import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
 import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
 import 'package:cala/ui/providers.dart';
+import 'package:cala/ui/sound/sound_button.dart';
+import 'package:cala/ui/tester/tester_screen.dart';
 import 'package:cala/ui/widgets/sky_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -124,8 +132,48 @@ class FakeLocation implements LocationService {
 
 class FakePublisher implements WidgetPublisher {
   final published = <Forecast>[];
+  final units = <Units>[];
   @override
-  Future<void> publish(Forecast f) async => published.add(f);
+  Future<void> publish(Forecast f, Units u) async {
+    published.add(f);
+    units.add(u);
+  }
+}
+
+class FakeUpdater implements Updater {
+  final done = <String>[];
+  Release? release = (version: '2.0.0', url: 'u', sha256: 's');
+  Download? going;
+  bool broken = false;
+  @override
+  Future<String> installed() async => '1.4.0';
+  @override
+  Future<Release?> latest() async {
+    done.add('latest');
+    if (broken) throw const SocketException('sin red');
+    return release;
+  }
+
+  @override
+  Future<void> start(Release r) async {
+    done.add('start');
+    going = (version: r.version, state: 'downloading', progress: .42);
+  }
+
+  @override
+  Future<Download?> status() async => going;
+  @override
+  Future<void> clear() async => going = null;
+  @override
+  Future<void> install() async => done.add('install');
+}
+
+class FakeUnits implements UnitsStore {
+  Units? saved;
+  @override
+  Future<Units?> read() async => saved;
+  @override
+  Future<void> write(Units units) async => saved = units;
 }
 
 class FakeSharer implements ImageSharer {
@@ -141,6 +189,26 @@ class FakeSharer implements ImageSharer {
   Future<void> clean() async {}
 }
 
+class FakeSoundStore implements SoundStore {
+  bool on = false;
+  @override
+  Future<bool> read() async => on;
+  @override
+  Future<void> write(bool value) async => on = value;
+}
+
+class FakeSounds implements SoundPlayer {
+  Map<SoundLayer, double> mix = const {};
+  int volume = 0;
+  bool lent = false;
+  @override
+  void play(Map<SoundLayer, double> next) => mix = next;
+  @override
+  void showVolume() => volume++;
+  @override
+  void lend(bool value) => lent = value;
+}
+
 class World {
   World({Place? place, Forecast? saved})
     : store = FakeStore(place),
@@ -151,6 +219,10 @@ class World {
   final location = FakeLocation();
   final publisher = FakePublisher();
   final sharer = FakeSharer();
+  final units = FakeUnits();
+  final soundStore = FakeSoundStore();
+  final sounds = FakeSounds();
+  FakeUpdater? updater;
   DateTime now = start;
   WeatherFailure? down;
   int requests = 0;
@@ -185,6 +257,10 @@ class World {
       locationProvider.overrideWithValue(location),
       widgetPublisherProvider.overrideWithValue(publisher),
       imageSharerProvider.overrideWithValue(sharer),
+      unitsStoreProvider.overrideWithValue(units),
+      soundStoreProvider.overrideWithValue(soundStore),
+      soundPlayerProvider.overrideWithValue(sounds),
+      updaterProvider.overrideWithValue(updater),
       repositoryProvider.overrideWithValue(
         WeatherRepository(
           openMeteo: OpenMeteoApi(_client),
@@ -988,6 +1064,143 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('las unidades son las del país hasta que se elijan', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    await open(tester, w, locales: const [Locale('es', 'US')]);
+    expect(find.textContaining('mph'), findsWidgets);
+    expect(find.textContaining('km/h'), findsNothing);
+    final hot = w.publisher.units.last;
+    expect(hot.temperature, TemperatureUnit.fahrenheit);
+    await tapText(tester, 'Unidades');
+    await tapText(tester, '°C');
+    await tapText(tester, 'km/h');
+    // El widget también se dibuja de nuevo, y queda guardado.
+    expect(w.publisher.units.last.temperature, TemperatureUnit.celsius);
+    expect(w.units.saved?.wind, WindUnit.kmh);
+    expect(w.units.saved?.rain, RainUnit.inch);
+    await tapText(tester, 'Volver');
+    expect(find.textContaining('mph'), findsNothing);
+    expect(find.textContaining('km/h'), findsWidgets);
+    // Al abrir otra vez, manda lo elegido y no el país.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, w, locales: const [Locale('es', 'US')]);
+    expect(find.textContaining('km/h'), findsWidgets);
+  });
+
+  testWidgets('avisa de una versión nueva, la baja y la instala', (
+    tester,
+  ) async {
+    final up = FakeUpdater();
+    final w = World(place: madrid)..updater = up;
+    await open(tester, w);
+    expect(find.text('Hay una versión nueva: 2.0.0'), findsOneWidget);
+    // Nada se descarga sin pedirlo.
+    expect(up.done, ['latest']);
+    await tapText(tester, 'Actualizar');
+    expect(find.text('Descargando la 2.0.0: 42 %'), findsOneWidget);
+    up.going = (version: '2.0.0', state: 'ready', progress: null);
+    await settle(tester);
+    await settle(tester);
+    expect(up.done, isNot(contains('install')));
+    await tapText(tester, 'Instalar');
+    expect(up.done.last, 'install');
+    // Al abrir otra vez no se baja de nuevo.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, w);
+    expect(find.text('Instalar'), findsOneWidget);
+    // «Ahora no» la aparta hasta que se busque a mano.
+    await tapText(tester, 'Ahora no');
+    expect(find.text('Instalar'), findsNothing);
+    await tapText(tester, 'Fuentes y privacidad');
+    await tapText(tester, 'Buscar actualizaciones');
+    expect(find.text('Instalar'), findsOneWidget);
+  });
+
+  testWidgets('sin versión nueva o sin red, no molesta', (tester) async {
+    final up = FakeUpdater()..broken = true;
+    await open(tester, World(place: madrid)..updater = up);
+    expect(find.text('Actualizar'), findsNothing);
+    await tapText(tester, 'Fuentes y privacidad');
+    expect(find.textContaining('No he podido mirar'), findsOneWidget);
+    up
+      ..broken = false
+      ..release = (version: '1.4.0', url: 'u', sha256: 's');
+    await tapText(tester, 'Buscar actualizaciones');
+    expect(find.text('Es la más nueva.'), findsOneWidget);
+  });
+
+  testWidgets('en la versión de Play no hay actualizador', (tester) async {
+    await open(tester, World(place: madrid));
+    await tapText(tester, 'Fuentes y privacidad');
+    expect(find.text('Buscar actualizaciones'), findsNothing);
+    expect(find.textContaining('GitHub'), findsNothing);
+  });
+
+  testWidgets('el sonido empieza apagado, se enciende y se recuerda', (
+    tester,
+  ) async {
+    final w = World(place: madrid, saved: saved());
+    await open(tester, w);
+    expect(w.sounds.mix, isEmpty);
+    await tester.tap(find.byType(SoundButton));
+    await settle(tester);
+    expect(w.sounds.mix, contains(SoundLayer.waves));
+    expect(w.sounds.volume, 1);
+    expect(w.soundStore.on, isTrue);
+    await tester.tap(find.byType(SoundButton));
+    await settle(tester);
+    expect(w.sounds.mix, isEmpty);
+    expect(w.soundStore.on, isFalse);
+  });
+
+  testWidgets('sin ciudad no hay sonido ni botón', (tester) async {
+    final w = World()..soundStore.on = true;
+    await open(tester, w);
+    expect(find.byType(SoundButton), findsNothing);
+    expect(w.sounds.mix, isEmpty);
+  });
+
+  testWidgets('@TEST abre el modo tester sin tocar lo guardado', (
+    tester,
+  ) async {
+    final w = World(place: madrid, saved: saved());
+    await open(tester, w);
+    final before = (w.requests, w.store.names.toString());
+    await tapText(tester, 'Buscar');
+    await tester.enterText(find.byType(TextField), '@TES');
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), '@test');
+    await settle(tester);
+    expect(find.byType(TesterScreen), findsOneWidget);
+    expect(find.text('TEST'), findsOneWidget);
+    // Un cielo, un fallo, la primera vez y el recorrido.
+    await tapText(tester, 'Nieve');
+    expect(find.text('Nieve'), findsNWidgets(2));
+    await tapText(tester, 'Sin conexión');
+    expect(find.textContaining('Sin conexión. Datos de'), findsOneWidget);
+    await tapText(tester, 'No hay nada guardado');
+    await tapText(tester, 'Con ciudad');
+    expect(find.text('Sin datos'), findsOneWidget);
+    await tapText(tester, 'Bien');
+    await tapText(tester, 'Primera vez');
+    expect(find.text('Buscar ciudad'), findsOneWidget);
+    await tapText(tester, 'Con ciudad');
+    await tester.tap(find.text('Recorrido'));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull);
+    }
+    await tapText(tester, 'Enviar al widget y al icono');
+    expect(w.publisher.published.last.place.name, 'TEST');
+    await tapText(tester, 'Salir');
+    expect(find.byType(TesterScreen), findsNothing);
+    expect(find.text('Madrid'), findsOneWidget);
+    // Las letras sueltas tampoco se han buscado en internet.
+    expect((w.requests, w.store.names.toString()), before);
+  });
 
   testWidgets('en inglés cabe todo y no queda nada en español', (tester) async {
     addTearDown(() => tr = const Strings('es'));

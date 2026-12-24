@@ -1,5 +1,28 @@
 import '../domain/sky_kind.dart';
 
+const soundOnBitmap = [
+  '...#...#.',
+  '..##....#',
+  '####.#..#',
+  '####..#.#',
+  '####..#.#',
+  '####..#.#',
+  '####.#..#',
+  '..##....#',
+  '...#...#.',
+];
+const soundOffBitmap = [
+  '...#.....',
+  '..##.....',
+  '####.....',
+  '####.#.#.',
+  '####..#..',
+  '####.#.#.',
+  '####.....',
+  '..##.....',
+  '...#.....',
+];
+
 /// Iconos de 9×9. El widget nativo los recibe en su índice, para no repetirlos.
 const skyBitmaps = {
   SkyKind.clear: [

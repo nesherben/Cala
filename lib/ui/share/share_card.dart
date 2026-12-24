@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 
 import '../../core/strings.dart';
+import '../../core/units.dart';
 import '../../domain/forecast.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_engine.dart';
@@ -21,11 +22,15 @@ const _scale = 5, _sceneWidth = 216, _sceneHeight = 234, _margin = 60.0;
 /// no se dice el lugar.
 ///
 /// La letra no sigue el tamaño del sistema: la imagen es para otra persona.
-Future<Uint8List> renderShareCard(ForecastView view, {String? city}) async {
+Future<Uint8List> renderShareCard(
+  ForecastView view, {
+  String? city,
+  Units units = const Units(),
+}) async {
   final engine = SceneEngine(_sceneWidth, _sceneHeight);
-  final degrees = view.point?.temp.round();
+  final degrees = view.scene(units).temperature;
   final palette = engine.render(
-    SceneState()..advance(view.scene, snap: true),
+    SceneState()..advance(view.scene(units), snap: true),
     4,
     temperature: degrees == null
         ? null
