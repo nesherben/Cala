@@ -24,6 +24,27 @@ typedef Light = ({
   double lamps,
 });
 
+/// Lo que la luz suma al tono de un punto que mira hacia ([nx], [ny]). La usan el mapa de
+/// normales y lo que se mueve, que calcula su normal en cada fotograma. [span] es el
+/// ancho del paisaje.
+@pragma('vm:prefer-inline')
+double relight(
+  Light light,
+  double x,
+  double y,
+  double nx,
+  double ny,
+  double span,
+) {
+  // Que la luz venga también de delante evita saltos al pasar por encima.
+  final front = span * .25;
+  final dx = light.x - x, dy = y - light.y;
+  final near = light.power / math.sqrt(dx * dx + dy * dy + front * front);
+  // Cuanto menos sol, más manda la claridad que cae del cielo.
+  final sky = .25 + .45 * (1 - light.power);
+  return ((nx * dx + ny * dy) * near + ny * sky) * lerp(1, .6, light.night);
+}
+
 /// Mapa de normales en píxeles. Cada punto guarda su tono de día ([tones]) y de noche, y
 /// hacia dónde mira: [_nx] a la derecha y [_ny] hacia arriba, tanto más cuanto más
 /// inclinado. Se dibuja una sola vez; [shade] lo ilumina después desde cualquier sitio,
@@ -59,14 +80,10 @@ class ReliefMap extends ToneBuffer {
 
   /// Deja en [out] los tonos con esa luz, y negativo donde no hay nada.
   void shade(Light light, Float32List out) {
-    final Light(:power, :night, :lamps) = light;
-    final gain = lerp(1, .6, night);
-    // Cuanto menos sol, más manda la claridad que cae del cielo.
-    final sky = .25 + .45 * (1 - power);
-    // Que la luz venga también de delante evita saltos al pasar por encima.
-    final front = span * .25, front2 = front * front;
+    final Light(:night, :lamps) = light;
+    final wide = span;
     for (var y = 0; y < horizon; y++) {
-      final dy = y - light.y, row = y * width;
+      final row = y * width;
       for (var x = 0; x < width; x++) {
         final p = row + x, day = tones[p];
         if (day < 0) {
@@ -80,9 +97,7 @@ class ReliefMap extends ToneBuffer {
         var tone = day + (_dark[p] - day) * night;
         final nx = _nx[p], ny = _ny[p];
         if (nx != 0 || ny != 0) {
-          final dx = light.x - x;
-          final near = power / math.sqrt(dx * dx + dy * dy + front2);
-          tone += ((nx * dx + ny * dy) * near + ny * sky) * gain;
+          tone += relight(light, x.toDouble(), y.toDouble(), nx, ny, wide);
         }
         out[p] = tone < .03
             ? .03

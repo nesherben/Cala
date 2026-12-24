@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../domain/feast.dart';
 import '../domain/sky_kind.dart';
 
 double lerp(double a, double b, double t) => a + (b - a) * t;
@@ -31,6 +32,8 @@ class SceneParams {
     this.aqi,
     this.pollen,
     this.wave,
+    this.feast,
+    this.feastDay = 1,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -68,6 +71,11 @@ class SceneParams {
   /// Altura de las olas en metros; `null` lejos del mar.
   final double? wave;
 
+  /// Lo que se celebra o la estación, y por cuál de sus días va. Con `null`, la cala
+  /// de siempre.
+  final Feast? feast;
+  final int feastDay;
+
   /// La misma cala sin los grados encima.
   SceneParams get bare => SceneParams(
     hour: hour,
@@ -87,6 +95,8 @@ class SceneParams {
     aqi: aqi,
     pollen: pollen,
     wave: wave,
+    feast: feast,
+    feastDay: feastDay,
   );
 
   @override
@@ -110,7 +120,9 @@ class SceneParams {
       other.uv == uv &&
       other.aqi == aqi &&
       other.pollen == pollen &&
-      other.wave == wave;
+      other.wave == wave &&
+      other.feast == feast &&
+      other.feastDay == feastDay;
 
   @override
   int get hashCode => Object.hash(
@@ -133,6 +145,7 @@ class SceneParams {
     aqi,
     pollen,
     wave,
+    Object.hash(feast, feastDay),
   );
 }
 
@@ -160,6 +173,14 @@ class SceneState {
 
   /// De 0 a 1: lo altas que son las olas de verdad.
   double surf = 0;
+
+  /// Los adornos puestos y cuánto se ven, de 0 a 1. Para cambiar de fiesta se quitan
+  /// unos y después aparecen otros.
+  Feast? feast;
+  int feastDay = 1;
+  double dress = 0;
+
+  bool has(Decor d) => dress > .02 && (feast?.decor.contains(d) ?? false);
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
@@ -206,6 +227,13 @@ class SceneState {
     storm = lerp(storm, p.sky == SkyKind.storm ? 1 : 0, e);
     sunrise = lerp(sunrise, p.sunrise, quick);
     sunset = lerp(sunset, p.sunset, quick);
+    if (snap || p.feast == feast || dress < .05) {
+      feast = p.feast;
+      feastDay = p.feastDay;
+      dress = feast == null ? 0 : lerp(snap ? 1 : dress, 1, e);
+    } else {
+      dress -= dress * e * 2;
+    }
     final felt = p.feelsLike ?? p.celsius, gusts = p.gustKmh ?? 0;
     surf = lerp(surf, smoothstep(.3, 3, p.wave ?? 0), e);
     heat = lerp(heat, felt == null ? 0 : smoothstep(30, 34, felt), e);

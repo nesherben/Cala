@@ -1,4 +1,5 @@
 import '../domain/air.dart';
+import '../domain/feast.dart';
 
 /// Quien firma la aplicación.
 const authorName = 'Nestor Hernandez';
@@ -129,6 +130,76 @@ class Strings {
     '${pollenLevel(level)[0].toUpperCase()}${pollenLevel(level).substring(1)} '
         '${plant(p)} pollen',
   );
+
+  // Fiestas.
+  String feastName(Feast feast) => switch (feast) {
+    Feast.christmasSeason => _t('Navidad', 'Christmas season'),
+    Feast.christmas => _t('Navidad', 'Christmas'),
+    Feast.newYearEve => _t('Nochevieja', "New Year's Eve"),
+    Feast.newYear => _t('Año Nuevo', "New Year's Day"),
+    Feast.kings => _t('Reyes Magos', 'Three Kings'),
+    Feast.timkat => 'Timkat',
+    Feast.lunarNewYear => _t('Año Nuevo lunar', 'Lunar New Year'),
+    Feast.setsubun => 'Setsubun',
+    Feast.valentine => _t('San Valentín', "Valentine's Day"),
+    Feast.carnival => _t('Carnaval', 'Carnival'),
+    Feast.ramadan => _t('Ramadán', 'Ramadan'),
+    Feast.eidFitr => 'Eid al-Fitr',
+    Feast.eidAdha => 'Eid al-Adha',
+    Feast.hinamatsuri => 'Hinamatsuri',
+    Feast.stPatrick => _t('San Patricio', "St Patrick's Day"),
+    Feast.nowruz => 'Nowruz',
+    Feast.holi => 'Holi',
+    Feast.easter => _t('Pascua', 'Easter'),
+    Feast.songkran => 'Songkran',
+    Feast.passover => _t('Pésaj', 'Passover'),
+    Feast.childrensDay => _t('Día de los Niños', "Children's Day"),
+    Feast.buddha => _t('Nacimiento de Buda', "Buddha's Birthday"),
+    Feast.vesak => 'Vesak',
+    Feast.dragonBoat => _t('Barcos dragón', 'Dragon Boat Festival'),
+    Feast.sanJuan => _t('San Juan', "St John's Eve"),
+    Feast.midsummer => _t('Solsticio de verano', 'Midsummer'),
+    Feast.intiRaymi => 'Inti Raymi',
+    Feast.independence => _t('4 de Julio', 'Fourth of July'),
+    Feast.tanabata => 'Tanabata',
+    Feast.carmen => _t('Virgen del Carmen', 'Our Lady of Mount Carmel'),
+    Feast.pachamama => _t('Día de la Pachamama', 'Pachamama Day'),
+    Feast.catDay => _t('Día del Gato', 'Cat Day'),
+    Feast.perseids => _t('Noche de Perseidas', 'Perseids night'),
+    Feast.obon => 'Obon',
+    Feast.ganesh => 'Ganesh Chaturthi',
+    Feast.ethiopianNewYear => 'Enkutatash',
+    Feast.meskel => 'Meskel',
+    Feast.midAutumn => _t('Fiesta de la Luna', 'Mid-Autumn Festival'),
+    Feast.chuseok => 'Chuseok',
+    Feast.roshHashana => _t('Rosh Hashaná', 'Rosh Hashanah'),
+    Feast.diwali => 'Diwali',
+    Feast.halloween => 'Halloween',
+    Feast.dayOfTheDead => _t('Día de Muertos', 'Day of the Dead'),
+    Feast.loyKrathong => 'Loy Krathong',
+    Feast.thanksgiving => _t('Acción de Gracias', 'Thanksgiving'),
+    Feast.saintLucy => _t('Santa Lucía', "Saint Lucy's Day"),
+    Feast.hanukkah => _t('Janucá', 'Hanukkah'),
+    Feast.spring => _t('Primavera', 'Spring'),
+    Feast.summer => _t('Verano', 'Summer'),
+    Feast.autumn => _t('Otoño', 'Autumn'),
+    Feast.winter => _t('Invierno', 'Winter'),
+  };
+
+  /// La fiesta del día. De las estaciones solo se anuncia el comienzo, y de las
+  /// semanas de Navidad, nada.
+  String? feastLine(FeastDay f) => switch (f.feast) {
+    Feast.christmasSeason => null,
+    final feast when feast.isSeason =>
+      f.day > 1
+          ? null
+          : _t(
+              'Empieza ${feast == Feast.spring ? 'la' : 'el'} '
+                  '${feastName(feast).toLowerCase()}',
+              '${feastName(feast)} begins',
+            ),
+    final feast => feastName(feast),
+  };
 
   // Cielos.
   String get clear => _t('Despejado', 'Clear');
@@ -351,8 +422,25 @@ class Strings {
         'and GitHub receives your phone\'s IP address.',
   );
 
-  // Unidades.
+  // Unidades y ajustes.
   String get units => _t('Unidades', 'Units');
+  String get settings => _t('Ajustes', 'Settings');
+  String get general => 'General';
+  String get festive => _t('Fiestas y estaciones', 'Holidays and seasons');
+  String get festiveOn => _t('Adornar la cala', 'Decorate the cove');
+  String get soundTitle => _t('Sonido', 'Sound');
+  String get soundNote => _t(
+    'Suena con la app abierta, al volumen multimedia.',
+    'It plays while the app is open, at the media volume.',
+  );
+  String get shareNote => _t(
+    'La imagen dirá la ciudad donde está el móvil.',
+    'The image will name the city your phone is in.',
+  );
+  String get festiveNote => _t(
+    'Según el país de la ciudad que mires.',
+    'Based on the country of the city you are viewing.',
+  );
   String get temperature => _t('Temperatura', 'Temperature');
   String get unitsNote => _t(
     'También cambian en los widgets y al compartir.',
@@ -429,6 +517,12 @@ class Strings {
   String get updatesTitle => _t('Actualizaciones', 'Updates');
   String get updatesShort =>
       _t('GitHub recibe la IP del móvil', 'GitHub receives your phone\'s IP');
+  String get codeTitle => _t('Código fuente', 'Source code');
+  String get codeText => _t(
+    'Se puede leer entero en GitHub. Todos los derechos reservados.',
+    'You can read all of it on GitHub. All rights reserved.',
+  );
+  String get codeLink => _t('Ver el código', 'View the code');
   String get licencesTitle => _t('Licencias', 'Licences');
   String get fontLicence => _t(
     'Letra: Pixelify Sans modificada (SIL OFL 1.1)',

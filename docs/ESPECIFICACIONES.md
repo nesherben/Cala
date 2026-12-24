@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.8.5
+- **Puesta al día:** 24-12-2026, con la versión 1.9.0
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -50,8 +50,8 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Días | Fila que se desliza: los 7 días anteriores, hoy y los 6 siguientes. Se abre con ayer y hoy enteros, y anteayer asomando (petición del usuario, 24-12-2026: no se veía que los hubiera); el día que se toca entra entero. Cada día, en tres líneas para que no quede alargado: día y número («Jue 24»), icono, y máxima y mínima juntas. Los pasados, más apagados |
 | Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
 | Aviso | Encima de la hora, en un recuadro: qué falla, de cuándo son los datos y «Reintentar» |
-| Pie | «Compartir» con su interruptor; bajo el título «Más», tres botones iguales con icono: «Unidades», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
-| Fuentes y privacidad | Por este orden: privacidad (ubicación, nombre de la ciudad, lo que se envía, lo que se guarda, al compartir y actualizaciones), de dónde salen los datos, licencias y la aplicación |
+| Pie | «Compartir» con su interruptor; bajo el título «Más», tres botones iguales con icono: «Ajustes», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
+| Fuentes y privacidad | Por este orden: privacidad (ubicación, nombre de la ciudad, lo que se envía, lo que se guarda, al compartir y actualizaciones), de dónde salen los datos, licencias, código fuente (enlace al repositorio de GitHub, diciendo que se reservan todos los derechos) y la aplicación |
 
 **Reglas**
 
@@ -102,6 +102,8 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 |---|---|---|
 | Aire y polen | Con polen moderado o alto, el gato estornuda y flotan motas verdes de un píxel. Con aire malo (más de 60), el gato lleva mascarilla y el cielo se oscurece poco a poco | F17 y E9 |
 | Estados de Cala | Uno a la vez, según el tiempo de la hora elegida: tormenta, lluvia, calor, frío o buen tiempo. Tocarlo o traerle la mariposa manda sobre todos, salvo el paraguas. Sin animaciones, solo la postura. Dibujo sencillo, a petición del usuario (24-12-2026): gato en silueta lisa con un filo de luz, objetos con volumen en trama y no planos, ojos de un solo bloque sin pupila y un objeto como mucho por estado | E10 |
+| Fiestas y estaciones | Adornos muy ligeros: uno o dos por fiesta, con los cinco colores de siempre. Tienen volumen: cada punto sabe hacia dónde mira y lo ilumina la misma luz que al acantilado, según dónde esté el sol o la luna, con la trama de siempre, y los que dan luz brillan desde dentro por la noche. Manda el país de la ciudad que se mira, no el del móvil: una fiesta nunca sale fuera de los suyos. El país sale de la zona horaria, sin conexión. Las fechas se calculan en el móvil con la luna y el sol y valen para cualquier año: nada de tablas que haya que actualizar; lo que no se pueda calcular bien no entra. Una sola a la vez: primero la propia del país, después la de muchos países y, si no hay, la estación. En las religiosas, solo luces, velas o farolillos, sin disfrazar al gato. El tiempo manda: con lluvia no hay fuego ni fuegos artificiales y con temporal se recoge lo que cuelga. Se quitan en «Ajustes» | E11 |
+| Ajustes | Una pantalla con las unidades y, debajo, lo general: adornos, sonido y compartir con ubicación. Los dos últimos son los mismos interruptores que en la pantalla principal | F19 |
 | Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
 | Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Compartir con ubicación», al lado del botón (debajo, con la letra muy grande): apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |

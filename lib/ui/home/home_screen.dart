@@ -16,11 +16,11 @@ import '../providers.dart';
 import '../search/search_sheet.dart';
 import '../sound/sound_button.dart';
 import '../sound/sound_controller.dart';
-import '../units/units_controller.dart';
 import '../update/update_controller.dart';
 import '../update/update_notice.dart';
 import '../widgets/motion.dart';
 import '../widgets/scene_theme.dart';
+import 'feast_controller.dart';
 import 'home_controller.dart';
 import 'refresh_strip.dart';
 import 'home_state.dart';
@@ -301,7 +301,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   bool _isNight(HomeState state) {
-    final s = state.view?.scene(ref.watch(unitsProvider)) ?? _emptyScene();
+    final s = ref.watch(sceneProvider) ?? _emptyScene();
     return s.hour < s.sunrise || s.hour >= s.sunset;
   }
 
@@ -363,7 +363,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : state.failure != null
         ? tr.noData
         : tr.loading;
-    final scene = view?.scene(ref.watch(unitsProvider));
+    final scene = ref.watch(sceneProvider);
     final degrees = scene?.temperature;
     // Suena lo mismo que se ve. Sin previsión, nada.
     ref

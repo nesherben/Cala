@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/strings.dart';
+import '../../scene/bitmaps.dart';
+import '../home/feast_controller.dart';
+import '../home/home_controller.dart';
+import '../share/share_spot_controller.dart';
+import '../sound/sound_controller.dart';
+import '../units/units_cards.dart';
+import '../widgets/pixel_card.dart';
+import '../widgets/pixel_toggle.dart';
+import '../widgets/scene_page.dart';
+import '../widgets/scene_theme.dart';
+
+class SettingsButton extends ConsumerWidget {
+  const SettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => PixelTile(
+    tr.settings,
+    icon: slidersBitmap,
+    onPressed: () {
+      ref.read(homeProvider.notifier).pause();
+      openScenePage(context, const SettingsScreen());
+    },
+  );
+}
+
+/// Unidades, adornos, sonido y compartir. Cada toque se aplica y se guarda al
+/// momento.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ScenePage(
+    title: tr.settings,
+    scene: ref.watch(sceneProvider),
+    children: [
+      PageTitle(tr.units),
+      const UnitsCards(),
+      PageTitle(tr.general),
+      for (final (icon, title, label, note, on, toggle) in [
+        (
+          lanternBitmap,
+          tr.festive,
+          tr.festiveOn,
+          tr.festiveNote,
+          ref.watch(festiveProvider),
+          ref.read(festiveProvider.notifier).toggle,
+        ),
+        (
+          soundOnBitmap,
+          tr.soundTitle,
+          tr.sound,
+          tr.soundNote,
+          ref.watch(soundProvider),
+          ref.read(soundProvider.notifier).toggle,
+        ),
+        (
+          shareBitmap,
+          tr.share,
+          tr.shareSpot,
+          tr.shareNote,
+          ref.watch(shareSpotProvider),
+          ref.read(shareSpotProvider.notifier).toggle,
+        ),
+      ])
+        PixelCard(
+          icon: icon,
+          title: title,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PixelToggle(label, on: on, onChanged: toggle),
+              PageText(note),
+            ],
+          ),
+        ),
+    ],
+  );
+}

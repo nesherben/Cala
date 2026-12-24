@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/strings.dart';
 import '../../data/widget_pinner.dart';
 import '../../scene/bitmaps.dart';
+import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
-import '../units/units_controller.dart';
 import '../widgets/pixel_card.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
@@ -46,10 +46,9 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final view = ref.watch(homeProvider).view;
     return ScenePage(
       title: tr.widgets,
-      scene: view?.scene(ref.watch(unitsProvider)),
+      scene: ref.watch(sceneProvider),
       children: [
         for (final (widget, icon, title, text, image) in [
           (

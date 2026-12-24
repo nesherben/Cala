@@ -180,12 +180,16 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Otros lanzadores que no sean el de Pixel pueden tardar en cambiarlo o moverlo de sitio.
 
 ### ☑ F6. Unidades
-- **Se ve:** «Unidades» en el pie: temperatura (°C, °F), viento (km/h, mph, m/s, nudos) y lluvia (mm, in). La cala arriba y una tarjeta por medida, con el dato de la hora elegida, que cambia al tocar otra unidad.
+- **Se ve:** en «Ajustes» (F19): temperatura (°C, °F), viento (km/h, mph, m/s, nudos) y lluvia (mm, in). La cala arriba y una tarjeta por medida, con el dato de la hora elegida, que cambia al tocar otra unidad.
 - La unidad va en pequeño junto a cada valor; en los grados, la C o la F va debajo del «°»: en el número grande, los datos, los días, los widgets y la imagen de compartir.
 - Al instalar se eligen solas según el país del móvil. Valen para la app, los widgets y la imagen de compartir. Los datos se guardan siempre en las unidades del servicio.
 
+### ☑ F19. Ajustes
+- **Se ve:** «Ajustes» en el pie, en lugar de «Unidades» (24-12-2026): cuatro botones en una fila quedaban estrechos. Dentro, las unidades y, debajo, lo general: adornar la cala, sonido y compartir con ubicación, cada uno con su explicación en una línea.
+
 ### ☑ F12. Fuentes y privacidad, más visual
 - La cala arriba; lo que Cala no tiene (cuentas, anuncios, estadísticas) con dibujos; y una tarjeta por asunto con icono, título y resumen. Al tocarla se abre el texto completo, que es el mismo de antes.
+- Apartado propio «Código fuente», con un botón al repositorio de GitHub (petición del usuario, 24-12-2026). Sale en todas las versiones, también en la de Play.
 
 ### ☑ F13. Cielo en la línea de tiempo
 - Detrás de las barras, el cielo del día elegido en trama: estrellas de noche, y clarea y oscurece a las horas reales de amanecer y anochecer.
@@ -248,6 +252,29 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Aire malo:** mascarilla. El cielo se oscurece y se agrisa desde un índice de 50, al máximo con 110.
 - El verde es el único color fuera de la paleta: se pinta después de la trama. En los widgets no salen las motas; en el del gato, sí la mascarilla. En el reloj, nada: no tiene el dato.
 
+### ☑ E11. Fiestas y estaciones
+Pedido por el usuario el 24-12-2026: de todo el mundo, muy discretas, cada una en su país, con fechas perpetuas y sin eclipses.
+
+| Dónde | Fiestas y su adorno |
+|---|---|
+| Muchos países | Navidad (luces, ciprés con estrella y gorro el 24 y el 25; el 7 de enero donde toca), Nochevieja y Año Nuevo (fuegos sobre el mar y gorro de fiesta), San Valentín (corazones de humo), Carnaval (banderines y confeti), Pascua occidental y ortodoxa (huevos), Halloween (calabaza) |
+| Todo el mundo | Día del Gato, 8 de agosto (corona), y Perseidas (estrellas fugaces), salvo muy al sur |
+| Asia oriental | Año Nuevo lunar, Setsubun, Día del Gato japonés, Hinamatsuri, Día de los Niños (carpas), Nacimiento de Buda, barcos dragón, Tanabata (bambú con deseos), Obon (farolillos en el agua), Fiesta de la Luna, Chuseok |
+| India y sudeste asiático | Holi, Ganesh Chaturthi, Diwali, Songkran, Vesak, Loy Krathong |
+| Países musulmanes | Ramadán, Eid al-Fitr, Eid al-Adha (farolillos) |
+| Irán y Asia Central | Nowruz |
+| Israel | Pésaj, Rosh Hashaná, Janucá (una luz más cada noche) |
+| Etiopía y Eritrea | Timkat, Enkutatash, Meskel (hoguera) |
+| América | Reyes, Inti Raymi, 4 de Julio, Pachamama, Día de Muertos, Acción de Gracias |
+| Europa | Reyes en España, San Patricio, San Juan (hoguera), solsticio nórdico, Virgen del Carmen, Santa Lucía |
+| Estaciones | Primavera, rama de almendro; verano, girasoles; otoño, hojas; invierno, farol en las puertas. Al revés en el sur y ninguna en los trópicos |
+
+- **Se lee:** el nombre de la fiesta bajo la hora, en la misma línea que la lluvia, y «Empieza el invierno» el primer día de cada estación.
+- **Fechas:** `lib/domain/almanac.dart` las calcula; `test/feast_test.dart` las compara con las publicadas de 2026 a 2035. Las musulmanas pueden variar un día en cada país, según se vea la luna. Loy Krathong y Holi tienen un día de margen y por eso duran dos o tres.
+- **Fuera:** Matariki (Nueva Zelanda), porque la fija una ley hasta 2052 y el cálculo falla algún año; y los eclipses, por decisión del usuario.
+- **Widgets:** en los pequeños quedan solo las luces, el fuego y lo que flota; el gato lleva su gorro en el suyo. En la esfera del reloj, nada: sus imágenes no dependen de la fecha.
+- **Modo de pruebas:** «Fiesta o estación» deja elegir cualquiera.
+
 ### ☑ E10. Cala según el tiempo
 Elegidos por el usuario el 24-12-2026.
 
@@ -289,7 +316,6 @@ Elegidos por el usuario el 24-12-2026.
 | Al amanecer | Se despereza |
 | Caricias seguidas | Se tumba y enseña la barriga; si insistes, un mordisquito |
 | Muchos días sin abrir la app | Te recibe con un pez |
-| Fechas | Gorro en Navidad, uvas en Nochevieja, calabaza en Halloween |
 
 ### ☐ P4. Paisajes según el sitio
 - **Preguntado por el usuario (24-12-2026):** es posible y gratis; no se ha programado.

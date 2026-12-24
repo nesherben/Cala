@@ -9,6 +9,7 @@ import '../../domain/place.dart';
 import '../providers.dart';
 import '../dates.dart';
 import '../units/units_controller.dart';
+import 'feast_controller.dart';
 import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
@@ -60,6 +61,9 @@ class HomeController extends Notifier<HomeState> {
     ref.listen(unitsProvider, (_, _) {
       if (state.forecast case final f?) _publish(f);
     });
+    ref.listen(festiveProvider, (_, _) {
+      if (state.forecast case final f?) _publish(f);
+    });
     _minute = Timer.periodic(const Duration(minutes: 1), (_) => _tick());
     unawaited(Future.microtask(_start));
     return const HomeState(starting: true);
@@ -68,11 +72,16 @@ class HomeController extends Notifier<HomeState> {
   void _publish(Forecast forecast) => unawaited(
     ref
         .read(widgetPublisherProvider)
-        .publish(forecast, ref.read(unitsProvider)),
+        .publish(
+          forecast,
+          ref.read(unitsProvider),
+          festive: ref.read(festiveProvider),
+        ),
   );
 
   Future<void> _start() async {
     await ref.read(unitsProvider.notifier).ready;
+    await ref.read(festiveProvider.notifier).ready;
     final stored = await ref.read(placeStoreProvider).read();
     // Con el guardado roto se ha podido elegir ciudad entretanto.
     if (!ref.mounted || state.place != null) return;

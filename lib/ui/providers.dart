@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../core/trusted_client.dart';
 import '../data/air_quality_api.dart';
 import '../data/app_version.dart';
+import '../data/festive_store.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
 import '../data/location_service.dart';
@@ -59,6 +60,7 @@ final imageSharerProvider = Provider<ImageSharer>(
 final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
 final unitsStoreProvider = Provider<UnitsStore>((_) => UnitsStore());
 final shareStoreProvider = Provider<ShareStore>((_) => ShareStore());
+final festiveStoreProvider = Provider<FestiveStore>((_) => FestiveStore());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
 

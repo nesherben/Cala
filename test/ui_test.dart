@@ -7,6 +7,7 @@ import 'package:cala/core/strings.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/domain/air.dart';
+import 'package:cala/data/festive_store.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
 import 'package:cala/data/location_service.dart';
@@ -143,8 +144,10 @@ class FakeLocation implements LocationService {
 class FakePublisher implements WidgetPublisher {
   final published = <Forecast>[];
   final units = <Units>[];
+  final festive = <bool>[];
   @override
-  Future<void> publish(Forecast f, Units u) async {
+  Future<void> publish(Forecast f, Units u, {bool festive = true}) async {
+    this.festive.add(festive);
     published.add(f);
     units.add(u);
   }
@@ -219,6 +222,14 @@ class FakeShareStore implements ShareStore {
   Future<void> write(bool value) async => on = value;
 }
 
+class FakeFestiveStore implements FestiveStore {
+  bool on = true;
+  @override
+  Future<bool> read() async => on;
+  @override
+  Future<void> write(bool value) async => on = value;
+}
+
 class FakeSoundStore implements SoundStore {
   bool on = false;
   @override
@@ -252,6 +263,7 @@ class World {
   final units = FakeUnits();
   final pinner = FakePinner();
   final shareStore = FakeShareStore();
+  final festiveStore = FakeFestiveStore();
   final soundStore = FakeSoundStore();
   final sounds = FakeSounds();
   FakeUpdater? updater;
@@ -289,6 +301,7 @@ class World {
       locationProvider.overrideWithValue(location),
       widgetPinnerProvider.overrideWithValue(pinner),
       shareStoreProvider.overrideWithValue(shareStore),
+      festiveStoreProvider.overrideWithValue(festiveStore),
       widgetPublisherProvider.overrideWithValue(publisher),
       imageSharerProvider.overrideWithValue(sharer),
       unitsStoreProvider.overrideWithValue(units),
@@ -360,6 +373,13 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.ensureVisible(find.text(text));
   await tester.tap(find.text(text));
   await settle(tester);
+}
+
+/// Sube al principio de la página, donde está «Volver», y lo toca.
+Future<void> goBack(WidgetTester tester) async {
+  await tester.drag(find.byType(ListView).last, const Offset(0, 4000));
+  await settle(tester);
+  await tapText(tester, 'Volver');
 }
 
 void main() {
@@ -1167,20 +1187,40 @@ void main() {
     expect(find.textContaining('km/h'), findsNothing);
     final hot = w.publisher.units.last;
     expect(hot.temperature, TemperatureUnit.fahrenheit);
-    await tapText(tester, 'Unidades');
+    await tapText(tester, 'Ajustes');
     await tapText(tester, '°C');
     await tapText(tester, 'km/h');
     // El widget también se dibuja de nuevo, y queda guardado.
     expect(w.publisher.units.last.temperature, TemperatureUnit.celsius);
     expect(w.units.saved?.wind, WindUnit.kmh);
     expect(w.units.saved?.rain, RainUnit.inch);
-    await tapText(tester, 'Volver');
+    await goBack(tester);
     expect(find.textContaining('mph'), findsNothing);
     expect(find.textContaining('km/h'), findsWidgets);
     // Al abrir otra vez, manda lo elegido y no el país.
     await tester.pumpWidget(const SizedBox());
     await open(tester, w, locales: const [Locale('es', 'US')]);
     expect(find.textContaining('km/h'), findsWidgets);
+  });
+
+  testWidgets('la fiesta es la de la ciudad y se puede quitar', (tester) async {
+    final w = World(place: madrid)..now = DateTime.utc(2026, 12, 24, 11);
+    await open(tester, w);
+    expect(find.textContaining('Navidad'), findsOneWidget);
+    expect(w.publisher.festive.last, isTrue);
+    await tapText(tester, 'Ajustes');
+    await tapText(tester, 'Adornar la cala');
+    expect(w.festiveStore.on, isFalse);
+    await tapText(tester, 'Compartir con ubicación');
+    expect(w.shareStore.on, isTrue);
+    // Los widgets se dibujan de nuevo, sin adornos.
+    expect(w.publisher.festive.last, isFalse);
+    await goBack(tester);
+    expect(find.textContaining('Navidad'), findsNothing);
+    // Al abrir otra vez, sigue quitado.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, w);
+    expect(find.textContaining('Navidad'), findsNothing);
   });
 
   testWidgets('aire y polen, solo si hay datos', (tester) async {
@@ -1360,7 +1400,7 @@ void main() {
   ) async {
     final w = World(place: madrid)..pinner.can = false;
     await open(tester, w);
-    expect(find.text('Unidades'), findsOneWidget);
+    expect(find.text('Ajustes'), findsOneWidget);
     expect(find.text('Widgets'), findsNothing);
   });
 
@@ -1493,7 +1533,10 @@ void main() {
     await open(tester, World(place: madrid));
     await tapText(tester, 'Fuentes y privacidad');
     expect(find.text('Buscar actualizaciones'), findsNothing);
-    expect(find.textContaining('GitHub'), findsNothing);
+    expect(find.textContaining('GitHub recibe'), findsNothing);
+    // El código sí se enlaza, en su propio apartado.
+    expect(find.text('Código fuente'), findsOneWidget);
+    expect(find.text('Ver el código'), findsOneWidget);
   });
 
   testWidgets('el sonido empieza apagado, se enciende y se recuerda', (
@@ -1623,6 +1666,7 @@ void main() {
         tester.getRect(find.byWidget(e.widget)),
     ];
     expect(tiles.length, greaterThan(1));
+    expect(tiles, hasLength(3));
     for (final r in tiles) {
       expect(r.size, tiles.first.size);
       expect(r.top, tiles.first.top);
@@ -1630,7 +1674,7 @@ void main() {
     expect(tester.getRect(find.text('Más')).bottom, lessThan(tiles.first.top));
     expect(
       tester.getRect(find.textContaining('Hecho por')).top,
-      greaterThan(tiles.first.bottom),
+      greaterThan(tiles.last.bottom),
     );
   });
 

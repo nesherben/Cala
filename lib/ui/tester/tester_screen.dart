@@ -7,9 +7,11 @@ import '../../core/strings.dart';
 import '../../core/units.dart';
 import '../../data/sound_player.dart';
 import '../../domain/air.dart';
+import '../../domain/feast.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/palettes.dart';
 import '../../scene/scene_colors.dart';
+import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../home/home_screen.dart';
 import '../providers.dart';
@@ -56,6 +58,13 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       placeStoreProvider.overrideWithValue(TestPlaceStore(empty: _empty)),
       unitsStoreProvider.overrideWithValue(TestUnitsStore(units)),
       shareStoreProvider.overrideWithValue(TestShareStore()),
+      festiveStoreProvider.overrideWithValue(TestFestiveStore()),
+      forcedFeastProvider.overrideWith(
+        (_) => switch (_lab.feast) {
+          final feast? => (feast: feast, day: 1),
+          _ => null,
+        },
+      ),
       soundStoreProvider.overrideWithValue(
         TestSoundStore(ref.read(soundProvider)),
       ),
@@ -348,6 +357,16 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
         0,
         29,
         (v) => _change(() => _lab.days = v.round()),
+      ),
+      _title(t, 'Fiesta o estación'),
+      PixelOptions<Feast?>(
+        const [null, ...Feast.values],
+        chosen: _lab.feast,
+        label: (f) => f == null ? 'La del día' : tr.feastName(f),
+        onChoose: (f) {
+          setState(() => _lab.feast = f);
+          _app.invalidate(forcedFeastProvider);
+        },
       ),
       _title(t, 'Sol'),
       PixelOptions(

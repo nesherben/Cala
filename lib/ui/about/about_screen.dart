@@ -5,10 +5,9 @@ import '../../core/strings.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/bitmaps.dart';
 import '../../scene/scene_params.dart';
-import '../home/home_controller.dart';
+import '../home/feast_controller.dart';
 import 'about_button.dart';
 import '../providers.dart';
-import '../units/units_controller.dart';
 import '../update/update_notice.dart';
 import '../widgets/open_link.dart';
 import '../widgets/pixel_card.dart';
@@ -39,10 +38,9 @@ class AboutScreen extends ConsumerWidget {
       phoneBitmap,
       shareBitmap,
     ];
-    final view = ref.watch(homeProvider).view;
     return ScenePage(
       title: tr.about,
-      scene: view?.scene(ref.watch(unitsProvider)) ?? _dusk,
+      scene: ref.watch(sceneProvider) ?? _dusk,
       children: [
         PageTitle(tr.privacyTitle),
         PixelNone([
@@ -110,6 +108,13 @@ class AboutScreen extends ConsumerWidget {
             onPressed: () =>
                 showLicensePage(context: context, applicationName: 'Cala'),
           ),
+        ),
+        PageTitle(tr.codeTitle),
+        PixelCard(
+          icon: pageBitmap,
+          title: 'GitHub',
+          text: tr.codeText,
+          child: link(tr.codeLink, 'https://github.com/nesherben/Cala'),
         ),
         PageTitle(tr.appTitle),
         const MadeBy(),

@@ -1,6 +1,8 @@
 import '../core/units.dart';
 import '../scene/scene_params.dart';
 import 'city_time.dart';
+import 'country.dart';
+import 'feast.dart';
 import 'forecast.dart';
 import 'moon_phase.dart';
 import 'place.dart';
@@ -10,6 +12,10 @@ import 'sky_kind.dart';
 double nightPhase(CityTime city, DaySummary day, HourSlot slot) =>
     moonPhase(slot.hour < 12 ? city.startOf(day.date) : city.endOf(day.date));
 
+/// Lo que se celebra ese día donde está [place], no donde está el móvil.
+FeastDay? feastAt(CityTime city, Place place, DaySummary day) =>
+    feastOn(city, day.date, lat: place.lat, country: countryOf(place.timezone));
+
 /// Traduce una hora de la previsión a lo que entiende la escena.
 SceneParams sceneFor(
   CityTime city,
@@ -17,6 +23,7 @@ SceneParams sceneFor(
   DaySummary day,
   HourSlot slot, {
   Units units = const Units(),
+  FeastDay? feast,
 }) {
   final p = slot.point;
   final rise = day.sunrise, set = day.sunset;
@@ -48,5 +55,7 @@ SceneParams sceneFor(
     aqi: p?.aqi,
     pollen: p?.pollen,
     wave: p?.wave,
+    feast: feast?.feast,
+    feastDay: feast?.day ?? 1,
   );
 }

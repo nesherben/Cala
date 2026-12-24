@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
+import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
@@ -42,7 +43,13 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
       final units = ref.read(unitsProvider);
       final now = ref.read(clockProvider)();
       await sharer.share(
-        await renderShareCard(view, city: city, units: units, now: now),
+        await renderShareCard(
+          view,
+          city: city,
+          units: units,
+          now: now,
+          feast: ref.read(feastProvider),
+        ),
       );
     } catch (_) {
       _failed = true;

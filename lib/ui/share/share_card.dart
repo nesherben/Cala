@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 
 import '../../core/strings.dart';
 import '../../core/units.dart';
+import '../../domain/feast.dart';
 import '../../domain/forecast.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_engine.dart';
@@ -29,12 +30,14 @@ Future<Uint8List> renderShareCard(
   String? city,
   Units units = const Units(),
   DateTime? now,
+  FeastDay? feast,
 }) async {
   final engine = SceneEngine(_sceneWidth, _sceneHeight);
-  final degrees = view.scene(units).temperature;
+  final params = view.scene(units, feast: feast);
+  final degrees = params.temperature;
   final palette = engine.render(
     motes: true,
-    SceneState()..advance(view.scene(units), snap: true),
+    SceneState()..advance(params, snap: true),
     4,
     temperature: degrees == null
         ? null

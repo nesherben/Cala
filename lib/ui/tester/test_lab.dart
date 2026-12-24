@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../core/units.dart';
 import '../../core/weather_failure.dart';
+import '../../data/festive_store.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/place_store.dart';
@@ -13,6 +14,7 @@ import '../../data/weather_repository.dart';
 import '../../data/widget_publisher.dart';
 import '../../domain/air.dart';
 import '../../domain/city_time.dart';
+import '../../domain/feast.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
@@ -73,6 +75,9 @@ class TestLab {
 
   /// De dónde viene el viento, en grados, y altura de las olas en metros.
   double windFrom = 315, wave = .6;
+
+  /// Fiesta o estación puesta a mano; con `null`, la del día en España.
+  Feast? feast;
 
   /// Días que se adelanta el reloj: cada noche tiene su fase de la luna.
   int days = 0;
@@ -286,6 +291,13 @@ class TestShareStore implements ShareStore {
   Future<void> write(bool on) async {}
 }
 
+class TestFestiveStore implements FestiveStore {
+  @override
+  Future<bool> read() async => true;
+  @override
+  Future<void> write(bool on) async {}
+}
+
 class TestSoundStore implements SoundStore {
   TestSoundStore(this._on);
 
@@ -327,5 +339,9 @@ class TestUpdater implements Updater {
 
 class TestPublisher implements WidgetPublisher {
   @override
-  Future<void> publish(Forecast forecast, Units units) async {}
+  Future<void> publish(
+    Forecast forecast,
+    Units units, {
+    bool festive = true,
+  }) async {}
 }

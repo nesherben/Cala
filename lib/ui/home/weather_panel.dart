@@ -10,16 +10,17 @@ import '../../domain/forecast.dart';
 import '../../scene/bitmaps.dart';
 import '../about/about_button.dart';
 import '../providers.dart';
+import '../settings/settings_screen.dart';
 import '../share/share_button.dart';
 import '../dates.dart';
 import '../widgets/scene_theme.dart';
 import '../units/units_controller.dart';
 import '../pin/widgets_screen.dart';
-import '../units/units_screen.dart';
 import '../widgets/measure_text.dart';
 import '../widgets/motion.dart';
 import '../widgets/open_link.dart';
 import '../widgets/sky_icon.dart';
+import 'feast_controller.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
 import 'hour_bars.dart';
@@ -81,8 +82,14 @@ class WeatherPanel extends ConsumerWidget {
             ],
           ),
         ),
-        if (view.rain case final rain?)
-          Text(rain, style: pixelText(17, t.text)),
+        // En una línea, para que nada se mueva al pasar de un día a otro.
+        if ([
+              if (ref.watch(feastProvider) case final feast?)
+                ?tr.feastLine(feast),
+              ?view.rain,
+            ]
+            case final line when line.isNotEmpty)
+          Text(line.join(' · '), style: pixelText(17, t.text)),
         if (view.pollen case final pollen?)
           Text(pollen, style: pixelText(17, t.text)),
         const SizedBox(height: 6),
@@ -557,7 +564,7 @@ class PanelFooter extends ConsumerWidget {
         if (view?.point != null) const ShareButton(),
         _GroupTitle(tr.more, first: false),
         _Menu([
-          if (view != null) const UnitsButton(),
+          if (view != null) const SettingsButton(),
           if (view != null && ref.watch(canAddWidgetsProvider).value == true)
             const WidgetsButton(),
           const AboutButton(tile: true),

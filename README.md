@@ -39,6 +39,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
 - **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato. Se añaden desde la propia aplicación.
 - **Comparte la escena** como imagen. Si es de tu ubicación, tú decides si dice la ciudad.
+- **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
 - **Hasta cinco ciudades**, y la última previsión a mano sin conexión.
 - **En español e inglés.** Sin anuncios, sin cuentas y sin estadísticas de uso.
@@ -61,6 +62,12 @@ Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la esce
 Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget.
 
 ![El gato con buen tiempo, calor, lluvia y viento, tormenta, nieve y de noche](docs/imagenes/gato.gif)
+
+### Adornos de fiesta
+
+Aparecen solos y son pequeños: cada ciudad celebra lo suyo.
+
+![Ocho escenas con adornos: Navidad, Año Nuevo lunar, Pascua, Kodomo no Hi, San Juan, Día del Gato, Halloween y verano](docs/imagenes/fiestas.png)
 
 ### Un icono que cambia de color
 
@@ -96,6 +103,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
 - **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
 - **Share the scene** as an image. If it shows your location, you decide whether it names the city.
+- **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Up to five cities**, with the latest forecast available offline.
 - **An app icon that changes colour** with the time of day and the weather.

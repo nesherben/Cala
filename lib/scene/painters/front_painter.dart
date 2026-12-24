@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import '../cat_play.dart';
 import '../noise.dart';
 import '../scene_params.dart';
+import '../relief_map.dart';
 import '../tone_buffer.dart';
+import 'land_painter.dart';
+import '../../domain/feast.dart';
 import 'orb_painter.dart';
 
 /// El gato, sentado y mirando al mar.
@@ -90,13 +93,9 @@ void paintForeground(
   double seconds, [
   CatPlay? play,
 ]) {
-  final w = b.width, h = b.height, k = b.unit;
+  final w = b.width, k = b.unit;
   final breeze = -.6 * k;
-  double top(num x) =>
-      h -
-      (9 + noise.soft(x * .9 / k, 100) * 12) * k -
-      // El suelo sube hacia los lados y deja ver el mar en el centro.
-      math.pow((x / w - .5).abs() * 2, 3) * 13 * k;
+  double top(num x) => grassTop(b, noise, x);
   _paintBank(b, s, noise, top);
   // Briznas: finas, torcidas y algo vencidas.
   final r = SceneRandom(2024);
@@ -145,8 +144,7 @@ void paintForeground(
   _agave(b, w * .86, top(w * .86) + 4 * k, 19 * k);
 
   // La roca del gato.
-  final cx = w * (b.round ? .7 : .64);
-  final cy = top(cx + 8 * k) - (b.round ? 15 : 5) * k;
+  final (cx, cy) = catSpot(b, noise);
   b
     ..disc(cx + 9 * k, cy + 9 * k, 30 * k, 13 * k, 0)
     // Que no asome el mar entre el gato y la roca.
@@ -155,6 +153,19 @@ void paintForeground(
   paintCat(b, s, seconds, cx, y, c, play);
   _rimLight(b, s, cx, y, c);
   if (play != null && play.visible) paintLure(b, s, seconds, play);
+}
+
+/// Dónde empieza la hierba de delante.
+double grassTop(ToneBuffer b, Noise noise, num x) =>
+    b.height -
+    (9 + noise.soft(x * .9 / b.unit, 100) * 12) * b.unit -
+    // El suelo sube hacia los lados y deja ver el mar en el centro.
+    math.pow((x / b.width - .5).abs() * 2, 3) * 13 * b.unit;
+
+/// La esquina del gato sobre su roca, que tiene el centro 9 más allá y 9 más abajo.
+(double, double) catSpot(ToneBuffer b, Noise noise) {
+  final x = b.width * (b.round ? .7 : .64), k = b.unit;
+  return (x, grassTop(b, noise, x + 8 * k) - (b.round ? 15 : 5) * k);
 }
 
 /// La orilla de cerca, en tres planos para que no parezca un recorte: el agua que se
@@ -403,6 +414,7 @@ void paintCat(
       ..rect(hx + 3.4 * c, hy + eyes * c, 1.6 * c, 1.6 * c, 1)
       ..rect(hx + 7.8 * c, hy + eyes * c, 1.6 * c, 1.6 * c, 1);
   }
+  _paintHat(b, s, hx, hy, c, shelter);
   if (play != null && s.mask > .5) _paintMask(b, s, hx, hy, c);
   if (shake != null) _paintSplash(b, shake, cx, y, c);
   if (free && s.freeze > .5) _paintBreath(b, seconds, hx, hy, c);
@@ -438,6 +450,77 @@ void paintCat(
     }
   }
 }
+
+/// Gorro de Navidad, de fiesta o corona, entre las orejas. Bajo el paraguas no cabe.
+void _paintHat(
+  ToneBuffer b,
+  SceneState s,
+  double hx,
+  double hy,
+  double c,
+  double shelter,
+) {
+  if (s.dress < .5 || shelter > .02) return;
+  final (rows, up) = s.has(Decor.santaHat)
+      ? (_santaHat, 5.0)
+      : s.has(Decor.partyHat)
+      ? (_partyHat, 5.0)
+      : s.has(Decor.crown)
+      ? (_crown, 2.0)
+      : (const <String>[], 0.0);
+  if (rows.isEmpty) return;
+  final light = lerp(1, .85, s.night);
+  final w = rows.first.length * c, h = rows.length * c;
+  final x0 = (hx + 6.5 * c - w / 2).round(), y0 = (hy - up * c).round();
+  final sun = landLook(b, s, orbGlow(b, s)).light;
+  int cell(int i, int j) {
+    if (i < 0 || j < 0 || i >= w.round() || j >= h.round()) return 46;
+    final row = rows[math.min(rows.length - 1, j ~/ c)];
+    return row.codeUnitAt(math.min(row.length - 1, i ~/ c));
+  }
+
+  for (var j = -1; j <= h.round(); j++) {
+    for (var i = -1; i <= w.round(); i++) {
+      final code = cell(i, j);
+      if (code == 46) {
+        final edge = [
+          cell(i - 1, j),
+          cell(i + 1, j),
+          cell(i, j - 1),
+          cell(i, j + 1),
+        ].any((c) => c != 46);
+        if (edge) b.put(x0 + i, y0 + j, 0);
+      } else {
+        // Con volumen: más claro hacia la luz y arriba.
+        final u = (i + .5) / w * 2 - 1, v = (j + .5) / h;
+        final shade = relight(sun, hx, hy, u * .45, .2 - v * .45, b.span);
+        final tone = code == 35 ? math.max(.82, .96 + shade) : .3 + shade;
+        b.put(x0 + i, y0 + j, tone.clamp(.06, 1.0) * light);
+      }
+    }
+  }
+}
+
+/// Lo claro con `#` y lo que está a media luz con `o`.
+const _santaHat = [
+  '....ooo..',
+  '...ooooo.',
+  '..oooooo.',
+  '..oooo.##',
+  '.ooooo.##',
+  '#########',
+  '#########',
+];
+const _partyHat = [
+  '...#...',
+  '...o...',
+  '..#oo..',
+  '..oo#..',
+  '.o#ooo.',
+  '.ooo#o.',
+  'o#ooooo',
+];
+const _crown = ['#..#..#', '##.#.##', '#######', '#o#o#o#'];
 
 /// Cuándo suelta el estornudo y cuándo vuelve a su postura, en segundos.
 const _sneezeAt = 1.0, _sneezeTime = 1.7;

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'cat_play.dart';
 import 'dither.dart';
 import 'painters/digit_painter.dart';
+import 'painters/feast_painter.dart';
 import 'painters/front_painter.dart';
 import 'painters/land_painter.dart';
 import 'painters/life_painter.dart';
@@ -68,18 +69,21 @@ class SceneEngine {
     _paintBase(state, seconds);
     b.tones.setAll(0, _base.tones);
     // La tierra, las casas y las nubes están quietas; el agua va en [_paintBase].
+    paintFeastSky(b, state, _land, seconds);
     paintGulls(b, state, _land, seconds);
     paintLightning(b, state, _land, seconds);
     paintSmoke(b, state, noise, seconds);
     paintTorrents(b, state, noise, seconds);
     paintBeam(b, state, noise, seconds);
     paintWindsock(b, state, seconds);
+    paintFeastShore(b, state, noise, seconds);
     paintFishing(b, state, seconds);
     paintParasol(b, state);
     paintBoat(b, state, seconds, _glow);
     paintFog(b, state, noise);
     if (falling) paintPrecipitation(b, state, drops, seconds);
     paintForeground(b, state, noise, seconds, play);
+    paintFeastFront(b, state, noise, seconds);
     paintFireflies(b, state, seconds);
     if (temperature case final t?) {
       paintTemperature(

@@ -10,26 +10,11 @@ import '../widgets/motion.dart';
 import '../widgets/pixel_card.dart';
 import '../widgets/pixel_options.dart';
 import '../widgets/scene_page.dart';
-import '../widgets/scene_theme.dart';
 import 'units_controller.dart';
 
-class UnitsButton extends ConsumerWidget {
-  const UnitsButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => PixelTile(
-    tr.units,
-    icon: thermometerBitmap,
-    onPressed: () {
-      ref.read(homeProvider.notifier).pause();
-      openScenePage(context, const UnitsScreen());
-    },
-  );
-}
-
-/// Grados, viento y lluvia. Cada toque se aplica y se guarda al momento.
-class UnitsScreen extends ConsumerWidget {
-  const UnitsScreen({super.key});
+/// Las tarjetas de grados, viento y lluvia, dentro de los ajustes.
+class UnitsCards extends ConsumerWidget {
+  const UnitsCards({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,9 +29,8 @@ class UnitsScreen extends ConsumerWidget {
             alignment: Alignment.topRight,
             child: MeasureText(m, size: 24),
           );
-    return ScenePage(
-      title: tr.units,
-      scene: view?.scene(units),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PixelCard(
           icon: thermometerBitmap,

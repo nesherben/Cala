@@ -85,6 +85,18 @@ double lampY(ToneBuffer b, Noise noise) =>
 /// Tono de día y de noche.
 typedef _Tone = (double, double);
 
+/// Las casas: sitio, bajada, ancho, alto y forma, y si salen también en los formatos
+/// pequeños. La de atrás de cada bancal asoma por encima, entre las otras dos.
+const villageHouses = <((double, double, double, double, int), bool)>[
+  ((.545, -3, 12, 12, 0), false),
+  ((.512, 4, 13, 10, 1), true),
+  ((.578, 4, 12, 9, 1), false),
+  ((.672, -3, 12, 12, 1), false),
+  ((.637, 4, 14, 10, 0), true),
+  ((.7, 4, 12, 9, 1), false),
+  ((.814, 4, 12, 10, 0), true),
+];
+
 class _Land {
   _Land(this.b, this.noise) : k = b.unit, hy = b.horizon;
 
@@ -289,15 +301,10 @@ class _Land {
     _cypress(b.span * .85, 14 * k);
     // En los formatos pequeños, una casa por bancal: más se amontonan.
     final roomy = k >= .6;
-    // La de atrás asoma por encima, entre las otras dos.
-    if (roomy) _house((.545, -3, 12, 12, 0));
-    _house((.512, 4, 13, 10, 1));
-    if (roomy) _house((.578, 4, 12, 9, 1));
-    if (roomy) _house((.672, -3, 12, 12, 1));
-    _house((.637, 4, 14, 10, 0));
-    if (roomy) _house((.7, 4, 12, 9, 1));
+    for (final (house, always) in villageHouses) {
+      if (roomy || always) _house(house);
+    }
     _chapel(b.span * .762, 0);
-    _house((.814, 4, 12, 10, 0));
   }
 
   static const _wall = (.86, .54);
