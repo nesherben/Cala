@@ -157,9 +157,14 @@ void main() {
   test('la temperatura cabe en el ancho que se le da', () {
     for (final value in [-23, -8, 0, 7, 11, 48]) {
       for (final columns in [60, 90, 200]) {
-        final size = temperatureSize(value, rows: 200, columns: columns);
+        final size = temperatureSize(
+          value,
+          rows: 200,
+          columns: columns,
+          unit: 'C',
+        );
         final b = ToneBuffer(300, 100)..tones.fillRange(0, 30000, .5);
-        paintTemperature(b, value, top: 10, left: 10, size: size);
+        paintTemperature(b, value, top: 10, left: 10, size: size, unit: 'C');
         final xs = [
           for (var i = 0; i < b.tones.length; i++)
             if (b.tones[i] == 1) i % 300,

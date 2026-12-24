@@ -127,6 +127,7 @@ void main() {
       size: 35,
       from: null,
       progress: 1.0,
+      unit: 'C',
     ),
   );
   File('$res/drawable-nodpi/widget_preview.png').writeAsBytesSync(

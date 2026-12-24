@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/strings.dart';
+import '../../scene/pixel_scene.dart';
+import '../../scene/scene_params.dart';
 import 'scene_theme.dart';
 
 /// Abre una pantalla con los colores vivos de la escena.
@@ -13,35 +15,117 @@ void openScenePage(BuildContext context, Widget page) {
   );
 }
 
-/// Pantalla de texto con «Volver» arriba.
-class ScenePage extends StatelessWidget {
-  const ScenePage({super.key, required this.children});
+/// Pantalla con «Volver» arriba y, si se quiere, la cala detrás.
+class ScenePage extends StatefulWidget {
+  const ScenePage({super.key, required this.children, this.title, this.scene});
 
   final List<Widget> children;
 
+  /// Sobre la cala, que ocupa lo alto de la pantalla si se da [scene].
+  final String? title;
+  final SceneParams? scene;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: SceneTheme.of(context).back,
-    body: ListView(
-      padding: EdgeInsets.fromLTRB(
-        18,
-        MediaQuery.paddingOf(context).top + 8,
-        18,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: PixelButton(
+  State<ScenePage> createState() => _ScenePageState();
+}
+
+class _ScenePageState extends State<ScenePage> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context), padding = MediaQuery.paddingOf(context);
+    final ScenePage(:title, :scene, :children) = widget;
+    final outline = pixelOutline(t.back);
+    final head = Padding(
+      padding: EdgeInsets.fromLTRB(18, padding.top + 8, 18, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PixelButton(
             tr.back,
-            framed: true,
+            framed: scene == null,
+            filled: scene != null,
             onPressed: () => Navigator.pop(context),
           ),
-        ),
-        ...children,
-      ],
-    ),
-  );
+          if (title case final s?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  s,
+                  style: pixelText(
+                    26,
+                    t.text,
+                  ).copyWith(height: 1.1, shadows: outline),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    return Scaffold(
+      backgroundColor: t.back,
+      body: Stack(
+        children: [
+          ListView(
+            controller: _scroll,
+            padding: EdgeInsets.only(bottom: 24 + padding.bottom),
+            children: [
+              if (scene case final s?)
+                Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: PixelScene(params: s.bare),
+                      ),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: padding.top + 210,
+                        minWidth: double.infinity,
+                      ),
+                      child: head,
+                    ),
+                  ],
+                )
+              else
+                head,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
+            ],
+          ),
+          // Al desplazar, el texto no se mezcla con la barra de estado.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: padding.top,
+            child: ListenableBuilder(
+              listenable: _scroll,
+              builder: (_, _) => ColoredBox(
+                color: _scroll.hasClients && _scroll.offset > 8
+                    ? t.back
+                    : Colors.transparent,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class PageTitle extends StatelessWidget {

@@ -153,8 +153,12 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Otros lanzadores que no sean el de Pixel pueden tardar en cambiarlo o moverlo de sitio.
 
 ### ☑ F6. Unidades
-- **Se ve:** «Unidades» en el pie: temperatura (°C, °F), viento (km/h, mph, m/s, nudos) y lluvia (mm, in).
+- **Se ve:** «Unidades» en el pie: temperatura (°C, °F), viento (km/h, mph, m/s, nudos) y lluvia (mm, in). La cala arriba y una tarjeta por medida, con el dato de la hora elegida, que cambia al tocar otra unidad.
+- La letra de la unidad va en pequeño junto a cada valor: en el número grande, los datos, los días, los widgets y la imagen de compartir.
 - Al instalar se eligen solas según el país del móvil. Valen para la app, los widgets y la imagen de compartir. Los datos se guardan siempre en las unidades del servicio.
+
+### ☑ F12. Fuentes y privacidad, más visual
+- La cala arriba; lo que Cala no tiene (cuentas, anuncios, estadísticas) con dibujos; y una tarjeta por asunto con icono, título y resumen. Al tocarla se abre el texto completo, que es el mismo de antes.
 
 ### ☑ F7. Modo de pruebas
 - Escribir `@TEST` en «Buscar» abre la app de verdad con datos inventados y un panel para ver cada cielo, hora, luna, animación, fallo y aviso. No toca las ciudades guardadas ni se conecta. «Enviar al widget y al icono» sí cambia los del móvil, hasta la próxima previsión.

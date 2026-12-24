@@ -46,7 +46,7 @@ void main() {
     expect(folder.listSync().length, 36 * 4 + (hours.length - 36) + 1);
     final glyphs = index['glyphs'] as Map;
     for (final size in glyphs.keys) {
-      expect((glyphs[size] as Map).keys, hasLength(12));
+      expect((glyphs[size] as Map).keys, hasLength(13));
       expect(((glyphs[size] as Map)['7'] as List).length, int.parse('$size'));
     }
 

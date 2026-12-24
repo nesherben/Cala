@@ -10,6 +10,7 @@ const label = (
   size: 42,
   from: null,
   progress: 1.0,
+  unit: 'C',
 );
 
 void main() {

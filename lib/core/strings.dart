@@ -288,8 +288,34 @@ class Strings {
   String get dataLicence => _t('Licencia CC BY 4.0', 'CC BY 4.0 licence');
   String get dataLicenceUrl =>
       'https://creativecommons.org/licenses/by/4.0/deed.$code';
+  String get weatherData => _t('El tiempo', 'The weather');
+  String get backupTitle => _t('De reserva', 'As a backup');
+  String without(String what) => _t('Sin $what', 'No $what');
+  String get accounts => _t('cuentas', 'accounts');
+  String get ads => _t('anuncios', 'ads');
+  String get statistics => _t('estadísticas', 'statistics');
   String get privacyTitle => _t('Privacidad', 'Privacy');
   List<String> get privacyTexts => code == 'es' ? _privacyEs : _privacyEn;
+
+  /// Título y resumen de cada texto de [privacyTexts], desde el segundo.
+  List<(String, String)> get privacyShort => code == 'es'
+      ? const [
+          ('Tu ubicación', 'Solo la aproximada, y redondeada'),
+          ('Lo que se envía', 'Coordenadas, IP y lo que busques'),
+          ('Lo que se guarda', 'Tus ciudades, solo en este móvil'),
+          ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
+          ('Al compartir', 'La imagen va a la app que elijas'),
+        ]
+      : const [
+          ('Your location', 'Only approximate, and rounded'),
+          ('What is sent', 'Coordinates, IP and what you search for'),
+          ('What is saved', 'Your cities, only on this phone'),
+          ('The name of your city', 'From your phone\'s map service'),
+          ('When you share', 'The image goes to the app you choose'),
+        ];
+  String get updatesTitle => _t('Actualizaciones', 'Updates');
+  String get updatesShort =>
+      _t('GitHub recibe la IP del móvil', 'GitHub receives your phone\'s IP');
   String get licencesTitle => _t('Licencias', 'Licences');
   String get fontLicence => _t(
     'Letra: Pixelify Sans modificada (SIL OFL 1.1)',

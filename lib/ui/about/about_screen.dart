@@ -3,8 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/strings.dart';
+import '../../domain/sky_kind.dart';
+import '../../scene/bitmaps.dart';
+import '../../scene/scene_params.dart';
+import '../home/home_controller.dart';
 import '../providers.dart';
+import '../units/units_controller.dart';
 import '../update/update_notice.dart';
+import '../widgets/pixel_card.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
 
@@ -17,9 +23,11 @@ class AboutScreen extends ConsumerWidget {
     final updates = ref.watch(updaterProvider) != null;
     Widget link(String s, String url) => Align(
       alignment: Alignment.centerLeft,
+      widthFactor: 1,
       child: PixelButton(
         s,
         framed: true,
+        icon: openBitmap,
         onPressed: () async {
           try {
             await launchUrl(
@@ -32,23 +40,62 @@ class AboutScreen extends ConsumerWidget {
         },
       ),
     );
+    final icons = [
+      pinBitmap,
+      skyBitmaps[SkyKind.cloudy]!,
+      phoneBitmap,
+      townBitmap,
+      shareBitmap,
+    ];
+    final view = ref.watch(homeProvider).view;
     return ScenePage(
+      title: tr.about,
+      scene: view?.scene(ref.watch(unitsProvider)) ?? _dusk,
       children: [
         PageTitle(tr.madeBy),
         if (updates) const UpdateSection(),
-        PageTitle(tr.sourcesTitle),
-        PageText(tr.sourcesText),
-        link('Open-Meteo', 'https://open-meteo.com/'),
-        if (metContact.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          PageText(tr.backupText),
-          link('MET Norway', 'https://api.met.no/'),
-        ],
-        const SizedBox(height: 8),
-        link(tr.dataLicence, tr.dataLicenceUrl),
         PageTitle(tr.privacyTitle),
-        for (final s in tr.privacyTexts) PageText(s),
-        if (updates) PageText(tr.updatePrivacy),
+        PixelNone([
+          (personBitmap, tr.accounts),
+          (megaphoneBitmap, tr.ads),
+          (chartBitmap, tr.statistics),
+        ]),
+        PageText(tr.privacyTexts.first),
+        for (final (i, (title, text)) in tr.privacyShort.indexed)
+          PixelDetails(
+            icon: icons[i],
+            title: title,
+            text: text,
+            details: tr.privacyTexts[i + 1],
+          ),
+        if (updates)
+          PixelDetails(
+            icon: downloadBitmap,
+            title: tr.updatesTitle,
+            text: tr.updatesShort,
+            details: tr.updatePrivacy,
+          ),
+        PageTitle(tr.sourcesTitle),
+        PixelCard(
+          icon: skyBitmaps[SkyKind.partly]!,
+          title: tr.weatherData,
+          text: tr.sourcesText,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              link('Open-Meteo', 'https://open-meteo.com/'),
+              link(tr.dataLicence, tr.dataLicenceUrl),
+            ],
+          ),
+        ),
+        if (metContact.isNotEmpty)
+          PixelCard(
+            icon: skyBitmaps[SkyKind.cloudy]!,
+            title: tr.backupTitle,
+            text: tr.backupText,
+            child: link('MET Norway', 'https://api.met.no/'),
+          ),
         PageTitle(tr.licencesTitle),
         link(tr.fontLicence, 'https://github.com/eifetx/Pixelify-Sans'),
         const SizedBox(height: 8),
@@ -57,6 +104,7 @@ class AboutScreen extends ConsumerWidget {
           child: PixelButton(
             tr.otherSoftware,
             framed: true,
+            icon: pageBitmap,
             onPressed: () =>
                 showLicensePage(context: context, applicationName: 'Cala'),
           ),
@@ -65,3 +113,13 @@ class AboutScreen extends ConsumerWidget {
     );
   }
 }
+
+/// La cala antes de elegir ciudad.
+const _dusk = SceneParams(
+  hour: 18.6,
+  sky: SkyKind.partly,
+  cloud: 35,
+  windKmh: 8,
+  sunrise: 7.5,
+  sunset: 19.5,
+);

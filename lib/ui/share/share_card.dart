@@ -41,6 +41,7 @@ Future<Uint8List> renderShareCard(
             size: 48,
             from: null,
             progress: 1,
+            unit: units.temperature.letter,
           ),
   );
   final colors = Tones(SceneColors(palette));

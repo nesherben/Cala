@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../scene/scene_colors.dart';
+import 'sky_icon.dart';
 
 /// Lleva los colores vivos de la escena a toda la interfaz.
 class SceneTheme extends InheritedNotifier<ValueNotifier<SceneColors>> {
@@ -48,9 +49,13 @@ class PixelButton extends StatelessWidget {
     this.filled = false,
     this.shadows,
     this.semanticsLabel,
+    this.icon,
   });
 
   final String label;
+
+  /// Dibujo de 9×9 delante del texto.
+  final List<String>? icon;
   final VoidCallback? onPressed;
   final bool framed, filled;
   final List<Shadow>? shadows;
@@ -61,17 +66,23 @@ class PixelButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
+    final text = Text(
+      label,
+      semanticsLabel: semanticsLabel,
+      textAlign: TextAlign.center,
+    );
+    final color = filled
+        ? t.back
+        : framed || shadows != null
+        ? t.text
+        : t.soft;
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         backgroundColor: filled ? t.text : null,
-        foregroundColor: filled
-            ? t.back
-            : framed || shadows != null
-            ? t.text
-            : t.soft,
+        foregroundColor: color,
         disabledForegroundColor: filled ? t.back : t.soft,
         shape: RoundedRectangleBorder(
           side: framed ? BorderSide(color: t.mid, width: 2) : BorderSide.none,
@@ -81,11 +92,16 @@ class PixelButton extends StatelessWidget {
           t.text,
         ).copyWith(fontFamily: 'CalaPixel', shadows: shadows),
       ),
-      child: Text(
-        label,
-        semanticsLabel: semanticsLabel,
-        textAlign: TextAlign.center,
-      ),
+      child: icon == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                PixelIcon(icon!, color: color, size: 18),
+                Flexible(child: text),
+              ],
+            ),
     );
   }
 }

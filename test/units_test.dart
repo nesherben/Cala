@@ -22,14 +22,16 @@ void main() {
     expect(usa.degrees(0), 32);
     expect(usa.degrees(-40), -40);
     expect(usa.degrees(37.8), 100);
-    expect(usa.speed(100), '62 mph');
-    expect(const Units(wind: WindUnit.ms).speed(36), '10 m/s');
+    expect('${usa.speed(100)}', '62 mph');
+    expect('${const Units(wind: WindUnit.ms).speed(36)}', '10 m/s');
+    expect('${const Units(wind: WindUnit.kn).speed(37)}', '20 kn');
+    expect('${usa.temperatureOf(0)}', '32°F');
     tr = const Strings('en');
     addTearDown(() => tr = const Strings('es'));
-    expect(usa.amount(25.4), '1.00 in');
-    expect(usa.amount(0), '0.00 in');
-    expect(usa.amount(.1), '<0.01 in');
+    expect('${usa.amount(25.4)}', '1.00 in');
+    expect('${usa.amount(0)}', '0.00 in');
+    expect('${usa.amount(.1)}', '<0.01 in');
     tr = const Strings('es');
-    expect(const Units().amount(1.44), '1,4 mm');
+    expect('${const Units().amount(1.44)}', '1,4 mm');
   });
 }

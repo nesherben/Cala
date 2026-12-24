@@ -51,6 +51,12 @@ void main() {
     expect(WeatherFailure.offline.message, 'No connection');
   });
 
+  test('cada texto de privacidad tiene su resumen', () {
+    for (final s in const [es, en]) {
+      expect(s.privacyShort, hasLength(s.privacyTexts.length - 1));
+    }
+  });
+
   test('el widget tiene los mismos textos en los dos idiomas', () {
     List<String> names(String folder) => [
       for (final m in RegExp('name="([a-z_]+)"').allMatches(

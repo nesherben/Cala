@@ -12,6 +12,7 @@ import '../dates.dart';
 import '../widgets/scene_theme.dart';
 import '../units/units_controller.dart';
 import '../units/units_screen.dart';
+import '../widgets/measure_text.dart';
 import '../widgets/sky_icon.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
@@ -78,22 +79,23 @@ class _Facts extends StatelessWidget {
   final ForecastView view;
   final Units units;
 
-  static const _none = '–';
+  static const _none = Measure('–');
 
-  String _or(double? v, String Function(double) text) =>
+  Measure _or(double? v, Measure Function(double) text) =>
       v == null ? _none : text(v);
 
-  String _percent(double? v) => _or(v, (v) => '${v.round()}${tr.percent}');
+  Measure _percent(double? v) =>
+      _or(v, (v) => Measure('${v.round()}', tr.percent));
 
-  String _uv(double? v) {
+  Measure _uv(double? v) {
     if (v == null) return _none;
     final n = v.round();
-    return '$n ${tr.uvLevel(n)}';
+    return Measure('$n', ' ${tr.uvLevel(n)}');
   }
 
-  String _sun(DateTime? utc) {
-    if (utc != null) return clock(view.city.local(utc));
-    return view.day.alwaysUp ? tr.sunAllDay : tr.polarNight;
+  Measure _sun(DateTime? utc) {
+    if (utc != null) return Measure(clock(view.city.local(utc)));
+    return Measure(view.day.alwaysUp ? tr.sunAllDay : tr.polarNight);
   }
 
   @override
@@ -107,7 +109,7 @@ class _Facts extends StatelessWidget {
         .skip(from)
         .any((s) => s.point != null && of(s.point!) != null);
     final facts = [
-      (tr.feelsLike, _or(p?.feelsLike, (v) => '${units.degrees(v)}°')),
+      (tr.feelsLike, _or(p?.feelsLike, units.temperatureOf)),
       if (has((h) => h.rainProbability))
         (tr.rain, _percent(p?.rainProbability)),
       (tr.wind, _or(p?.windKmh, units.speed)),
@@ -140,7 +142,7 @@ class _Facts extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(name, style: pixelText(14, t.soft)),
-                      Text(value, style: pixelText(19, t.text)),
+                      MeasureText(value, size: 19),
                     ],
                   ),
                 ),
@@ -190,6 +192,7 @@ class _Days extends StatelessWidget {
     final d = view.days[i], chosen = i == view.dayIndex;
     final color = chosen ? t.back : t.text;
     final max = units.degrees(d.max), min = units.degrees(d.min);
+    final letter = units.temperature.letter;
     return Semantics(
       button: true,
       selected: chosen,
@@ -214,11 +217,11 @@ class _Days extends StatelessWidget {
                 style: pixelText(15, color),
               ),
               SkyIcon(d.sky, color: color),
-              Text('$max°', maxLines: 1, style: pixelText(15, color)),
-              Text(
-                '$min°',
-                maxLines: 1,
-                style: pixelText(14, chosen ? t.back : t.soft),
+              MeasureText(Measure('$max°', letter), size: 15, color: color),
+              MeasureText(
+                Measure('$min°', letter),
+                size: 14,
+                color: chosen ? t.back : t.soft,
               ),
             ],
           ),

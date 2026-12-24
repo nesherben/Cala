@@ -35,6 +35,7 @@ SceneParams sceneFor(
     sunrise: sunrise,
     sunset: sunset,
     temperature: p == null ? null : units.degrees(p.temp),
+    temperatureUnit: units.temperature.letter,
     moonPhase: place.lat < 0 ? 1 - phase : phase,
   );
 }

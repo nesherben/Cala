@@ -105,7 +105,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v13';
+const _version = 'v15';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -187,6 +187,7 @@ void renderWidgetFiles(
     ..writeAsStringSync(
       jsonEncode({
         'stamp': stamp,
+        'unit': units.temperature.letter,
         // Los demás textos los pone el widget, en el idioma del móvil.
         'city': f.place.name,
         'here': f.place.isHere && f.place.spot == null,
@@ -201,6 +202,7 @@ void renderWidgetFiles(
           for (var size = 10; size <= 40; size += size < 20 ? 1 : 2)
             '$size': {
               for (final c in '0123456789-°'.split('')) c: digitBitmap(c, size),
+              'unit': digitBitmap(units.temperature.letter, unitSize(size)),
             },
         },
       }),

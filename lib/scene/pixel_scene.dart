@@ -189,10 +189,12 @@ class _PixelSceneState extends State<PixelScene> {
         now,
         rows: math.min(engine.height - top - 34, (engine.width * .193).round()),
         columns: engine.width - left * 2,
+        unit: widget.params.temperatureUnit,
       ),
       from: _from,
       // Arranca y frena con suavidad.
       progress: smoothstep(0, 1, _roll),
+      unit: widget.params.temperatureUnit,
     );
   }
 

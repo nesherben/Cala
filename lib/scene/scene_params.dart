@@ -19,6 +19,7 @@ class SceneParams {
     required this.sunrise,
     required this.sunset,
     this.temperature,
+    this.temperatureUnit = '',
     this.moonPhase,
   });
 
@@ -33,9 +34,23 @@ class SceneParams {
   /// Grados enteros; `null` si no hay dato.
   final int? temperature;
 
+  /// «C» o «F», en pequeño junto a los grados.
+  final String temperatureUnit;
+
   /// 0 nueva, .5 llena; crece por la derecha, así que en el hemisferio sur va al
   /// revés. Con `null`, un cuarto menguante.
   final double? moonPhase;
+
+  /// La misma cala sin los grados encima.
+  SceneParams get bare => SceneParams(
+    hour: hour,
+    sky: sky,
+    cloud: cloud,
+    windKmh: windKmh,
+    sunrise: sunrise,
+    sunset: sunset,
+    moonPhase: moonPhase,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -47,6 +62,7 @@ class SceneParams {
       other.sunrise == sunrise &&
       other.sunset == sunset &&
       other.temperature == temperature &&
+      other.temperatureUnit == temperatureUnit &&
       other.moonPhase == moonPhase;
 
   @override
@@ -58,6 +74,7 @@ class SceneParams {
     sunrise,
     sunset,
     temperature,
+    temperatureUnit,
     moonPhase,
   );
 }

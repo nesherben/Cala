@@ -21,6 +21,7 @@ typedef TemperatureLabel = ({
   int size,
   int? from,
   double progress,
+  String unit,
 });
 
 /// Calcula imágenes de la escena. No depende de la interfaz de Flutter, así que
@@ -73,6 +74,7 @@ class SceneEngine {
         size: t.size,
         from: t.from,
         progress: t.progress,
+        unit: t.unit,
       );
     }
     final palette = ScenePalette.forState(state);

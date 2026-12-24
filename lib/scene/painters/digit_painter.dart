@@ -58,6 +58,11 @@ final Map<String, List<_Path>> _paths = {
   '-': [
     [(.12, .92), (.62, .92)],
   ],
+  'C': [_arc(.52, .87, .4, .74, 48, 312)],
+  'F': [
+    [(.86, .14), (.16, .14), (.16, 1.62)],
+    [(.16, .86), (.7, .86)],
+  ],
 };
 
 double _widthOf(String c) => switch (c) {
@@ -100,14 +105,24 @@ List<String> digitBitmap(String c, int height) =>
       ];
     });
 
+/// Alto de la letra de la unidad, pequeña y junto al grado.
+int unitSize(int size) => math.max(5, (size * .4).round());
+
 /// Alto de los números para que quepan en [rows] × [columns].
-int temperatureSize(int value, {required int rows, required int columns}) {
-  final wide = [for (final c in '$value°'.split('')) _widthOf(c) / 1.75 + .07]
-      .fold(0.0, (a, b) => a + b);
+int temperatureSize(
+  int value, {
+  required int rows,
+  required int columns,
+  String unit = '',
+}) {
+  final wide = [
+    for (final c in '$value°'.split('')) _widthOf(c) / 1.75 + .07,
+    if (unit.isNotEmpty) .4 / 1.75 + .07,
+  ].fold(0.0, (a, b) => a + b);
   return math.min(math.min(rows, 52), columns ~/ wide).clamp(12, 52);
 }
 
-/// Última capa: la temperatura, con contorno y sombra.
+/// Última capa: la temperatura, con contorno y sombra. [unit] es «C», «F» o nada.
 ///
 /// Si viene de otra ([from]), los signos que cambian ruedan como un contador:
 /// hacia arriba si sube y hacia abajo si baja. [progress] va de 0 a 1.
@@ -119,6 +134,7 @@ void paintTemperature(
   required int size,
   int? from,
   double progress = 1,
+  String unit = '',
 }) {
   final now = '$temperature°', before = from == null ? now : '$from°';
   final rolls = progress < 1 && before.length == now.length;
@@ -126,8 +142,8 @@ void paintTemperature(
   final up = temperature >= (from ?? temperature) ? 1 : -1;
   final dots = <(int, int)>[];
   var x = left;
-  void glyph(String c, [int shift = 0]) {
-    final rows = digitBitmap(c, size);
+  void glyph(String c, {int shift = 0, int? height}) {
+    final rows = digitBitmap(c, height ?? size);
     for (var j = 0; j < rows.length; j++) {
       if (j + shift < 0 || j + shift >= size) continue;
       for (var i = 0; i < rows[j].length; i++) {
@@ -140,13 +156,14 @@ void paintTemperature(
   for (var i = 0; i < now.length; i++) {
     if (rolls && now[i] != before[i]) {
       final way = (size + 3) * up, gone = (way * progress).round();
-      glyph(before[i], -gone);
-      glyph(now[i], way - gone);
+      glyph(before[i], shift: -gone);
+      glyph(now[i], shift: way - gone);
     } else {
       glyph(now[i]);
     }
     x += digitBitmap(now[i], size)[0].length + gap;
   }
+  if (unit.isNotEmpty) glyph(unit, height: unitSize(size));
   final edge = size >= 36 ? 2 : 1;
   for (final (dx, dy) in dots) {
     b.rect(dx - 1, dy - 1, 2 + edge, 2 + edge, 0);

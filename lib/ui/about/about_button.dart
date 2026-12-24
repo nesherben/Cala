@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
+import '../../scene/bitmaps.dart';
 import '../home/home_controller.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
@@ -13,6 +14,7 @@ class AboutButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PixelButton(
     tr.about,
+    icon: pageBitmap,
     onPressed: () {
       ref.read(homeProvider.notifier).pause();
       openScenePage(context, const AboutScreen());

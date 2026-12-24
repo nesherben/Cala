@@ -986,6 +986,10 @@ void main() {
       await open(tester, World());
       await tapText(tester, 'Fuentes y privacidad');
       expect(find.text('Privacidad'), findsOneWidget);
+      // El resumen está a la vista, y el texto entero al tocarlo.
+      expect(find.textContaining('nunca con la app cerrada'), findsNothing);
+      await tapText(tester, 'Tu ubicación');
+      expect(find.textContaining('nunca con la app cerrada'), findsOneWidget);
     });
   });
 

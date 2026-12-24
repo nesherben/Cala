@@ -205,8 +205,8 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         val paint = textPaint(16f).apply { textSize = dp(16f) }
         val text = when {
             hour == null -> message!!
-            stale -> "${hour.getInt("temp")}° $staleShort"
-            else -> "${hour.getInt("temp")}° $city"
+            stale -> "${hour.getInt("temp")}°${index!!.optString("unit")} $staleShort"
+            else -> "${hour.getInt("temp")}°${index!!.optString("unit")} $city"
         }
         label(c, text, dp(12f), dp(8f) - paint.ascent(), w - dp(24f), paint)
     }
@@ -427,7 +427,9 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         val dot = cell * density / screenDensity
         val options = all.keys().asSequence().map { it.toInt() }.sortedDescending().map { size ->
             val set = all.getJSONObject("$size")
-            Digits("$temp°".map { set.getJSONArray("$it") }, max(1, (size * .07f).roundToInt()), dot)
+            // La unidad, pequeña; el índice de una versión anterior no la trae.
+            val glyphs = "$temp°".map { set.getJSONArray("$it") } + listOfNotNull(set.optJSONArray("unit"))
+            Digits(glyphs, max(1, (size * .07f).roundToInt()), dot)
         }
         return options.firstOrNull { it.height <= height && it.width <= room } ?: options.last()
     }

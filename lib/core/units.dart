@@ -6,12 +6,16 @@ enum TemperatureUnit {
 
   const TemperatureUnit(this.symbol);
   final String symbol;
+
+  /// Sin el grado: «C» o «F».
+  String get letter => symbol.substring(1);
 }
 
 enum WindUnit {
   kmh('km/h', 1),
   mph('mph', 1.609344),
-  ms('m/s', 3.6);
+  ms('m/s', 3.6),
+  kn('kn', 1.852);
 
   const WindUnit(this.symbol, this.size);
   final String symbol;
@@ -26,6 +30,19 @@ enum RainUnit {
 
   const RainUnit(this.symbol);
   final String symbol;
+}
+
+/// Un valor y su unidad, que se escribe al lado y más pequeña.
+class Measure {
+  const Measure(this.value, [this.unit = '']);
+
+  final String value;
+
+  /// Con el espacio de delante, si lo lleva.
+  final String unit;
+
+  @override
+  String toString() => '$value$unit';
 }
 
 /// Las unidades en que se enseña el tiempo. Los datos van siempre en °C, km/h y mm:
@@ -85,15 +102,20 @@ class Units {
     TemperatureUnit.fahrenheit => (celsius * 1.8 + 32).round(),
   };
 
-  String speed(double kmh) => '${(kmh / wind.size).round()} ${wind.symbol}';
+  Measure temperatureOf(double celsius) =>
+      Measure('${degrees(celsius)}°', temperature.letter);
 
-  String amount(double mm) {
-    if (rain == RainUnit.mm) return '${tr.decimal(mm)} ${rain.symbol}';
+  Measure speed(double kmh) =>
+      Measure('${(kmh / wind.size).round()}', ' ${wind.symbol}');
+
+  Measure amount(double mm) {
+    final unit = ' ${rain.symbol}';
+    if (rain == RainUnit.mm) return Measure(tr.decimal(mm), unit);
     final inches = mm / 25.4;
     // Una llovizna no debe parecer que no llueve.
     return mm > 0 && inches < .005
-        ? '<${tr.decimal(.01, 2)} ${rain.symbol}'
-        : '${tr.decimal(inches, 2)} ${rain.symbol}';
+        ? Measure('<${tr.decimal(.01, 2)}', unit)
+        : Measure(tr.decimal(inches, 2), unit);
   }
 
   @override
