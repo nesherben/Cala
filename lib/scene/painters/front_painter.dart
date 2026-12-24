@@ -97,15 +97,10 @@ void paintForeground(
       (9 + noise.soft(x * .9 / k, 100) * 12) * k -
       // El suelo sube hacia los lados y deja ver el mar en el centro.
       math.pow((x / w - .5).abs() * 2, 3) * 13 * k;
-  for (var x = 0; x < w; x++) {
-    final y0 = top(x).floor();
-    for (var y = math.max(0, y0); y < h; y++) {
-      b.tones[y * w + x] = 0;
-    }
-  }
+  _paintBank(b, s, noise, top);
   // Briznas: finas, torcidas y algo vencidas.
   final r = SceneRandom(2024);
-  final blades = (w / k * .95).round();
+  final blades = (w / k * 1.7).round();
   for (var i = 0; i < blades; i++) {
     final x = r.next() * w, tall = r.next();
     final length = (3 + tall * tall * tall * 17) * k;
@@ -160,6 +155,41 @@ void paintForeground(
   paintCat(b, s, seconds, cx, y, c, play);
   _rimLight(b, s, cx, y, c);
   if (play != null && play.visible) paintLure(b, s, seconds, play);
+}
+
+/// La orilla de cerca, en tres planos para que no parezca un recorte: el agua que se
+/// oscurece en trama, una mata de hierba a media luz y, delante, el suelo.
+void _paintBank(
+  ToneBuffer b,
+  SceneState s,
+  Noise noise,
+  double Function(num) top,
+) {
+  final w = b.width, h = b.height, k = b.unit;
+  final back = lerp(.27, .13, s.night);
+  for (var x = 0; x < w; x++) {
+    final y0 = top(x), side = math.pow((x / w - .5).abs() * 2, 2).toDouble();
+    // Menos en el centro, para que el gato se siga distinguiendo.
+    final shade = (9 + 24 * side) * k;
+    // Hierba tupida: matas anchas con las puntas desiguales, columna a columna.
+    final clump = noise.soft(x * 2.4 / k, 150);
+    final tip = noise.at((x * 37 / k).floor(), 171);
+    final behind = y0 - (2 + clump * 9 * (.6 + side * .6) + tip * 4) * k;
+    final front = y0 - (clump * 2.5 + tip * 3.4) * k;
+    for (var y = math.max(0, (y0 - shade - 12 * k).floor()); y < h; y++) {
+      final p = y * w + x;
+      if (y >= front) {
+        b.tones[p] = 0;
+      } else if (y >= behind) {
+        // Más clara en la punta y perdiéndose hacia abajo.
+        final t = (y - behind) / math.max(1, front - behind);
+        b.tones[p] = back * (1 - t * .7);
+      } else {
+        final near = 1 - ((behind - y) / shade).clamp(0.0, 1.0);
+        b.tones[p] *= 1 - near * near * (.35 + side * .35);
+      }
+    }
+  }
 }
 
 /// Cuánto baja, en celdas, al echarse.

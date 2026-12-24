@@ -24,7 +24,7 @@ void paintSea(
   final tones = b.tones, depth = h - hy;
   final deep = lerp(.36, .18, s.night),
       swell = .3 + s.wind / 60 * .24 + s.surf * .3;
-  final mirror = lerp(.62, .42, [s.rain, s.wind / 60, s.surf].reduce(math.max));
+  final mirror = lerp(.52, .38, [s.rain, s.wind / 60, s.surf].reduce(math.max));
   final crest = .17 - s.surf * .05;
   for (var y = hy; y < h; y++) {
     final d = (y - hy) / depth, row = y * w;
@@ -46,21 +46,30 @@ void paintSea(
     }
   }
   if (glow == null) return;
-  for (var y = hy; y < h; y++) {
-    final d = (y - hy) / depth;
-    final half = (4 + 30 * math.pow(d, .8)) * k;
-    final sway = math.sin(y * .5 / k - tide * .9) * (1 + d * 3) * k;
-    final x0 = (glow.x + sway - half).floor(), x1 = (glow.x + sway + half);
-    for (var x = math.max(0, x0); x < math.min(w, x1); x++) {
+  // El reflejo: unos destellos sueltos bajo el astro, que se pierden a media agua.
+  // De noche la luna es la única luz: su estela brilla más y llega más cerca.
+  final moon = glow.moon;
+  final half = (moon ? 10 : 9) * k, long = depth * (moon ? .8 : .62);
+  for (var y = hy; y < hy + long; y++) {
+    final d = (y - hy) / long;
+    final sway = math.sin(y * .9 / k - tide * .9) * k;
+    final x0 = math.max(0, (glow.x + sway - half).floor());
+    final x1 = math.min(w, glow.x + sway + half);
+    for (var x = x0; x < x1; x++) {
       final off = (x - glow.x - sway).abs() / half;
-      // Láminas: muy anchas y de una o dos filas de alto.
-      final n = noise.soft(
-        x * (3 - d * 1.6) / k + west,
-        y * (24 - d * 13) / k + turn * 1.6,
-      );
-      if (n > .36 + off * off * .5 + d * .1 + (1 - glow.strength) * .4) {
-        b.put(x, y, lerp(.7, 1, glow.strength));
+      final n = noise.soft(x * 3 / k + west + y * 53, y * 29 + turn * 1.6);
+      if (n <
+          (moon ? .44 : .5) +
+              d * .2 +
+              off * off * .3 +
+              (1 - glow.strength) * .4) {
+        continue;
       }
+      // El del sol, un tono más que el agua, sin llegar a su blanco.
+      final p = y * w + x;
+      tones[p] = moon
+          ? math.min(.97, tones[p] + lerp(.85, .4, d) * glow.strength)
+          : math.min(.86, tones[p] + lerp(.4, .2, d));
     }
   }
 }

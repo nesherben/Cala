@@ -70,9 +70,9 @@ Siempre el faro y el gato, con los colores de la hora y del tiempo.
 
 ### También en el reloj
 
-Una esfera para Wear OS 5 o posterior, con la cala, el tiempo y las fases de la luna. Funciona sin el móvil.
+Una esfera para Wear OS 5 o posterior, con la cala, el tiempo y las fases de la luna. En reposo queda el perfil de la cala en una línea, con las ventanas encendidas y el gato. Funciona sin el móvil.
 
-![La esfera con sol, atardecer, lluvia, tormenta y noche](docs/imagenes/reloj.png)
+![La esfera con sol, atardecer, lluvia, de noche y en reposo](docs/imagenes/reloj.png)
 
 ### Instalar
 
@@ -99,7 +99,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Up to five cities**, with the latest forecast available offline.
 - **An app icon that changes colour** with the time of day and the weather.
-- **A watch face** for Wear OS 5 or later. It works without the phone.
+- **A watch face** for Wear OS 5 or later. At rest it keeps the outline of the cove, with its lit windows and the cat. It works without the phone.
 - **In English and Spanish.** No ads, no accounts, no usage statistics.
 
 **To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.

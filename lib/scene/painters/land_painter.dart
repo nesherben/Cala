@@ -53,12 +53,14 @@ void paintLand(ToneBuffer b, ReliefMap map, LandLook look, Noise noise) {
 /// Altura del acantilado sobre el horizonte en cada columna, en píxeles.
 double cliffHeight(ToneBuffer b, Noise noise, double x) {
   final t = x / b.span;
+  // En bancales: tramos llanos, donde caben las casas, y escalones entre ellos.
   final rise =
-      smoothstep(.47, .58, t) * .09 +
-      smoothstep(.56, .74, t) * .1 +
-      smoothstep(.72, .84, t) * .07;
+      smoothstep(.47, .505, t) * .062 +
+      smoothstep(.605, .632, t) * .068 +
+      smoothstep(.728, .752, t) * .066 +
+      smoothstep(.838, .862, t) * .064;
   final rough = noise.soft(x * 1.6 / b.unit, 70) - .5;
-  return b.height * rise + rough * 7 * b.unit * smoothstep(.47, .56, t);
+  return b.height * rise + rough * 3 * b.unit * smoothstep(.47, .56, t);
 }
 
 /// Fila del suelo en la columna [x].
@@ -197,19 +199,25 @@ class _Land {
         // Grietas verticales torcidas y capas casi horizontales.
         final bend = noise.soft(x * .8 / k, y * 1.2 / k) * 9;
         double crack(double x) =>
-            noise.soft(x * 5 / k + bend, y * 1.1 / k + 40);
+            noise.soft(x * 3.2 / k + bend, y * .9 / k + 40);
         double strata(double y) => noise.soft(x * .5 / k, y * 6 / k + 200);
         final a = crack(x.toDouble()), c = crack(x + 1.2 * k);
         final layer = strata(y.toDouble());
         final (fx, fy) = _facets(x + bend, y.toDouble());
-        final cave = (a - .5) * .5 + (layer - .5) * .3 - (layer < .3 ? .14 : 0);
+        // Tranquila, para que manden las casas, y más oscura hacia el agua.
+        final low = smoothstep(0, 1, depth / (h + 1));
+        final cave =
+            (a - .5) * .3 +
+            (layer - .5) * .22 -
+            (layer < .3 ? .1 : 0) -
+            low * .1;
         _put(
           x,
           y,
           ((.42 + cave).clamp(.06, .8), (.27 + cave * .7).clamp(.04, .5)),
-          nx: (a - c) * 3 + fx * .6,
+          nx: (a - c) * 2.2 + fx * .35,
           // Las repisas de los estratos reciben la luz de arriba.
-          ny: .03 + (strata(y + 1.2 * k) - layer) * .5 + fy * .4,
+          ny: .03 + (strata(y + 1.2 * k) - layer) * .5 + fy * .25,
         );
       }
     }
@@ -273,33 +281,23 @@ class _Land {
     }
   }
 
+  /// Dos casas o la ermita en cada bancal, enteras y con aire entre ellas.
   void village() {
-    final narrow = b.span < 200 * k;
-    // En bancales: las de detrás primero.
-    const back = [
-      (.6, -9.0, 14.0, 12.0, 0),
-      (.665, -10.0, 13.0, 14.0, 1),
-      (.725, -8.0, 14.0, 12.0, 0),
-    ];
-    const front = [
-      (.515, 3.0, 14.0, 11.0, 1),
-      (.565, 5.0, 16.0, 13.0, 0),
-      (.625, 7.0, 15.0, 13.0, 1),
-      (.685, 8.0, 17.0, 14.0, 0),
-      (.745, 6.0, 15.0, 13.0, 1),
-    ];
-    _cypress(b.span * .598, 19 * k);
-    _cypress(b.span * .705, 23 * k);
-    for (final h in back) {
-      if (!narrow) _house(h);
-    }
-    _chapel(b.span * (narrow ? .7 : .652), narrow ? 0 : -14);
-    _cypress(b.span * .575, 15 * k);
-    _cypress(b.span * .765, 21 * k);
-    for (var i = 0; i < front.length; i++) {
-      if (!narrow || i.isEven) _house(front[i]);
-    }
-    if (!narrow) _cypress(b.span * .548, 12 * k);
+    _cypress(b.span * .5, 13 * k);
+    _cypress(b.span * .624, 17 * k);
+    _cypress(b.span * .744, 17 * k);
+    _cypress(b.span * .85, 14 * k);
+    // En los formatos pequeños, una casa por bancal: más se amontonan.
+    final roomy = k >= .6;
+    // La de atrás asoma por encima, entre las otras dos.
+    if (roomy) _house((.545, -3, 12, 12, 0));
+    _house((.512, 4, 13, 10, 1));
+    if (roomy) _house((.578, 4, 12, 9, 1));
+    if (roomy) _house((.672, -3, 12, 12, 1));
+    _house((.637, 4, 14, 10, 0));
+    if (roomy) _house((.7, 4, 12, 9, 1));
+    _chapel(b.span * .762, 0);
+    _house((.814, 4, 12, 10, 0));
   }
 
   static const _wall = (.86, .54);
@@ -333,43 +331,46 @@ class _Land {
     if (w >= 2.6) _lampRect(x + w / 2, y, 1, h, .3, when, on: .5);
   }
 
-  /// La fachada mira al frente y algo a la derecha; el costado, a la izquierda.
+  /// La fachada mira al mar, a la izquierda; el costado, a la roca.
   void _house((double, double, double, double, int) house) {
     final (at, drop, w0, h0, kind) = house;
     final x = at * b.span, w = w0 * k, h = h0 * k;
     final base = ground(x + w / 2) + drop * k;
     final y = base - h, sideW = w * .3;
-    _rect(x, y, w, h, _wall, nx: .17, ny: .03);
-    _rect(x, y, sideW, h, (.78, .5), nx: -.24, ny: .03);
+    // Un filo oscuro la separa de lo que tiene detrás.
+    _rect(x - 1, y, w + 2, h, (.2, .07));
+    _rect(x, y, w, h, _wall, nx: -.17, ny: .03);
+    _rect(x + w - sideW, y, sideW, h, (.78, .5), nx: .24, ny: .03);
     _rect(x - .5, base, w + 1, 1.5 * k, (.26, .1));
     if (kind == 0) {
       // Azotea con pretil y chimenea.
       _rect(x - k * .6, y - 1.2 * k, w + 1.2 * k, 1.6 * k, _wall, ny: .14);
       _rect(x, y + .8 * k, w, 1, (.56, .2));
-      _rect(x + w * .66, y - 5 * k, 2.4 * k, 4 * k, (.74, .46), nx: .16);
+      _rect(x + w * .34 - 2.4 * k, y - 5 * k, 2.4 * k, 4 * k, (
+        .74,
+        .46,
+      ), nx: -.16);
     } else {
       // Tejado a dos aguas, con hileras de tejas.
       final rh = 5.5 * k;
       for (var j = 0.0; j < rh; j++) {
         final inset = (1 - j / rh) * w * .3;
         for (var i = -1.5 * k + inset; i < w + 1.5 * k - inset; i++) {
-          final tile = (i.round() + j.round()).isEven;
           _put(
             x + i,
             y - rh + j,
-            tile ? (.44, .21) : (.29, .13),
-            nx: i < sideW ? -.2 : .13,
+            // Liso y oscuro, con la cumbrera a la luz.
+            j < 1 ? (.5, .26) : (.25, .1),
+            nx: i > w - sideW ? .2 : -.13,
             ny: .1,
           );
         }
       }
       _rect(x - 1.5 * k, y, w + 3 * k, 1, (.16, .06));
     }
-    final a = x + sideW + 1.4 * k;
-    _window(a, y + 3 * k);
-    _window(a + 5 * k, y + 3 * k);
-    _rect(a + 1.4 * k, base - 5 * k, 2.8 * k, 5 * k, (.22, .1));
-    if (k > .7) _put(a + 3.4 * k, base - 2.4 * k, (.8, .8));
+    // Una ventana y una puerta, sin tocarse.
+    _window(x + w - sideW - 4 * k, y + 3 * k);
+    _rect(x + k, base - 5.4 * k, 2.6 * k, 5.4 * k, (.2, .09));
   }
 
   /// Ermita con cúpula y espadaña.
@@ -379,13 +380,15 @@ class _Land {
     _dome(cx, base - h, w * .42, 6.5 * k, (.4, .2), .3);
     _rect(cx - .5, base - h - 10 * k, 1, 4 * k, (.12, .4));
     _rect(cx - 1.5 * k, base - h - 8.6 * k, 3 * k, 1, (.12, .4));
-    _rect(x, base - h, w, h, _wall, nx: .17, ny: .03);
-    _rect(x, base - h, w * .3, h, (.78, .5), nx: -.24, ny: .03);
+    _rect(x, base - h, w, h, _wall, nx: -.17, ny: .03);
+    _rect(x + w * .7, base - h, w * .3, h, (.78, .5), nx: .24, ny: .03);
     _rect(x - k, base - h, w + 2 * k, 1.4 * k, _wall, ny: .14);
-    _disc(cx, base - 4 * k, 2.2 * k, 3 * k, (.14, .06));
-    _rect(cx - 2.2 * k, base - 4 * k, 4.4 * k, 4 * k, (.14, .06));
+    // Puerta y óculo, centrados en la fachada.
+    final fx = x + w * .35;
+    _disc(fx, base - 4 * k, 2.2 * k, 3 * k, (.14, .06));
+    _rect(fx - 2.2 * k, base - 4 * k, 4.4 * k, 4 * k, (.14, .06));
     b.surface = (dark: .2, nx: 0, ny: 0, lamp: _when(x, base), lit: 1);
-    b.disc(cx, base - h * .66, 1.7 * k, 1.7 * k, .2);
+    b.disc(fx, base - h * .66, 1.7 * k, 1.7 * k, .2);
   }
 
   /// Media esfera.
@@ -446,14 +449,16 @@ class _Land {
 /// Nieve posada donde la tierra acaba contra el cielo.
 void _paintSnow(ToneBuffer b, double amount, Noise noise) {
   if (amount <= 0) return;
-  final deep = (3.4 * b.unit * amount).ceil(), w = b.width;
+  final w = b.width;
   for (var x = 0; x < w; x++) {
+    // A lo lejos la capa es fina, y al nivel del mar no llega a cuajar.
+    final deep = (x < b.span * .47 ? 1.4 : 3.4) * b.unit * amount;
     var open = deep;
     for (var y = 0; y < b.horizon; y++) {
       final p = y * w + x;
       if (b.tones[p] < 0) {
         open = deep;
-      } else if (open > 0) {
+      } else if (open > 0 && b.horizon - y > 7 * b.unit) {
         b.tones[p] = 1;
         open--;
       } else if (noise.at(x * 5, y * 7) > 1.05 - amount * .4) {

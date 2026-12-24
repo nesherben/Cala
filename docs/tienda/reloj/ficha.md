@@ -21,7 +21,7 @@ El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, niev
 - Siete cielos: despejado, nubes y claros, cubierto, niebla, lluvia, nieve y tormenta.
 - Siete momentos del día, del alba a la noche.
 - La luna, en su fase, en las noches despejadas o con claros.
-- Pantalla en reposo oscura: solo la hora, la fecha, los grados y las luces de la cala.
+- Pantalla en reposo oscura: la hora, la fecha y los grados sobre el perfil de la cala, con sus luces y el gato.
 - Al mirar el reloj, la cala se mueve unos segundos; luego se queda quieta, para gastar menos batería.
 - Funciona sin instalar nada en el móvil. Sin anuncios, sin cuentas y sin permisos.
 
@@ -46,7 +46,7 @@ The landscape follows the weather on your watch: the sun rises, clouds gather, r
 - Seven skies: clear, partly cloudy, overcast, fog, rain, snow and thunderstorm.
 - Seven times of day, from dawn to night.
 - The moon, in its phase, on clear or partly cloudy nights.
-- Dark always-on display: just the time, the date, the temperature and the lights of the cove.
+- Dark always-on display: the time, the date and the temperature over the outline of the cove, with its lights and the cat.
 - When you look at your watch the cove moves for a few seconds, then rests to use less battery.
 - Nothing to install on your phone. No ads, no accounts and no permissions.
 

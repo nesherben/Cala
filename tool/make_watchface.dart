@@ -9,9 +9,12 @@ import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/bitmaps.dart';
 import 'package:cala/scene/noise.dart';
 import 'package:cala/scene/painters/digit_painter.dart';
+import 'package:cala/scene/painters/front_painter.dart';
+import 'package:cala/scene/painters/land_painter.dart';
 import 'package:cala/scene/scene_colors.dart';
 import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/scene/scene_params.dart';
+import 'package:cala/scene/tone_buffer.dart';
 
 const res = 'watchface/src/main/res';
 
@@ -42,7 +45,7 @@ const _clouds = {
 /// Con estos cielos se ve la luna: una imagen por cada una de sus ocho fases.
 const _moonSkies = [SkyKind.clear, SkyKind.partly];
 
-const _ink = 0xFFFFF3CF, _edge = 0xFF0B1024;
+const _ink = 0xFFFFF3CF, _edge = 0xFF000000;
 
 /// Lo que se mueve al mirar el reloj, y solo unos segundos para gastar poca batería. Google
 /// Play no admite más de 100 MB de imágenes, así que no cabe la escena entera: van dos
@@ -152,33 +155,83 @@ void _saveScene(String name, Uint32List pixels, SceneColors colors) =>
       encodeIndexedPng(_enlarge(pixels, cells, cells), side, side, colors),
     );
 
-/// Con la pantalla en reposo: fondo negro y solo las luces de la cala. Google
-/// pide que no se encienda más del 15 % de la pantalla.
+/// Con la pantalla en reposo: fondo negro, el perfil de la cala en una línea tenue y
+/// sus luces. Google pide que no se encienda más del 15 % de la pantalla.
 void _saveAmbient(SceneEngine engine) {
-  final state = SceneState()
-    ..advance(
-      const SceneParams(
-        hour: 22.5,
-        sky: SkyKind.cloudy,
-        cloud: 100,
-        windKmh: 10,
-        sunrise: 7,
-        sunset: 19,
-      ),
-      snap: true,
-    );
-  final colors = SceneColors(engine.render(state, 4));
-  final bright = {_rgba(colors.argb[3]), _rgba(colors.argb[4])};
-  var lit = 0;
-  final out = Uint32List(cells * cells);
-  for (var i = 0; i < out.length; i++) {
-    final on = bright.contains(engine.pixels[i]);
-    if (on) lit++;
-    out[i] = on ? engine.pixels[i] : 0xFF000000;
+  Uint32List scene(double hour, SkyKind sky, double cloud) {
+    final state = SceneState()
+      ..advance(
+        SceneParams(
+          hour: hour,
+          sky: sky,
+          cloud: cloud,
+          windKmh: 10,
+          sunrise: 7,
+          sunset: 19,
+          moonPhase: 0,
+        ),
+        snap: true,
+      );
+    final colors = SceneColors(engine.render(state, 4));
+    // El número de tono de cada píxel, de 0 a 4.
+    final tones = [for (final argb in colors.argb.take(5)) _rgba(argb)];
+    return Uint32List.fromList([
+      for (final p in engine.pixels) math.max(0, tones.indexOf(p)),
+    ]);
   }
-  stdout.writeln('En reposo: ${(lit / out.length * 100).toStringAsFixed(1)} %');
+
+  const line = 0xFF46549C, glow = 0xFF2A3468, wall = 0xFF8E8FB4;
+  const lamp = 0xFFFFE9B0;
+  final out = Uint32List(cells * cells)..fillRange(0, cells * cells, _black);
+  void put(int x, int y, int argb) {
+    if (x < 0 || y < 0 || x >= cells || y >= cells) return;
+    out[y * cells + x] = _rgba(argb);
+  }
+
+  // El perfil: donde empieza la tierra, y el contorno del primer plano y del gato.
+  final b = ToneBuffer(cells, cells, round: true);
+  final noise = Noise(SceneRandom());
+  final land = b.tones..fillRange(0, b.tones.length, -1);
+  final map = landRelief(b, noise);
+  paintLand(b, map, landLook(b, SceneState(), null), noise);
+  final near = ToneBuffer(cells, cells, round: true);
+  near.tones.fillRange(0, near.tones.length, 1);
+  paintForeground(near, SceneState(), noise, 0);
+  bool front(int x, int y) =>
+      x < 0 || x >= cells || y >= cells || near.tones[y * cells + x] < .05;
+  for (var x = 0; x < cells; x++) {
+    // Bajo la hora no se dibuja la hierba: gasta y estorba.
+    final grass = x > cells * .2 && x < cells * .62;
+    for (var y = 1; y < cells; y++) {
+      final p = y * cells + x, above = p - cells;
+      if (y < b.horizon && land[p] >= 0 && land[above] < 0) put(x, y, line);
+      final edge = !front(x, y - 1) || !front(x - 1, y) || !front(x + 1, y);
+      if (front(x, y) && edge && !grass) put(x, y, line);
+      if (y == b.horizon && x % 3 == 0) put(x, y, glow);
+    }
+  }
+  // El haz del faro, en trama.
+  final lx = lighthouseX(b).round(), ly = lampY(b, noise).round();
+  for (var i = 5; i < 34; i++) {
+    for (var j = -(i ~/ 9); j <= i ~/ 9; j++) {
+      if ((i + j) % 3 == 0) put(lx - i, ly + j, glow);
+    }
+  }
+  // Las luces: estrellas, ventanas, linterna, velas y ojos del gato.
+  final night = scene(22.5, SkyKind.clear, 0);
+  for (var p = 0; p < night.length; p++) {
+    final x = p % cells, y = p ~/ cells;
+    // Las estrellas, solo las mayores y tenues: no compiten con la hora.
+    final star = land[p] < 0 && y < b.horizon - 14 * b.unit;
+    if (star && night[p] == 4) put(x, y, line);
+    if (!star && night[p] >= 3) put(x, y, night[p] == 4 ? lamp : wall);
+  }
+  final lit = out.where((p) => p != _black).length / out.length;
+  stdout.writeln('En reposo: ${(lit * 100).toStringAsFixed(1)} %');
   _savePng('ambient', _enlarge(out, cells, cells), side, side);
 }
+
+const _black = 0xFF000000;
 
 List<String> _glyph(String c, int size) {
   if (c == 'C' || c == 'F') {
@@ -520,7 +573,7 @@ ${_bitmapFont('small', '0123456789-°CF', _small)}
 ${_bySky((sky) => _skyScenes(sky) + _falling(sky))}
 </Group>
 <PartImage x="0" y="0" width="$side" height="$side" alpha="0">
-<Variant mode="AMBIENT" target="alpha" value="150"/>
+<Variant mode="AMBIENT" target="alpha" value="215"/>
 <Image resource="ambient"/>
 </PartImage>
 ${_choose({'weather': '[WEATHER.IS_AVAILABLE]'}, (_) => _weather(), _degrees('--°'))}

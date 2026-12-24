@@ -56,7 +56,7 @@ const _known = {
 
 final _center = () {
   const q = (1 + 24 - 18.5) / (24 - 18.5 + 7.5);
-  return 165 * (.68 + .1 * q);
+  return 165 * (.58 + .16 * q);
 }();
 
 void main() {

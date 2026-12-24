@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.8.3
+- **Puesta al día:** 24-12-2026, con la versión 1.8.4
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -415,13 +415,13 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 4. Montes lejanos.
 5. Nubes: hasta 9, quietas.
 6. Rayo: solo en tormenta, uno cada 7 s aproximadamente, sin destello de pantalla.
-7. Mar con ruido en movimiento y reflejo del astro.
+7. Mar con ruido en movimiento. El reflejo del astro son unos pocos destellos horizontales bajo él, más claros que el agua sin llegar a blanco, que se pierden a media agua. Los de la luna brillan más, según su fase, y llegan más cerca (a petición del usuario, 24-12-2026).
 8. Velero que se mece.
 9. Acantilado con espuma en la base.
-10. Pueblo en bancales, ermita y cipreses. Ventanas encendidas de noche y con tormenta.
+10. Pueblo en tres bancales con roca a la vista entre ellos, ermita y cipreses. En los formatos pequeños hay una casa por bancal y la luna sale a la izquierda del pueblo, sin taparse. Las casas miran al mar, no a la roca; cada una lleva un filo oscuro, una ventana y una puerta. La nieve es fina a lo lejos y no cuaja al nivel del mar. Ventanas encendidas de noche y con tormenta.
 11. Faro. Luz y haz giratorio de noche, con niebla o con lluvia.
 12. Niebla.
-13. Primer plano en tono 0: hierba, agaves y gato que mueve la cola. De noche se le ven los ojos.
+13. Primer plano en tres planos: el agua se oscurece en trama al llegar a la orilla, detrás hay una mata de hierba a media luz y delante el suelo en tono 0, con hierba, juncos y el gato que mueve la cola. De noche se le ven los ojos.
 14. Lluvia con salpicaduras, o nieve que cuaja en el acantilado. El viento inclina ambas.
 15. Temperatura: números de trazo redondo de hasta el 19 % del ancho, con contorno en tono 0. Al cambiar, ruedan como un contador.
 

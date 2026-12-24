@@ -17,7 +17,8 @@ Glow? orbGlow(ToneBuffer b, SceneState s) {
   // En el widget, y la luna siempre, sale a la derecha de los números.
   final wide = b.unit < .75;
   final x = switch ((moon, wide)) {
-    (true, true) => lerp(.68, .78, q),
+    // En la esfera, más allá: a la izquierda están los grados.
+    (true, true) => b.round ? lerp(.68, .78, q) : lerp(.58, .74, q),
     (true, false) => lerp(.5, .78, q),
     (false, true) => lerp(.62, .8, q),
     (false, false) => lerp(.08, .92, q),
@@ -31,10 +32,10 @@ Glow? orbGlow(ToneBuffer b, SceneState s) {
   final y =
       b.horizon +
       3 -
-      math.pow(math.sin(q * math.pi), wide ? .4 : 1) *
+      math.pow(math.sin(q * math.pi), wide ? .55 : 1) *
           b.horizon *
           (wide ? .84 : .74) +
-      out * 22 * math.max(.42, b.unit);
+      out * (wide ? 10 : 22) * math.max(.42, b.unit);
   final light = moon ? _light(s.moonPhase) : 1.0;
   return (
     x: x * b.span,
@@ -61,7 +62,7 @@ void paintOrb(ToneBuffer b, SceneState s, Glow g) {
   final halo = r * (g.moon ? 3.6 : 4.4);
   final dim = _dim(s);
   final light = g.moon ? _light(s.moonPhase) : 1.0;
-  final bright = (g.moon ? .05 + .2 * light : .36) * dim * g.up;
+  final bright = (g.moon ? .06 + .27 * light : .36) * dim * g.up;
   // Tapado queda solo un claro, tan luminoso como el borde del halo.
   final seen = smoothstep(.3, .78, dim) * (1 - smoothstep(0, 1, s.cover));
   final y0 = math.max(0, (g.y - halo).floor());

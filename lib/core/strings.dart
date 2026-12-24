@@ -149,10 +149,10 @@ class Strings {
   String around(int h) => _t('hacia ${_at(h)}', 'around ${_at(h)}');
   String between(int a, int b) =>
       _t('de $a a $b', 'from ${_at(a)} to ${_at(b)}');
-  String get maybeBefore =>
-      _t(' (quizá también antes)', ' (maybe earlier too)');
-  String get againLater => _t(' y más tarde', ' and again later');
-  String get maybeLater => _t(' y quizá más tarde', ' and maybe again later');
+  String get and => _t(' y ', ' and ');
+  String get along => _t(', con', ', with');
+  String get atTimes => _t('a ratos', 'at times');
+  String get onAndOff => _t('intermitente', 'on and off');
   String mightRain(int chance) =>
       _t('Podría llover (hasta $chance %)', 'It might rain (up to $chance%)');
   String get dryDay => _t('Sin lluvia', 'No rain');

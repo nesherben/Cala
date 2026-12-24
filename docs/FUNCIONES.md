@@ -17,7 +17,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ C11. Frase de lluvia
 - **Se ve:** una línea sobre las barras que responde a «¿va a llover?» para el día elegido; hoy, solo desde la hora actual. No cambia al arrastrar.
-- **Textos:** «Lluvia de 17 a 19», «Lluvia hasta las 19», «Lluvia desde las 17», «Lluvia todo el día», «Posible lluvia…» (máximo del tramo por debajo del 50 %), «Podría llover (hasta 45 %)» (sin tramo, con 30 % o más) y «Sin lluvia prevista». Con más tramos se añade «y más tarde», o «y quizá más tarde» si todos los siguientes son dudosos. Si antes del tramo hay otro dudoso, «(quizá también antes)». Nombra el cielo más severo del tramo.
+- **Textos:** «Lluvia de 17 a 19», «Lluvia hasta las 19», «Lluvia desde las 17», «Lluvia todo el día», «Posible lluvia…» (máximo del tramo por debajo del 50 %), «Podría llover (hasta 45 %)» (sin tramo, con 30 % o más) y «Sin lluvia prevista». Con uno o dos tramos se dicen sus horas: «Lluvia de 9 a 11 y de 17 a 19», «Posible lluvia de 9 a 10 y tormenta de 17 a 18» (petición del usuario, 24-12-2026: antes solo salía uno). Con tres o más, «Lluvia intermitente de 8 a 17» o «Lluvia intermitente todo el día». Nombra lo que más dura y añade lo distinto con sus horas: «Lluvia de 9 a 18, con tormenta de 12 a 14».
 - **Límites:** usa los mismos tramos que la trama de las barras. Si faltan horas, no afirma que no lloverá.
 - **Hecha cuando:** hay prueba de cada caso y cabe al 200 %.
 
@@ -160,7 +160,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va debajo del grado; la mínima y máxima no la repiten. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
 - El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y «--°». Con datos viejos siguen saliendo, más apagados; con un cielo desconocido, nubes y claros.
 - Al mirar el reloj se mueven unos 8 segundos el mar, el velero, la cola del gato, la lluvia y la nieve; luego se queda quieta, para no gastar batería. Son recortes: animar la pantalla entera pasaría de los 100 MB que admite Google Play.
-- En reposo: fondo negro con la hora, la fecha, los grados y las luces de la cala.
+- En reposo: fondo negro con la hora, la fecha y los grados sobre el perfil de la cala en una línea tenue: montaña, pueblo, faro con su haz, juncos y gato, con las ventanas encendidas y unas estrellas (petición del usuario, 24-12-2026). Enciende menos del 15 % de la pantalla que admite Google; con los números más anchos, ese 15 % justo (medido en el emulador).
 - En el hemisferio sur la luna sale como en el norte.
 - Todo lo genera `dart run tool/make_watchface.dart`, con el formato `round` del motor.
 

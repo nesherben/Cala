@@ -17,19 +17,18 @@ void _mix(ToneBuffer b, num px, num py, double tone, double a) {
   b.tones[p] = lerp(b.tones[p], tone, a.clamp(0.0, 1.0));
 }
 
-/// Humo de las cuatro chimeneas con frío. Solo aclara: nunca tapa el sol.
+/// Humo de las tres chimeneas con frío. Solo aclara: nunca tapa el sol.
 void paintSmoke(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit;
   if (s.chill < .02 || _tiny(b) || b.span < 200 * k) return;
   final tone = lerp(.96, .62, s.night), force = windForce(s.wind);
   // Las casas de azotea de `village`: sitio, bajada, ancho y alto.
   for (final (i, (at, drop, w, h)) in const [
-    (.6, -9, 14, 12),
-    (.725, -8, 14, 12),
-    (.565, 5, 16, 13),
-    (.685, 8, 17, 14),
+    (.545, -3, 12, 12),
+    (.637, 4, 14, 10),
+    (.814, 4, 12, 10),
   ].indexed) {
-    final x0 = at * b.span + (w * .66 + 1.2) * k;
+    final x0 = at * b.span + (w * .34 - 1.2) * k;
     final y0 = ground(b, noise, at * b.span + w * k / 2) + (drop - h - 5) * k;
     for (var q = 0; q < 9; q++) {
       final age = (q / 9 + seconds * .11 + i * .37) % 1;
@@ -59,7 +58,7 @@ void paintTorrents(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit, hy = b.horizon;
   if (s.torrent < .02 || _tiny(b)) return;
   final white = lerp(1, .72, s.night), body = lerp(.7, .42, s.night);
-  for (final (i, at) in const [.662, .775, .85].indexed) {
+  for (final (i, at) in const [.662, .745, .9].indexed) {
     final x0 = at * b.span, half = (.5 + s.torrent * (1 + i * .35)) * k;
     // Por debajo de las casas.
     final top = ground(b, noise, x0) + 18 * k;
