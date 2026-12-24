@@ -227,6 +227,13 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Idea del usuario (24-12-2026), para después de la 1.0:** una base lofi en bucle bajo las capas de sonido de F10, más apagada con niebla y nieve.
 - **Por decidir:** música de licencia libre o propia, si va aparte del sonido de la cala, peso y batería.
 
+### ☐ P2. Icono que al estirarlo se convierte en widget
+- **Idea del usuario (24-12-2026), para más adelante:** como hacen algunas aplicaciones en ColorOS.
+- **Lo que se sabe:** lo decide la pantalla de inicio de cada marca. No se ha encontrado ninguna forma común de Android de pedirlo. OxygenOS 16 agranda cualquier icono a 2×1 o 2×2, pero solo el icono, según un análisis de prensa. OPPO tiene «tarjetas» propias, con su guía en su portal de desarrolladores (`open.oppomobile.com`, página 11719).
+- **Sin confirmar:** si OPPO deja que una aplicación de fuera una su icono a su widget, y qué pide a cambio (alta, revisión, código propio). Su guía no se ha podido leer.
+- **Siguiente paso:** leer esa guía en un navegador y probar en un móvil con ColorOS a estirar el icono de Cala.
+- **Mientras tanto:** se puede estudiar un botón «Añadir widget» dentro de la aplicación, que es de Android. Hay un aviso de que ColorOS 16 lo bloquea.
+
 ## Fallos corregidos
 
 ### Dibujo nuevo

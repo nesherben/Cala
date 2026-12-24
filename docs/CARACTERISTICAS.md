@@ -82,6 +82,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 | Más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
 | Otros paisajes, avisos, iOS, tableta | Igual | Sin fecha |
 | Música lofi | Propuesta del usuario para más adelante (`FUNCIONES.md`, «Propuestas») | Después de la 1.0 |
+| Icono que se estira y se hace widget | Igual; depende de cada marca de móvil | Sin fecha |
 
 ## 4. Si falta tiempo
 
