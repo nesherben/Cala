@@ -8,6 +8,7 @@ import '../tone_buffer.dart';
 import 'orb_painter.dart';
 import 'front_painter.dart';
 import 'land_painter.dart';
+import 'land_plan.dart';
 
 /// Adornos de fiestas y estaciones. Pocos, pequeños y con los cinco colores de siempre;
 /// el tiempo manda: con temporal se recogen y con lluvia no hay fuego.
@@ -191,7 +192,7 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
 
   if (s.has(Decor.bulbs)) {
     var i = 0;
-    for (final ((at, drop, w, h, _), always) in villageHouses) {
+    for (final ((at, drop, w, h, _), always) in housesOf(b.land)) {
       if (!always && k < .6) continue;
       final y = base(at, w, drop) - (h - 1.4) * k;
       for (var x = 0.0; x <= w; x += 2.6) {
@@ -200,8 +201,8 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     }
   }
   if (s.has(Decor.tree)) {
-    // El ciprés de entre los dos primeros bancales.
-    const at = .624, size = 17.0;
+    // El ciprés que hay entre las casas.
+    final (at, size) = feastTree(b.land);
     final x = at * b.span, y = ground(b, noise, at * b.span) + 2 * k;
     for (var i = 0; i < 7; i++) {
       final t = .24 + i * .1;
@@ -214,7 +215,7 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     _halo(b, x, top, 5 * k, a * n * .3);
   }
   if (s.has(Decor.doorLamps)) {
-    for (final ((at, drop, w, h, _), always) in villageHouses) {
+    for (final ((at, drop, w, h, _), always) in housesOf(b.land)) {
       if (!always) continue;
       final x = at * b.span - 1.2 * k, y = base(at, w, drop) - h * .62 * k;
       _box(b, x, y, 1.4 * k, 2 * k, lerp(.98, 1, n), s.dress);
@@ -224,8 +225,10 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   }
   if (s.has(Decor.heart) && !_tiny(b)) {
     // Corazones de humo, de la chimenea de la azotea.
-    const at = .637, w = 14.0;
-    final x0 = at * b.span + (w * .34 - 1.2) * k, y0 = base(at, w, 4) - 16 * k;
+    final ((at, drop, w, h, _), _) = housesOf(b.land)
+        .lastWhere((h) => hasChimney(h.$1.$5) && h.$1.$1 < .75);
+    final x0 = at * b.span + (w * .34 - 1.2) * k;
+    final y0 = base(at, w, drop) - (h + 6) * k;
     for (var q = 0; q < 2; q++) {
       final t = (seconds / 6 + q / 2) % 1;
       final a = s.dress * smoothstep(0, .15, t) * (1 - smoothstep(.7, 1, t));
@@ -510,8 +513,8 @@ void paintFalling(ToneBuffer b, SceneState s, double seconds) {
     final t = (late + seconds * (.035 + pace * .03)) % 1;
     final x =
         at * b.width +
-        math.sin(seconds * (.7 + pace) + late * 30) * 7 * k -
-        t * (12 + 90 * force) * k;
+        math.sin(seconds * (.7 + pace) + late * 30) * 7 * k +
+        t * (12 + 90 * force) * s.blow * k;
     final y = b.height * (.14 + t * .72);
     // Se ponen de canto al girar.
     final flat = math.sin(seconds * (2 + pace * 2) + late * 20) > 0;
@@ -593,7 +596,12 @@ void _line(
   final force = windForce(s.wind);
   for (var i = 0; i < count; i++) {
     final (x, y) = at((i + .5) / count);
-    hang(x, y, i, -(math.sin(seconds * 1.6 + i) * .4 + .6) * force * 2 * k);
+    hang(
+      x,
+      y,
+      i,
+      (math.sin(seconds * 1.6 + i) * .4 + .6) * s.blow * force * 2 * k,
+    );
   }
 }
 
@@ -619,21 +627,21 @@ void _paintCarp(ToneBuffer b, SceneState s, double seconds, double a) {
         final scale = (j / k + v.abs() / k * .7).floor() % 4 == 2;
         // Es un tubo: claro por arriba y en sombra por la panza.
         final round =
-            shine(x0 - j, y + v, 0, -v / half * .4) +
+            shine(x0 + j * s.streamer, y + v, 0, -v / half * .4) +
             math.sin(t * 9 - seconds * 4) * .06;
         final tone = edge
             ? .04
             : (lerp(.3, .86, day) + round + (scale ? -.2 : 0)).clamp(0.0, 1.0);
         _mix(
           b,
-          x0 - 1 - j,
+          x0 + (s.blow < 0 ? -1 : 1.2 * k) + j * s.streamer,
           y + fall + wave + v,
           lerp(tone, tone * .8, s.night),
           a,
         );
       }
       if (t > .1 && t < .16) {
-        _box(b, x0 - 1 - j, y - k, k, k, day > .4 ? 0 : 1, a);
+        _box(b, x0 - 1 + j * s.streamer, y - k, k, k, day > .4 ? 0 : 1, a);
       }
     }
   }

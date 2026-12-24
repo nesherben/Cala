@@ -157,6 +157,8 @@ class MetNorwayApi {
       humidity: humidity,
       cloud: mix((s) => s.cloud),
       windKmh: wind * 3.6,
+      // Sin interpolar: entre 350° y 10° la media daría la vuelta.
+      windFrom: a.windFrom,
       rainMm: a.rainMm,
       sky: SkyKind.fromMetSymbol(a.symbol!),
     );
@@ -179,6 +181,7 @@ class _Step {
     humidity = v('relative_humidity');
     cloud = v('cloud_area_fraction');
     wind = v('wind_speed');
+    windFrom = (now['wind_from_direction'] as num?)?.toDouble();
     for (final (key, length) in const [
       ('next_1_hours', 1),
       ('next_6_hours', 6),
@@ -197,4 +200,5 @@ class _Step {
   late final double temp, humidity, cloud, wind;
   String? symbol;
   double? rainMm;
+  late final double? windFrom;
 }

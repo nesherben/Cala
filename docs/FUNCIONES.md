@@ -303,6 +303,33 @@ Elegidos por el usuario el 24-12-2026.
 - **Cómo:** `diary.dart` tiene los estados y el tiempo guardado, `diary_store.dart` lo escribe en `journal.json` y `JournalWidget.kt` lee ese mismo archivo. Los paisajes automáticos de la 1.10.0 (`diary.json`) se borran: no eran apuntes.
 - **Límite conocido:** aún no hay copia de seguridad (P5). Si se desinstala la app o se cambia de móvil, se pierde.
 
+### ☑ E13. Viento de verdad en todos los paisajes
+- **Origen:** el usuario pidió que los paisajes nuevos se vieran tan vivos como la cala y preguntó si seguían la dirección del viento (24-12-2026). Hasta entonces todo iba siempre a la izquierda, aunque la flecha del panel dijera otra cosa.
+- **Se ve:** árboles, palmeras y chopos se mecen, más cuanto más viento; las rachas recorren hierba, cultivos y copas; en el desierto vuela la arena y en el hielo, la nieve; la bruma pasa entre los arrozales, y en la ciudad hay una bandera en el muelle y una luz de aviso que late de noche.
+- **Dirección:** la siguen también juncos, lluvia, nieve, humo, manga, paraguas, polen y adornos de fiesta.
+- **Cómo:** las plantas van en una capa aparte (`relief_map.dart`) y cada fila se corre unos píxeles (`wind_painter.dart`); debajo queda dibujada la tierra. El árbol que se adorna en las fiestas está quieto, porque lleva las luces.
+- **Límites:** la cala conserva sus árboles quietos, como pidió el usuario. La esfera no tiene el dato y sigue a la izquierda.
+
+### ☑ F22. Paisajes según el lugar
+- **Origen:** el usuario vio que otras apps parecidas cambian el fondo con la ubicación y pidió un paisaje dinámico con muchas variantes, con el mismo motor y con el gato siempre presente (24-12-2026).
+- **Estilo:** el de la cala, sin añadir de más (petición del usuario, 24-12-2026). Todos comparten composición, velero y Cala; cada uno tiene su seña y, como mucho, una cosa más en movimiento.
+- **Ciudad:** edificios según la gente, casas en el muelle y puente de piedra o colgante, o puerto con grúas. De noche se encienden las ventanas. Cala mira desde una azotea con dos macetas. El edificio que manda cambia con la zona: catedral, torre del reloj, cúpula con torres, pagoda o rascacielos.
+- **Montaña:** cumbres nevadas, bosque, prado con casas de madera, lago y una cascada que crece con la lluvia.
+- **Campo:** cultivos que cambian con la estación, pueblo, chopos y un molino que gira con el viento.
+- **Desierto:** dunas con cresta, pueblo de adobe con su torre y palmeras. El viento levanta arena.
+- **Selva:** monte de cima llana con cascada, copas apretadas, ceiba y cabañas sobre pilotes.
+- **Norte:** fiordo con cascada, casas de madera pintada, iglesia de tablas y aurora en las noches despejadas.
+- **Trópico:** islas picudas, playa clara, palmeras y cabañas.
+- **Sabana:** volcán con nieve, hierba seca que ondula, acacias y chozas redondas.
+- **Arrozales:** montes de piedra entre la bruma, terrazas con agua que brilla y pagoda.
+- **Hielo:** iceberg, costa blanca, pocas casas y una antena. Aurora y nieve en polvo.
+- **Descartado** por recargar la escena: globo, avión, coches, carguero, barco de paseo, teleférico, ovejas, patos, antena y ropa tendida en la ciudad.
+- **Cómo:** `landscape.dart` decide; `land_plan.dart` dice dónde van suelo y casas; cada paisaje tiene su archivo en `lib/scene/painters/`, `place_painter.dart` pinta lo que se mueve y `wind_painter.dart`, lo que mece el viento. Cada uno tiene su búfer en `scene_engine.dart`. Tierra adentro el agua se oye menos y no suena la sirena.
+- **Widgets:** los cuatro siguen el paisaje de la app. El del gato tiene su propio fondo (`pet_strip.dart`), con lo alto a los lados para que Cala se distinga siempre.
+- **Comprobado:** la cala no ha cambiado ni un píxel, salvo por la dirección del viento (E13). Revisados los cinco formatos con cada paisaje, de día y de noche. La regla se prueba con el clima real de 14 sitios. En el PC cada imagen cuesta poco más de 1 ms en todos.
+- **Límites:** la gente solo se sabe si el buscador conoce el sitio; si no, se toma por un pueblo. Los colores son los cinco de siempre: el otoño cambia el tono, no el color.
+- En el modo de pruebas se elige paisaje, gente, altura, estación y zona.
+
 ## Propuestas
 
 ### ☐ P1. Música lofi
@@ -330,9 +357,10 @@ Elegidos por el usuario el 24-12-2026.
 | Caricias seguidas | Se tumba y enseña la barriga; si insistes, un mordisquito |
 | Muchos días sin abrir la app | Te recibe con un pez |
 
-### ☐ P4. Paisajes según el sitio
-- **Preguntado por el usuario (24-12-2026):** es posible y gratis; no se ha programado.
-- **Datos:** la búsqueda de Open-Meteo da población, altitud y tipo de sitio (comprobado con Valencia, Sagunto, Zermatt y Albarracín). Con «Mi ubicación» habría que buscar el nombre que da el móvil. Que haya mar se puede deducir del servicio marino de Open-Meteo, por confirmar tierra adentro.
+### ☐ P4. Más paisajes
+- **Se distinguirían solos**, con los datos que ya se piden: viñedos y olivar, bosque de coníferas con lago, costa atlántica, estepa con yurtas, altiplano y canales.
+- **Solo a mano:** volcán, gran cañón y otros sitios que no se deducen del clima.
+- **Falta:** que el usuario elija cuáles.
 
 ### ☐ P5. Copia de seguridad del diario en Drive
 - **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play.

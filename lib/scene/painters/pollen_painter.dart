@@ -23,7 +23,7 @@ void paintPollen(
   int color(double r, double g, double b) =>
       0xFF000000 | mix(b, b * .7) << 16 | mix(g, g * .72) << 8 | mix(r, r * .7);
   final light = color(196, 240, 96), deep = color(110, 200, 60);
-  final k = width / 225, blown = s.run(seconds);
+  final k = width / 225, blown = s.drift(seconds);
   // Semilla propia: no toca el orden de lo demás.
   final r = SceneRandom(9157);
   for (var i = 0; i < _most; i++) {
@@ -31,7 +31,7 @@ void paintPollen(
     if (i >= many) return;
     // Cada una a su aire: la lleva el viento y da tumbos sin seguir a las demás.
     final x =
-        at * width -
+        at * width +
         blown * (.35 + pace * .5) * k +
         (math.sin(seconds * (.5 + pace) + turn) * 9 +
                 math.sin(seconds * (1.7 - pace * .8) + turn * 3) * 4) *

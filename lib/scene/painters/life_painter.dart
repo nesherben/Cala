@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
+import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../scene_params.dart';
 import '../tone_buffer.dart';
 import 'front_painter.dart';
-import 'land_painter.dart';
+import 'land_plan.dart';
 
 /// En el widget pequeño estos detalles serían ruido.
 bool _tiny(ToneBuffer b) => b.unit < .75;
@@ -17,25 +18,21 @@ void _mix(ToneBuffer b, num px, num py, double tone, double a) {
   b.tones[p] = lerp(b.tones[p], tone, a.clamp(0.0, 1.0));
 }
 
-/// Humo de las tres chimeneas con frío. Solo aclara: nunca tapa el sol.
+/// Humo de las chimeneas con frío. Solo aclara: nunca tapa el sol.
 void paintSmoke(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit;
   if (s.chill < .02 || _tiny(b) || b.span < 200 * k) return;
   final tone = lerp(.96, .62, s.night), force = windForce(s.wind);
-  // Las casas de azotea de `village`: sitio, bajada, ancho y alto.
-  for (final (i, (at, drop, w, h)) in const [
-    (.545, -3, 12, 12),
-    (.637, 4, 14, 10),
-    (.814, 4, 12, 10),
-  ].indexed) {
+  final houses = housesOf(b.land).where((h) => hasChimney(h.$1.$5)).take(4);
+  for (final (i, ((at, drop, w, h, _), _)) in houses.indexed) {
     final x0 = at * b.span + (w * .34 - 1.2) * k;
     final y0 = ground(b, noise, at * b.span + w * k / 2) + (drop - h - 5) * k;
     for (var q = 0; q < 9; q++) {
       final age = (q / 9 + seconds * .11 + i * .37) % 1;
       final r = (.9 + age * 2.6) * k;
       final x =
-          x0 -
-          age * age * (6 + 22 * force) * k +
+          x0 +
+          age * age * (6 + 22 * force) * s.blow * k +
           math.sin(age * 7 - seconds + i) * age * 1.5 * k;
       final y = y0 - age * (21 - 9 * force) * k;
       final a = s.chill * .95 * (1 - age * age) * smoothstep(0, .1, age);
@@ -56,7 +53,7 @@ void paintSmoke(ToneBuffer b, SceneState s, Noise noise, double seconds) {
 /// Torrenteras: el agua cae por el acantilado, más ancha cuantos más mm.
 void paintTorrents(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit, hy = b.horizon;
-  if (s.torrent < .02 || _tiny(b)) return;
+  if (s.torrent < .02 || _tiny(b) || b.land.kind != LandKind.cove) return;
   final white = lerp(1, .72, s.night), body = lerp(.7, .42, s.night);
   for (final (i, at) in const [.662, .745, .9].indexed) {
     final x0 = at * b.span, half = (.5 + s.torrent * (1 + i * .35)) * k;
@@ -88,7 +85,7 @@ void paintTorrents(ToneBuffer b, SceneState s, Noise noise, double seconds) {
 /// Barcas de la traíña: salen con mar en calma y más cuanto más oscura la luna.
 void paintFishing(ToneBuffer b, SceneState s, double seconds) {
   final k = b.unit;
-  if (_tiny(b)) return;
+  if (_tiny(b) || !b.land.coast) return;
   final wet = math.max(math.max(s.rain, s.snow), s.fog);
   final out =
       smoothstep(.6, .95, s.night) *
@@ -165,7 +162,6 @@ void paintWindsock(ToneBuffer b, SceneState s, double seconds) {
   }
   for (var j = 0.0; j < length; j++) {
     final t = j / length;
-    // Hacia la izquierda, como la lluvia y los juncos.
     final drop = (1 - g) * t * 7 * k;
     final flap = math.sin(seconds * 9 - t * 5) * t * (.6 + g * 1.4) * k;
     final half = (2.1 - t * 1.1) * k;
@@ -173,7 +169,7 @@ void paintWindsock(ToneBuffer b, SceneState s, double seconds) {
     for (var i = -half; i <= half; i++) {
       _mix(
         b,
-        x - j * (.6 + .4 * g),
+        x + j * (.6 + .4 * g) * s.streamer,
         y + drop + flap + i,
         light ? lerp(1, .85, s.night) : lerp(.05, .4, s.night),
         a,

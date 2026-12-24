@@ -8,10 +8,12 @@ import '../../core/units.dart';
 import '../../data/sound_player.dart';
 import '../../domain/air.dart';
 import '../../domain/feast.dart';
+import '../../domain/landscape.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/palettes.dart';
 import '../../scene/scene_colors.dart';
 import '../home/feast_controller.dart';
+import '../home/landscape_controller.dart';
 import '../home/home_controller.dart';
 import '../home/home_screen.dart';
 import '../providers.dart';
@@ -59,6 +61,8 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       unitsStoreProvider.overrideWithValue(TestUnitsStore(units)),
       shareStoreProvider.overrideWithValue(TestShareStore()),
       festiveStoreProvider.overrideWithValue(TestFestiveStore()),
+      landscapeStoreProvider.overrideWithValue(TestLandscapeStore()),
+      forcedLandscapeProvider.overrideWith((_) => _lab.landscape),
       diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
       diaryLinkProvider.overrideWithValue(TestDiaryLink()),
       rainAlertsProvider.overrideWithValue(TestRainAlerts()),
@@ -77,6 +81,11 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
   );
 
   late final SoundPlayer _player;
+
+  void _reland(VoidCallback change) {
+    setState(change);
+    _app.invalidate(forcedLandscapeProvider);
+  }
 
   @override
   void initState() {
@@ -361,6 +370,65 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
         29,
         (v) => _change(() => _lab.days = v.round()),
       ),
+      _title(t, 'Paisaje'),
+      PixelOptions<LandKind?>(
+        const [null, ...LandKind.values],
+        chosen: _lab.land,
+        label: (k) => k == null
+            ? 'El de los ajustes'
+            : tr.landscapeName(
+                LandscapeChoice.values.firstWhere((c) => c.kind == k),
+              ),
+        onChoose: (k) => _reland(() => _lab.land = k),
+      ),
+      if (_lab.land case final kind? when kind != LandKind.cove) ...[
+        const SizedBox(height: 8),
+        if (kind == LandKind.city) ...[
+          PixelOptions(
+            const [false, true],
+            chosen: _lab.coast,
+            label: (c) => c ? 'Con mar' : 'Con río',
+            onChoose: (c) => _reland(() => _lab.coast = c),
+          ),
+          const SizedBox(height: 8),
+          PixelOptions(
+            LandStyle.values,
+            chosen: _lab.style,
+            label: (s) => switch (s) {
+              LandStyle.south => 'Sur',
+              LandStyle.north => 'Norte',
+              LandStyle.east => 'Oriente',
+              LandStyle.asia => 'Asia',
+              LandStyle.america => 'América',
+            },
+            onChoose: (s) => _reland(() => _lab.style = s),
+          ),
+        ],
+        _slider(
+          t,
+          'Gente: ${_lab.people}',
+          _lab.people.toDouble(),
+          0,
+          3,
+          (v) => _reland(() => _lab.people = v.round()),
+        ),
+        if (kind == LandKind.mountain)
+          _slider(
+            t,
+            'Altura: ${_lab.height}',
+            _lab.height.toDouble(),
+            0,
+            2,
+            (v) => _reland(() => _lab.height = v.round()),
+          ),
+        PixelOptions(
+          Season.values,
+          chosen: _lab.season,
+          label: (s) =>
+              const ['Primavera', 'Verano', 'Otoño', 'Invierno'][s.index],
+          onChoose: (s) => _reland(() => _lab.season = s),
+        ),
+      ],
       _title(t, 'Fiesta o estación'),
       PixelOptions<Feast?>(
         const [null, ...Feast.values],

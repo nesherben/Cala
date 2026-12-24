@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../core/units.dart';
 import '../domain/city_time.dart';
 import '../domain/forecast.dart';
+import '../domain/landscape.dart';
 import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
 import '../domain/weather_icon.dart';
@@ -30,18 +31,28 @@ class WidgetPublisher {
   final Future<Directory> Function() _folder;
   Future<void> _last = Future.value();
   Object? _done;
-  (Forecast, Units, bool)? _wanted;
+  (Forecast, Units, bool, LandscapeChoice)? _wanted;
 
   /// Nunca falla hacia fuera: el widget es un extra. Va en orden, para que una
   /// ciudad antigua no pise a la nueva, y solo se dibuja la última pedida.
-  Future<void> publish(Forecast forecast, Units units, {bool festive = true}) {
-    final job = _wanted = (forecast, units, festive);
+  Future<void> publish(
+    Forecast forecast,
+    Units units, {
+    bool festive = true,
+    LandscapeChoice landscape = LandscapeChoice.auto,
+  }) {
+    final job = _wanted = (forecast, units, festive, landscape);
     return _last = _last.then((_) async {
-      if (job == _wanted) await _publish(forecast, units, festive);
+      if (job == _wanted) await _publish(forecast, units, festive, landscape);
     });
   }
 
-  Future<void> _publish(Forecast forecast, Units units, bool festive) async {
+  Future<void> _publish(
+    Forecast forecast,
+    Units units,
+    bool festive,
+    LandscapeChoice landscape,
+  ) async {
     try {
       final root = await _folder();
       final folder = Directory('${root.path}/widget');
@@ -55,6 +66,7 @@ class WidgetPublisher {
           forecast.fetchedAt,
           units.temperature,
           festive,
+          landscapeOf(forecast, landscape, forecast.fetchedAt),
           widgetSizes(folder).toString(),
         );
         if (key == _done) return;
@@ -63,6 +75,7 @@ class WidgetPublisher {
           folder.path,
           units,
           festive,
+          landscape,
         ));
         _done = key;
         await _platform.invokeMethod<void>('updateWidget');
@@ -76,13 +89,15 @@ class WidgetPublisher {
 
 /// Fuera de la clase: una función anónima arrastraría objetos que no se pueden
 /// enviar a otro isolate.
-void _render((Map<String, dynamic>, String, Units, bool) job) =>
-    renderWidgetFiles(
-      Forecast.fromJson(job.$1),
-      Directory(job.$2),
-      job.$3,
-      job.$4,
-    );
+void _render(
+  (Map<String, dynamic>, String, Units, bool, LandscapeChoice) job,
+) => renderWidgetFiles(
+  Forecast.fromJson(job.$1),
+  Directory(job.$2),
+  job.$3,
+  job.$4,
+  job.$5,
+);
 
 typedef SceneSize = (int width, int height);
 
@@ -120,11 +135,16 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v29';
+const _version = 'v36';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
 int _hash(String s) => s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
+
+/// Corto, para los nombres de archivo.
+String _landId(Landscape l) =>
+    '${l.kind.index}${l.coast ? 1 : 0}${l.size}${l.height}'
+    '${l.style.index}${l.season.index}';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);
@@ -135,6 +155,7 @@ void renderWidgetFiles(
   Directory folder, [
   Units units = const Units(),
   bool festive = true,
+  LandscapeChoice landscape = LandscapeChoice.auto,
 ]) {
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
@@ -144,6 +165,7 @@ void renderWidgetFiles(
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
       '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
       '${units.temperature.name}_${festive ? 1 : 0}_'
+      '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
       '${exact.map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
     if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;
@@ -159,7 +181,14 @@ void renderWidgetFiles(
     for (final slot in city.slots(day.date, f.hours)) {
       final p = slot.point;
       if (p == null || !slot.timeUtc.isAfter(from)) continue;
-      final scene = sceneFor(city, f.place, day, slot, feast: feast);
+      final scene = sceneFor(
+        city,
+        f.place,
+        day,
+        slot,
+        feast: feast,
+        land: landscapeOf(f, landscape, day.date),
+      );
       final state = SceneState()..advance(scene, snap: true);
       final middle = scene.hour + .5;
       final dark = middle < scene.sunrise || middle > scene.sunset;

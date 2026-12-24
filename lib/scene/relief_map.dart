@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../domain/landscape.dart';
 import 'scene_params.dart';
 import 'tone_buffer.dart';
 
@@ -45,12 +46,18 @@ double relight(
   return ((nx * dx + ny * dy) * near + ny * sky) * lerp(1, .6, light.night);
 }
 
+/// Una planta: dónde nace, su alto y cuánto cede al viento.
+typedef Plant = ({double x, double base, double size, double give});
+
+/// Lo que hay en un punto del suelo: nada que se mueva, hierba o agua.
+enum Cover { still, grass, water }
+
 /// Mapa de normales en píxeles. Cada punto guarda su tono de día ([tones]) y de noche, y
 /// hacia dónde mira: [_nx] a la derecha y [_ny] hacia arriba, tanto más cuanto más
 /// inclinado. Se dibuja una sola vez; [shade] lo ilumina después desde cualquier sitio,
 /// así que con el sol cambia la luz pero nunca la forma.
 class ReliefMap extends ToneBuffer {
-  ReliefMap(super.width, super.height, {super.round})
+  ReliefMap(super.width, super.height, {super.round, super.land})
     : _dark = Float32List(width * height),
       _nx = Float32List(width * height),
       _ny = Float32List(width * height),
@@ -67,8 +74,44 @@ class ReliefMap extends ToneBuffer {
   /// Lo que se está pintando.
   Surface surface = plain;
 
+  /// Qué suelo se está pintando.
+  Cover cover = Cover.still;
+  late final _cover = Uint8List(width * height);
+
+  /// Las plantas van aparte, para que el viento las mueva sin dejar huecos detrás.
+  final List<Plant> plants = [];
+  ReliefMap? _green;
+  late final _owner = Int16List(width * height);
+  int _plant = -1;
+
+  /// Todo lo que pinte [draw] es una planta.
+  void grow(Plant plant, void Function() draw) {
+    _green ??= ReliefMap(width, height, round: round, land: land);
+    plants.add(plant);
+    _plant = plants.length - 1;
+    draw();
+    _plant = -1;
+  }
+
+  ReliefMap? get green => _green;
+
+  /// De qué planta es el punto [p] de [green].
+  int ownerOf(int p) => _owner[p];
+  Cover coverOf(int p) => Cover.values[_cover[p]];
+
   @override
   void set(int p, double tone) {
+    final green = _green;
+    if (_plant >= 0) {
+      green!
+        ..surface = surface
+        ..set(p, tone);
+      _owner[p] = _plant;
+      return;
+    }
+    // Lo que se pinta después tapa a la planta.
+    if (green != null) green.tones[p] = -1;
+    if (land.kind != LandKind.cove) _cover[p] = cover.index;
     tones[p] = tone;
     final s = surface;
     _dark[p] = s.dark;

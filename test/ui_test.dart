@@ -9,6 +9,8 @@ import 'package:cala/core/weather_failure.dart';
 import 'package:cala/domain/air.dart';
 import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
+import 'package:cala/data/landscape_store.dart';
+import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/rain_alerts.dart';
 import 'package:cala/domain/diary.dart';
 import 'package:cala/data/geocoding_api.dart';
@@ -149,8 +151,15 @@ class FakePublisher implements WidgetPublisher {
   final published = <Forecast>[];
   final units = <Units>[];
   final festive = <bool>[];
+  final landscapes = <LandscapeChoice>[];
   @override
-  Future<void> publish(Forecast f, Units u, {bool festive = true}) async {
+  Future<void> publish(
+    Forecast f,
+    Units u, {
+    bool festive = true,
+    LandscapeChoice landscape = LandscapeChoice.auto,
+  }) async {
+    landscapes.add(landscape);
     this.festive.add(festive);
     published.add(f);
     units.add(u);
@@ -234,6 +243,14 @@ class FakeFestiveStore implements FestiveStore {
   Future<void> write(bool value) async => on = value;
 }
 
+class FakeLandscapeStore implements LandscapeStore {
+  LandscapeChoice choice = LandscapeChoice.auto;
+  @override
+  Future<LandscapeChoice> read() async => choice;
+  @override
+  Future<void> write(LandscapeChoice value) async => choice = value;
+}
+
 class FakeDiary implements DiaryStore {
   final days = <DateTime, DiaryDay>{};
   bool full = false;
@@ -313,6 +330,7 @@ class World {
   final pinner = FakePinner();
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
+  final landscapeStore = FakeLandscapeStore();
   final diary = FakeDiary();
   final link = FakeLink();
   final alerts = FakeAlerts();
@@ -354,6 +372,7 @@ class World {
       widgetPinnerProvider.overrideWithValue(pinner),
       shareStoreProvider.overrideWithValue(shareStore),
       festiveStoreProvider.overrideWithValue(festiveStore),
+      landscapeStoreProvider.overrideWithValue(landscapeStore),
       diaryStoreProvider.overrideWithValue(diary),
       diaryLinkProvider.overrideWithValue(link),
       rainAlertsProvider.overrideWithValue(alerts),
@@ -1259,13 +1278,37 @@ void main() {
     expect(find.textContaining('km/h'), findsWidgets);
   });
 
+  testWidgets('el paisaje se elige en los ajustes y se recuerda', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    expect(w.publisher.landscapes.last, LandscapeChoice.auto);
+    await tapText(tester, 'Ajustes');
+    await tapText(tester, 'Montaña');
+    expect(w.landscapeStore.choice, LandscapeChoice.mountain);
+    expect(w.publisher.landscapes.last, LandscapeChoice.mountain);
+    LandKind drawn() => tester
+        .widgetList<PixelScene>(find.byType(PixelScene))
+        .last
+        .params
+        .land
+        .kind;
+    await goBack(tester);
+    expect(drawn(), LandKind.mountain);
+    // Al abrir otra vez, sigue elegido.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, w);
+    expect(drawn(), LandKind.mountain);
+  });
+
   testWidgets('la fiesta es la de la ciudad y se puede quitar', (tester) async {
     final w = World(place: madrid)..now = DateTime.utc(2026, 12, 24, 11);
     await open(tester, w);
     expect(find.textContaining('Navidad'), findsOneWidget);
     expect(w.publisher.festive.last, isTrue);
     await tapText(tester, 'Ajustes');
-    await tapText(tester, 'Adornar la cala');
+    await tapText(tester, 'Adornar el paisaje');
     expect(w.festiveStore.on, isFalse);
     await tapText(tester, 'Compartir con ubicación');
     expect(w.shareStore.on, isTrue);

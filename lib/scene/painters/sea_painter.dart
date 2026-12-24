@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../scene_params.dart';
 import '../scenery.dart';
@@ -23,7 +24,7 @@ void paintSea(
   final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
   final tones = b.tones, depth = h - hy;
   final deep = lerp(.36, .18, s.night),
-      swell = .3 + s.wind / 60 * .24 + s.surf * .3;
+      swell = (.3 + s.wind / 60 * .24 + s.surf * .3) * (b.land.coast ? 1 : .72);
   final mirror = lerp(.52, .38, [s.rain, s.wind / 60, s.surf].reduce(math.max));
   final crest = .17 - s.surf * .05;
   for (var y = hy; y < h; y++) {
@@ -79,7 +80,13 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit, hy = b.horizon;
   final rock = lerp(.17, .06, s.night), lit = lerp(.52, .24, s.night);
   final foam = lerp(.96, .62, s.night);
-  for (var x = (b.span * .465).floor(); x < b.width; x++) {
+  if (b.land.kind == LandKind.city) {
+    _paintWall(b, s, noise, seconds);
+  } else if (b.land.kind != LandKind.cove && b.land.kind != LandKind.north) {
+    _paintReedbed(b, s, noise);
+  }
+  final rocky = b.land.kind == LandKind.cove || b.land.kind == LandKind.north;
+  for (var x = (b.span * .465).floor(); rocky && x < b.width; x++) {
     final grow = smoothstep(.465, .56, x / b.span);
     final low = noise.soft(x * 3.4 / k, 220);
     final bottom = hy + (1.5 + low * 11 * grow) * k;
@@ -105,6 +112,45 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     b.rect(x, y - 2 * k, math.max(1, 1.3 * k), 8 * k, .06);
     for (var j = 0; j < 5 * k; j += 2) {
       b.put(x + math.sin(j * 1.1) * 1.2, y + 7 * k + j, .14);
+    }
+  }
+}
+
+/// El muro del muelle, con argollas y la marca del agua.
+void _paintWall(ToneBuffer b, SceneState s, Noise noise, double seconds) {
+  final k = b.unit, hy = b.horizon;
+  final stone = lerp(.4, .2, s.night), foam = lerp(.9, .56, s.night);
+  for (var x = (b.span * .465).floor(); x < b.width; x++) {
+    final deep = (5 + math.sin(seconds * 1.1 + x * .05 / k) * .7) * k;
+    for (var y = 0.0; y < deep; y++) {
+      final row = (y / (2 * k)).floor();
+      final joint = (x / k + row * 3).floor() % 7 == 0;
+      b.put(x, hy + y, joint || y > deep - k ? .1 : stone - row * .05);
+    }
+    if (noise.soft(x * 2.6 / k, 10 + seconds * .5) > .56) {
+      b.put(x, hy + deep, foam);
+    }
+  }
+}
+
+/// Orilla de lago o de río: hierba que se mete en el agua y algún canto.
+void _paintReedbed(ToneBuffer b, SceneState s, Noise noise) {
+  final k = b.unit, hy = b.horizon;
+  final sand = const {
+    LandKind.desert,
+    LandKind.tropic,
+    LandKind.ice,
+  }.contains(b.land.kind);
+  final grass = sand ? lerp(.56, .26, s.night) : lerp(.24, .1, s.night);
+  final stone = lerp(.62, .3, s.night);
+  for (var x = (b.span * .44).floor(); x < b.width; x++) {
+    final grow = smoothstep(.44, .53, x / b.span);
+    final low = noise.soft(x * 3 / k, 220),
+        tip = noise.at((x * 9 / k).floor(), 3);
+    final deep = (1 + low * 6 * grow + tip * 1.6) * k;
+    for (var y = 0.0; y < deep; y++) {
+      final pebble = noise.soft(x * 8 / k, y * 8 / k + 90) > .68;
+      b.put(x, hy + y, pebble ? stone : grass);
     }
   }
 }
@@ -190,7 +236,7 @@ void paintBeam(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     s.fog * .8,
     s.rain * .6,
   ].reduce(math.max);
-  if (lamp <= .1) return;
+  if (lamp <= .1 || b.land.kind != LandKind.cove) return;
   final fx = lighthouseX(b), ly = lampY(b, noise), k = b.unit;
   final dir = math.sin(seconds * .7), reach = b.width * .8 * dir.abs();
   for (var x = 4 * k; x < reach; x++) {
@@ -239,7 +285,7 @@ void paintPrecipitation(
   final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
   final many = math.min(1.0, w * h / 80000 + .3);
   if (s.rain > .05) {
-    final slant = (s.wind / 40).clamp(.14, 1.0);
+    final slant = -s.blow * (s.wind / 40).clamp(.14, 1.0);
     final count = (drops.length * s.rain * many).round();
     for (var q = 0; q < count; q++) {
       final d = drops[q];
@@ -272,7 +318,7 @@ void paintPrecipitation(
     for (var q = 0; q < count; q++) {
       final d = drops[q];
       final y = (d.b * h + seconds * (16 + d.c * 24) * k) % h;
-      final sway = math.sin(seconds + d.c * 9) * 7 * k + s.run(seconds) * .2;
+      final sway = math.sin(seconds + d.c * 9) * 7 * k + s.drift(seconds) * .2;
       final x = (d.a * w + sway) % w;
       final size = d.c > .72 ? 2.4 * k : 1.0;
       b.rect(x, y, size, size, 1);

@@ -86,6 +86,7 @@ Añadidas al programar, el 23-12-2026:
 Versión 1.11.1 de la app y 1.3.1 de la esfera, publicadas en GitHub el 24-12-2026.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
+- **Paisajes:** once, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
 - **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md` y las funciones de `FUNCIONES.md`.
 - **Widgets:** tiempo, tiempo con reloj, gato y diario. El del tiempo, con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.

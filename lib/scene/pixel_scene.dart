@@ -98,7 +98,9 @@ class _PixelSceneState extends State<PixelScene> {
   void _step() {
     const dt = .062;
     _seconds += dt;
-    _state.windRun = (_state.windRun ?? 0) + dt * _state.wind;
+    final blown = dt * _state.wind;
+    _state.windRun = (_state.windRun ?? 0) + blown;
+    _state.windDrift = (_state.windDrift ?? 0) + blown * _state.blow;
     _play?.tick(dt);
     _render(_seconds);
   }
@@ -140,7 +142,7 @@ class _PixelSceneState extends State<PixelScene> {
       return;
     }
     _busy = true;
-    if (_still) _state.windRun = null;
+    if (_still) _state.windRun = _state.windDrift = null;
     final watch = Stopwatch()..start();
     _state.advance(widget.params, snap: _first || !_moving);
     _play?.still = _still;

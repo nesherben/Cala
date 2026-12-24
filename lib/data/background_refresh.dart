@@ -3,6 +3,7 @@ import '../core/units.dart';
 import '../domain/city_time.dart';
 import '../domain/rain_alert.dart';
 import 'festive_store.dart';
+import 'landscape_store.dart';
 import 'place_store.dart';
 import 'rain_alerts.dart';
 import 'units_store.dart';
@@ -16,6 +17,7 @@ class BackgroundRefresh {
     required this._places,
     required this._units,
     required this._festive,
+    required this._landscape,
     required this._repository,
     required this._publisher,
     required this._alerts,
@@ -26,6 +28,7 @@ class BackgroundRefresh {
   final PlaceStore _places;
   final UnitsStore _units;
   final FestiveStore _festive;
+  final LandscapeStore _landscape;
   final WeatherRepository _repository;
   final WidgetPublisher _publisher;
   final RainAlerts _alerts;
@@ -51,6 +54,7 @@ class BackgroundRefresh {
       forecast,
       await _units.read() ?? _usualUnits,
       festive: await _festive.read(),
+      landscape: await _landscape.read(),
     );
     final now = _clock();
     if (isQuiet(now.toLocal()) || !await _alerts.isOn()) return;

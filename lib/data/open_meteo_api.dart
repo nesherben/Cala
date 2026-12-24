@@ -52,6 +52,7 @@ class OpenMeteoApi {
         source: WeatherSource.openMeteo,
         fetchedAt: now,
         expiresAt: now.add(validity),
+        site: Site(elevation: (j['elevation'] as num?)?.toDouble()),
         hours: hours,
         days: _days(j['daily'] as Map<String, dynamic>, place, hours, now),
       );

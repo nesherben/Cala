@@ -7,6 +7,7 @@ import '../relief_map.dart';
 import '../tone_buffer.dart';
 import 'land_painter.dart';
 import '../../domain/feast.dart';
+import '../../domain/landscape.dart';
 import 'orb_painter.dart';
 
 /// El gato, sentado y mirando al mar.
@@ -97,6 +98,11 @@ void paintForeground(
   final breeze = -.6 * k;
   double top(num x) => grassTop(b, noise, x);
   _paintBank(b, s, noise, top);
+  if (b.land.kind != LandKind.cove) {
+    _paintNear(b, s, noise, seconds, top);
+    _paintSeat(b, s, noise, seconds, play);
+    return;
+  }
   // Briznas: finas, torcidas y algo vencidas.
   final r = SceneRandom(2024);
   final blades = (w / k * 1.7).round();
@@ -130,8 +136,8 @@ void paintForeground(
       // La racha llega antes a unos que a otros, y la punta va con retraso.
       final phase = beat + at * 9 - t * .7;
       final sway = math.sin(phase) * .7 + math.sin(phase * 2.3 + tall) * .3;
-      // Hacia donde cae la lluvia: a la izquierda.
-      final push = (sway * 5.5 - 8) * force * k * tall / 45;
+      // Hacia donde cae la lluvia.
+      final push = (sway * 5.5 + 8 * s.blow) * force * k * tall / 45;
       final px = x + (rest + push) * t * t;
       b.put(px, y - j, 0);
       if (t > .72) {
@@ -142,11 +148,33 @@ void paintForeground(
   }
   _agave(b, w * .27, top(w * .27) + 4 * k, 24 * k);
   _agave(b, w * .86, top(w * .86) + 4 * k, 19 * k);
+  _paintSeat(b, s, noise, seconds, play);
+}
 
-  // La roca del gato.
+/// La roca del gato, o la chimenea en la ciudad, y él encima.
+void _paintSeat(
+  ToneBuffer b,
+  SceneState s,
+  Noise noise,
+  double seconds,
+  CatPlay? play,
+) {
+  final k = b.unit;
   final (cx, cy) = catSpot(b, noise);
+  if (b.land.kind == LandKind.city) {
+    // Una chimenea ancha, con su remate.
+    b
+      ..rect(cx - 7 * k, cy, 36 * k, 2.4 * k, 0)
+      ..rect(cx - 5 * k, cy, 32 * k, b.height - cy, 0);
+  }
   b
-    ..disc(cx + 9 * k, cy + 9 * k, 30 * k, 13 * k, 0)
+    ..disc(
+      cx + 9 * k,
+      cy + 9 * k,
+      (b.land.kind == LandKind.city ? 15 : 30) * k,
+      13 * k,
+      0,
+    )
     // Que no asome el mar entre el gato y la roca.
     ..rect(cx + 2 * k, cy - 5 * k, 20 * k, 4 * k, 0);
   final c = k * 1.3, y = cy - 25 * c;
@@ -157,15 +185,198 @@ void paintForeground(
 
 /// Dónde empieza la hierba de delante.
 double grassTop(ToneBuffer b, Noise noise, num x) =>
-    b.height -
-    (9 + noise.soft(x * .9 / b.unit, 100) * 12) * b.unit -
-    // El suelo sube hacia los lados y deja ver el mar en el centro.
-    math.pow((x / b.width - .5).abs() * 2, 3) * 13 * b.unit;
+    // En la ciudad, una azotea: llana.
+    b.land.kind == LandKind.city
+    ? b.height - 17 * b.unit
+    : b.height -
+          (9 + noise.soft(x * .9 / b.unit, 100) * 12) * b.unit -
+          // El suelo sube hacia los lados y deja ver el mar en el centro.
+          math.pow((x / b.width - .5).abs() * 2, 3) * 13 * b.unit;
 
 /// La esquina del gato sobre su roca, que tiene el centro 9 más allá y 9 más abajo.
 (double, double) catSpot(ToneBuffer b, Noise noise) {
   final x = b.width * (b.round ? .7 : .64), k = b.unit;
   return (x, grassTop(b, noise, x + 8 * k) - (b.round ? 15 : 5) * k);
+}
+
+/// Lo que hay a los lados de Cala en los demás paisajes.
+void _paintNear(
+  ToneBuffer b,
+  SceneState s,
+  Noise noise,
+  double seconds,
+  double Function(num) top,
+) {
+  final w = b.width, k = b.unit, force = windForce(s.wind);
+  final beat = seconds * 1.1 + s.run(seconds) * .07;
+  double push(double at, double tall) =>
+      ((math.sin(beat + at * 9) * .7 + math.sin(beat * 2.3 + tall) * .3) * 5.5 +
+          8 * s.blow) *
+      force *
+      k *
+      tall /
+      45;
+  final r = SceneRandom(2024);
+  switch (b.land.kind) {
+    case LandKind.city:
+      final y = top(0);
+      // El pretil, con un filo de luz.
+      b.rect(0, y - 1, w, 1, lerp(.42, k < .75 ? .06 : .2, s.night));
+      // Macetas a los dos lados.
+      for (final (at, size) in const [(.1, 21.0), (.92, 17.0)]) {
+        final x = at * w;
+        b
+          ..rect(x - 5 * k, y - 7 * k, 11 * k, 2 * k, 0)
+          ..rect(x - 4 * k, y - 6 * k, 9 * k, 7 * k, 0);
+        _agave(b, x, y - 5 * k, size * k);
+      }
+    case LandKind.mountain:
+      _blades(b, r, top, 9, push);
+      for (final (at, tall) in const [
+        (.0, 62.0),
+        (.085, 44.0),
+        (.16, 27.0),
+        (.9, 34.0),
+        (.985, 58.0),
+      ]) {
+        _fir(b, at * w, top(at * w) + 5 * k, tall * k, push(at, tall) * .4);
+      }
+    case LandKind.savanna:
+      _blades(b, r, top, 24, push);
+    case LandKind.rice:
+      _blades(b, r, top, 9, push);
+      // Cañas de bambú.
+      for (final (at, tall) in const [
+        (.015, 74.0),
+        (.05, 58.0),
+        (.09, 40.0),
+        (.96, 50.0),
+        (.99, 66.0),
+      ]) {
+        _bamboo(b, at * w, top(at * w) + 3 * k, tall * k, push(at, tall));
+      }
+    case LandKind.ice:
+      // Nieve lisa: ni una hierba.
+      break;
+    case LandKind.desert:
+      // Piteras, como en la cala; el suelo es arena.
+      for (final (at, size) in const [(.05, 34.0), (.16, 20.0), (.93, 27.0)]) {
+        _agave(b, at * w, top(at * w) + 3 * k, size * k);
+      }
+    case LandKind.jungle || LandKind.tropic:
+      _blades(b, r, top, 9, push);
+      // Hojas grandes a los lados.
+      for (final (at, tall, lean) in const [
+        (-.01, 58.0, .5),
+        (.03, 44.0, .9),
+        (.09, 30.0, .7),
+        (1.01, 50.0, -.6),
+        (.95, 32.0, -.8),
+      ]) {
+        _leaf(b, at * w, top(at * w) + 4 * k, tall * k, lean, push(at, tall));
+      }
+    case LandKind.north:
+      _blades(b, r, top, 7, push);
+      for (final (at, tall) in const [(.02, 40.0), (.1, 24.0), (.97, 34.0)]) {
+        _fir(b, at * w, top(at * w) + 5 * k, tall * k, push(at, tall) * .4);
+      }
+    default:
+      _blades(b, r, top, 12, push);
+      // Espigas altas a los lados: maduras, vencen la cabeza.
+      for (var i = 0; i < 26; i++) {
+        final left = i < 17, u = r.next();
+        final at = left ? u * .23 : .87 + u * .13;
+        final tall =
+            (left ? 46 - at * 110 : 24 + (at - .87) * 90) + r.next() * 9;
+        final x = at * w, y = top(x) + 2, length = tall * k;
+        final bend = push(at, tall) - 2 * k;
+        for (var j = 0.0; j < length; j++) {
+          final t = j / length, px = x + bend * t * t;
+          b.put(px, y - j, 0);
+          if (t > .74) {
+            final grain = (j / k * .8).floor();
+            b.put(px + (grain.isEven ? 1 : -1), y - j, 0);
+            if (k > .7 && t < .94) {
+              b.put(px + (grain.isEven ? -1 : 1), y - j, 0);
+            }
+          }
+        }
+        if (k > .7) {
+          b.line(x + bend, y - length, x + bend * 1.2, y - length - 3 * k, 0);
+        }
+      }
+      // Amapolas, con un punto de luz.
+      for (final (at, tall) in const [(.29, 13.0), (.335, 9.0), (.83, 11.0)]) {
+        final x = at * w + push(at, tall) * .5, y = top(at * w) - tall * k;
+        b
+          ..line(at * w, top(at * w) + 2, x, y, 0)
+          ..disc(x, y, 2.6 * k, 2 * k, 0);
+        b.put(x - k, y - k, lerp(.6, .3, s.night));
+      }
+  }
+}
+
+/// Briznas de hierba de hasta [most] de alto.
+void _blades(
+  ToneBuffer b,
+  SceneRandom r,
+  double Function(num) top,
+  double most,
+  double Function(double, double) push,
+) {
+  final k = b.unit, count = (b.width / k * 1.5).round();
+  for (var i = 0; i < count; i++) {
+    final x = r.next() * b.width, tall = r.next();
+    final length = (3 + tall * tall * most) * k, lean = r.range(-.3, .3);
+    final y = top(x) + 2, bend = push(x / b.width, length / k);
+    for (var j = 0.0; j < length; j++) {
+      final t = j / length;
+      b.put(x + (lean * length + bend) * t * t, y - j, 0);
+    }
+  }
+}
+
+/// Caña de bambú, con sus nudos y unas pocas hojas finas.
+void _bamboo(ToneBuffer b, double x, double base, double size, double push) {
+  final k = b.unit;
+  for (var j = 0.0; j < size; j++) {
+    final t = j / size, px = x + push * t * t;
+    if ((j / k).floor() % 9 != 0) b.rect(px, base - j, 1.6 * k, 1, 0);
+    if (t < .35 || (j / k).floor() % 9 != 4) continue;
+    for (final side in const [-1, 1]) {
+      b.line(px, base - j, px + side * 8 * k, base - j + 3 * k, 0);
+      b.line(px, base - j, px + side * 6 * k, base - j - 2 * k, 0);
+    }
+  }
+}
+
+/// Hoja de platanera: un tallo que se vence y, a los lados, la hoja ancha.
+void _leaf(
+  ToneBuffer b,
+  double x,
+  double base,
+  double size,
+  double lean,
+  double push,
+) {
+  for (var j = 0.0; j < size; j += .5) {
+    final t = j / size;
+    final px = x + lean * size * .7 * t * t + push * t * t;
+    final py = base - size * (t * 1.7 - t * t * .8);
+    // Estrecha en el tallo, ancha en medio y en punta.
+    final half = t < .25 ? .6 : math.sin((t - .25) / .75 * math.pi) * size * .1;
+    b.disc(px, py, math.max(.6, half), math.max(.6, half * .7), 0);
+  }
+}
+
+/// Abeto de cerca, en silueta. Solo se le mueve la punta.
+void _fir(ToneBuffer b, double x, double base, double size, double push) {
+  for (var y = 0.0; y < size; y++) {
+    final t = y / size, layer = (t * 6) % 1;
+    final half = (.4 + t * size * .24) * (.42 + layer * .7);
+    final lean = push * (1 - t) * (1 - t);
+    b.rect(x + lean - half, base - size + y, half * 2, 1, 0);
+  }
 }
 
 /// La orilla de cerca, en tres planos para que no parezca un recorte: el agua que se
@@ -177,6 +388,11 @@ void _paintBank(
   double Function(num) top,
 ) {
   final w = b.width, h = b.height, k = b.unit;
+  final roof = const {
+    LandKind.city,
+    LandKind.desert,
+    LandKind.ice,
+  }.contains(b.land.kind);
   final back = lerp(.27, .13, s.night);
   for (var x = 0; x < w; x++) {
     final y0 = top(x), side = math.pow((x / w - .5).abs() * 2, 2).toDouble();
@@ -185,8 +401,10 @@ void _paintBank(
     // Hierba tupida: matas anchas con las puntas desiguales, columna a columna.
     final clump = noise.soft(x * 2.4 / k, 150);
     final tip = noise.at((x * 37 / k).floor(), 171);
-    final behind = y0 - (2 + clump * 9 * (.6 + side * .6) + tip * 4) * k;
-    final front = y0 - (clump * 2.5 + tip * 3.4) * k;
+    final behind = roof
+        ? y0
+        : y0 - (2 + clump * 9 * (.6 + side * .6) + tip * 4) * k;
+    final front = roof ? y0 : y0 - (clump * 2.5 + tip * 3.4) * k;
     for (var y = math.max(0, (y0 - shade - 12 * k).floor()); y < h; y++) {
       final p = y * w + x;
       if (y >= front) {
@@ -648,7 +866,9 @@ void _paintUmbrella(
 ) {
   final force = windForce(s.wind);
   final tilt =
-      .05 + force * .13 + math.sin(seconds * 1.4) * (.035 + force * .05);
+      .05 -
+      force * .13 * s.blow +
+      math.sin(seconds * 1.4) * (.035 + force * .05);
   final cos = math.cos(tilt), sin = math.sin(tilt);
   // Gira sobre la pata que lo sujeta, detrás del gato.
   final px = cx + 6.5 * c, py = y + 8 * c;

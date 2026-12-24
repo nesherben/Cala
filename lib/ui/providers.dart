@@ -4,9 +4,11 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/trusted_client.dart';
 import '../data/air_quality_api.dart';
+import '../data/climate_api.dart';
 import '../data/app_version.dart';
 import '../data/diary_store.dart';
 import '../data/festive_store.dart';
+import '../data/landscape_store.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
 import '../data/location_service.dart';
@@ -49,6 +51,8 @@ final repositoryProvider = Provider<WeatherRepository>((ref) {
     clock: ref.watch(clockProvider),
     air: AirQualityApi(client),
     sea: MarineApi(client),
+    cities: ref.watch(geocodingProvider),
+    climate: ClimateApi(client, ref.watch(clockProvider)),
   );
 });
 
@@ -62,6 +66,9 @@ final imageSharerProvider = Provider<ImageSharer>(
 final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
 final unitsStoreProvider = Provider<UnitsStore>((_) => UnitsStore());
 final shareStoreProvider = Provider<ShareStore>((_) => ShareStore());
+final landscapeStoreProvider = Provider<LandscapeStore>(
+  (_) => LandscapeStore(),
+);
 final festiveStoreProvider = Provider<FestiveStore>((_) => FestiveStore());
 final diaryStoreProvider = Provider<DiaryStore>(
   (_) => DiaryStore(getApplicationSupportDirectory),

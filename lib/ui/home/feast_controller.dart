@@ -7,6 +7,7 @@ import '../../scene/scene_params.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
 import 'home_controller.dart';
+import 'landscape_controller.dart';
 
 /// Si la cala se adorna en las fiestas y con las estaciones.
 final festiveProvider = NotifierProvider<FestiveController, bool>(
@@ -58,5 +59,9 @@ final feastProvider = Provider<FeastDay?>((ref) {
 final sceneProvider = Provider<SceneParams?>(
   (ref) => ref
       .watch(homeProvider.select((s) => s.view))
-      ?.scene(ref.watch(unitsProvider), feast: ref.watch(feastProvider)),
+      ?.scene(
+        ref.watch(unitsProvider),
+        feast: ref.watch(feastProvider),
+        land: ref.watch(landscapeProvider),
+      ),
 );

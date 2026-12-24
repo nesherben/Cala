@@ -217,6 +217,54 @@ class DaySummary {
   };
 }
 
+/// Lo que se sabe del sitio, para elegir su paisaje. No cambia de un día a otro.
+class Site {
+  const Site({
+    this.elevation,
+    this.people,
+    this.peopleAsked = false,
+    this.rain,
+    this.warmth,
+  });
+
+  factory Site.fromJson(Map<String, dynamic> j) => Site(
+    elevation: _num(j['elevation']),
+    people: j['people'] as int?,
+    peopleAsked: j['peopleAsked'] as bool? ?? false,
+    rain: _num(j['rain']),
+    warmth: _num(j['warmth']),
+  );
+
+  /// Metros sobre el mar.
+  final double? elevation;
+
+  /// Habitantes; `null` si el buscador de ciudades no lo dice.
+  final int? people;
+
+  /// Si ya ha contestado, aunque no lo sepa.
+  final bool peopleAsked;
+
+  /// Lluvia en un año normal, en milímetros, y temperatura media.
+  final double? rain, warmth;
+
+  /// Lo nuevo, completado con lo que ya se sabía.
+  Site or(Site? old) => Site(
+    elevation: elevation ?? old?.elevation,
+    people: peopleAsked ? people : old?.people,
+    peopleAsked: peopleAsked || (old?.peopleAsked ?? false),
+    rain: rain ?? old?.rain,
+    warmth: warmth ?? old?.warmth,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'elevation': ?elevation,
+    'people': ?people,
+    'peopleAsked': peopleAsked,
+    'rain': ?rain,
+    'warmth': ?warmth,
+  };
+}
+
 class Forecast {
   const Forecast({
     required this.place,
@@ -228,6 +276,7 @@ class Forecast {
     this.lastModified,
     this.seaAsked = false,
     this.pastAsked = true,
+    this.site,
   });
 
   /// Cuántos días anteriores a hoy se enseñan.
@@ -241,6 +290,9 @@ class Forecast {
     lastModified: j['lastModified'] as String?,
     seaAsked: j['seaAsked'] as bool? ?? false,
     pastAsked: j['pastAsked'] as bool? ?? false,
+    site: j['site'] == null
+        ? null
+        : Site.fromJson(j['site'] as Map<String, dynamic>),
     hours: [for (final h in j['hours'] as List) HourPoint.fromJson(h as List)],
     days: [
       for (final d in j['days'] as List)
@@ -260,6 +312,9 @@ class Forecast {
 
   /// Si se pidió con los días pasados. Falso en lo guardado antes de la 1.8.5.
   final bool pastAsked;
+
+  /// Cómo es el sitio; `null` si aún no se sabe.
+  final Site? site;
   final List<HourPoint> hours;
   final List<DaySummary> days;
 
@@ -285,6 +340,7 @@ class Forecast {
           lastModified: lastModified,
           seaAsked: seaAsked,
           pastAsked: pastAsked,
+          site: site,
           hours: [
             for (final h in hours)
               h.withAir(air[h.timeUtc] ?? const AirPoint()),
@@ -305,12 +361,26 @@ class Forecast {
           lastModified: lastModified,
           seaAsked: true,
           pastAsked: pastAsked,
+          site: site,
           hours: [
             for (final h in hours)
               h.withSea(sea[h.timeUtc] ?? const SeaPoint()),
           ],
           days: days,
         );
+
+  Forecast withSite(Site? site) => Forecast(
+    place: place,
+    source: source,
+    fetchedAt: fetchedAt,
+    expiresAt: expiresAt,
+    lastModified: lastModified,
+    seaAsked: seaAsked,
+    pastAsked: pastAsked,
+    site: site,
+    hours: hours,
+    days: days,
+  );
 
   Forecast renewed({
     required DateTime fetchedAt,
@@ -323,6 +393,7 @@ class Forecast {
     lastModified: lastModified,
     seaAsked: seaAsked,
     pastAsked: pastAsked,
+    site: site,
     hours: hours,
     days: days,
   );
@@ -335,6 +406,7 @@ class Forecast {
     'lastModified': lastModified,
     'seaAsked': seaAsked,
     'pastAsked': pastAsked,
+    'site': ?site?.toJson(),
     'hours': [for (final h in hours) h.toJson()],
     'days': [for (final d in days) d.toJson()],
   };

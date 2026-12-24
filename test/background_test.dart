@@ -7,6 +7,8 @@ import 'package:cala/core/weather_failure.dart';
 import 'package:cala/data/background_refresh.dart';
 import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
+import 'package:cala/data/landscape_store.dart';
+import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/place_store.dart';
 import 'package:cala/data/rain_alerts.dart';
 import 'package:cala/data/units_store.dart';
@@ -84,6 +86,13 @@ class _Festive implements FestiveStore {
   Future<void> write(bool on) async {}
 }
 
+class _Landscape implements LandscapeStore {
+  @override
+  Future<LandscapeChoice> read() async => LandscapeChoice.auto;
+  @override
+  Future<void> write(LandscapeChoice choice) async {}
+}
+
 class _Repository implements WeatherRepository {
   _Repository(this.load_);
   final WeatherLoad load_;
@@ -98,8 +107,12 @@ class _Repository implements WeatherRepository {
 class _Publisher implements WidgetPublisher {
   final done = <bool>[];
   @override
-  Future<void> publish(Forecast f, Units u, {bool festive = true}) async =>
-      done.add(festive);
+  Future<void> publish(
+    Forecast f,
+    Units u, {
+    bool festive = true,
+    LandscapeChoice landscape = LandscapeChoice.auto,
+  }) async => done.add(festive);
 }
 
 class _Alerts implements RainAlerts {
@@ -168,6 +181,7 @@ void main() {
           places: _Places(),
           units: _Units(),
           festive: _Festive(),
+          landscape: _Landscape(),
           repository: _Repository((
             forecast: forecast([hour(0, dry), hour(1, wet)]),
             failure: failure,

@@ -10,6 +10,7 @@ import '../providers.dart';
 import '../dates.dart';
 import '../units/units_controller.dart';
 import 'feast_controller.dart';
+import 'landscape_controller.dart';
 import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
@@ -61,6 +62,9 @@ class HomeController extends Notifier<HomeState> {
     ref.listen(unitsProvider, (_, _) {
       if (state.forecast case final f?) _publish(f);
     });
+    ref.listen(landscapeChoiceProvider, (_, _) {
+      if (state.forecast case final f?) _publish(f);
+    });
     ref.listen(festiveProvider, (_, _) {
       if (state.forecast case final f?) _publish(f);
     });
@@ -76,12 +80,14 @@ class HomeController extends Notifier<HomeState> {
           forecast,
           ref.read(unitsProvider),
           festive: ref.read(festiveProvider),
+          landscape: ref.read(landscapeChoiceProvider),
         ),
   );
 
   Future<void> _start() async {
     await ref.read(unitsProvider.notifier).ready;
     await ref.read(festiveProvider.notifier).ready;
+    await ref.read(landscapeChoiceProvider.notifier).ready;
     final stored = await ref.read(placeStoreProvider).read();
     // Con el guardado roto se ha podido elegir ciudad entretanto.
     if (!ref.mounted || state.place != null) return;
@@ -281,6 +287,8 @@ class HomeController extends Notifier<HomeState> {
         downloaded: false,
       ), places: places);
       _publish(now);
+      // Con el nombre ya se puede saber cuánta gente vive ahí.
+      if (!(now.site?.peopleAsked ?? false)) unawaited(refresh());
     } else if (!identical(state.place, place)) {
       state = state.copy(places: places);
     }

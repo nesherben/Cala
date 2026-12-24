@@ -59,6 +59,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Y también: añadir widgets desde la app, decir la ciudad al compartir, y aire y polen con su dibujo, y más datos por grupos (C15, F16, F17, F18 y E9 de `FUNCIONES.md`).
 - Y también: adornos ligeros en las fiestas de cada país y con las estaciones, y una pantalla de ajustes generales (E11 y F19 de `FUNCIONES.md`).
 - Y también: widgets que se actualizan solos, avisos de lluvia y diario del estado de ánimo, con su widget (E12, F20 y F21 de `FUNCIONES.md`).
+- Y también: paisajes según el lugar, con Cala siempre presente. Son once: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales y hielo (F22 de `FUNCIONES.md`).
 
 ### C9. Widget de pantalla de inicio
 - Desde el 23-12-2026 hay un segundo widget con reloj, a petición del usuario (E4 de `FUNCIONES.md`).
@@ -82,9 +83,8 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 | Qué | Por qué | Cuándo |
 |---|---|---|
 | Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
-| Fondos según la ubicación | Faltan por definir | Cuando lleguen sus especificaciones |
 | Más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
-| Otros paisajes, avisos oficiales, iOS, tableta | Igual | Sin fecha |
+| Avisos oficiales, iOS, tableta | Igual | Sin fecha |
 | Música lofi | Propuesta del usuario para más adelante (`FUNCIONES.md`, «Propuestas») | Después de la 1.0 |
 | Icono que se estira y se hace widget | Igual; depende de cada marca de móvil | Sin fecha |
 

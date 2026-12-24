@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
 import '../home/feast_controller.dart';
+import '../home/landscape_controller.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
@@ -49,6 +50,7 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
           units: units,
           now: now,
           feast: ref.read(feastProvider),
+          land: ref.read(landscapeProvider),
         ),
       );
     } catch (_) {

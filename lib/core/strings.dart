@@ -1,6 +1,7 @@
 import '../domain/air.dart';
 import '../domain/diary.dart';
 import '../domain/feast.dart';
+import '../domain/landscape.dart';
 
 /// Quien firma la aplicación.
 const authorName = 'Nestor Hernandez';
@@ -29,10 +30,52 @@ class Strings {
   String get tagline => _t('El tiempo en píxeles', 'The weather in pixels');
   String get noData => _t('Sin datos', 'No data');
   String get loading => _t('Cargando', 'Loading');
-  String get sceneLabel => _t(
-    'Paisaje pixelado de una cala con faro',
-    'Pixel art landscape of a cove with a lighthouse',
-  );
+  String sceneLabel(LandKind kind) => switch (kind) {
+    LandKind.cove => _t(
+      'Paisaje pixelado de una cala con faro',
+      'Pixel art landscape of a cove with a lighthouse',
+    ),
+    LandKind.city => _t(
+      'Paisaje pixelado de una ciudad junto al agua',
+      'Pixel art landscape of a city by the water',
+    ),
+    LandKind.mountain => _t(
+      'Paisaje pixelado de una montaña con un lago',
+      'Pixel art landscape of a mountain with a lake',
+    ),
+    LandKind.country => _t(
+      'Paisaje pixelado de un pueblo en el campo',
+      'Pixel art landscape of a village in the countryside',
+    ),
+    LandKind.desert => _t(
+      'Paisaje pixelado de un oasis en el desierto',
+      'Pixel art landscape of a desert oasis',
+    ),
+    LandKind.jungle => _t(
+      'Paisaje pixelado de un río en la selva',
+      'Pixel art landscape of a rainforest river',
+    ),
+    LandKind.north => _t(
+      'Paisaje pixelado de un fiordo del norte',
+      'Pixel art landscape of a northern fjord',
+    ),
+    LandKind.tropic => _t(
+      'Paisaje pixelado de una playa con palmeras',
+      'Pixel art landscape of a beach with palm trees',
+    ),
+    LandKind.savanna => _t(
+      'Paisaje pixelado de la sabana con acacias',
+      'Pixel art landscape of the savanna with acacias',
+    ),
+    LandKind.rice => _t(
+      'Paisaje pixelado de unos arrozales en terrazas',
+      'Pixel art landscape of terraced rice fields',
+    ),
+    LandKind.ice => _t(
+      'Paisaje pixelado de una costa helada',
+      'Pixel art landscape of a frozen coast',
+    ),
+  };
   String get search => _t('Buscar', 'Search');
   String get searchLabel =>
       _t('Buscar o cambiar de ciudad', 'Search or change city');
@@ -425,7 +468,30 @@ class Strings {
   String get settings => _t('Ajustes', 'Settings');
   String get general => 'General';
   String get festive => _t('Fiestas y estaciones', 'Holidays and seasons');
-  String get festiveOn => _t('Adornar la cala', 'Decorate the cove');
+  String get festiveOn => _t('Adornar el paisaje', 'Decorate the scenery');
+  String get landscape => _t('Paisaje', 'Scenery');
+  String get landscapeNote => _t(
+    'Según el lugar, cambia con el clima, el mar, la altitud y la gente que '
+        'vive allí. '
+        'También en los widgets.',
+    'Based on the place, it changes with the climate, the sea, the altitude '
+        'and how many '
+        'people live there. In the widgets too.',
+  );
+  String landscapeName(LandscapeChoice c) => switch (c) {
+    LandscapeChoice.auto => _t('Según el lugar', 'Based on the place'),
+    LandscapeChoice.cove => _t('Cala', 'Cove'),
+    LandscapeChoice.city => _t('Ciudad', 'City'),
+    LandscapeChoice.mountain => _t('Montaña', 'Mountains'),
+    LandscapeChoice.country => _t('Campo', 'Countryside'),
+    LandscapeChoice.desert => _t('Desierto', 'Desert'),
+    LandscapeChoice.jungle => _t('Selva', 'Rainforest'),
+    LandscapeChoice.north => _t('Norte', 'Far north'),
+    LandscapeChoice.tropic => _t('Trópico', 'Tropics'),
+    LandscapeChoice.savanna => _t('Sabana', 'Savanna'),
+    LandscapeChoice.rice => _t('Arrozales', 'Rice fields'),
+    LandscapeChoice.ice => _t('Hielo', 'Polar ice'),
+  };
   String get rainAlerts => _t('Avisos de lluvia', 'Rain alerts');
   String get rainAlertsOn =>
       _t('Avisar si va a llover', 'Tell me before it rains');
@@ -578,14 +644,14 @@ class Strings {
       ? const [
           ('Tu ubicación', 'Solo la aproximada, y redondeada'),
           ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
-          ('Lo que se envía', 'Coordenadas, IP y lo que busques'),
+          ('Lo que se envía', 'Coordenadas, IP y nombres de ciudad'),
           ('Lo que se guarda', 'Tus ciudades y el diario, solo en este móvil'),
           ('Al compartir', 'La imagen va a la app que elijas'),
         ]
       : const [
           ('Your location', 'Only approximate, and rounded'),
           ('The name of your city', 'From your phone\'s map service'),
-          ('What is sent', 'Coordinates, IP and what you search for'),
+          ('What is sent', 'Coordinates, IP and city names'),
           ('What is saved', 'Your cities and diary, only on this phone'),
           ('When you share', 'The image goes to the app you choose'),
         ];
@@ -619,7 +685,9 @@ class Strings {
         'llegan al servicio de mapas del móvil, que suele ser el de Google.',
     'Para darte la previsión, esas coordenadas y la dirección IP del móvil '
         'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
-        'nombre que escribes. Con un widget puesto o los avisos de lluvia '
+        'nombre que escribes. También se envía el nombre de la ciudad que '
+        'miras, incluida la de tu ubicación, para saber cuánta gente vive allí '
+        'y elegir el paisaje. Con un widget puesto o los avisos de lluvia '
         'encendidos, también se pide con la app cerrada, cada una a tres horas, '
         'para la última ciudad que hayas mirado.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
@@ -640,7 +708,9 @@ class Strings {
         'your phone\'s map service, usually Google\'s.',
     'To give you the forecast, those coordinates and your phone\'s IP address '
         'reach the weather service. If you search for a city, so does the name '
-        'you type. With a widget on your home screen or rain alerts turned on, '
+        'you type. The name of the city you are viewing, including the one at '
+        'your location, is also sent, to find out how many people live there '
+        'and choose the scenery. With a widget on your home screen or rain alerts turned on, '
         'it is also requested while the app is closed, every one to three hours, '
         'for the last city you viewed.',
     'Your cities and the latest forecast for each one are saved only on this '

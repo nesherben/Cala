@@ -4,6 +4,7 @@ import 'city_time.dart';
 import 'country.dart';
 import 'feast.dart';
 import 'forecast.dart';
+import 'landscape.dart';
 import 'moon_phase.dart';
 import 'place.dart';
 import 'sky_kind.dart';
@@ -24,6 +25,7 @@ SceneParams sceneFor(
   HourSlot slot, {
   Units units = const Units(),
   FeastDay? feast,
+  Landscape land = Landscape.cove,
 }) {
   final p = slot.point;
   final rise = day.sunrise, set = day.sunset;
@@ -40,6 +42,7 @@ SceneParams sceneFor(
     sky: p?.sky ?? SkyKind.clear,
     cloud: p?.cloud ?? 0,
     windKmh: p?.windKmh ?? 10,
+    windFrom: p?.windFrom,
     sunrise: sunrise,
     sunset: sunset,
     temperature: p == null ? null : units.degrees(p.temp),
@@ -57,5 +60,6 @@ SceneParams sceneFor(
     wave: p?.wave,
     feast: feast?.feast,
     feastDay: feast?.day ?? 1,
+    land: land,
   );
 }

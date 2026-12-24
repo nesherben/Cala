@@ -34,11 +34,12 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
 - **Luz de verdad:** cada roca y cada casa se iluminan según dónde estén el sol o la luna, y la luna sale en su fase.
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
-- **Paisaje vivo:** el mar riela, pasan gaviotas y los juncos se doblan con el viento. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
+- **Un paisaje para cada lugar:** once, según el clima, el mar, la gente que viva allí y la altitud: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales o hielo. Cambian también con la estación y la parte del mundo, o eliges uno fijo. En todos está Cala.
+- **Paisaje vivo:** el mar riela, pasan gaviotas y el viento dobla juncos, árboles y palmeras, recorre la hierba y levanta arena o nieve, hacia donde sopla de verdad. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
 - **Aire y polen:** el índice europeo de calidad del aire y, en Europa y en temporada, el nivel de polen. Si el aire está sucio, el cielo se oscurece.
 - **El mar de verdad:** en la costa, la altura de las olas y la temperatura del agua. Con olas altas, el mar del dibujo se pica.
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
-- **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato. Se añaden desde la propia aplicación.
+- **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella.
 - **Los widgets se actualizan solos**, aunque no abras la app.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
 - **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget, y todo se queda en tu móvil.
@@ -51,6 +52,10 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 ### Siete cielos, a cualquier hora
 
 ![Los siete cielos por la mañana, por la tarde y de noche](docs/imagenes/estados.png)
+
+### Once paisajes
+
+![Los once paisajes a distintas horas: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales y hielo](docs/imagenes/paisajes.png)
 
 ### Cala, el gato
 
@@ -100,12 +105,13 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Forecast** hour by hour and for seven days, plus the seven before, and “will it rain?” answered in one sentence.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
-- **A living cove:** the sea shimmers, gulls fly past and the reeds bend with the wind. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
+- **A landscape for every place:** eleven of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces or ice. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
+- **A living landscape:** the sea shimmers, gulls fly past and the wind bends reeds, trees and palms, ripples through the grass and lifts sand or snow, in the direction it is really blowing. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
 - **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
 - **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
-- **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
+- **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape.
 - **Widgets update on their own**, even if you do not open the app.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
 - **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget, and everything stays on your phone.

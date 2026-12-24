@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../rain/rain_alerts_controller.dart';
 import '../../core/strings.dart';
+import '../../domain/landscape.dart';
 import '../../domain/sky_kind.dart';
 import '../../domain/sound_mix.dart';
 import '../../scene/palettes.dart';
@@ -61,13 +62,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// Sin ciudad, la escena enseña lo que sabe hacer. Sin temperatura, para que
   /// no parezcan datos. Ordenadas para que las horas vayan casi seguidas.
+  static const _demoCity = Landscape(LandKind.city, coast: true, size: 2);
+  static const _demoPeaks = Landscape(LandKind.mountain, height: 2);
   static const _demoScenes = [
-    (19.0, SkyKind.partly, 45.0, 10.0),
-    (22.0, SkyKind.clear, 5.0, 10.0),
-    (23.0, SkyKind.snow, 90.0, 12.0),
-    (8.0, SkyKind.clear, 5.0, 6.0),
-    (13.0, SkyKind.partly, 45.0, 14.0),
-    (16.0, SkyKind.storm, 95.0, 30.0),
+    (19.0, SkyKind.partly, 45.0, 10.0, Landscape.cove),
+    (22.0, SkyKind.clear, 5.0, 10.0, _demoCity),
+    (23.0, SkyKind.snow, 90.0, 12.0, _demoPeaks),
+    (8.0, SkyKind.clear, 5.0, 6.0, _demoPeaks),
+    (13.0, SkyKind.partly, 45.0, 14.0, Landscape(LandKind.country)),
+    (16.0, SkyKind.storm, 95.0, 30.0, Landscape.cove),
   ];
   Timer? _demo;
   int _demoScene = 0;
@@ -380,7 +383,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   );
 
   SceneParams _welcomeScene() {
-    final (hour, sky, cloud, wind) = _demoScenes[_demoScene];
+    final (hour, sky, cloud, wind, land) = _demoScenes[_demoScene];
     return SceneParams(
       hour: hour,
       sky: sky,
@@ -388,6 +391,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       windKmh: wind,
       sunrise: 7.5,
       sunset: 19.5,
+      land: land,
     );
   }
 
@@ -415,7 +419,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Semantics(
           image: true,
-          label: tr.sceneLabel,
+          label: tr.sceneLabel(scene?.land.kind ?? LandKind.cove),
           child: TickerMode(
             enabled: _sceneVisible,
             child: PixelScene(

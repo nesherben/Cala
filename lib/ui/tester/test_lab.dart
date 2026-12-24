@@ -4,6 +4,7 @@ import '../../core/units.dart';
 import '../../core/weather_failure.dart';
 import '../../data/diary_store.dart';
 import '../../data/festive_store.dart';
+import '../../data/landscape_store.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/place_store.dart';
@@ -19,6 +20,7 @@ import '../../domain/city_time.dart';
 import '../../domain/diary.dart';
 import '../../domain/feast.dart';
 import '../../domain/forecast.dart';
+import '../../domain/landscape.dart';
 import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
 
@@ -81,6 +83,26 @@ class TestLab {
 
   /// Fiesta o estación puesta a mano; con `null`, la del día en España.
   Feast? feast;
+
+  /// Paisaje puesto a mano; con `null`, el de los ajustes.
+  LandKind? land;
+  bool coast = false;
+  int people = 1, height = 1;
+  LandStyle style = LandStyle.south;
+  Season season = Season.summer;
+
+  Landscape? get landscape => switch (land) {
+    null => null,
+    LandKind.cove => Landscape.cove,
+    final kind => Landscape(
+      kind,
+      coast: coast && kind == LandKind.city,
+      size: people,
+      height: height,
+      style: style,
+      season: season,
+    ),
+  };
 
   /// Días que se adelanta el reloj: cada noche tiene su fase de la luna.
   int days = 0;
@@ -215,6 +237,8 @@ class TestGeocoding implements GeocodingApi {
   final TestLab _lab;
 
   @override
+  Future<Site?> siteOf(Place place) async => null;
+  @override
   Future<List<CityMatch>> search(String name) async {
     if (_lab.answer == TestAnswer.slow) {
       await Future<void>.delayed(const Duration(seconds: 4));
@@ -292,6 +316,13 @@ class TestShareStore implements ShareStore {
   Future<bool> read() async => false;
   @override
   Future<void> write(bool on) async {}
+}
+
+class TestLandscapeStore implements LandscapeStore {
+  @override
+  Future<LandscapeChoice> read() async => LandscapeChoice.auto;
+  @override
+  Future<void> write(LandscapeChoice choice) async {}
 }
 
 class TestFestiveStore implements FestiveStore {
@@ -419,5 +450,6 @@ class TestPublisher implements WidgetPublisher {
     Forecast forecast,
     Units units, {
     bool festive = true,
+    LandscapeChoice landscape = LandscapeChoice.auto,
   }) async {}
 }

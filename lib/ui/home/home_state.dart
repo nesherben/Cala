@@ -4,6 +4,7 @@ import '../../core/weather_failure.dart';
 import '../../domain/city_time.dart';
 import '../../domain/feast.dart';
 import '../../domain/forecast.dart';
+import '../../domain/landscape.dart';
 import '../../domain/place.dart';
 import '../../domain/rain_summary.dart';
 import '../../domain/scene_mapping.dart';
@@ -112,8 +113,19 @@ class ForecastView {
     < 0 => '${tr.weekday(day.date)} ${day.date.day}',
     _ => tr.weekday(day.date),
   };
-  SceneParams scene(Units units, {FeastDay? feast}) =>
-      sceneFor(city, forecast.place, day, slot, units: units, feast: feast);
+  SceneParams scene(
+    Units units, {
+    FeastDay? feast,
+    Landscape land = Landscape.cove,
+  }) => sceneFor(
+    city,
+    forecast.place,
+    day,
+    slot,
+    units: units,
+    feast: feast,
+    land: land,
+  );
 
   /// Lo que se celebra ese día en esa ciudad, o la estación.
   late final FeastDay? feast = feastAt(city, forecast.place, day);

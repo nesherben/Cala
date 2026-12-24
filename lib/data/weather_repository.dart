@@ -6,6 +6,8 @@ import '../domain/forecast.dart';
 import '../domain/place.dart';
 import '../domain/sea.dart';
 import 'air_quality_api.dart';
+import 'climate_api.dart';
+import 'geocoding_api.dart';
 import 'marine_api.dart';
 import 'met_norway_api.dart';
 import 'open_meteo_api.dart';
@@ -26,6 +28,8 @@ class WeatherRepository {
     required this._clock,
     this._air,
     this._sea,
+    this._cities,
+    this._climate,
   });
 
   static const limitPause = Duration(hours: 1);
@@ -35,6 +39,8 @@ class WeatherRepository {
   final WeatherCache _cache;
   final AirQualityApi? _air;
   final MarineApi? _sea;
+  final GeocodingApi? _cities;
+  final ClimateApi? _climate;
   final DateTime Function() _clock;
   DateTime? _pausedUntil;
 
@@ -58,17 +64,31 @@ class WeatherRepository {
       // Puede venir sin aire o sin mar: de una versión anterior, o porque tardaron.
       final asked = old.hasAir ? null : _air?.fetch(place);
       final sea = old.seaAsked ? null : _sea?.fetch(place);
+      final about = _siteOf(place, old);
       final air = await asked ?? const {}, water = await sea;
-      return air.isEmpty && water == null
+      final site = await about;
+      return air.isEmpty && water == null && site == null
           ? (forecast: old, failure: null, downloaded: false)
-          : await _store(old.withAir(air).withSea(water));
+          : await _store(
+              old
+                  .withAir(air)
+                  .withSea(water)
+                  .withSite(site?.or(old.site) ?? old.site),
+            );
     }
     // A la vez que el tiempo, y sin poder estropearlo.
     final air = _air?.fetch(place) ?? Future.value(const {});
-    final sea = _sea?.fetch(place);
-    Future<WeatherLoad> store(Forecast f) async => _store(
-      f.withAir(_orOld(await air, old)).withSea(await sea ?? _oldSea(old)),
-    );
+    final sea = _sea?.fetch(place), about = _siteOf(place, old);
+    Future<WeatherLoad> store(Forecast f) async {
+      final site = (await about ?? const Site()).or(f.site).or(old?.site);
+      return _store(
+        f
+            .withAir(_orOld(await air, old))
+            .withSea(await sea ?? _oldSea(old))
+            .withSite(site),
+      );
+    }
+
     WeatherFailure failure;
     try {
       return await store(await _fromOpenMeteo(place, now));
@@ -84,6 +104,15 @@ class WeatherRepository {
     }
     if (old == null) throw failure;
     return (forecast: old, failure: failure, downloaded: false);
+  }
+
+  /// La gente que vive allí y su clima. Cada cosa se pregunta una sola vez por lugar.
+  Future<Site?> _siteOf(Place place, Forecast? old) async {
+    final known = old?.site;
+    final people = known?.peopleAsked ?? false ? null : _cities?.siteOf(place);
+    final climate = known?.warmth == null ? _climate?.fetch(place) : null;
+    final lives = await people, year = await climate;
+    return lives == null ? year : lives.or(year);
   }
 
   /// Sin aire nuevo valen las horas que ya se sabían.
@@ -102,7 +131,7 @@ class WeatherRepository {
         };
 
   static Map<DateTime, SeaPoint>? _oldSea(Forecast? old) =>
-      old == null || !old.hasSea
+      old == null || !old.seaAsked
       ? null
       : {
           for (final h in old.hours)

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../domain/feast.dart';
+import '../domain/landscape.dart';
 import '../domain/sky_kind.dart';
 
 double lerp(double a, double b, double t) => a + (b - a) * t;
@@ -26,6 +27,7 @@ class SceneParams {
     this.feelsLike,
     this.humidity,
     this.gustKmh,
+    this.windFrom,
     this.rainProbability,
     this.rainMm,
     this.uv,
@@ -34,6 +36,7 @@ class SceneParams {
     this.wave,
     this.feast,
     this.feastDay = 1,
+    this.land = Landscape.cove,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -64,6 +67,9 @@ class SceneParams {
       rainMm,
       uv;
 
+  /// De dónde viene el viento, en grados: 0 norte, 90 este.
+  final double? windFrom;
+
   /// Índice europeo de calidad del aire y nivel de polen, de 0 a 3.
   final double? aqi;
   final int? pollen;
@@ -75,6 +81,9 @@ class SceneParams {
   /// de siempre.
   final Feast? feast;
   final int feastDay;
+
+  /// El paisaje.
+  final Landscape land;
 
   /// La misma cala sin los grados encima.
   SceneParams get bare => SceneParams(
@@ -89,6 +98,7 @@ class SceneParams {
     feelsLike: feelsLike,
     humidity: humidity,
     gustKmh: gustKmh,
+    windFrom: windFrom,
     rainProbability: rainProbability,
     rainMm: rainMm,
     uv: uv,
@@ -97,6 +107,7 @@ class SceneParams {
     wave: wave,
     feast: feast,
     feastDay: feastDay,
+    land: land,
   );
 
   @override
@@ -115,6 +126,7 @@ class SceneParams {
       other.feelsLike == feelsLike &&
       other.humidity == humidity &&
       other.gustKmh == gustKmh &&
+      other.windFrom == windFrom &&
       other.rainProbability == rainProbability &&
       other.rainMm == rainMm &&
       other.uv == uv &&
@@ -122,7 +134,8 @@ class SceneParams {
       other.pollen == pollen &&
       other.wave == wave &&
       other.feast == feast &&
-      other.feastDay == feastDay;
+      other.feastDay == feastDay &&
+      other.land == land;
 
   @override
   int get hashCode => Object.hash(
@@ -145,7 +158,7 @@ class SceneParams {
     aqi,
     pollen,
     wave,
-    Object.hash(feast, feastDay),
+    Object.hash(feast, feastDay, land, windFrom),
   );
 }
 
@@ -157,6 +170,13 @@ class SceneState {
   /// Cielo cubierto sin lluvia: apaga los colores.
   double overcast = 0;
   double wind = 3;
+
+  /// Hacia dónde empuja, como en un mapa con el norte arriba: −1 a la izquierda, 1 a la
+  /// derecha y 0 si viene de frente o de espaldas. Sin dato, a la izquierda.
+  double blow = -1;
+
+  /// Lo mismo para lo que cuelga de un palo, que nunca se ve del todo de canto.
+  double get streamer => (blow < 0 ? -1 : 1) * math.max(.4, blow.abs());
 
   /// 1 con el cielo tapado del todo: no se ve el disco del sol ni de la luna.
   double cover = 0;
@@ -180,6 +200,10 @@ class SceneState {
   int feastDay = 1;
   double dress = 0;
 
+  /// El paisaje, el que había antes y cuánto se ve ya el nuevo, de 0 a 1.
+  Landscape land = Landscape.cove, landBefore = Landscape.cove;
+  double landShown = 1;
+
   bool has(Decor d) => dress > .02 && (feast?.decor.contains(d) ?? false);
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
@@ -187,6 +211,11 @@ class SceneState {
   double? windRun;
 
   double run(double seconds) => windRun ?? seconds * wind;
+
+  /// Como [windRun], pero hacia los lados: lo que el viento se ha llevado ya.
+  double? windDrift;
+
+  double drift(double seconds) => windDrift ?? seconds * wind * blow;
 
   /// Avance de cada imagen hacia el valor nuevo: la hora sigue al dedo y el
   /// tiempo cambia más despacio.
@@ -234,6 +263,16 @@ class SceneState {
     } else {
       dress -= dress * e * 2;
     }
+    if (snap) {
+      land = p.land;
+      landShown = 1;
+    } else if (landShown < 1) {
+      landShown = math.min(1, landShown + .05);
+    } else if (p.land != land) {
+      landBefore = land;
+      land = p.land;
+      landShown = .05;
+    }
     final felt = p.feelsLike ?? p.celsius, gusts = p.gustKmh ?? 0;
     surf = lerp(surf, smoothstep(.3, 3, p.wave ?? 0), e);
     heat = lerp(heat, felt == null ? 0 : smoothstep(30, 34, felt), e);
@@ -260,5 +299,7 @@ class SceneState {
     mask = lerp(mask, aqi.round() > 60 ? 1 : 0, e);
     pollen = lerp(pollen, (p.pollen ?? 0) / 3, e);
     wind = lerp(wind, p.windKmh.clamp(3.0, 60.0), e);
+    final from = p.windFrom;
+    blow = lerp(blow, from == null ? -1 : -math.sin(from * math.pi / 180), e);
   }
 }

@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.11.1
+- **Puesta al día:** 24-12-2026, con la versión 1.12.0
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -103,12 +103,13 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Aire y polen | Con polen moderado o alto, el gato estornuda y flotan motas verdes de un píxel. Con aire malo (más de 60), el gato lleva mascarilla y el cielo se oscurece poco a poco | F17 y E9 |
 | Estados de Cala | Uno a la vez, según el tiempo de la hora elegida: tormenta, lluvia, calor, frío o buen tiempo. Tocarlo o traerle la mariposa manda sobre todos, salvo el paraguas. Sin animaciones, solo la postura. Dibujo sencillo, a petición del usuario (24-12-2026): gato en silueta lisa con un filo de luz, objetos con volumen en trama y no planos, ojos de un solo bloque sin pupila y un objeto como mucho por estado | E10 |
 | Fiestas y estaciones | Adornos muy ligeros: uno o dos por fiesta, con los cinco colores de siempre. Tienen volumen: cada punto sabe hacia dónde mira y lo ilumina la misma luz que al acantilado, según dónde esté el sol o la luna, con la trama de siempre, y los que dan luz brillan desde dentro por la noche. Manda el país de la ciudad que se mira, no el del móvil: una fiesta nunca sale fuera de los suyos. El país sale de la zona horaria, sin conexión. Las fechas se calculan en el móvil con la luna y el sol y valen para cualquier año: nada de tablas que haya que actualizar; lo que no se pueda calcular bien no entra. Cada fiesta, solo en sus días (Navidad, el 24 y el 25; el Ramadán sí dura su mes). Una sola a la vez: primero la propia del país, después la de muchos países y, si no hay, la estación. En las religiosas, solo luces, velas o farolillos, sin disfrazar al gato. El tiempo manda: con lluvia no hay fuego ni fuegos artificiales y con temporal se recoge lo que cuelga. Se quitan en «Ajustes» | E11 |
-| Ajustes | Una pantalla con las unidades y, debajo, lo general: adornos, sonido y compartir con ubicación. Los dos últimos son los mismos interruptores que en la pantalla principal | F19 |
+| Paisajes | «Según el lugar» (al instalar), o siempre uno de los once. **Según el lugar,** lo primero que se cumpla: 1) 100.000 habitantes o más, ciudad; 2) media anual por debajo de −2,5 °C y latitud de 55° o más, hielo; 3) media por debajo de 6,3 °C y latitud de 55° o más, norte; 4) con mar cerca, trópico si la media llega a 23 °C y, si no, cala; 5) menos de 280 mm de lluvia al año y más de 12 °C, desierto; 6) más de 1.800 mm y 21 °C, arrozales en el sur y el este de Asia si viven allí 1.000 personas o más y, si no, selva; 7) más de 1.000 mm y 15 °C en esos países, arrozales; 8) media de más de 19 °C en África, sabana; 9) a 900 m o más, montaña; 10) campo. Sin datos del clima se saltan las reglas que lo usan. Hasta saber cómo es el sitio, la cala. Lo elegido manda, pero las variantes son las del lugar. **Variantes:** gente (ciudad: 300.000, 1 y 4 millones; pueblos: 1.000 y 10.000), mar (la ciudad tiene puerto en vez de puente), altitud (1.100 y 1.600 m: cumbres más altas y más nevadas), estación según el hemisferio, siempre verde entre trópicos, y zona del mundo (tejados y edificio que manda). La cala no tiene variantes. Todos comparten composición: agua a la izquierda, tierra a la derecha y Cala en su sitio, para que valgan sus estados, los juegos, los adornos y los widgets. Al cambiar, un paisaje se funde con otro en algo más de un segundo. Los cuatro widgets llevan el mismo paisaje que la app, con las mismas señas en todos los tamaños; el del gato, su fondo y su asiento: azotea con edificios, abetos y cumbres, espigas y cipreses, dunas, palmeras o icebergs. La esfera sigue con la cala | F22 |
+| Ajustes | Una pantalla con las unidades y, debajo, lo general: paisaje, adornos, sonido y compartir con ubicación. Los dos últimos son los mismos interruptores que en la pantalla principal | F19 |
 | Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
 | Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Compartir con ubicación», al lado del botón (debajo, con la letra muy grande): apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |
 | Gato | Se llama Cala, como la app (24-12-2026). El toque es una caricia y el arrastre lateral, una mariposa. El arrastre vertical es de la pantalla | E7 |
-| Widgets | Cuatro: tiempo, tiempo con reloj, gato y diario. El del diario enseña el mes en curso y las cinco caras; al tocar una, abre la app y marca el día, y al tocar el mes, solo abre el diario. Como las pantallas de la app: arriba, la cala de esa hora con la fecha de hoy («24 de diciembre») y, en pequeño, la hora del móvil y el tiempo de ahora; debajo, el panel con los colores de la escena, y las casillas, con su número si caben y de esquinas redondas, con trama en el color y en el icono del tiempo. Las caras de gato van lisas y los bordes son finos. Todos dibujan la previsión guardada, que se renueva sola cada tres horas (cada hora con los avisos encendidos). Pasadas 24 horas sin red dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4, E8 y E12 |
+| Widgets | Cuatro: tiempo, tiempo con reloj, gato y diario. El del diario enseña el mes en curso y las cinco caras; al tocar una, abre la app y marca el día, y al tocar el mes, solo abre el diario. Como las pantallas de la app: arriba, el paisaje de esa hora con la fecha de hoy («24 de diciembre») y, en pequeño, la hora del móvil y el tiempo de ahora; debajo, el panel con los colores de la escena, y las casillas, con su número si caben y de esquinas redondas, con trama en el color y en el icono del tiempo. Las caras de gato van lisas y los bordes son finos. Todos dibujan la previsión guardada, que se renueva sola cada tres horas (cada hora con los avisos encendidos). Pasadas 24 horas sin red dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4, E8 y E12 |
 | Con la app cerrada | Solo hay trabajo si se ha puesto un widget o se han encendido los avisos; si no, ninguno. Pide la previsión de la última ciudad mirada, sin leer dónde está el móvil, y rehace widgets e icono. Con la app a la vista no hace nada. Sin red o con un fallo, deja lo que había. Android decide el momento exacto | E12 |
 | Avisos de lluvia | Apagados al instalar. «Lluvia en Valencia. Empieza hacia las 17.», hasta dos horas antes. Solo si ahora no cae nada, la probabilidad es del 50 % o más y la cantidad, 0,2 mm o más. No avisa con datos viejos, de 22 a 8 (hora del móvil) ni dos veces en 6 horas por la misma lluvia. El permiso se pide al encenderlos; si Android lo niega, se dice y se ofrece abrir sus ajustes | F20 |
 | Diario | Un diario de cómo está quien lo usa, no del tiempo. Una vez al día se marca un estado: genial, bien, normal, flojo o mal, cada uno con su color fijo y una cara de gato lisa, siempre oscura (a petición del usuario, 24-12-2026). Al marcarlo se guarda el tiempo de ese momento (cielo, temperatura, viento y luna), del lugar del móvil si está en la lista y, si no, de la última ciudad. Marcar otra vez el mismo día cambia el estado, la hora y el tiempo. Una línea de texto, opcional. **Solo se apunta hoy:** empieza el primer día que se marca y los días sin marcar se quedan vacíos; no se rellena nada. Los de antes del primer apunte van solo con borde, como los que faltan por llegar: no son olvidos. Un día olvidado queda relleno y apagado. Hoy sin marcar lleva el borde y el número del color del texto. «Mes»: casillas de lunes a domingo con el color del estado y el icono del tiempo; al tocar una, arriba sale la cala con aquel tiempo y debajo, lo apuntado. «Año»: una fila por mes y un píxel por día; al tocar un mes, se abre. Se comparte en imagen sin la línea de texto y se borra con dos toques. No guarda ciudad ni coordenadas, y la hora del sol va trasladada a uno fijo, a cuartos de hora. Sin límite de días. El color nunca va solo: TalkBack dice el estado y al tocar se lee | F21 |
@@ -202,6 +203,27 @@ class Forecast {
   final String? lastModified;     // para renovar con MET Norway
   final List<HourPoint> hours;
   final List<DaySummary> days;    // 7
+  final Site? site;               // cómo es el lugar; null hasta saberlo
+}
+
+class Site {
+  final double? elevation;        // metros
+  final int? people;              // null si el buscador no conoce el sitio
+  final bool peopleAsked;         // para no volver a preguntar
+  final double? rain, warmth;     // mm al año y media en °C; null hasta saberlo
+}
+
+// Qué paisaje toca. Lo decide landscapeOf(), con las reglas de 2.5.
+enum LandKind {
+  cove, city, mountain, country, desert, jungle, north, tropic, savanna, rice, ice
+}
+
+class Landscape {
+  final LandKind kind;
+  final bool coast;               // con mar en vez de río o lago
+  final int size, height;         // gente, de 0 a 3; altura, de 0 a 2
+  final LandStyle style;          // zona del mundo
+  final Season season;
 }
 ```
 
@@ -236,6 +258,10 @@ Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en l
 | 51-67, 80-82 | `rain` |
 | 71-77, 85, 86 | `snow` |
 | 95-99 | `storm` |
+
+### 5.1 quáter. Clima: archivo de Open-Meteo
+
+`GET https://archive-api.open-meteo.com/v1/archive`, sin clave, con las coordenadas de 2 decimales, `daily=precipitation_sum,temperature_2m_mean` y los tres últimos años enteros. Da la lluvia media al año y la temperatura media del sitio, que solo sirven para elegir el paisaje. Se pide una vez por lugar, a la vez que la gente que vive allí, y se guarda con la previsión. Si tarda más de 5 segundos o falla, se sigue sin él y se prueba en la siguiente renovación.
 
 ### 5.1 ter. Mar: Open-Meteo Marine
 
@@ -275,6 +301,8 @@ Fuentes: https://open-meteo.com/en/docs/air-quality-api · https://www.zaragoza.
 ### 5.2 Búsqueda: Open-Meteo Geocoding
 
 `GET https://geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=es`, o `en` con la app en inglés
+
+También se usa, con `count=10`, para saber cuánta gente vive en una ciudad guardada: de los que están a menos de 20 km, el mayor con ese mismo nombre y, si no hay, el más cercano. Espera 5 s como mucho. Se pregunta una vez por lugar y se guarda con su previsión. Con «Mi ubicación» se busca el nombre que da el móvil; sin nombre, no se pregunta. La altitud viene en la previsión (`elevation`) y que haya mar, en el servicio marino
 
 Campos usados: `name`, `admin1`, `country`, `latitude`, `longitude`, `timezone`. Buscar al enviar, o con 400 ms de espera si se busca al escribir.
 
@@ -412,7 +440,11 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 
 ### 7.4 Capas, en orden de dibujo
 
-**Desde el 24-12-2026, a petición del usuario**, la tierra, las casas y las nubes están quietas y se mueven el mar, las gaviotas, el gato, el velero, la luz del faro, los juncos con viento y lo que cae del cielo. El detalle está en E5 a E7 de `FUNCIONES.md`, que prevalecen sobre la lista de abajo.
+**Desde el 24-12-2026, a petición del usuario**, la tierra, las casas y las nubes de la cala están quietas y se mueven el mar, las gaviotas, el gato, el velero, la luz del faro, los juncos con viento y lo que cae del cielo. El detalle está en E5 a E7 de `FUNCIONES.md`, que prevalecen sobre la lista de abajo.
+
+**Paisajes (1.12.0):** la lista describe la cala. En los demás cambian los montes (4), la tierra (9 a 11) y el primer plano (13); el resto es común, salvo la luz del faro, que solo está en la cala. Detalle en F22 de `FUNCIONES.md`.
+
+**Viento (1.12.0):** todo lo que mueve va hacia donde sopla de verdad, como en un mapa con el norte arriba: del oeste, a la derecha; del este, a la izquierda; del norte o del sur, sin inclinarse apenas. Sin dato, a la izquierda. En los demás paisajes también mueve árboles e hierba; en la cala, los árboles siguen quietos. Detalle en E13 de `FUNCIONES.md`.
 
 1. Cielo: degradado con ruido, más marcado con nubes.
 2. Estrellas: solo de noche y con menos del 80 % de nubes.
@@ -457,7 +489,7 @@ Medido en modo profile y en un móvil Android de gama media:
 
 - Con «quitar animaciones» del sistema: escena fija que solo se redibuja al cambiar hora, día o datos, y sin «Ver el día».
 - Barras como control deslizante para TalkBack: «16 horas, 18 grados, lluvia».
-- La temperatura pixelada lleva texto equivalente; la escena tiene una descripción breve.
+- La temperatura pixelada lleva texto equivalente; la escena tiene una descripción breve, distinta en cada paisaje.
 - Zonas táctiles de al menos 48 dp.
 - Textos legibles con letra del sistema al 200 %, sin cortes.
 - Contraste mínimo 4,5:1 en todas las paletas mezcladas. Revisar el color 3 sobre el 0 de noche y con tormenta.

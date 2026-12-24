@@ -1,4 +1,5 @@
 // Mide el motor compilado: dart compile exe tool/bench_scene.dart
+import 'package:cala/domain/landscape.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/scene/scene_params.dart';
@@ -15,7 +16,12 @@ const label = (
 
 void main() {
   final engine = SceneEngine(216, 278);
-  for (final sky in SkyKind.values) {
+  for (final (land, sky) in [
+    for (final sky in SkyKind.values) (Landscape.cove, sky),
+    for (final kind in LandKind.values.skip(1))
+      for (final sky in [SkyKind.storm, SkyKind.snow])
+        (Landscape(kind, size: 3), sky),
+  ]) {
     final state = SceneState()
       ..advance(
         SceneParams(
@@ -25,6 +31,7 @@ void main() {
           windKmh: 40,
           sunrise: 7.6,
           sunset: 18.4,
+          land: land,
         ),
         snap: true,
       );
@@ -36,6 +43,8 @@ void main() {
     }
     times.sort();
     // ignore: avoid_print
-    print('${sky.name}: mediana ${times[150]} µs, p95 ${times[285]} µs');
+    print(
+      '${land.kind.name}, ${sky.name}: mediana ${times[150]} µs, p95 ${times[285]} µs',
+    );
   }
 }

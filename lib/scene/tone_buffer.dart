@@ -1,13 +1,22 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../domain/landscape.dart';
+
 /// Imagen pequeña de tonos entre 0 (oscuro) y 1 (claro), sin colores.
 class ToneBuffer {
-  ToneBuffer(this.width, this.height, {this.round = false})
-    : tones = Float32List(width * height),
-      horizon = (height * .6).round();
+  ToneBuffer(
+    this.width,
+    this.height, {
+    this.round = false,
+    this.land = Landscape.cove,
+  }) : tones = Float32List(width * height),
+       horizon = (height * .6).round();
 
   final int width, height;
+
+  /// El paisaje que se dibuja en ella.
+  final Landscape land;
 
   /// Formato redondo, para el reloj: el faro y el velero se meten hacia dentro
   /// y la hora va abajo, junto al gato.
