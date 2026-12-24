@@ -9,18 +9,18 @@ import 'sky_kind.dart';
 /// Cómo se ha estado. El nombre se guarda y lo usa `JournalWidget.kt`: no cambiarlo.
 /// Cada color es más oscuro que el anterior, para distinguirlos también por la luz.
 enum Mood {
-  great(0xffffd166, 0xff231942),
-  good(0xff8fd694, 0xff231942),
-  okay(0xff63aed4, 0xff231942),
-  low(0xff7768bd, 0xffffffff),
-  bad(0xffa03c58, 0xffffffff);
+  great(0xffffd166),
+  good(0xff8fd694),
+  okay(0xff63aed4),
+  low(0xffa396e0),
+  bad(0xffdd6b78);
 
-  const Mood(this.color, this.ink);
+  const Mood(this.color);
 
   final int color;
 
-  /// Para dibujar encima.
-  final int ink;
+  /// Para dibujar encima: oscuro en todos, y por eso ningún color lo es.
+  int get ink => 0xff231942;
 }
 
 /// El tiempo del momento en que se apunta el día. No dice la ciudad ni sus coordenadas,

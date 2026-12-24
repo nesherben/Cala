@@ -261,6 +261,17 @@ void main() {
       expect(File('${folder.path}/diary.json').existsSync(), isFalse);
       expect(await store.read(), hasLength(1));
     });
+    test('los colores de una versión anterior se ponen al día', () async {
+      final folder = temp(), store = storeIn(folder);
+      final file = File('${folder.path}/journal.json');
+      await store.put(day(24, Mood.bad, note: 'Se queda'));
+      final now = file.readAsStringSync();
+      file.writeAsStringSync(
+        now.replaceAll('"ink":${Mood.bad.ink}', '"ink":4294967295'),
+      );
+      await store.prepare();
+      expect(file.readAsStringSync(), now);
+    });
     test('un archivo dañado se aparta, no se pisa', () async {
       final folder = temp(), store = storeIn(folder);
       File('${folder.path}/journal.json').writeAsStringSync('{"days":[');

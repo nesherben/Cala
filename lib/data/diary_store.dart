@@ -45,12 +45,22 @@ class DiaryStore {
     }
   }
 
+  static final _moods = [
+    for (final m in Mood.values)
+      {'name': m.name, 'color': m.color, 'ink': m.ink, 'face': moodBitmaps[m]},
+  ];
+
   /// Deja el archivo listo para el widget, y quita los paisajes automáticos de la
   /// 1.10.0, que no eran apuntes.
   Future<void> prepare() => _then(() async {
     final old = await _file('diary.json');
     if (await old.exists()) await old.delete();
-    if (!await (await _file('journal.json')).exists()) await _write([]);
+    final file = await _file('journal.json');
+    // También si lo escribió una versión con otras caras o colores: el widget los lee de ahí.
+    if (!await file.exists() ||
+        !(await file.readAsString()).contains(jsonEncode(_moods))) {
+      await _write(await _read());
+    }
   }).catchError((_) {});
 
   /// Apunta el día, o lo cambia si ya estaba. Lanza un error si no se ha podido guardar.
@@ -71,15 +81,7 @@ class DiaryStore {
       jsonEncode({
         'days': [for (final d in days) d.toJson()],
         // Los dibujos y colores, para no repetirlos en el lado nativo.
-        'moods': [
-          for (final m in Mood.values)
-            {
-              'name': m.name,
-              'color': m.color,
-              'ink': m.ink,
-              'face': moodBitmaps[m],
-            },
-        ],
+        'moods': _moods,
         'icons': {
           for (final e in skyBitmaps.entries) e.key.name: e.value,
           'moon': moonBitmap,
