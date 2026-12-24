@@ -4,6 +4,7 @@ import '../cat_play.dart';
 import '../noise.dart';
 import '../scene_params.dart';
 import '../tone_buffer.dart';
+import 'orb_painter.dart';
 
 /// El gato, sentado y mirando al mar.
 const _cat = [
@@ -63,6 +64,8 @@ const _catAsleep = [
   '####################',
   '.###################',
 ];
+
+const _fan = ['.#####.', '#######', '#######', '.#####.', '...#...'];
 
 /// Ojo cerrado de gusto, corazón, zeta y mariposa. Siempre a su tamaño.
 const _happy = ['.#.', '#.#'];
@@ -185,22 +188,58 @@ void paintCat(
     }
     return;
   }
-  final y = top - (play?.lift ?? 0) * c;
+  final y = top - (play?.lift ?? 0) * c, petted = play?.petted ?? false;
+  final free = play != null && !petted && !play.visible;
+  if (free && s.heat > .5 && !wet) {
+    _paintFlop(b, seconds, cx, top, c, light, still: play.still);
+    return;
+  }
+  // En la tormenta el susto va con el rayo, que cae cada siete segundos.
+  final scared = free && s.storm > .5;
+  final bolt = play?.still ?? false ? 3.0 : seconds % 7;
+  if (scared && bolt < _hop.$2 || scared && bolt >= _hop.$2 && bolt < _out) {
+    _paintScared(b, s, bolt, cx, top, c);
+    return;
+  }
+  // El paraguas, que la racha vuelve del revés.
+  final shelter = play == null
+      ? 0.0
+      : smoothstep(.3, .7, s.rain) * (1 - smoothstep(.1, .6, s.storm));
+  final turn = shelter > 0 && s.gust > .1 && !play!.still ? seconds % 16 : 0.0;
+  final flip = 1 - 2 * (smoothstep(9, 9.3, turn) - smoothstep(12, 12.4, turn));
+  if (shelter > .02) _paintUmbrella(b, s, cx, y, c, shelter, flip);
+  final soaked = wet && (shelter < .5 || flip < 0 || petted || turn > 12);
+  if (free && s.snow > .4 && s.freeze > .2) {
+    _paintSnowman(b, s, cx - 7 * c, top + 22 * c, c);
+  }
+  // La mariposa que se le posa en la cabeza.
+  final visit =
+      free &&
+          !play.still &&
+          s.fair > .5 &&
+          s.night < .3 &&
+          s.mask < .5 &&
+          s.smog < .5
+      ? seconds % 30
+      : 0.0;
+  final landed = visit > 8 && visit < 14;
   // Cada pocos segundos gira la cabeza o sacude una oreja.
   final look =
       play?.look ??
-      switch (seconds % 13) {
+      switch (landed ? 0 : seconds % 13) {
         > 6 && < 8.5 => -1,
         > 10 && < 11.2 => 1,
         _ => 0,
       };
-  final twitch = seconds % 5.3 > 5.05, petted = play?.petted ?? false;
-  final head = play != null && wet
+  final twitch = !landed && seconds % 5.3 > 5.05;
+  final head = play != null && soaked
       ? _catWet
       : twitch
       ? _catTwitch
       : _catHead;
-  final shake = wet && play != null ? _shakeAge(seconds, play) : null;
+  final shake = soaked && play != null
+      ? _shakeAge(play, scared ? bolt - _out : turn - 12.4)
+      : null;
   // La cabeza y el cuerpo, cada uno hacia un lado.
   final jolt = shake == null || shake > _shakeTime
       ? 0.0
@@ -212,18 +251,29 @@ void paintCat(
           !wet &&
           !petted &&
           !play.still &&
-          !play.visible
+          !play.visible &&
+          !(visit > 5 && visit < 17)
       ? seconds % 8
       : 8.0;
   final (back, nod) = _sneezePose(sneeze);
-  final hx = cx + (look * c + jolt * 2.4 + back * c).round();
+  // Con mucho frío tirita a ratos.
+  final shiver = free && s.freeze > .5 && !play.still && seconds % 4 < 1.6
+      ? ((seconds * 16).floor().isEven ? .5 : -.5) * c
+      : 0.0;
+  final hx = cx + (look * c + jolt * 2.4 + back * c + shiver).round();
   final hy = y + (nod * c).round();
   // La mascarilla va justo debajo de los ojos.
   final eyes = play != null && s.mask > .5 ? 3.8 : 5;
   // Al saltar se estira: las patas de atrás no dejan la roca.
   if (y < top) b.bitmap(_cat.sublist(9), cx, top + (9 * c).round(), 0, k: c);
   b
-    ..bitmap(_cat.sublist(9), cx - jolt, y + (9 * c).round(), 0, k: c)
+    ..bitmap(
+      _cat.sublist(9),
+      cx - jolt - shiver * .6,
+      y + (9 * c).round(),
+      0,
+      k: c,
+    )
     ..bitmap(head, hx, hy, 0, k: c);
   // El cuello, si la cabeza se separa del cuerpo.
   if (nod < 0) b.rect(cx + 3 * c, y + 7 * c, 7 * c, 3 * c, 0);
@@ -282,6 +332,21 @@ void paintCat(
   }
   if (play != null && s.mask > .5) _paintMask(b, s, hx, hy, c);
   if (shake != null) _paintSplash(b, shake, cx, y, c);
+  if (free && s.freeze > .5) _paintBreath(b, seconds, hx, hy, c);
+  if (visit > 5 && visit < 17) {
+    // Llega dando tumbos, se posa y se va por el otro lado.
+    final away = landed
+        ? 0.0
+        : visit <= 8
+        ? 1 - smoothstep(5, 8, visit)
+        : smoothstep(14, 17, visit);
+    final side = visit <= 8 ? -1 : 1;
+    final bx = hx + 6 * c + away * (side * 34 + math.sin(seconds * 5) * 4) * c;
+    final by = hy + .6 * c - away * (22 + math.sin(seconds * 7) * 4) * c;
+    final beat = seconds * (landed ? 1.5 : 7);
+    _sticker(b, _wings[beat.floor() % 2], bx - 2, by - 1, 1);
+    b.rect(bx, by - 1, 1, 3, 0);
+  }
   // Con mascarilla no sale nada.
   if (sneeze > _sneezeAt && s.mask <= .5) {
     _paintSneeze(b, sneeze - _sneezeAt, hx, hy, c);
@@ -351,15 +416,180 @@ void _paintMask(ToneBuffer b, SceneState s, double hx, double hy, double c) {
 /// Lo que dura la sacudida y lo que tardan en caer las últimas gotas, en segundos.
 const _shakeTime = 1.0, _splashTime = 1.6;
 
-/// Cuánto hace que el gato mojado empezó a sacudirse: al acariciarlo y, si no juega,
-/// cada nueve segundos. `null` si no toca.
-double? _shakeAge(double seconds, CatPlay play) {
+/// Cuánto hace que el gato mojado empezó a sacudirse: al acariciarlo o, si no juega,
+/// [since] que dejó de mojarse. `null` si no toca.
+double? _shakeAge(CatPlay play, double since) {
   final age = play.petted
       ? play.petting * 1.8
       : play.still || play.visible
       ? _splashTime
-      : seconds % 9;
-  return age < _splashTime ? age : null;
+      : since;
+  return age >= 0 && age < _splashTime ? age : null;
+}
+
+/// Tras el rayo: hasta cuándo está en el aire y hasta cuándo quieto; y cuándo vuelve
+/// a salir, en segundos.
+const _hop = (.35, 1.1), _out = 5.2;
+
+/// El salto con el rayo y, después, tras la roca con los ojos asomando.
+void _paintScared(
+  ToneBuffer b,
+  SceneState s,
+  double age,
+  double cx,
+  double top,
+  double c,
+) {
+  final up = age < _hop.$1 ? math.sin(age / _hop.$1 * math.pi) * 5 : 0.0;
+  // Baja deprisa y sube despacio. La roca es de su color: basta con hundirlo.
+  final down =
+      14 *
+      smoothstep(_hop.$2, _hop.$2 + .3, age) *
+      (1 - smoothstep(_out - .8, _out, age));
+  final y = top + ((down - up) * c).round();
+  b.bitmap(_catHead, cx, y, 0, k: c);
+  if (down < 13) {
+    b.bitmap(
+      _cat.sublist(9, math.max(10, 22 - down.floor())),
+      cx,
+      y + (9 * c).round(),
+      0,
+      k: c,
+    );
+  }
+  if (down < 6) {
+    // La cola, tiesa.
+    b
+      ..rect(cx + 10 * c, y + 19 * c, 7 * c, 2 * c, 0)
+      ..rect(cx + 15 * c, y + 8 * c, 2 * c, 12 * c, 0);
+  }
+  if (age % 1.9 < .12) return;
+  final eye = lerp(.95, 1, s.night);
+  b
+    ..rect(cx + 3.4 * c, y + 5 * c, 1.6 * c, 1.6 * c, eye)
+    ..rect(cx + 7.8 * c, y + 5 * c, 1.6 * c, 1.6 * c, eye);
+}
+
+/// Paraguas liso. [open] de 0 a 1; [flip] es 1 del derecho y -1 del revés.
+void _paintUmbrella(
+  ToneBuffer b,
+  SceneState s,
+  double cx,
+  double y,
+  double c,
+  double open,
+  double flip,
+) {
+  final x = (cx + 6.5 * c).round(), up = (flip + 1) / 2;
+  final base = y - 1.5 * c, half = 11 * c * open;
+  // Del revés, el centro baja y el borde queda por encima, como una copa.
+  final apex = base - lerp(2 * c, 7.5 * c * open, up);
+  final rim = base - lerp(8 * c, 0, up);
+  // El palo, por detrás del gato.
+  b.rect(x - .4 * c, apex, math.max(1, .9 * c), 11 * c, 0);
+  final tone = lerp(.95, .72, s.night), edge = half.ceil();
+  for (var dx = -edge; dx <= edge; dx++) {
+    final t = half < 1 ? 1.0 : dx / half;
+    if (t.abs() > 1) continue;
+    final cloth = rim + (apex - rim) * math.sqrt(1 - t * t);
+    final from = math.min(cloth, rim), to = math.max(cloth, rim);
+    b
+      ..rect(x + dx, from - 1, 1, to - from + 2, 0)
+      ..rect(x + dx, from, 1, math.max(1, to - from), tone);
+  }
+}
+
+/// Tumbado, abanicándose con la cola.
+void _paintFlop(
+  ToneBuffer b,
+  double seconds,
+  double cx,
+  double top,
+  double c,
+  double light, {
+  required bool still,
+}) {
+  final y = top + 11 * c;
+  // Respira: el lomo sube una celda.
+  if (seconds % 2.2 > 1.1) b.bitmap(_catAsleep, cx, y - 1, 0, k: c);
+  b
+    ..bitmap(_catAsleep, cx, y, 0, k: c)
+    ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
+    ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
+  final wave = still ? 0.0 : math.sin(seconds * 5) * 3;
+  for (var j = 0.0; j <= 1; j += .06) {
+    b.rect(
+      cx + (17 + math.sin(j * 2.4) * 3 - j * j * 4 + wave * j * j) * c,
+      y + (7 - j * 14) * c,
+      2 * c,
+      1.4 * c,
+      0,
+    );
+  }
+  _sticker(b, _fan, cx + (16 + wave) * c - 3, y - 8 * c - 4, light);
+}
+
+/// Muñeco de nieve: dos bolas y dos ojos. Crece con las horas y se deshace hacia la
+/// medianoche.
+void _paintSnowman(ToneBuffer b, SceneState s, double x, double y, double c) {
+  final grow =
+      smoothstep(-6, 19, s.hour) *
+      (1 - smoothstep(22, 23.8, s.hour)) *
+      smoothstep(.4, .9, s.snow);
+  if (grow < .15) return;
+  final r = 4.6 * c * grow, h = 3.2 * c * grow;
+  final face = y - r * 1.7 - h * .7, belly = y - r * .8;
+  final glow = orbGlow(b, s);
+  final side = glow == null ? 0.0 : sideLight(b, glow.x, 1, x);
+  b
+    ..disc(x, belly, r + 1, r + 1, 0)
+    ..disc(x, face, h + 1, h + 1, 0);
+  _snowball(b, s, x, belly, r, side);
+  _snowball(b, s, x, face, h, side);
+  // Que se asiente en la roca.
+  b.rect(x - r - 2, y + r * .1, r * 2 + 4, r + 2, 0);
+  final eye = math.max(1, (c * grow).round());
+  b
+    ..rect((x - h * .4).round() - eye ~/ 2, face - h * .2, eye, eye, 0)
+    ..rect((x + h * .4).round() - eye ~/ 2, face - h * .2, eye, eye, 0);
+}
+
+/// Una bola con la sombra abajo y hacia el lado contrario de la luz, que está a la
+/// derecha si [side] es positivo. La trama la hace el tono intermedio.
+void _snowball(
+  ToneBuffer b,
+  SceneState s,
+  double cx,
+  double cy,
+  double r,
+  double side,
+) {
+  final light = lerp(1, .85, s.night), shade = lerp(.42, .3, s.night);
+  for (var y = (cy - r).floor(); y <= cy + r; y++) {
+    for (var x = (cx - r).floor(); x <= cx + r; x++) {
+      final dx = (x + .5 - cx) / r, dy = (y + .5 - cy) / r;
+      if (dx * dx + dy * dy > 1) continue;
+      final dark = smoothstep(0, 1, dy * .75 - dx * side * .7);
+      b.put(x, y, lerp(light, shade, dark));
+    }
+  }
+}
+
+/// El vaho: dos motas que salen por la izquierda, suben y se van.
+void _paintBreath(
+  ToneBuffer b,
+  double seconds,
+  double hx,
+  double hy,
+  double c,
+) {
+  final t = seconds % 3.2 / 1.8;
+  for (var i = 0; i < 2; i++) {
+    final age = t - i * .22;
+    if (age <= 0 || age > .8) continue;
+    final size = math.max(1, (age < .4 ? 1 : 2) * c);
+    b.rect(hx - (2 + age * 8) * c, hy + (6 - age * 5) * c, size, size, .85);
+  }
 }
 
 /// Las gotas que suelta al sacudirse: salen a los dos lados y caen en arco.

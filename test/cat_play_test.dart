@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/cat_play.dart';
+import 'package:cala/scene/pet_strip.dart';
 import 'package:cala/scene/pixel_scene.dart';
 import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/scene/scene_params.dart';
@@ -51,9 +52,14 @@ void main() {
     expect(p.asleep(night: true, wet: false), isFalse);
   });
 
-  test('mojado se sacude solo o al tocarlo, y seco no', () {
+  test('se sacude si se le vuelve el paraguas o al tocarlo, y seco no', () {
     final engine = SceneEngine(216, 278);
-    Uint32List at(SkyKind sky, double seconds, {bool pet = false}) {
+    Uint32List at(
+      SkyKind sky,
+      double seconds, {
+      double gust = 10,
+      bool pet = false,
+    }) {
       final s = SceneState()
         ..advance(
           SceneParams(
@@ -61,6 +67,7 @@ void main() {
             sky: sky,
             cloud: 90,
             windKmh: 5,
+            gustKmh: gust,
             sunrise: 7.6,
             sunset: 18.4,
           ),
@@ -77,7 +84,7 @@ void main() {
     }
 
     // Lo que cambia alrededor del gato respecto a la escena sin jugar.
-    int drops(SkyKind sky, double seconds) {
+    int drops(SkyKind sky, double seconds, {double gust = 10}) {
       final s = SceneState()
         ..advance(
           SceneParams(
@@ -85,12 +92,13 @@ void main() {
             sky: sky,
             cloud: 90,
             windKmh: 5,
+            gustKmh: gust,
             sunrise: 7.6,
             sunset: 18.4,
           ),
           snap: true,
         );
-      final withCat = at(sky, seconds);
+      final withCat = at(sky, seconds, gust: gust);
       engine.render(s, seconds, play: CatPlay()..still = true);
       var n = 0;
       for (var i = 0; i < withCat.length; i++) {
@@ -99,8 +107,9 @@ void main() {
       return n;
     }
 
-    expect(drops(SkyKind.rain, 9.5), greaterThan(40));
-    expect(drops(SkyKind.rain, 13), 0);
+    expect(drops(SkyKind.rain, 12.9, gust: 60), greaterThan(40));
+    expect(drops(SkyKind.rain, 4, gust: 60), 0);
+    expect(drops(SkyKind.rain, 12.9), 0, reason: 'bajo el paraguas');
     expect(drops(SkyKind.cloudy, 9.5), 0);
     // Al tocarlo, también fuera de su turno.
     final calm = at(SkyKind.rain, 13), pet = at(SkyKind.rain, 13, pet: true);
@@ -144,5 +153,114 @@ void main() {
     await tester.dragFrom(at, const Offset(0, -150));
     await tester.pump();
     expect(scroll.offset, greaterThan(80));
+  });
+
+  group('Cala según el tiempo', () {
+    final engine = SceneEngine(216, 278);
+    SceneState state(
+      SkyKind sky, {
+      double felt = 12,
+      double gust = 10,
+      double hour = 13,
+    }) => SceneState()
+      ..advance(
+        SceneParams(
+          hour: hour,
+          sky: sky,
+          cloud: 0,
+          windKmh: 10,
+          gustKmh: gust,
+          rainMm: 1,
+          feelsLike: felt,
+          celsius: felt,
+          sunrise: 7.6,
+          sunset: 18.4,
+          moonPhase: .5,
+        ),
+        snap: true,
+      );
+    Uint32List draw(SceneState s, double at, CatPlay play) {
+      engine.render(s, at, play: play);
+      return Uint32List.fromList(engine.pixels);
+    }
+
+    // Lo que cambia entre dos dibujos, solo alrededor del gato.
+    int apart(Uint32List a, Uint32List b) {
+      var n = 0;
+      for (var y = 205; y < 262; y++) {
+        for (var x = 118; x < 172; x++) {
+          if (a[y * 216 + x] != b[y * 216 + x]) n++;
+        }
+      }
+      return n;
+    }
+
+    final states = {
+      'paraguas': (state(SkyKind.rain), 4.0),
+      'tormenta': (state(SkyKind.storm), 9.5),
+      'calor': (state(SkyKind.clear, felt: 36), 4.0),
+      'muñeco': (state(SkyKind.snow, felt: -5, hour: 18), 2.0),
+      'mariposa': (state(SkyKind.clear, felt: 23), 11.0),
+    };
+    for (final MapEntry(key: name, value: (s, at)) in states.entries) {
+      test('$name: se ve, y al acariciarlo atiende', () {
+        engine.render(s, at);
+        final posing = Uint32List.fromList(engine.pixels);
+        final free = draw(s, at, CatPlay());
+        expect(apart(free, posing), greaterThan(12));
+        // Los sitios los pone el dibujo anterior.
+        final cat = CatPlay();
+        draw(s, at, cat);
+        cat.tap(cat.left + 6, cat.top + 8);
+        expect(cat.petted, isTrue);
+        expect(apart(draw(s, at, cat), free), greaterThan(12));
+      });
+    }
+
+    test('sin animaciones ninguno se mueve', () {
+      for (final MapEntry(key: name, value: (s, at)) in states.entries) {
+        if (name == 'mariposa') continue;
+        final a = draw(s, at, CatPlay()..still = true);
+        expect(draw(s, at, CatPlay()..still = true), a, reason: name);
+      }
+      // La mariposa ni siquiera viene.
+      final (s, at) = states['mariposa']!;
+      engine.render(s, at);
+      final posing = Uint32List.fromList(engine.pixels);
+      expect(apart(draw(s, at, CatPlay()..still = true), posing), lessThan(12));
+    });
+
+    test('el muñeco crece con las horas', () {
+      int snow(double hour) {
+        final s = state(SkyKind.snow, felt: -5, hour: hour);
+        engine.render(s, 2);
+        final posing = Uint32List.fromList(engine.pixels);
+        return apart(draw(s, 2, CatPlay()), posing);
+      }
+
+      expect(snow(17), greaterThan(snow(9)));
+    });
+
+    test('el widget cuenta cada estado con imágenes distintas', () {
+      for (final MapEntry(key: name, value: (s, _)) in states.entries) {
+        final strip = petStrip(s);
+        const across = petWidth * petFrames * petMoods;
+        int differ(int a, int b) {
+          var n = 0;
+          for (var y = 0; y < petHeight; y++) {
+            for (var x = 0; x < petWidth; x++) {
+              if (strip[y * across + a * petWidth + x] !=
+                  strip[y * across + b * petWidth + x]) {
+                n++;
+              }
+            }
+          }
+          return n;
+        }
+
+        expect(differ(0, 2), greaterThan(12), reason: name);
+        expect(strip.toSet().length, lessThanOrEqualTo(5), reason: name);
+      }
+    });
   });
 }

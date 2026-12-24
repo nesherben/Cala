@@ -56,8 +56,13 @@ Uint32List petStrip(SceneState state) {
     night: state.night > .5,
     wet: state.rain > .4 || state.snow > .4,
   );
+  final moments = asleep ? null : _moments(state);
   for (var i = 0; i < petFrames; i++) {
-    shoot(i * (asleep ? .85 : 1.2), calm);
+    // Con un estado propio (E10), sus cuatro momentos; si no, posa.
+    shoot(
+      moments?[i] ?? i * (asleep ? .85 : 1.2),
+      moments == null ? calm : cat(),
+    );
   }
   // Mimos: el corazón sube sin llegar a la hora ni a los grados.
   final love = cat()..tap(_left + 10, _top + 14);
@@ -89,6 +94,25 @@ Uint32List petStrip(SceneState state) {
   }
   return out;
 }
+
+/// Los cuatro segundos que mejor cuentan lo que hace el gato con este tiempo, o `null`
+/// si solo posa.
+List<double>? _moments(SceneState s) => switch (s) {
+  // El rayo, erizado y dos veces escondido.
+  _ when s.storm > .5 => const [.15, .8, 2.4, 3.1],
+  // Con racha, el paraguas del revés y la sacudida.
+  _ when s.rain > .4 && s.gust > .1 => const [4, 9.8, 10.6, 12.8],
+  _ when s.rain > .4 => const [1, 1.6, 2.2, 2.8],
+  _ when s.heat > .5 => const [.2, .7, 1.1, 1.6],
+  _ when s.freeze > .5 => const [.3, .7, 1.1, 1.5],
+  _ when s.fair > .5 && s.night < .3 && s.mask < .5 && s.smog < .5 => const [
+    6.8,
+    7.7,
+    10,
+    15,
+  ],
+  _ => null,
+};
 
 /// Cielo, un sol o una luna grandes por detrás del gato, y el mar.
 ToneBuffer _backdrop(SceneState s) {

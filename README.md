@@ -47,9 +47,18 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 
 ### Cala, el gato
 
-Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Con lluvia se sacude y salpica, con frío se pone la bufanda y de noche duerme. Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget.
+Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Y cada tiempo lo vive a su manera:
 
-![El gato de día, con frío, mojado, de noche y con nieve](docs/imagenes/gato.gif)
+- **Lluvia:** abre un paraguas. Si sopla fuerte, se le da la vuelta, se moja y se sacude.
+- **Tormenta:** con cada rayo da un salto y se esconde tras la roca.
+- **Calor:** se tumba y se abanica con la cola.
+- **Frío:** se pone la bufanda, tirita y echa vaho. Si nieva, a su lado crece un muñeco de nieve.
+- **Buen tiempo:** una mariposa se le posa en la cabeza.
+- **Noche:** duerme.
+
+Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget.
+
+![El gato con buen tiempo, calor, lluvia y viento, tormenta, nieve y de noche](docs/imagenes/gato.gif)
 
 ### Un icono que cambia de color
 
@@ -79,7 +88,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
 - **A living cove:** the sea shimmers, gulls fly past and the reeds bend with the wind. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
-- **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. In the rain it shakes itself dry, with pollen about it sneezes, and when the air is bad it wears a mask.
+- **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
 - **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
 - **Share the scene** as an image. If it shows your location, you decide whether it names the city.

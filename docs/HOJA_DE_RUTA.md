@@ -83,7 +83,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.7.2 de la app y 1.3.0 de la esfera, publicadas en GitHub el 24-12-2026. La 1.8.0 está programada, sin publicar.
+Versión 1.8.0 de la app y 1.3.0 de la esfera, publicadas en GitHub el 24-12-2026.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.

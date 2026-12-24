@@ -118,7 +118,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Se llama Cala: así lo dicen la bienvenida, los widgets y el README.
 - Tocarlo es una caricia: cierra los ojos, sube un corazón y mueve más la cola.
 - Tocar o arrastrar a los lados por la escena trae una mariposa (de noche, una luciérnaga): la sigue con la cabeza y, si se acerca, le da un zarpazo.
-- Se duerme si no se le toca: a los 20 s de noche y a los 90 s de día. Con lluvia agacha las orejas y, cada nueve segundos o al acariciarlo, se sacude y suelta gotas; con frío lleva bufanda.
+- Se duerme si no se le toca: a los 20 s de noche y a los 90 s de día. Si se moja (E10) o al acariciarlo con lluvia, agacha las orejas, se sacude y suelta gotas; con frío lleva bufanda.
 - El arrastre vertical sigue siendo de la pantalla. Sin animaciones no hay juego: solo la postura.
 
 ### ☑ E8. Widget del gato
@@ -241,6 +241,20 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Aire malo:** mascarilla. El cielo se oscurece y se agrisa desde un índice de 50, al máximo con 110.
 - El verde es el único color fuera de la paleta: se pinta después de la trama. En los widgets no salen las motas; en el del gato, sí la mascarilla. En el reloj, nada: no tiene el dato.
 
+### ☑ E10. Cala según el tiempo
+Elegidos por el usuario el 24-12-2026.
+
+| Cuándo | Qué hace |
+|---|---|
+| Lluvia | Se sienta bajo un paraguas que se abre poco a poco. Con rachas de unos 35 km/h o más, cada 16 s se le da la vuelta, se moja y se sacude |
+| Tormenta | Con cada rayo da un salto y se esconde tras la roca, con los ojos asomando. Sale antes del siguiente y se sacude. Sin paraguas |
+| Sensación de 32 °C o más | Se tumba y se abanica con la cola |
+| Sensación de 0 °C o menos | Tirita y echa vaho. Si nieva, a su lado hay un muñeco de dos bolas, con dos puntos por ojos y la sombra en trama al lado contrario de la luz, que crece durante el día y se deshace a medianoche |
+| Buen tiempo de día: 17 a 30 °C, sin lluvia, viento ni aire malo | Cada 30 s una mariposa se le posa en la cabeza |
+
+- Al acariciarlo o jugar deja lo que hacía y atiende. Al acariciarlo con lluvia sigue sacudiéndose.
+- Valen también para su widget, que en reposo enseña cuatro momentos del estado de esa hora. De noche, sin lluvia ni nieve, ahí duerme. En los demás widgets y en el reloj, el gato solo posa.
+
 ## Propuestas
 
 ### ☐ P1. Música lofi
@@ -255,15 +269,10 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Mientras tanto:** se puede estudiar un botón «Añadir widget» dentro de la aplicación, que es de Android. Hay un aviso de que ColorOS 16 lo bloquea.
 
 ### ☐ P3. Más vida para Cala
-- **Pedido por el usuario (24-12-2026):** detalles y estados simpáticos. Son propuestas: falta que elija.
+- **Pedido por el usuario (24-12-2026):** detalles y estados simpáticos. Los cinco primeros que eligió están en E10; estos quedan propuestos.
 
 | Cuándo | Qué hace |
 |---|---|
-| Lluvia | Se mete bajo un paraguas rojo clavado en la roca. Con racha fuerte, se le da la vuelta |
-| Tormenta | Con el rayo se le eriza el lomo, y se esconde tras la roca con los ojos asomando |
-| Mucho calor (32 °C o más) | Tumbado panza arriba, con abanico y un cuenco de agua |
-| Mucho frío (0 °C o menos) | Bufanda, tirita y le sale vaho. Con nieve, un muñeco a su lado que crece con las horas |
-| Buen tiempo | Una mariposa viene sola, se le posa en la nariz y él bizquea |
 | Mucho viento | Se agarra a la roca con las orejas hacia atrás; pasa volando una hoja y la persigue |
 | UV alto | Gafas de sol |
 | Niebla | Lleva un farolillo |

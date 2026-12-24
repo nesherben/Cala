@@ -18,7 +18,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Hasta cinco ciudades.
 - Sonido de la cala, si lo enciendes: olas, viento, lluvia, truenos y grillos según el tiempo.
 - Comparte la escena como imagen.
-- Cala, el gato: acarícialo o haz que persiga una mariposa. Estornuda con el polen y se pone mascarilla si el aire está mal.
+- Cala, el gato: acarícialo o haz que persiga una mariposa. Abre el paraguas si llueve, se esconde de los rayos y se abanica con el calor. Estornuda con el polen y se pone mascarilla si el aire está mal.
 - Calidad del aire y, en Europa y en temporada, polen.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Tres widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, y el gato.
@@ -51,7 +51,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Up to five cities.
 - Sound of the cove, if you turn it on: waves, wind, rain, thunder and crickets to match the weather.
 - Share the scene as an image.
-- Cala the cat: pet it, or let it chase a butterfly. It sneezes when there is pollen and wears a mask when the air is bad.
+- Cala the cat: pet it, or let it chase a butterfly. It opens an umbrella in the rain, hides from lightning and fans itself in the heat. It sneezes when there is pollen and wears a mask when the air is bad.
 - Air quality and, for Europe in season, pollen.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Three home screen widgets: the weather, the weather with clock and date, and the cat.

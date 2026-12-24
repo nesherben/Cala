@@ -97,6 +97,7 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Función | Regla | Detalle |
 |---|---|---|
 | Aire y polen | Con polen moderado o alto, el gato estornuda y flotan motas verdes de un píxel. Con aire malo (más de 60), el gato lleva mascarilla y el cielo se oscurece poco a poco | F17 y E9 |
+| Estados de Cala | Uno a la vez, según el tiempo de la hora elegida: tormenta, lluvia, calor, frío o buen tiempo. Tocarlo o traerle la mariposa manda sobre todos, salvo el paraguas. Sin animaciones, solo la postura. Dibujo sencillo, a petición del usuario (24-12-2026): siluetas lisas, ojos de un solo bloque sin pupila y un objeto como mucho por estado | E10 |
 | Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
 | Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Poner … en la imagen»: apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |

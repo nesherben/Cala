@@ -148,6 +148,9 @@ class SceneState {
   /// De 0 a 1: aire sucio, que oscurece el cielo; mascarilla del gato, y polen.
   double smog = 0, mask = 0, pollen = 0;
 
+  /// De 0 a 1: mucho calor, mucho frío y día agradable, para el gato.
+  double heat = 0, freeze = 0, fair = 0;
+
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
   double? windRun;
@@ -194,6 +197,12 @@ class SceneState {
     sunrise = lerp(sunrise, p.sunrise, quick);
     sunset = lerp(sunset, p.sunset, quick);
     final felt = p.feelsLike ?? p.celsius, gusts = p.gustKmh ?? 0;
+    heat = lerp(heat, felt == null ? 0 : smoothstep(30, 34, felt), e);
+    freeze = lerp(freeze, felt == null ? 0 : 1 - smoothstep(-2, 2, felt), e);
+    final open = p.sky == SkyKind.clear || p.sky == SkyKind.partly;
+    final nice =
+        open && felt != null && felt >= 17 && felt <= 30 && p.windKmh < 22;
+    fair = lerp(fair, nice ? 1 : 0, e);
     chill = lerp(chill, felt == null ? 0 : 1 - smoothstep(4, 13, felt), e);
     final mm = p.sky == SkyKind.snow ? 0.0 : p.rainMm ?? 0;
     torrent = lerp(torrent, smoothstep(.3, 6, mm), e);
