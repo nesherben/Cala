@@ -22,6 +22,7 @@ import '../update/update_notice.dart';
 import '../widgets/motion.dart';
 import '../widgets/scene_theme.dart';
 import 'home_controller.dart';
+import 'refresh_strip.dart';
 import 'home_state.dart';
 import 'weather_panel.dart';
 
@@ -48,6 +49,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final AppLifecycleListener _lifecycle;
   double _headerBottom = 0;
   bool _sceneVisible = true, _scrolled = false, _hidden = false;
+
+  /// Actualizar tirando: cuánto, si está en ello y cómo ha ido.
+  double _pull = 0;
+  bool _refreshing = false;
+  String? _message;
+  Timer? _messageEnd;
 
   /// Sin ciudad, la escena enseña lo que sabe hacer. Sin temperatura, para que
   /// no parezcan datos. Ordenadas para que las horas vayan casi seguidas.
@@ -94,6 +101,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _demo?.cancel();
+    _messageEnd?.cancel();
     _lifecycle.dispose();
     _scroll.dispose();
     _colors.dispose();
@@ -116,22 +124,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _refresh() async {
     final home = ref.read(homeProvider.notifier)..pause();
-    final message = await home.refresh();
-    if (!mounted || message == null) return;
-    final c = Tones(_colors.value);
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: c.text,
-          shape: const RoundedRectangleBorder(),
-          content: Text(message, style: pixelText(16, c.back)),
-        ),
+    _messageEnd?.cancel();
+    setState(() {
+      _pull = 0;
+      _refreshing = true;
+      _message = null;
+    });
+    String? message;
+    try {
+      message = await home.refresh();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _refreshing = false;
+          _message = message;
+        });
+        _messageEnd = Timer(
+          const Duration(seconds: 4),
+          () => setState(() => _message = null),
+        );
+      }
+    }
+  }
+
+  /// Sigue al dedo mientras se tira desde arriba.
+  void _follow(ScrollNotification n) {
+    if (_refreshing || ref.read(homeProvider).place == null) return;
+    var pull = _pull;
+    if (n is OverscrollNotification && n.dragDetails != null) {
+      // Lo mismo que pide `RefreshIndicator` para darlo por bueno.
+      pull = (pull - n.overscroll / (n.metrics.viewportDimension / 6)).clamp(
+        0.0,
+        1.0,
       );
+    } else if (n is ScrollUpdateNotification && n.metrics.pixels > 0 ||
+        // Si se ha tirado del todo, sigue abierta hasta que empiece.
+        n is ScrollEndNotification && _pull < 1) {
+      pull = 0;
+    }
+    if (pull != _pull) {
+      setState(() {
+        _pull = pull;
+        _message = null;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Al elegir la primera ciudad, la pantalla nueva empieza por arriba.
+    ref.listen(homeProvider.select((s) => s.place == null), (_, none) {
+      if (!none && _scroll.hasClients) _scroll.jumpTo(0);
+    });
     final state = ref.watch(homeProvider);
     final height = (MediaQuery.sizeOf(context).height * .58).clamp(
       360.0,
@@ -158,15 +202,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               backgroundColor: t.back,
               body: Stack(
                 children: [
-                  RefreshIndicator(
-                    color: t.back,
-                    backgroundColor: t.text,
+                  RefreshIndicator.noSpinner(
+                    onStatusChange: (s) {
+                      if (_pull > 0 &&
+                          (s == null || s == RefreshIndicatorStatus.canceled)) {
+                        setState(() => _pull = 0);
+                      }
+                    },
                     onRefresh: _refresh,
                     notificationPredicate: (n) =>
                         n.depth == 0 && state.place != null,
-                    child: NotificationListener<ScrollUpdateNotification>(
+                    child: NotificationListener<ScrollNotification>(
                       onNotification: (n) {
                         if (n.depth == 0) {
+                          _follow(n);
                           final visible = n.metrics.pixels < height;
                           final scrolled = n.metrics.pixels > 8;
                           if (visible != _sceneVisible ||
@@ -208,6 +257,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  RefreshStrip(
+                                    pull: _pull,
+                                    busy: _refreshing,
+                                    message: _message,
+                                    night: _isNight(state),
+                                  ),
                                   if (!state.starting) const UpdateNotice(),
                                   _panel(context, state),
                                 ],
@@ -233,6 +288,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     );
+  }
+
+  bool _isNight(HomeState state) {
+    final s = state.view?.scene(ref.watch(unitsProvider)) ?? _emptyScene();
+    return s.hour < s.sunrise || s.hour >= s.sunset;
   }
 
   Widget _panel(BuildContext context, HomeState state) {

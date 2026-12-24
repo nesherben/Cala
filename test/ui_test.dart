@@ -24,9 +24,11 @@ import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
 import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
+import 'package:cala/ui/home/refresh_strip.dart';
 import 'package:cala/ui/providers.dart';
 import 'package:cala/ui/sound/sound_button.dart';
 import 'package:cala/ui/tester/tester_screen.dart';
+import 'package:cala/ui/update/cat_progress.dart';
 import 'package:cala/ui/widgets/sky_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -261,6 +263,7 @@ class World {
       soundStoreProvider.overrideWithValue(soundStore),
       soundPlayerProvider.overrideWithValue(sounds),
       updaterProvider.overrideWithValue(updater),
+      appVersionProvider.overrideWith((_) async => '1.2.3'),
       repositoryProvider.overrideWithValue(
         WeatherRepository(
           openMeteo: OpenMeteoApi(_client),
@@ -1116,11 +1119,35 @@ void main() {
     await open(tester, w);
     expect(find.text('Instalar'), findsOneWidget);
     // «Ahora no» la aparta hasta que se busque a mano.
-    await tapText(tester, 'Ahora no');
+    await tester.tap(find.byTooltip('Ahora no'));
+    await settle(tester);
     expect(find.text('Instalar'), findsNothing);
     await tapText(tester, 'Fuentes y privacidad');
     await tapText(tester, 'Buscar actualizaciones');
     expect(find.text('Instalar'), findsOneWidget);
+  });
+
+  testWidgets('tirar abre la fila de actualizar, y dice cómo ha ido', (
+    tester,
+  ) async {
+    await open(tester, World(place: madrid, saved: saved()));
+    final finger = await tester.startGesture(const Offset(200, 300));
+    await finger.moveBy(const Offset(0, 30));
+    await finger.moveBy(const Offset(0, 60));
+    await tester.pump();
+    expect(find.text('Tira para actualizar'), findsOneWidget);
+    await finger.moveBy(const Offset(0, 200));
+    await tester.pump();
+    expect(find.text('Suelta para actualizar'), findsOneWidget);
+    await finger.up();
+    await settle(tester);
+    expect(find.textContaining('Suelta para'), findsNothing);
+    expect(find.textContaining('Actualizado a las'), findsWidgets);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.byType(RefreshStrip), findsOneWidget);
+    expect(tester.getSize(find.byType(RefreshStrip)).height, 0);
   });
 
   testWidgets('la descarga espera sin conexión y se puede cancelar', (
@@ -1134,8 +1161,17 @@ void main() {
     await settle(tester);
     await settle(tester);
     expect(find.textContaining('espera a que vuelva'), findsOneWidget);
-    await tapText(tester, 'Cancelar');
+    CatPace pace() => tester.widget<CatProgress>(find.byType(CatProgress)).pace;
+    expect(pace(), CatPace.sitting);
+    // Al cancelar se borra enseguida, y el gato se cae antes de irse.
+    await tester.ensureVisible(find.text('Cancelar'));
+    await tester.tap(find.text('Cancelar'));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(up.going, isNull);
+    expect(pace(), CatPace.falling);
+    expect(find.text('Descarga cancelada'), findsOneWidget);
+    await settle(tester);
+    expect(find.byType(CatProgress), findsNothing);
     expect(find.text('Actualizar'), findsOneWidget);
     // Y no vuelve a mirar una descarga que ya no existe.
     await tester.pump(const Duration(seconds: 3));
@@ -1146,6 +1182,26 @@ void main() {
     await open(tester, w);
     await tapText(tester, 'Cancelar');
     expect(up.going, isNull);
+    expect(find.text('Actualizar'), findsOneWidget);
+  });
+
+  testWidgets('el aviso cabe con letra grande y sin animaciones', (
+    tester,
+  ) async {
+    final up = FakeUpdater();
+    await open(
+      tester,
+      World(place: madrid)..updater = up,
+      textScale: 2,
+      still: true,
+      size: const Size(360, 740),
+    );
+    expectNoCuts(tester);
+    await tapText(tester, 'Actualizar');
+    expectNoCuts(tester);
+    await tapText(tester, 'Cancelar');
+    // Sin caída: vuelve al momento.
+    expect(find.byType(CatProgress), findsNothing);
     expect(find.text('Actualizar'), findsOneWidget);
   });
 
@@ -1289,6 +1345,11 @@ void main() {
   testWidgets('cambiar el idioma del móvil cambia los textos', (tester) async {
     await open(tester, World(place: madrid, saved: saved()));
     expect(find.text('Hecho por $authorName'), findsOneWidget);
+    // La versión, justo encima de la firma.
+    expect(
+      tester.getBottomLeft(find.text('Versión 1.2.3')),
+      tester.getTopLeft(find.text('Hecho por $authorName')),
+    );
     await tapText(tester, 'Buscar');
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'GB')];
     await settle(tester);

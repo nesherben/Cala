@@ -34,7 +34,10 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
       // La ubicación del móvil no se cuenta a nadie.
       final city = place.isHere ? null : place.name;
       final units = ref.read(unitsProvider);
-      await sharer.share(await renderShareCard(view, city: city, units: units));
+      final now = ref.read(clockProvider)();
+      await sharer.share(
+        await renderShareCard(view, city: city, units: units, now: now),
+      );
     } catch (_) {
       _failed = true;
     } finally {

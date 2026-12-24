@@ -137,6 +137,9 @@ class Strings {
     return today ? at : '${_t('el', 'on')} ${weekday(t)} ${t.day} $at';
   }
 
+  String get updating => _t('Actualizando', 'Updating');
+  String get pullMore => _t('Tira para actualizar', 'Pull to update');
+  String get pullRelease => _t('Suelta para actualizar', 'Release to update');
   String updated(DateTime t, {required bool today}) =>
       '${_t('Actualizado', 'Updated')} ${_when(t, today)}';
   String dataFrom(DateTime t, {required bool today}) => _t(
@@ -238,8 +241,8 @@ class Strings {
       '${_t('Descargando la', 'Downloading')} $v'
       '${progress == null ? '' : ': ${(progress * 100).floor()}$percent'}';
   String updateWaiting(String v) => _t(
-    'La descarga de la $v espera a que vuelva la conexión',
-    'The download of $v is waiting for a connection',
+    'La $v espera a que vuelva la conexión',
+    '$v is waiting for a connection',
   );
   String updateReady(String v) =>
       _t('La $v está lista para instalar', '$v is ready to install');
@@ -256,6 +259,7 @@ class Strings {
   String get update => _t('Actualizar', 'Update');
   String get install => _t('Instalar', 'Install');
   String get notNow => _t('Ahora no', 'Not now');
+  String get updateCancelled => _t('Descarga cancelada', 'Download cancelled');
   String get cancel => _t('Cancelar', 'Cancel');
   String get updatePrivacy => _t(
     'Esta es la versión de GitHub: al usarla mira si hay otra más nueva, y '

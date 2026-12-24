@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/strings.dart';
 import '../../scene/bitmaps.dart';
 import '../home/home_controller.dart';
+import '../providers.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
 import 'about_screen.dart';
@@ -22,11 +23,20 @@ class AboutButton extends ConsumerWidget {
   );
 }
 
-/// La firma, al final de la pantalla.
-class MadeBy extends StatelessWidget {
+/// La versión y la firma, al final de la pantalla.
+class MadeBy extends ConsumerWidget {
   const MadeBy({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      Text(tr.madeBy, style: pixelText(14, SceneTheme.of(context).soft));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = pixelText(14, SceneTheme.of(context).soft);
+    final version = ref.watch(appVersionProvider).value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (version != null) Text(tr.version(version), style: style),
+        Text(tr.madeBy, style: style),
+      ],
+    );
+  }
 }

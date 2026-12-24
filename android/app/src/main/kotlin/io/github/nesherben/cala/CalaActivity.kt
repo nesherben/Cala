@@ -61,6 +61,7 @@ class CalaActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "cala/platform")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "timezone" -> result.success(TimeZone.getDefault().id)
                     "placeName" -> placeName(call.arguments as List<*>, result)
                     "updateWidget" -> {

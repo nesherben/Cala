@@ -46,6 +46,26 @@ void main() {
     }
   });
 
+  testWidgets('en «Ahora» pone la hora al minuto', (tester) async {
+    final now = DateTime.utc(2026, 12, 23, 11, 37), v = view(now);
+    await tester.runAsync(() async {
+      final exact = await renderShareCard(v, now: now);
+      if (out.isNotEmpty) File('$out/share_ahora.png').writeAsBytesSync(exact);
+      final later = now.add(const Duration(minutes: 1));
+      expect(await renderShareCard(v, now: later), isNot(exact));
+      // Otra hora elegida no depende de la que sea.
+      final other = ForecastView.of(
+        v.forecast,
+        now,
+        slotIndex: v.slotIndex + 1,
+      )!;
+      expect(
+        await renderShareCard(other, now: now),
+        await renderShareCard(other, now: later),
+      );
+    });
+  });
+
   testWidgets('borra las imágenes viejas y conserva las recientes', (
     tester,
   ) async {

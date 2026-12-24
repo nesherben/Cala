@@ -21,11 +21,14 @@ const _scale = 5, _sceneWidth = 216, _sceneHeight = 234, _margin = 60.0;
 /// Dibuja la hora elegida como imagen PNG para compartir. Con [city] a `null`
 /// no se dice el lugar.
 ///
+/// Si es la hora actual, con [now] se pone al minuto.
+///
 /// La letra no sigue el tamaño del sistema: la imagen es para otra persona.
 Future<Uint8List> renderShareCard(
   ForecastView view, {
   String? city,
   Units units = const Units(),
+  DateTime? now,
 }) async {
   final engine = SceneEngine(_sceneWidth, _sceneHeight);
   final degrees = view.scene(units).temperature;
@@ -107,7 +110,10 @@ Future<Uint8List> renderShareCard(
     text(view.skyLabel, 88, 184, outlined: true);
   }
   // Fecha completa y no «hoy»: la imagen se verá otro día.
-  text('${tr.longDate(view.day.date)}, ${two(view.slot.hour)}:00', 44, 1226);
+  final time = now != null && view.isNow
+      ? clock(view.city.local(now))
+      : '${two(view.slot.hour)}:00';
+  text('${tr.longDate(view.day.date)}, $time', 44, 1226);
   text('Cala', 66, 1226, right: true);
   final source = switch (view.forecast.source) {
     WeatherSource.openMeteo => 'Open-Meteo.com',

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../data/app_version.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
 import '../data/location_service.dart';
@@ -52,6 +53,8 @@ final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
 final unitsStoreProvider = Provider<UnitsStore>((_) => UnitsStore());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
+
+final appVersionProvider = FutureProvider<String?>((_) => readAppVersion());
 
 /// `null` en la versión de Google Play, donde actualiza la tienda.
 final updaterProvider = Provider<Updater?>(

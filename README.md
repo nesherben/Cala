@@ -64,7 +64,7 @@ Una esfera para Wear OS 5 o posterior, con la cala, el tiempo y las fases de la 
 
 1. En [la última versión](https://github.com/nesherben/cala/releases/latest), descarga `Cala-….apk` en un móvil con Android 7 o posterior y ábrelo.
 2. Android pedirá permiso para instalar aplicaciones de esa procedencia.
-3. Las versiones siguientes las avisa la propia aplicación, y las instala si quieres. Si se corta la conexión, la descarga sigue cuando vuelve, y se puede cancelar.
+3. Las versiones siguientes las avisa la propia aplicación, y las instala si quieres. Mientras se descarga, un gato corre por la barra. Si se corta la conexión, se sienta a esperar y la descarga sigue cuando vuelve; si la cancelas, se cae.
 
 La esfera es el archivo `Cala-reloj-….apk` y se instala en el reloj con `adb`.
 
@@ -84,7 +84,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **A watch face** for Wear OS 5 or later. It works without the phone.
 - **In English and Spanish.** No ads, no accounts, no usage statistics.
 
-**To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. If the connection drops, the download resumes when it is back, and you can cancel it. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
+**To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
 
 ## Licencia · Licence
 

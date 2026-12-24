@@ -1,62 +1,121 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
+import '../../scene/bitmaps.dart';
 import '../widgets/scene_theme.dart';
+import '../widgets/sky_icon.dart';
+import 'cat_progress.dart';
 import 'update_controller.dart';
 
-/// Aviso de versión nueva, bajo la escena. En la versión de Play no aparece nunca.
-class UpdateNotice extends ConsumerWidget {
+/// Aviso de versión nueva, bajo la escena: una sola fila. En la versión de Play no aparece
+/// nunca.
+class UpdateNotice extends ConsumerStatefulWidget {
   const UpdateNotice({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(updateProvider);
+  ConsumerState<UpdateNotice> createState() => _UpdateNoticeState();
+}
+
+class _UpdateNoticeState extends ConsumerState<UpdateNotice> {
+  /// Por dónde iba al cancelar, mientras el gato se cae.
+  double? _fallingFrom;
+  double _reached = 0;
+  Timer? _fall;
+
+  void _cancel() {
+    unawaited(ref.read(updateProvider.notifier).cancel());
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    setState(() => _fallingFrom = _reached);
+    _fall = Timer(CatProgress.fall, () => setState(() => _fallingFrom = null));
+  }
+
+  @override
+  void dispose() {
+    _fall?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(updateProvider), t = SceneTheme.of(context);
     final update = ref.read(updateProvider.notifier);
-    final (text, action, onPressed) = switch (s.phase) {
-      UpdatePhase.available => (
-        tr.updateAvailable(s.version),
-        tr.update,
-        update.download,
-      ),
-      UpdatePhase.downloading => (
-        tr.updateDownloading(s.version, s.progress),
-        null,
-        null,
-      ),
-      UpdatePhase.waiting => (tr.updateWaiting(s.version), null, null),
-      UpdatePhase.ready => (
-        tr.updateReady(s.version),
-        tr.install,
-        update.install,
-      ),
-      UpdatePhase.failed => (tr.updateFailed, tr.retry, update.download),
-      _ => (null, null, null),
-    };
-    if (text == null || s.hidden) return const SizedBox.shrink();
-    final t = SceneTheme.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-      decoration: BoxDecoration(border: Border.all(color: t.mid, width: 2)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text, style: pixelText(17, t.text)),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
+    final going =
+        s.phase == UpdatePhase.downloading || s.phase == UpdatePhase.waiting;
+    _reached = going ? s.progress ?? _reached : 0;
+    final falling = _fallingFrom != null;
+    if (s.hidden && !falling) return const SizedBox.shrink();
+    final List<Widget> row;
+    if (falling || going) {
+      row = [
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (action != null)
-                PixelButton(action, filled: true, onPressed: onPressed),
-              PixelButton(
-                action == null ? tr.cancel : tr.notNow,
-                onPressed: action == null ? update.cancel : update.hide,
+              CatProgress(
+                progress: _fallingFrom ?? _reached,
+                pace: falling
+                    ? CatPace.falling
+                    : s.phase == UpdatePhase.waiting
+                    ? CatPace.sitting
+                    : CatPace.running,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                falling
+                    ? tr.updateCancelled
+                    : s.phase == UpdatePhase.waiting
+                    ? tr.updateWaiting(s.version)
+                    : tr.updateDownloading(s.version, s.progress),
+                style: pixelText(14, t.text),
               ),
             ],
           ),
-        ],
+        ),
+        const SizedBox(width: 8),
+        // Sigue en su sitio al caerse el gato, para que la barra no se mueva.
+        PixelButton(tr.cancel, onPressed: falling ? null : _cancel),
+      ];
+    } else {
+      final (text, action, onPressed) = switch (s.phase) {
+        UpdatePhase.available => (
+          tr.updateAvailable(s.version),
+          tr.update,
+          update.download,
+        ),
+        UpdatePhase.ready => (
+          tr.updateReady(s.version),
+          tr.install,
+          update.install,
+        ),
+        UpdatePhase.failed => (tr.updateFailed, tr.retry, update.download),
+        _ => (null, null, null),
+      };
+      if (text == null) return const SizedBox.shrink();
+      row = [
+        Expanded(child: Text(text, style: pixelText(16, t.text))),
+        const SizedBox(width: 8),
+        PixelButton(action!, filled: true, onPressed: onPressed),
+        IconButton(
+          onPressed: update.hide,
+          tooltip: tr.notNow,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: PixelIcon(closeBitmap, color: t.soft, size: 14),
+        ),
+      ];
+    }
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      constraints: const BoxConstraints(minHeight: 48),
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: t.dim, width: 2),
+        ),
       ),
+      child: Row(children: row),
     );
   }
 }

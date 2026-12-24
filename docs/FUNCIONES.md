@@ -72,7 +72,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ## Ciclo 3: lo que distingue a Cala
 
 ### ☑ C15. Compartir la escena
-- **Se ve:** «Compartir» en el pie. Abre el menú de Android con una imagen de 1080×1350: escena elegida, ciudad, día, hora, temperatura, cielo y atribución.
+- **Se ve:** «Compartir» en el pie. Abre el menú de Android con una imagen de 1080×1350: escena elegida, ciudad, día, hora (en «Ahora», al minuto), temperatura, cielo y atribución.
 - **Límites:** con «Mi ubicación» no se pone lugar. Sin datos no hay botón. Sin permisos ni paquetes nuevos.
 - La fecha va completa, porque la imagen se verá otro día. La imagen se borra a partir de una hora después.
 
@@ -201,7 +201,8 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ F8. Actualización desde GitHub
 - La versión de GitHub mira si hay otra publicada, la descarga si el usuario lo pide, comprueba su huella SHA-256 y abre el instalador de Android, que pide confirmación.
-- Si se va la conexión a la mitad, avisa, espera y sigue donde estaba. «Cancelar» para la descarga y borra lo bajado.
+- El aviso es una fila fina. Al descargar, un gato corre por la barra de progreso.
+- Si se va la conexión a la mitad, el gato se sienta, avisa, y la descarga sigue donde estaba. «Cancelar» la para y borra lo bajado: la barra se vacía y el gato se cae. Sin animaciones, vuelve al aviso sin más.
 - La de Google Play no lleva nada de esto, ni el permiso para instalar: allí actualiza Play. Son dos variantes, `github` y `play`.
 - Cada publicación debe llevar `Cala-<versión>.apk`, firmado con la misma clave.
 
@@ -220,6 +221,11 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Sustituye a la luz fija de E5, que se puso porque antes la pared en sombra cambiaba de sitio y las casas parecían girar.
 - **Cómo:** un mapa de normales en píxeles (`lib/scene/relief_map.dart`), idea del usuario. La tierra se dibuja una vez y la luz se calcula aparte.
 - Vale también para los widgets, compartir y la esfera, que la lleva en sus siete momentos del día.
+
+### ☑ F15. Actualizar sin salir del dibujo
+- Pedido por el usuario (24-12-2026): fuera el círculo y el recuadro de Android.
+- Al tirar hacia abajo se abre una fila bajo la escena con un sol al que le salen los rayos; de noche, una luna que crece. Giran mientras se actualiza y la misma fila dice cómo ha ido. Se cierra a los 4 s.
+- Al final de la pantalla, encima de «Hecho por», sale la versión instalada.
 
 ## Propuestas
 
