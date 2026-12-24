@@ -130,7 +130,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Aplicación aparte, en `watchface/`: Google Play no admite la esfera dentro de la del móvil. Funciona sola, sin el móvil ni la app Cala.
 - Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
 - Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y la cala según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
-- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
+- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va junto al grado. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
 - El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y «--°». Con datos viejos siguen saliendo, más apagados; con un cielo desconocido, nubes y claros.
 - Paisaje quieto, para no gastar batería.
 - En reposo: fondo negro con la hora, la fecha, los grados y las luces de la cala.

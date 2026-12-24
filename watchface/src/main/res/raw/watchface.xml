@@ -30,6 +30,8 @@
 <Character name="9" resource="digit_small_9" width="33" height="51"/>
 <Character name="-" resource="digit_small_minus" width="27" height="51"/>
 <Character name="°" resource="digit_small_degree" width="24" height="51"/>
+<Character name="C" resource="digit_small_c" width="18" height="51"/>
+<Character name="F" resource="digit_small_f" width="18" height="51"/>
 </BitmapFont>
 </BitmapFonts>
 <UserConfigurations>
@@ -230,23 +232,19 @@
 </Condition></Default>
 </Condition>
 <Condition><Expressions>
-<Expression name="celsius"><![CDATA[[CONFIGURATION.units] == "celsius"]]></Expression>
-<Expression name="fahrenheit"><![CDATA[[CONFIGURATION.units] == "fahrenheit"]]></Expression>
+<Expression name="fahrenheit"><![CDATA[[CONFIGURATION.units] == "fahrenheit" || ([CONFIGURATION.units] == "auto" && [WEATHER.TEMPERATURE_UNIT] == 2)]]></Expression>
 </Expressions>
-<Compare expression="celsius"><PartText x="138" y="81" width="180" height="51"><Text align="START"><BitmapFont family="small" size="51"><Template>%d°<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 2 ? round(([WEATHER.TEMPERATURE] - 32) * 5 / 9) : [WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text></PartText></Compare>
-<Compare expression="fahrenheit"><PartText x="138" y="81" width="180" height="51"><Text align="START"><BitmapFont family="small" size="51"><Template>%d°<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 1 ? round([WEATHER.TEMPERATURE] * 9 / 5 + 32) : [WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text></PartText></Compare>
-<Default><PartText x="138" y="81" width="180" height="51"><Text align="START"><BitmapFont family="small" size="51"><Template>%d°<Parameter expression="[WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text></PartText></Default>
+<Compare expression="fahrenheit"><PartText x="138" y="81" width="180" height="51"><Text align="START"><BitmapFont family="small" size="51"><Template>%d°F<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 1 ? round([WEATHER.TEMPERATURE] * 9 / 5 + 32) : [WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text></PartText></Compare>
+<Default><PartText x="138" y="81" width="180" height="51"><Text align="START"><BitmapFont family="small" size="51"><Template>%d°C<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 2 ? round(([WEATHER.TEMPERATURE] - 32) * 5 / 9) : [WEATHER.TEMPERATURE]"/></Template></BitmapFont></Text></PartText></Default>
 </Condition>
 <Condition><Expressions>
 <Expression name="range"><![CDATA[[CONFIGURATION.range] == "TRUE"]]></Expression>
 </Expressions>
 <Compare expression="range"><Condition><Expressions>
-<Expression name="celsius"><![CDATA[[CONFIGURATION.units] == "celsius"]]></Expression>
-<Expression name="fahrenheit"><![CDATA[[CONFIGURATION.units] == "fahrenheit"]]></Expression>
+<Expression name="fahrenheit"><![CDATA[[CONFIGURATION.units] == "fahrenheit" || ([CONFIGURATION.units] == "auto" && [WEATHER.TEMPERATURE_UNIT] == 2)]]></Expression>
 </Expressions>
-<Compare expression="celsius"><PartText x="84" y="180" width="180" height="42"><Text align="START"><Font family="cala_pixel" size="27" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%d° / %d°<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 2 ? round(([WEATHER.DAY_TEMPERATURE_LOW] - 32) * 5 / 9) : [WEATHER.DAY_TEMPERATURE_LOW]"/><Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 2 ? round(([WEATHER.DAY_TEMPERATURE_HIGH] - 32) * 5 / 9) : [WEATHER.DAY_TEMPERATURE_HIGH]"/></Template></Outline></Font></Text></PartText></Compare>
-<Compare expression="fahrenheit"><PartText x="84" y="180" width="180" height="42"><Text align="START"><Font family="cala_pixel" size="27" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%d° / %d°<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 1 ? round([WEATHER.DAY_TEMPERATURE_LOW] * 9 / 5 + 32) : [WEATHER.DAY_TEMPERATURE_LOW]"/><Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 1 ? round([WEATHER.DAY_TEMPERATURE_HIGH] * 9 / 5 + 32) : [WEATHER.DAY_TEMPERATURE_HIGH]"/></Template></Outline></Font></Text></PartText></Compare>
-<Default><PartText x="84" y="180" width="180" height="42"><Text align="START"><Font family="cala_pixel" size="27" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%d° / %d°<Parameter expression="[WEATHER.DAY_TEMPERATURE_LOW]"/><Parameter expression="[WEATHER.DAY_TEMPERATURE_HIGH]"/></Template></Outline></Font></Text></PartText></Default>
+<Compare expression="fahrenheit"><PartText x="84" y="180" width="180" height="42"><Text align="START"><Font family="cala_pixel" size="27" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%d° / %d°F<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 1 ? round([WEATHER.DAY_TEMPERATURE_LOW] * 9 / 5 + 32) : [WEATHER.DAY_TEMPERATURE_LOW]"/><Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 1 ? round([WEATHER.DAY_TEMPERATURE_HIGH] * 9 / 5 + 32) : [WEATHER.DAY_TEMPERATURE_HIGH]"/></Template></Outline></Font></Text></PartText></Compare>
+<Default><PartText x="84" y="180" width="180" height="42"><Text align="START"><Font family="cala_pixel" size="27" color="#fffff3cf"><Outline color="#ff0b1024" width="9"><Template>%d° / %d°C<Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 2 ? round(([WEATHER.DAY_TEMPERATURE_LOW] - 32) * 5 / 9) : [WEATHER.DAY_TEMPERATURE_LOW]"/><Parameter expression="[WEATHER.TEMPERATURE_UNIT] == 2 ? round(([WEATHER.DAY_TEMPERATURE_HIGH] - 32) * 5 / 9) : [WEATHER.DAY_TEMPERATURE_HIGH]"/></Template></Outline></Font></Text></PartText></Default>
 </Condition></Compare>
 </Condition>
 </Group></Compare>

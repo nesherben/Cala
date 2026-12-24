@@ -83,7 +83,7 @@ void main() {
   }
   _saveAmbient(engine);
   _saveDigits('big', '0123456789:', _big);
-  _saveDigits('small', '0123456789-°', _small);
+  _saveDigits('small', '0123456789-°CF', _small);
   for (final MapEntry(:key, :value) in skyBitmaps.entries) {
     _saveIcon('sky_${key.name}', value);
   }
@@ -146,6 +146,12 @@ void _saveAmbient(SceneEngine engine) {
 }
 
 List<String> _glyph(String c, int size) {
+  if (c == 'C' || c == 'F') {
+    // La unidad, pequeña y arriba, junto al grado.
+    final letter = digitBitmap(c, unitSize(size));
+    final blank = '.' * letter[0].length;
+    return [...letter, for (var y = letter.length; y < size; y++) blank];
+  }
   if (c != ':') return digitBitmap(c, size);
   final at = {
     for (final y in const [.3, .68]) (size * y).round(),
@@ -161,7 +167,7 @@ String _glyphName(String set, String c) =>
       ':' => 'colon',
       '-' => 'minus',
       '°' => 'degree',
-      _ => c,
+      _ => c.toLowerCase(),
     }}';
 
 /// Los números de Cala, con el contorno oscuro que los separa del paisaje.
@@ -312,25 +318,22 @@ String _degrees(String content) =>
     '<Text align="START"><BitmapFont family="small" size="${(_small + 2) * dot}">'
     '$content</BitmapFont></Text></PartText>';
 
-/// Un dato en °C (1), en °F (2) o, sin [unit], en la unidad del reloj.
-String _parameter(String source, int? unit) {
+/// Un dato en °C (1) o en °F (2), venga como venga del reloj.
+String _parameter(String source, int unit) {
   final value = '[WEATHER.$source]', now = '[WEATHER.TEMPERATURE_UNIT]';
-  return '<Parameter expression="${switch (unit) {
-    1 => '$now == 2 ? round(($value - 32) * 5 / 9) : $value',
-    2 => '$now == 1 ? round($value * 9 / 5 + 32) : $value',
-    _ => value,
-  }}"/>';
+  return '<Parameter expression="${unit == 1 ? '$now == 2 ? round(($value - 32) * 5 / 9) : $value' : '$now == 1 ? round($value * 9 / 5 + 32) : $value'}"/>';
 }
 
-/// La unidad se elige al mantener pulsada la esfera. Los nombres están en
+/// La unidad se elige al mantener pulsada la esfera; si no, es la del reloj. Los nombres están en
 /// `strings.xml`.
-String _byUnit(String Function(int? unit) body) => _choose(
+String _byUnit(String Function(int unit, String letter) body) => _choose(
   {
-    'celsius': '[CONFIGURATION.units] == "celsius"',
-    'fahrenheit': '[CONFIGURATION.units] == "fahrenheit"',
+    'fahrenheit':
+        '[CONFIGURATION.units] == "fahrenheit" || '
+        '([CONFIGURATION.units] == "auto" && [WEATHER.TEMPERATURE_UNIT] == 2)',
   },
-  (unit) => body(unit == 'celsius' ? 1 : 2),
-  body(null),
+  (_) => body(2, 'F'),
+  body(1, 'C'),
 );
 
 String _icon(String name) =>
@@ -348,16 +351,17 @@ String _weather() => [
         : _icon(sky.name),
   ),
   _byUnit(
-    (unit) =>
-        _degrees('<Template>%d°${_parameter('TEMPERATURE', unit)}</Template>'),
+    (unit, letter) => _degrees(
+      '<Template>%d°$letter${_parameter('TEMPERATURE', unit)}</Template>',
+    ),
   ),
   _choose(
     {'range': '[CONFIGURATION.range] == "TRUE"'},
     (_) => _byUnit(
-      (unit) => _line(
+      (unit, letter) => _line(
         180,
         27,
-        '%d° / %d°${_parameter('DAY_TEMPERATURE_LOW', unit)}'
+        '%d° / %d°$letter${_parameter('DAY_TEMPERATURE_LOW', unit)}'
         '${_parameter('DAY_TEMPERATURE_HIGH', unit)}',
       ),
     ),
@@ -382,7 +386,7 @@ String _xml() {
 <Metadata key="PREVIEW_TIME" value="10:08:00"/>
 <BitmapFonts>
 ${_bitmapFont('big', '0123456789:', _big)}
-${_bitmapFont('small', '0123456789-°', _small)}
+${_bitmapFont('small', '0123456789-°CF', _small)}
 </BitmapFonts>
 <UserConfigurations>
 <ListConfiguration id="units" displayName="units" defaultValue="auto">
