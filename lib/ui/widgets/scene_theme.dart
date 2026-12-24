@@ -106,3 +106,42 @@ class PixelButton extends StatelessWidget {
     );
   }
 }
+
+/// Botón cuadrado, con su dibujo de 9×9 encima del texto.
+class PixelTile extends StatelessWidget {
+  const PixelTile(
+    this.label, {
+    super.key,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final List<String> icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 76),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        foregroundColor: t.text,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: t.soft, width: 2),
+        ),
+        textStyle: pixelText(15, t.text).copyWith(fontFamily: 'CalaPixel'),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          PixelIcon(icon, color: t.text, size: 22.5),
+          Text(label, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}

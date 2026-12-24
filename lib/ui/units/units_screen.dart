@@ -17,7 +17,7 @@ class UnitsButton extends ConsumerWidget {
   const UnitsButton({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PixelButton(
+  Widget build(BuildContext context, WidgetRef ref) => PixelTile(
     tr.units,
     icon: thermometerBitmap,
     onPressed: () {

@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.8.1
+- **Puesta al día:** 24-12-2026, con la versión 1.8.2
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -47,15 +47,18 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora». En «Ahora», la hora real de la ciudad, al minuto |
 | Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
 | Barras | Una por hora real del día (23, 24 o 25); altura según temperatura. Detrás, el cielo de ese día con el sol o la luna |
-| Días | 7 botones: día, icono, máxima y mínima |
+| Días | 7 botones: día, fecha (el número y, el día 1, también el mes: «1 ene»), icono, máxima y mínima. TalkBack lee la fecha completa |
 | Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
-| Pie | Aviso de datos o de error, «Reintentar» si procede, atribución, «Compartir», «Unidades», «Widgets», «Fuentes y privacidad», versión instalada y firma |
+| Aviso | Encima de la hora, en un recuadro: qué falla, de cuándo son los datos y «Reintentar» |
+| Pie | «Compartir» con su interruptor; bajo el título «Más», tres botones iguales con icono: «Unidades», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
+| Fuentes y privacidad | Por este orden: privacidad (ubicación, nombre de la ciudad, lo que se envía, lo que se guarda, al compartir y actualizaciones), de dónde salen los datos, licencias y la aplicación |
 
 **Reglas**
 
 - Al abrir: día 0 y hora actual **de la ciudad**, no del móvil.
 - Arrastrar o tocar las barras cambia la hora al momento. El arrastre horizontal no debe bloquear el desplazamiento vertical.
 - «Ver el día» empieza a las 00 y avanza una hora cada 650 ms. Al llegar a las 23 se para. Mientras corre, el botón dice «Parar». Cualquier otra acción lo detiene.
+- Si se ha movido la hora de hoy con el dedo, a los 8 s sin tocar la pantalla vuelve sola a «Ahora». No ocurre con el dedo puesto, al mirar otro día, en «Ver el día» ni con TalkBack.
 - «Ahora» solo aparece si no se está viendo el día 0 a la hora actual.
 - Al cambiar de día se conserva la hora elegida.
 - Barras: anteriores a la elegida en color 2 de la paleta, posteriores en el color suave, una raya bajo la hora real, lluvia, nieve o tormenta con trama de cuadros y la elegida en color 4.
@@ -97,7 +100,7 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Función | Regla | Detalle |
 |---|---|---|
 | Aire y polen | Con polen moderado o alto, el gato estornuda y flotan motas verdes de un píxel. Con aire malo (más de 60), el gato lleva mascarilla y el cielo se oscurece poco a poco | F17 y E9 |
-| Estados de Cala | Uno a la vez, según el tiempo de la hora elegida: tormenta, lluvia, calor, frío o buen tiempo. Tocarlo o traerle la mariposa manda sobre todos, salvo el paraguas. Sin animaciones, solo la postura. Dibujo sencillo, a petición del usuario (24-12-2026): siluetas lisas, ojos de un solo bloque sin pupila y un objeto como mucho por estado | E10 |
+| Estados de Cala | Uno a la vez, según el tiempo de la hora elegida: tormenta, lluvia, calor, frío o buen tiempo. Tocarlo o traerle la mariposa manda sobre todos, salvo el paraguas. Sin animaciones, solo la postura. Dibujo sencillo, a petición del usuario (24-12-2026): gato en silueta lisa con un filo de luz, objetos con volumen en trama y no planos, ojos de un solo bloque sin pupila y un objeto como mucho por estado | E10 |
 | Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
 | Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Compartir con ubicación», al lado del botón (debajo, con la letra muy grande): apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |

@@ -52,6 +52,35 @@ void main() {
     expect(p.asleep(night: true, wet: false), isFalse);
   });
 
+  test('dormido se apoya en la roca, sin hueco debajo', () {
+    final engine = SceneEngine(216, 278);
+    final s = SceneState()
+      ..advance(
+        const SceneParams(
+          hour: 13,
+          sky: SkyKind.clear,
+          cloud: 5,
+          windKmh: 5,
+          sunrise: 7.6,
+          sunset: 18.4,
+        ),
+        snap: true,
+      );
+    final play = CatPlay();
+    _wait(play, 120);
+    for (final t in [1.0, 2.5]) {
+      engine.render(s, t, play: play);
+      final ground = engine.pixels.last;
+      for (var c = 3; c < 18; c++) {
+        final x = (play.left + c * play.scale).round();
+        // Desde la panza hasta abajo, todo del color de la roca.
+        for (var y = (play.top + 21 * play.scale).round(); y < 278; y++) {
+          expect(engine.pixels[y * 216 + x], ground, reason: '$x, $y');
+        }
+      }
+    }
+  });
+
   test('se sacude si se le vuelve el paraguas o al tocarlo, y seco no', () {
     final engine = SceneEngine(216, 278);
     Uint32List at(

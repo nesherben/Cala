@@ -6,6 +6,7 @@ import '../../domain/sky_kind.dart';
 import '../../scene/bitmaps.dart';
 import '../../scene/scene_params.dart';
 import '../home/home_controller.dart';
+import 'about_button.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
 import '../update/update_notice.dart';
@@ -33,9 +34,9 @@ class AboutScreen extends ConsumerWidget {
     );
     final icons = [
       pinBitmap,
+      townBitmap,
       skyBitmaps[SkyKind.cloudy]!,
       phoneBitmap,
-      townBitmap,
       shareBitmap,
     ];
     final view = ref.watch(homeProvider).view;
@@ -43,8 +44,6 @@ class AboutScreen extends ConsumerWidget {
       title: tr.about,
       scene: view?.scene(ref.watch(unitsProvider)) ?? _dusk,
       children: [
-        PageTitle(tr.madeBy),
-        if (updates) const UpdateSection(),
         PageTitle(tr.privacyTitle),
         PixelNone([
           (personBitmap, tr.accounts),
@@ -80,6 +79,13 @@ class AboutScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (metContact.isNotEmpty)
+          PixelCard(
+            icon: skyBitmaps[SkyKind.cloudy]!,
+            title: tr.backupTitle,
+            text: tr.backupText,
+            child: link('MET Norway', 'https://api.met.no/'),
+          ),
         PixelCard(
           icon: windBitmap,
           title: tr.airTitle,
@@ -92,13 +98,6 @@ class AboutScreen extends ConsumerWidget {
           text: tr.seaText,
           child: link('Copernicus Marine', 'https://marine.copernicus.eu/'),
         ),
-        if (metContact.isNotEmpty)
-          PixelCard(
-            icon: skyBitmaps[SkyKind.cloudy]!,
-            title: tr.backupTitle,
-            text: tr.backupText,
-            child: link('MET Norway', 'https://api.met.no/'),
-          ),
         PageTitle(tr.licencesTitle),
         link(tr.fontLicence, 'https://github.com/eifetx/Pixelify-Sans'),
         const SizedBox(height: 8),
@@ -112,6 +111,9 @@ class AboutScreen extends ConsumerWidget {
                 showLicensePage(context: context, applicationName: 'Cala'),
           ),
         ),
+        PageTitle(tr.appTitle),
+        const MadeBy(),
+        if (updates) const UpdateSection(),
       ],
     );
   }

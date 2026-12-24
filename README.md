@@ -19,7 +19,7 @@
 
 ## Español
 
-Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche.
+Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche. Cuando dejas de tocar, vuelve sola a la hora actual.
 
 <p align="center">
   <img src="docs/tienda/captura_5.png" width="16%" alt="Amanecer despejado en Valencia">
@@ -51,7 +51,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 
 Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Y cada tiempo lo vive a su manera:
 
-- **Lluvia:** abre un paraguas. Si sopla fuerte, se le da la vuelta, se moja y se sacude.
+- **Lluvia:** abre un paraguas, que se mece y suelta gotas. Si sopla fuerte, se le da la vuelta, se moja y se sacude.
 - **Tormenta:** con cada rayo da un salto y se esconde tras la roca.
 - **Calor:** se tumba y se abanica con la cola.
 - **Frío:** se pone la bufanda, tirita y echa vaho. Si nieva, a su lado crece un muñeco de nieve.
@@ -84,7 +84,7 @@ La esfera es el archivo `Cala-reloj-….apk` y se instala en el reloj con `adb`.
 
 ## English
 
-Open Cala and see what the weather is like: a white village, a lighthouse, a sailboat and a cat, under your city's sky. Slide your finger across the hours and watch the sun rise, the clouds gather, the rain fall or the night come in.
+Open Cala and see what the weather is like: a white village, a lighthouse, a sailboat and a cat, under your city's sky. Slide your finger across the hours and watch the sun rise, the clouds gather, the rain fall or the night come in. Let go, and it returns to the current time by itself.
 
 - **Forecast** hour by hour and for seven days, and “will it rain?” answered in one sentence.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.

@@ -17,10 +17,7 @@ class WidgetsButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(canAddWidgetsProvider).value != true) {
-      return const SizedBox.shrink();
-    }
-    return PixelButton(
+    return PixelTile(
       tr.widgets,
       icon: widgetsBitmap,
       onPressed: () {

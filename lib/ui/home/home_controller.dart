@@ -24,7 +24,13 @@ class HomeController extends Notifier<HomeState> {
   static const maxPlaces = 5;
   static const playStep = Duration(milliseconds: 650);
 
-  Timer? _player, _minute;
+  /// Cuánto se espera sin tocar la pantalla para volver a la hora actual.
+  static const returnAfter = Duration(seconds: 8);
+
+  Timer? _player, _minute, _return;
+
+  /// Si se ha movido la hora con el dedo, y si el dedo sigue puesto.
+  bool _moved = false, _held = false;
   ({Place place, Future<String?> done})? _refreshing;
 
   /// Cambia con cada elección de ciudad: manda la última.
@@ -48,6 +54,7 @@ class HomeController extends Notifier<HomeState> {
     ref.onDispose(() {
       _player?.cancel();
       _minute?.cancel();
+      _return?.cancel();
     });
     // Con otras unidades, el widget se dibuja de nuevo.
     ref.listen(unitsProvider, (_, _) {
@@ -362,6 +369,26 @@ class HomeController extends Notifier<HomeState> {
 
   void selectSlot(int i) => _select(slotIndex: i);
 
+  /// Como [selectSlot], pero de paso: al rato vuelve a la hora actual.
+  void peekSlot(int i) {
+    _select(slotIndex: i);
+    final v = state.view;
+    // En otro día no: se ha elegido a propósito.
+    _moved = v != null && v.isToday && !v.isNow;
+    _waitToReturn();
+  }
+
+  /// El dedo toca la pantalla o se levanta, en cualquier sitio.
+  void touch({required bool down}) {
+    _held = down;
+    _waitToReturn();
+  }
+
+  void _waitToReturn() {
+    _return?.cancel();
+    if (_moved && !_held) _return = Timer(returnAfter, goToNow);
+  }
+
   void selectDay(int i) {
     final v = state.view;
     if (v == null) return;
@@ -422,5 +449,7 @@ class HomeController extends Notifier<HomeState> {
   void _stop() {
     _player?.cancel();
     _player = null;
+    _return?.cancel();
+    _moved = false;
   }
 }

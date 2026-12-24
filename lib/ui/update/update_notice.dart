@@ -135,7 +135,6 @@ class UpdateSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr.version(s.installed), style: pixelText(16, t.text)),
         if (result != null)
           Semantics(
             liveRegion: true,

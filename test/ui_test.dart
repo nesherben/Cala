@@ -27,6 +27,7 @@ import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sea.dart';
 import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
+import 'package:cala/ui/widgets/scene_theme.dart';
 import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
 import 'package:cala/ui/home/refresh_strip.dart';
@@ -1205,6 +1206,50 @@ void main() {
     expect((scene.aqi, scene.pollen), (72, 3));
   });
 
+  testWidgets('la hora movida con el dedo vuelve sola a «Ahora»', (
+    tester,
+  ) async {
+    await open(tester, World(place: madrid));
+    final bars = tester.getRect(find.byType(HourBars));
+    Future<void> wait(int seconds) async {
+      for (var i = 0; i < seconds * 4; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+    }
+
+    await tester.tapAt(bars.centerLeft + const Offset(10, 0));
+    await wait(6);
+    expect(find.text('Ahora'), findsOneWidget);
+    // Tocar en otro sitio cuenta como actividad.
+    await tester.tapAt(const Offset(200, 300));
+    await wait(6);
+    expect(find.text('Ahora'), findsOneWidget);
+    await wait(3);
+    expect(find.text('Ahora'), findsNothing);
+    expect(find.text('18:30 hoy'), findsOneWidget);
+    // Con el dedo puesto no se mueve.
+    final finger = await tester.startGesture(bars.center);
+    await finger.moveBy(const Offset(-60, 0));
+    await wait(10);
+    expect(find.text('Ahora'), findsOneWidget);
+    await finger.up();
+    await wait(9);
+    expect(find.text('Ahora'), findsNothing);
+    // Otro día se elige a propósito: ahí se queda.
+    await tapText(tester, 'Vie');
+    await tester.tapAt(bars.centerLeft + const Offset(10, 0));
+    await wait(10);
+    expect(find.text('Ahora'), findsOneWidget);
+  });
+
+  testWidgets('cada día lleva su fecha', (tester) async {
+    await open(tester, World(place: madrid));
+    for (final day in ['23', '24', '25', '29']) {
+      expect(find.text(day), findsOneWidget, reason: day);
+    }
+    expect(tr.shortDate(DateTime.utc(2027, 1, 1)), '1 ene');
+  });
+
   testWidgets('los datos van por grupos y solo los que importan', (
     tester,
   ) async {
@@ -1305,6 +1350,8 @@ void main() {
     await settle(tester);
     expect(find.text('Instalar'), findsNothing);
     await tapText(tester, 'Fuentes y privacidad');
+    await tester.ensureVisible(find.text('Buscar actualizaciones'));
+    await settle(tester);
     await tapText(tester, 'Buscar actualizaciones');
     expect(find.text('Instalar'), findsOneWidget);
   });
@@ -1396,6 +1443,8 @@ void main() {
     up
       ..broken = false
       ..release = (version: '1.4.0', url: 'u', sha256: 's');
+    await tester.ensureVisible(find.text('Buscar actualizaciones'));
+    await settle(tester);
     await tapText(tester, 'Buscar actualizaciones');
     expect(find.text('Es la más nueva.'), findsOneWidget);
   });
@@ -1525,14 +1574,34 @@ void main() {
     }
   });
 
+  testWidgets('los botones del pie son iguales y van bajo «Más»', (
+    tester,
+  ) async {
+    await open(tester, World(place: madrid, saved: saved()));
+    final tiles = [
+      for (final e in find.byType(PixelTile).evaluate())
+        tester.getRect(find.byWidget(e.widget)),
+    ];
+    expect(tiles.length, greaterThan(1));
+    for (final r in tiles) {
+      expect(r.size, tiles.first.size);
+      expect(r.top, tiles.first.top);
+    }
+    expect(tester.getRect(find.text('Más')).bottom, lessThan(tiles.first.top));
+    expect(
+      tester.getRect(find.textContaining('Hecho por')).top,
+      greaterThan(tiles.first.bottom),
+    );
+  });
+
   testWidgets('cambiar el idioma del móvil cambia los textos', (tester) async {
     await open(tester, World(place: madrid, saved: saved()));
     expect(find.text('Hecho por $authorName'), findsOneWidget);
-    // La versión, justo encima de la firma.
-    expect(
-      tester.getBottomLeft(find.text('Versión 1.2.3')),
-      tester.getTopLeft(find.text('Hecho por $authorName')),
-    );
+    // La versión, justo antes de la firma y en la misma línea.
+    final version = tester.getRect(find.text('Versión 1.2.3'));
+    final author = tester.getRect(find.text('Hecho por $authorName'));
+    expect(version.top, author.top);
+    expect(version.right, lessThan(author.left));
     await tapText(tester, 'Buscar');
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'GB')];
     await settle(tester);

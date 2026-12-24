@@ -9,6 +9,7 @@ import '../../domain/air.dart';
 import '../../domain/forecast.dart';
 import '../../scene/bitmaps.dart';
 import '../about/about_button.dart';
+import '../providers.dart';
 import '../share/share_button.dart';
 import '../dates.dart';
 import '../widgets/scene_theme.dart';
@@ -40,6 +41,7 @@ class WeatherPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        FailureNotice(state: state),
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Wrap(
@@ -84,7 +86,14 @@ class WeatherPanel extends ConsumerWidget {
         if (view.pollen case final pollen?)
           Text(pollen, style: pixelText(17, t.text)),
         const SizedBox(height: 6),
-        HourBars(view: view, units: units, onSelect: home.selectSlot),
+        HourBars(
+          view: view,
+          units: units,
+          // Con TalkBack se va más despacio: la hora se queda.
+          onSelect: MediaQuery.accessibleNavigationOf(context)
+              ? home.selectSlot
+              : home.peekSlot,
+        ),
         const SizedBox(height: 12),
         _Days(view, units, onSelect: home.selectDay),
         const SizedBox(height: 14),
@@ -314,14 +323,25 @@ class _Credit extends StatelessWidget {
           child: Align(
             alignment: Alignment.centerLeft,
             heightFactor: 1,
-            child: Text(
-              '${tr.credit(forecast.source.label)}.'
-              '${forecast.hasAir ? ' ${tr.airCredit}' : ''}'
-              '${forecast.hasSea ? ' ${tr.seaCredit}' : ''}',
-              style: pixelText(14, t.soft).copyWith(
-                decoration: TextDecoration.underline,
-                decorationColor: t.soft,
+            child: Text.rich(
+              TextSpan(
+                text: '${tr.credit(forecast.source.label)}.',
+                style: TextStyle(
+                  decoration: TextDecoration.underline,
+                  decorationColor: t.soft,
+                ),
+                children: [
+                  for (final more in [
+                    if (forecast.hasAir) tr.airCredit,
+                    if (forecast.hasSea) tr.seaCredit,
+                  ])
+                    TextSpan(
+                      text: '\n$more',
+                      style: const TextStyle(decoration: TextDecoration.none),
+                    ),
+                ],
               ),
+              style: pixelText(14, t.soft),
             ),
           ),
         ),
@@ -394,7 +414,8 @@ class _Days extends StatelessWidget {
       button: true,
       selected: chosen,
       label:
-          '${i == 0 ? tr.today : tr.weekday(d.date)}, ${d.sky.label}, '
+          '${i == 0 ? '${tr.today}, ' : ''}${tr.longDate(d.date)}, '
+          '${d.sky.label}, '
           '${tr.maxMin(max, min)}',
       onTap: () => onSelect(i),
       excludeSemantics: true,
@@ -411,6 +432,11 @@ class _Days extends StatelessWidget {
                 i == 0 ? tr.today : tr.shortWeekday(d.date),
                 maxLines: 1,
                 style: pixelText(15, color),
+              ),
+              Text(
+                tr.shortDate(d.date),
+                maxLines: 1,
+                style: pixelText(14, covered ? t.back : t.soft),
               ),
               SkyIcon(d.sky, color: color),
               MeasureText(Measure('$max°', letter), size: 15, color: color),
@@ -435,23 +461,78 @@ class PanelFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = SceneTheme.of(context);
-    final view = state.view, failure = state.failure;
-    final notice = failure == null
-        ? null
-        : view == null
-        ? '${failure.message}.'
-        : '${failure.message}. '
-              '${dataFromText(view.forecast.fetchedAt, view.now)}.';
+    final view = state.view;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (notice != null) ...[
+        if (view?.point != null) const ShareButton(),
+        _GroupTitle(tr.more, first: false),
+        _Menu([
+          if (view != null) const UnitsButton(),
+          if (view != null && ref.watch(canAddWidgetsProvider).value == true)
+            const WidgetsButton(),
+          const AboutButton(tile: true),
+        ]),
+        const SizedBox(height: 12),
+        if (view != null) _Credit(view.forecast),
+        const MadeBy(),
+      ],
+    );
+  }
+}
+
+/// Botones iguales, uno al lado del otro o, con la letra muy grande, en columna.
+class _Menu extends StatelessWidget {
+  const _Menu(this.buttons);
+
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 13
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: buttons,
+        )
+      : IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [for (final b in buttons) Expanded(child: b)],
+          ),
+        );
+}
+
+/// Qué ha fallado y de cuándo son los datos, con «Reintentar».
+class FailureNotice extends ConsumerWidget {
+  const FailureNotice({super.key, required this.state});
+
+  final HomeState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = state.view, failure = state.failure;
+    if (failure == null) return const SizedBox.shrink();
+    final t = SceneTheme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(border: Border.all(color: t.soft, width: 2)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
           Semantics(
             liveRegion: true,
-            child: Text(notice, style: pixelText(16, t.text)),
+            child: Text(
+              view == null
+                  ? '${failure.message}.'
+                  : '${failure.message}. '
+                        '${dataFromText(view.forecast.fetchedAt, view.now)}.',
+              style: pixelText(16, t.text),
+            ),
           ),
-          const SizedBox(height: 8),
           PixelButton(
             state.loading ? tr.loading : tr.retry,
             framed: true,
@@ -459,25 +540,8 @@ class PanelFooter extends ConsumerWidget {
                 ? null
                 : ref.read(homeProvider.notifier).refresh,
           ),
-          const SizedBox(height: 12),
         ],
-        if (view?.point != null) ...[
-          const ShareButton(),
-          const SizedBox(height: 12),
-        ],
-        if (view != null) _Credit(view.forecast),
-        Transform.translate(
-          offset: const Offset(-12, 0),
-          child: Wrap(
-            children: [
-              if (view != null) const UnitsButton(),
-              if (view != null) const WidgetsButton(),
-              const AboutButton(),
-            ],
-          ),
-        ),
-        const MadeBy(),
-      ],
+      ),
     );
   }
 }

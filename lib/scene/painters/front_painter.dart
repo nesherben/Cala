@@ -42,38 +42,42 @@ final _catTwitch = [
   ..._cat.sublist(3, 9),
 ];
 
-/// Con las orejas gachas, por la lluvia.
+/// Con las orejas gachas, cortas y hacia fuera, por la lluvia.
 final _catWet = [
   '....................',
   '....................',
-  '...#######..........',
+  '.##.......##........',
+  '.####...####........',
   '.###########........',
-  ..._cat.sublist(4, 9),
+  ..._cat.sublist(5, 9),
 ];
 
 /// Hecho un ovillo.
 const _catAsleep = [
-  '...........#####....',
-  '.........#########..',
-  '.#...#..###########.',
-  '.##.##.############.',
-  '.#######.##########.',
-  '########.###########',
+  '...........####.....',
+  '.........########...',
+  '.#....#.##########..',
+  '.##..##.###########.',
+  '.##################.',
   '####################',
   '####################',
   '####################',
   '.###################',
+  '..#################.',
 ];
 
-const _fan = ['.#####.', '#######', '#######', '.#####.', '...#...'];
+/// Solo el lomo, para respirar.
+final _catBack = [
+  for (final row in _catAsleep.take(5)) '........${row.substring(8)}',
+];
 
 /// Ojo cerrado de gusto, corazón, zeta y mariposa. Siempre a su tamaño.
 const _happy = ['.#.', '#.#'];
 const _heart = ['.#.#.', '#####', '#####', '.###.', '..#..'];
 const _zed = ['#####', '...#.', '..#..', '.#...', '#####'];
 const _wings = [
-  ['##.##', '##.##', '.#.#.'],
-  ['.#.#.', '.#.#.', '.#.#.'],
+  ['##...##', '###.###', '.##.##.', '##...##'],
+  ['#.....#', '##...##', '.##.##.', '..#.#..'],
 ];
 
 /// Capa final: hierbas, pitas y el gato, del color del panel de debajo.
@@ -154,7 +158,53 @@ void paintForeground(
     ..rect(cx + 2 * k, cy - 5 * k, 20 * k, 4 * k, 0);
   final c = k * 1.3, y = cy - 25 * c;
   paintCat(b, s, seconds, cx, y, c, play);
+  _rimLight(b, s, cx, y, c);
   if (play != null && play.visible) paintLure(b, s, seconds, play);
+}
+
+/// Cuánto baja, en celdas, al echarse.
+const _lying = 12;
+
+/// Echado y apoyado en la roca, que cae hacia los lados. Al respirar solo sube el
+/// lomo: la cabeza y la panza no se mueven.
+void _paintLying(
+  ToneBuffer b,
+  double cx,
+  double y,
+  double c, {
+  required bool breath,
+}) {
+  if (breath) b.bitmap(_catBack, cx, y - 1, 0, k: c);
+  b
+    ..bitmap(_catAsleep, cx, y, 0, k: c)
+    ..disc(cx + 10.5 * c, y + 10.5 * c, 11 * c, 3.5 * c, 0);
+}
+
+/// Un filo de luz en el lado del gato que da al sol o a la luna.
+void _rimLight(ToneBuffer b, SceneState s, double cx, double y, double c) {
+  final glow = b.round ? null : orbGlow(b, s);
+  if (glow == null) return;
+  // Se apaga al pasar por detrás, para cambiar de lado sin saltos.
+  final aside = math.min(1, (glow.x - cx - 7 * c).abs() / (14 * c));
+  final power = lightPower(glow) * lerp(1, .6, s.night) * aside;
+  if (power < .1) return;
+  final side = glow.x > cx + 7 * c ? 1 : -1;
+  final x0 = math.max(1, (cx - 2 * c).floor());
+  final x1 = math.min(b.width - 2, (cx + 24 * c).ceil());
+  final y0 = math.max(1, (y - 6 * c).floor());
+  final y1 = math.min(b.height - 1, (y + 19 * c).ceil());
+  final t = b.tones, w = b.width;
+  final lit = <int>[
+    for (var j = y0; j < y1; j++)
+      for (var i = x0; i <= x1; i++)
+        if (t[j * w + i] == 0 &&
+            t[j * w + i - side] == 0 &&
+            t[j * w + i + side] > 0)
+          j * w + i,
+  ];
+  for (final p in lit) {
+    b.set(p, .62 * power);
+  }
 }
 
 /// El gato, con la esquina en [cx], [top] y a escala [c].
@@ -174,11 +224,9 @@ void paintCat(
   final light = lerp(.8, 1, s.night), wet = s.rain > .4;
   if (play != null &&
       play.asleep(night: s.night > .5, wet: wet || s.snow > .4)) {
-    final y = top + 11 * c;
-    // Respira: el lomo sube una celda.
-    if (seconds % 3.4 > 1.7) b.bitmap(_catAsleep, cx, y - 1, 0, k: c);
+    final y = top + _lying * c;
+    _paintLying(b, cx, y, c, breath: seconds % 3.4 > 1.7);
     b
-      ..bitmap(_catAsleep, cx, y, 0, k: c)
       ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
       ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
     for (var i = 0; i < 2; i++) {
@@ -207,7 +255,7 @@ void paintCat(
       : smoothstep(.3, .7, s.rain) * (1 - smoothstep(.1, .6, s.storm));
   final turn = shelter > 0 && s.gust > .1 && !play!.still ? seconds % 16 : 0.0;
   final flip = 1 - 2 * (smoothstep(9, 9.3, turn) - smoothstep(12, 12.4, turn));
-  if (shelter > .02) _paintUmbrella(b, s, cx, y, c, shelter, flip);
+  if (shelter > .02) _paintUmbrella(b, s, seconds, cx, y, c, shelter, flip);
   final soaked = wet && (shelter < .5 || flip < 0 || petted || turn > 12);
   if (free && s.snow > .4 && s.freeze > .2) {
     _paintSnowman(b, s, cx - 7 * c, top + 22 * c, c);
@@ -277,14 +325,6 @@ void paintCat(
     ..bitmap(head, hx, hy, 0, k: c);
   // El cuello, si la cabeza se separa del cuerpo.
   if (nod < 0) b.rect(cx + 3 * c, y + 7 * c, 7 * c, 3 * c, 0);
-  if (identical(head, _catWet)) {
-    // Las puntas asoman a los lados.
-    b
-      ..rect(hx, y + 3 * c, c + 1, 2 * c, 0)
-      ..rect(hx - 1.5 * c, y + 4 * c, 1.5 * c + 1, 2 * c, 0)
-      ..rect(hx + 12 * c - 1, y + 3 * c, c + 1, 2 * c, 0)
-      ..rect(hx + 13 * c - 1, y + 4 * c, 1.5 * c + 1, 2 * c, 0);
-  }
   // La cola se mece, con la punta más suelta y con retraso. Con mimos, más.
   final swing = seconds * 1.3 + math.sin(seconds * .4);
   final wide = 3.2 + (petted ? math.sin(play!.petting * math.pi) * 3 : 0);
@@ -303,9 +343,12 @@ void paintCat(
     // Bufanda, con la punta al viento.
     final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
     b
-      ..rect(cx + 2 * c, y + 9 * c, 9 * c, 2 * c, .75)
-      ..rect(cx + 8 * c, y + 11 * c, 2 * c, 2 * c, .75)
-      ..rect(cx + (8 + flap) * c, y + 13 * c, 2 * c, 2 * c, .75);
+      ..rect(cx + 2 * c, y + 8.6 * c, 9 * c, 1.6 * c, .44)
+      // La vuelta de abajo, en sombra y más corta: rodea el cuello.
+      ..rect(cx + 2.8 * c, y + 10.2 * c, 7.4 * c, 1.2 * c, .2)
+      ..rect(cx + 7.6 * c, y + 9.4 * c, 2.8 * c, 2.4 * c, .44)
+      ..rect(cx + (7.8 + flap * .4) * c, y + 11.8 * c, 2.4 * c, 2 * c, .27)
+      ..rect(cx + (7.8 + flap) * c, y + 13.8 * c, 2.4 * c, 2 * c, .44);
   }
   if (petted) {
     final t = play!.petting;
@@ -342,10 +385,9 @@ void paintCat(
         : smoothstep(14, 17, visit);
     final side = visit <= 8 ? -1 : 1;
     final bx = hx + 6 * c + away * (side * 34 + math.sin(seconds * 5) * 4) * c;
-    final by = hy + .6 * c - away * (22 + math.sin(seconds * 7) * 4) * c;
+    final by = hy - .4 * c - away * (22 + math.sin(seconds * 7) * 4) * c;
     final beat = seconds * (landed ? 1.5 : 7);
-    _sticker(b, _wings[beat.floor() % 2], bx - 2, by - 1, 1);
-    b.rect(bx, by - 1, 1, 3, 0);
+    _butterfly(b, beat.floor() % 2, bx, by);
   }
   // Con mascarilla no sale nada.
   if (sneeze > _sneezeAt && s.mask <= .5) {
@@ -447,6 +489,8 @@ void _paintScared(
       smoothstep(_hop.$2, _hop.$2 + .3, age) *
       (1 - smoothstep(_out - .8, _out, age));
   final y = top + ((down - up) * c).round();
+  // Al saltar se estira: las patas de atrás no dejan la roca.
+  if (up > 0) b.bitmap(_cat.sublist(9), cx, top + (9 * c).round(), 0, k: c);
   b.bitmap(_catHead, cx, y, 0, k: c);
   if (down < 13) {
     b.bitmap(
@@ -458,10 +502,17 @@ void _paintScared(
     );
   }
   if (down < 6) {
-    // La cola, tiesa.
-    b
-      ..rect(cx + 10 * c, y + 19 * c, 7 * c, 2 * c, 0)
-      ..rect(cx + 15 * c, y + 8 * c, 2 * c, 12 * c, 0);
+    // La cola, tiesa y ahuecada.
+    for (var j = 0.0; j <= 1; j += .06) {
+      final fat = (1.1 + math.sin(j * math.pi) * 1.5) * c;
+      b.disc(
+        cx + (13 + math.sin(j * 1.9) * 4) * c,
+        y + (19 - j * 15) * c,
+        fat,
+        fat,
+        0,
+      );
+    }
   }
   if (age % 1.9 < .12) return;
   final eye = lerp(.95, 1, s.night);
@@ -470,32 +521,88 @@ void _paintScared(
     ..rect(cx + 7.8 * c, y + 5 * c, 1.6 * c, 1.6 * c, eye);
 }
 
-/// Paraguas liso. [open] de 0 a 1; [flip] es 1 del derecho y -1 del revés.
+/// Paraguas de gajos, abombado y con la luz de su lado. [open] de 0 a 1; [flip] es 1
+/// del derecho y -1 del revés. Se inclina hacia donde viene la lluvia y se mece.
 void _paintUmbrella(
   ToneBuffer b,
   SceneState s,
+  double seconds,
   double cx,
   double y,
   double c,
   double open,
   double flip,
 ) {
-  final x = (cx + 6.5 * c).round(), up = (flip + 1) / 2;
-  final base = y - 1.5 * c, half = 11 * c * open;
+  final force = windForce(s.wind);
+  final tilt =
+      .05 + force * .13 + math.sin(seconds * 1.4) * (.035 + force * .05);
+  final cos = math.cos(tilt), sin = math.sin(tilt);
+  // Gira sobre la pata que lo sujeta, detrás del gato.
+  final px = cx + 6.5 * c, py = y + 8 * c;
+  final half = 12 * c * open, tall = 8.5 * c * open * math.max(.12, flip.abs());
   // Del revés, el centro baja y el borde queda por encima, como una copa.
-  final apex = base - lerp(2 * c, 7.5 * c * open, up);
-  final rim = base - lerp(8 * c, 0, up);
-  // El palo, por detrás del gato.
-  b.rect(x - .4 * c, apex, math.max(1, .9 * c), 11 * c, 0);
-  final tone = lerp(.95, .72, s.night), edge = half.ceil();
-  for (var dx = -edge; dx <= edge; dx++) {
-    final t = half < 1 ? 1.0 : dx / half;
-    if (t.abs() > 1) continue;
-    final cloth = rim + (apex - rim) * math.sqrt(1 - t * t);
-    final from = math.min(cloth, rim), to = math.max(cloth, rim);
-    b
-      ..rect(x + dx, from - 1, 1, to - from + 2, 0)
-      ..rect(x + dx, from, 1, math.max(1, to - from), tone);
+  final rim = 9.5 * c + (flip < 0 ? tall : 0), apex = 9.5 * c + tall;
+  (double, double) at(double u, double v) =>
+      (px + u * cos + v * sin, py + u * sin - v * cos);
+  for (var v = 0.0; v < (flip < 0 ? 9.5 * c : apex + 1.8 * c); v += .5) {
+    final (x, yy) = at(0, v);
+    b.rect(x - .4 * c, yy, math.max(1, .9 * c), 1, 0);
+  }
+  if (half < 1) return;
+  final glow = orbGlow(b, s);
+  final side = glow == null ? .3 : sideLight(b, glow.x, 1, px);
+  final dim = lerp(1, .72, s.night);
+  double? tone(double dx, double dy) {
+    final u = (dx * cos + dy * sin) / half;
+    final h = (dx * sin - dy * cos - rim) / tall * (flip < 0 ? -1 : 1);
+    if (u.abs() >= 1 || h > math.sqrt(1 - u * u)) return null;
+    // El borde hace ondas: baja en cada varilla.
+    final wide = math.sqrt(math.max(.02, 1 - h * h));
+    final turn = math.asin((u / wide).clamp(-1.0, 1.0)) / math.pi + .5;
+    final gore = turn * 5 % 1, fold = math.sin(gore * math.pi);
+    final low = math.asin(u) / math.pi + .5;
+    if (h < math.sin(low * 5 % 1 * math.pi) * .2) return null;
+    final lit = .5 + u * side * .4 + h * .5;
+    // Del revés se ve por dentro, en sombra.
+    final cloth = (flip < 0 ? .3 : .42) + lit * .55 + (fold - .7) * .3;
+    return cloth.clamp(.2, 1.0) * dim;
+  }
+
+  final reach = (half + 2).ceil(), top = (apex + 3 * c).ceil();
+  for (final edge in const [true, false]) {
+    for (var j = -top; j <= -6 * c; j++) {
+      for (var i = -reach - top ~/ 3; i <= reach + top ~/ 3; i++) {
+        final t = tone(i + .5, j + .5);
+        if (t == null) continue;
+        final x = px.round() + i, yy = py.round() + j;
+        if (edge) {
+          b
+            ..rect(x - 1, yy, 3, 1, 0)
+            ..rect(x, yy - 1, 1, 3, 0);
+        } else {
+          b.put(x, yy, t);
+        }
+      }
+    }
+  }
+  if (flip < .9 || open < .9) return;
+  // Gotas que rebotan en la tela y otras que escurren por el borde.
+  for (var i = 0; i < 5; i++) {
+    final t = seconds * 1.9 + i * .37, age = t % 1;
+    final u = ((t.floor() * .618 + i * .377) % 1 - .5) * 1.7;
+    if (age < .45) {
+      final (x, yy) = at(u * half, rim + tall * math.sqrt(1 - u * u));
+      final out = (1 + age * 7) * c;
+      final up = (1.2 + age * 9 - age * age * 20) * c;
+      b
+        ..put(x - out, yy - up, 1)
+        ..put(x + out, yy - up, 1);
+    }
+  }
+  for (final (u, late) in const [(-1.0, 0.0), (1.0, .55)]) {
+    final age = (seconds * .8 + late) % 1;
+    final (x, yy) = at(u * half, rim);
+    b.rect(x, yy + age * age * 16 * c, 1, math.max(1, 1.5 * c), 1);
   }
 }
 
@@ -509,11 +616,9 @@ void _paintFlop(
   double light, {
   required bool still,
 }) {
-  final y = top + 11 * c;
-  // Respira: el lomo sube una celda.
-  if (seconds % 2.2 > 1.1) b.bitmap(_catAsleep, cx, y - 1, 0, k: c);
+  final y = top + _lying * c;
+  _paintLying(b, cx, y, c, breath: seconds % 2.2 > 1.1);
   b
-    ..bitmap(_catAsleep, cx, y, 0, k: c)
     ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
     ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
   final wave = still ? 0.0 : math.sin(seconds * 5) * 3;
@@ -526,7 +631,40 @@ void _paintFlop(
       0,
     );
   }
-  _sticker(b, _fan, cx + (16 + wave) * c - 3, y - 8 * c - 4, light);
+  _paintFan(b, cx + (17 + wave) * c, y - 6.5 * c, c, wave * .16, light);
+}
+
+/// Abanico abierto con sus pliegues, uno a la luz y otro en sombra. Gira [turn].
+void _paintFan(
+  ToneBuffer b,
+  double x,
+  double y,
+  double c,
+  double turn,
+  double light,
+) {
+  final size = 7.5 * c, reach = size.ceil() + 1;
+  for (final edge in const [true, false]) {
+    for (var j = -reach; j <= reach; j++) {
+      for (var i = -reach; i <= reach; i++) {
+        final d = math.sqrt(i * i + j * j), a = math.atan2(i, -j) - turn;
+        final grow = edge ? 1.0 : 0.0;
+        if (d > size + grow || a.abs() > 1.15 + (edge ? 1 / (d + 1) : 0)) {
+          continue;
+        }
+        final fold = ((a + 1.15) / 2.3 * 7).floor().isEven;
+        b.put(
+          x.round() + i,
+          y.round() + j,
+          edge || d < 1.6 * c
+              ? 0
+              : fold
+              ? light
+              : light * .55,
+        );
+      }
+    }
+  }
 }
 
 /// Muñeco de nieve: dos bolas y dos ojos. Crece con las horas y se deshace hacia la
@@ -614,9 +752,7 @@ void _paintSplash(ToneBuffer b, double age, double cx, double y, double c) {
 /// De día, una mariposa; de noche, una luciérnaga.
 void paintLure(ToneBuffer b, SceneState s, double seconds, CatPlay play) {
   if (s.night < .5) {
-    final wings = _wings[(seconds * 7).floor() % 2];
-    _sticker(b, wings, play.x - 2, play.y - 1, 1);
-    b.rect(play.x, play.y - 1, 1, 3, 0);
+    _butterfly(b, (seconds * 7).floor() % 2, play.x, play.y);
     return;
   }
   for (var j = -4; j <= 4; j++) {
@@ -626,6 +762,13 @@ void paintLure(ToneBuffer b, SceneState s, double seconds, CatPlay play) {
     }
   }
   b.rect(play.x - 1, play.y - 1, 2, 2, 1);
+}
+
+/// La mariposa, con el cuerpo en [x], [y].
+void _butterfly(ToneBuffer b, int beat, num x, num y) {
+  final px = x.round(), py = y.round();
+  _sticker(b, _wings[beat], px - 3, py - 2, 1);
+  b.rect(px, py - 2, 1, 4, 0);
 }
 
 /// Dibujo claro con borde oscuro, para que se vea sobre cualquier fondo.

@@ -176,6 +176,13 @@ class Strings {
   String weekday(DateTime d) =>
       _t(_daysEs[d.weekday - 1], _daysEn[d.weekday - 1]);
 
+  /// «25» o, al empezar el mes, «1 ene».
+  String shortDate(DateTime d) {
+    if (d.day > 1) return '${d.day}';
+    final month = _t(_monthsEs[d.month - 1], _monthsEn[d.month - 1]);
+    return _t('1 ${month.substring(0, 3)}', '${month.substring(0, 3)} 1');
+  }
+
   /// «Vie», para los botones de los días.
   String shortWeekday(DateTime d) => _capital(weekday(d)).substring(0, 3);
 
@@ -376,6 +383,8 @@ class Strings {
   );
 
   // Fuentes y privacidad.
+  String get more => _t('Más', 'More');
+  String get appTitle => _t('La aplicación', 'The app');
   String get about => _t('Fuentes y privacidad', 'Sources and privacy');
   String get back => _t('Volver', 'Back');
   String get sourcesTitle =>
@@ -408,16 +417,16 @@ class Strings {
   List<(String, String)> get privacyShort => code == 'es'
       ? const [
           ('Tu ubicación', 'Solo la aproximada, y redondeada'),
+          ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
           ('Lo que se envía', 'Coordenadas, IP y lo que busques'),
           ('Lo que se guarda', 'Tus ciudades, solo en este móvil'),
-          ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
           ('Al compartir', 'La imagen va a la app que elijas'),
         ]
       : const [
           ('Your location', 'Only approximate, and rounded'),
+          ('The name of your city', 'From your phone\'s map service'),
           ('What is sent', 'Coordinates, IP and what you search for'),
           ('What is saved', 'Your cities, only on this phone'),
-          ('The name of your city', 'From your phone\'s map service'),
           ('When you share', 'The image goes to the app you choose'),
         ];
   String get updatesTitle => _t('Actualizaciones', 'Updates');
@@ -440,16 +449,16 @@ class Strings {
         '2 decimales (cerca de un kilómetro) antes de guardarla en el móvil o '
         'enviarla. Mientras la tengas elegida, se vuelve a mirar al usar la '
         'app, nunca con la app cerrada.',
+    'Para decirte en qué ciudad estás, esas coordenadas redondeadas '
+        'llegan al servicio de mapas del móvil, que suele ser el de Google.',
     'Para darte la previsión, esas coordenadas y la dirección IP del móvil '
         'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
         'nombre que escribes.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
         'móvil. Los datos de una ciudad se borran al quitarla, y todos, al '
         'desinstalar la app o borrar sus datos.',
-    'Para decirte en qué ciudad estás, esas mismas coordenadas redondeadas '
-        'llegan al servicio de mapas del móvil, que suele ser el de Google.',
     'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
-        'ubicación, no dice el lugar, salvo que actives poner la ciudad.',
+        'ubicación, no dice el lugar, salvo que enciendas «Compartir con ubicación».',
   ];
   static const _privacyEn = [
     'Cala has no accounts, ads or usage statistics, and stores nothing on any '
@@ -458,17 +467,17 @@ class Strings {
         'is rounded to 2 decimal places (about one kilometre) before it is '
         'saved on your phone or sent. While it is selected, it is checked again '
         'when you use the app, never while the app is closed.',
+    'To tell you which city you are in, those rounded coordinates reach '
+        'your phone\'s map service, usually Google\'s.',
     'To give you the forecast, those coordinates and your phone\'s IP address '
         'reach the weather service. If you search for a city, so does the name '
         'you type.',
     'Your cities and the latest forecast for each one are saved only on this '
         'phone. A city\'s data is deleted when you remove it, and everything is '
         'deleted when you uninstall the app or clear its data.',
-    'To tell you which city you are in, those same rounded coordinates reach '
-        'your phone\'s map service, usually Google\'s.',
     'When you share, the image goes to the app you choose. If it shows your '
-        'location, it does not name the place unless you turn on naming the '
-        'city.',
+        'location, it does not name the place unless you turn on “Share with '
+        'location”.',
   ];
 }
 

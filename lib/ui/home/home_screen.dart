@@ -200,88 +200,98 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             final t = SceneTheme.of(context);
             return Scaffold(
               backgroundColor: t.back,
-              body: Stack(
-                children: [
-                  RefreshIndicator.noSpinner(
-                    onStatusChange: (s) {
-                      if (_pull > 0 &&
-                          (s == null || s == RefreshIndicatorStatus.canceled)) {
-                        setState(() => _pull = 0);
-                      }
-                    },
-                    onRefresh: _refresh,
-                    notificationPredicate: (n) =>
-                        n.depth == 0 && state.place != null,
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (n) {
-                        if (n.depth == 0) {
-                          _follow(n);
-                          final visible = n.metrics.pixels < height;
-                          final scrolled = n.metrics.pixels > 8;
-                          if (visible != _sceneVisible ||
-                              scrolled != _scrolled) {
-                            setState(() {
-                              _sceneVisible = visible;
-                              _scrolled = scrolled;
-                            });
-                          }
+              body: Listener(
+                onPointerDown: (_) =>
+                    ref.read(homeProvider.notifier).touch(down: true),
+                onPointerUp: (_) =>
+                    ref.read(homeProvider.notifier).touch(down: false),
+                onPointerCancel: (_) =>
+                    ref.read(homeProvider.notifier).touch(down: false),
+                child: Stack(
+                  children: [
+                    RefreshIndicator.noSpinner(
+                      onStatusChange: (s) {
+                        if (_pull > 0 &&
+                            (s == null ||
+                                s == RefreshIndicatorStatus.canceled)) {
+                          setState(() => _pull = 0);
                         }
-                        return false;
                       },
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // El suelo de la escena es del mismo color que el panel: se
-                            // recorta para que la semana quepa sin desplazar.
-                            SizedBox(
-                              height: height - _groundCut,
-                              child: ClipRect(
-                                child: OverflowBox(
-                                  alignment: Alignment.topCenter,
-                                  minHeight: height,
-                                  maxHeight: height,
-                                  child: _scene(context, state),
+                      onRefresh: _refresh,
+                      notificationPredicate: (n) =>
+                          n.depth == 0 && state.place != null,
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (n) {
+                          if (n.depth == 0) {
+                            _follow(n);
+                            final visible = n.metrics.pixels < height;
+                            final scrolled = n.metrics.pixels > 8;
+                            if (visible != _sceneVisible ||
+                                scrolled != _scrolled) {
+                              setState(() {
+                                _sceneVisible = visible;
+                                _scrolled = scrolled;
+                              });
+                            }
+                          }
+                          return false;
+                        },
+                        child: SingleChildScrollView(
+                          controller: _scroll,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // El suelo de la escena es del mismo color que el panel: se
+                              // recorta para que la semana quepa sin desplazar.
+                              SizedBox(
+                                height: height - _groundCut,
+                                child: ClipRect(
+                                  child: OverflowBox(
+                                    alignment: Alignment.topCenter,
+                                    minHeight: height,
+                                    maxHeight: height,
+                                    child: _scene(context, state),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                18,
-                                0,
-                                18,
-                                20 + MediaQuery.paddingOf(context).bottom,
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  18,
+                                  0,
+                                  18,
+                                  20 + MediaQuery.paddingOf(context).bottom,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    RefreshStrip(
+                                      pull: _pull,
+                                      busy: _refreshing,
+                                      message: _message,
+                                      night: _isNight(state),
+                                    ),
+                                    if (!state.starting) const UpdateNotice(),
+                                    _panel(context, state),
+                                  ],
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  RefreshStrip(
-                                    pull: _pull,
-                                    busy: _refreshing,
-                                    message: _message,
-                                    night: _isNight(state),
-                                  ),
-                                  if (!state.starting) const UpdateNotice(),
-                                  _panel(context, state),
-                                ],
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (_scrolled)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: MediaQuery.paddingOf(context).top,
-                      child: IgnorePointer(child: ColoredBox(color: t.back)),
-                    ),
-                ],
+                    if (_scrolled)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: MediaQuery.paddingOf(context).top,
+                        child: IgnorePointer(child: ColoredBox(color: t.back)),
+                      ),
+                  ],
+                ),
               ),
             );
           },
@@ -310,7 +320,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (state.failure != null) {
       return Padding(
         padding: const EdgeInsets.only(top: 16),
-        child: PanelFooter(state: state),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FailureNotice(state: state),
+            PanelFooter(state: state),
+          ],
+        ),
       );
     }
     return const SizedBox.shrink();

@@ -253,12 +253,13 @@ Elegidos por el usuario el 24-12-2026.
 
 | Cuándo | Qué hace |
 |---|---|
-| Lluvia | Se sienta bajo un paraguas que se abre poco a poco. Con rachas de unos 35 km/h o más, cada 16 s se le da la vuelta, se moja y se sacude |
-| Tormenta | Con cada rayo da un salto y se esconde tras la roca, con los ojos asomando. Sale antes del siguiente y se sacude. Sin paraguas |
-| Sensación de 32 °C o más | Se tumba y se abanica con la cola |
+| Lluvia | Se sienta bajo un paraguas de gajos, abombado y con luz y sombra, que se abre poco a poco, se mece, se inclina hacia la lluvia y suelta gotas. Con rachas de unos 35 km/h o más, cada 16 s se le da la vuelta, se moja y se sacude |
+| Tormenta | Con cada rayo da un salto con la cola ahuecada y se esconde tras la roca, con los ojos asomando. Sale antes del siguiente y se sacude. Sin paraguas |
+| Sensación de 32 °C o más | Se tumba y se abanica con la cola, con un abanico de pliegues |
 | Sensación de 0 °C o menos | Tirita y echa vaho. Si nieva, a su lado hay un muñeco de dos bolas, con dos puntos por ojos y la sombra en trama al lado contrario de la luz, que crece durante el día y se deshace a medianoche |
 | Buen tiempo de día: 17 a 30 °C, sin lluvia, viento ni aire malo | Cada 30 s una mariposa se le posa en la cabeza |
 
+- De día y con luna, un filo de luz marca el lado del gato que da a la luz. Los objetos llevan luz y sombra en trama; el gato sigue siendo una silueta lisa.
 - Al acariciarlo o jugar deja lo que hacía y atiende. Al acariciarlo con lluvia sigue sacudiéndose.
 - Valen también para su widget, que en reposo enseña cuatro momentos del estado de esa hora. De noche, sin lluvia ni nieve, ahí duerme. En los demás widgets y en el reloj, el gato solo posa.
 
