@@ -28,7 +28,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
   <img src="docs/tienda/captura_1.png" width="13%" alt="Anochecer en Valencia">
   <img src="docs/tienda/captura_3.png" width="13%" alt="Noche de luna en Valencia">
   <img src="docs/tienda/captura_6.png" width="13%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
-  <img src="docs/tienda/captura_8.png" width="13%" alt="Diario: un paisaje por cada día del mes">
+  <img src="docs/tienda/captura_8.png" width="13%" alt="Diario: un color por cada día del mes, según cómo has estado">
 </p>
 
 - **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
@@ -41,7 +41,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato. Se añaden desde la propia aplicación.
 - **Los widgets se actualizan solos**, aunque no abras la app.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
-- **Diario:** tu mes en píxeles, con un paisaje por día, para mirarlo o compartirlo. Se queda en tu móvil y no dice la ciudad.
+- **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget, y todo se queda en tu móvil.
 - **Comparte la escena** como imagen. Si es de tu ubicación, tú decides si dice la ciudad.
 - **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
@@ -108,7 +108,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
 - **Widgets update on their own**, even if you do not open the app.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
-- **Diary:** your month in pixels, one landscape per day, to look back on or share. It stays on your phone and does not name the city.
+- **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget, and everything stays on your phone.
 - **Share the scene** as an image. If it shows your location, you decide whether it names the city.
 - **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.

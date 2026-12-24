@@ -5,8 +5,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cala/data/indexed_png.dart';
+import 'package:cala/domain/diary.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/domain/weather_icon.dart';
+import 'package:cala/scene/bitmaps.dart';
 import 'package:cala/scene/dither.dart';
 import 'package:cala/scene/palettes.dart';
 import 'package:cala/scene/pet_strip.dart';
@@ -147,8 +149,86 @@ void main() {
       SceneColors(palette),
     ),
   );
+  _journalPreview(state, palette);
   File('$res/drawable-nodpi/widget_preview.png').writeAsBytesSync(
     encodeIndexedPng(engine.pixels, 200, 120, SceneColors(palette)),
+  );
+}
+
+Uint8List _rgbPng(int side, int Function(int x, int y) color) {
+  final raw = BytesBuilder();
+  for (var y = 0; y < side; y++) {
+    raw.addByte(0);
+    for (var x = 0; x < side; x++) {
+      final c = color(x, y);
+      raw.add([c >> 16 & 255, c >> 8 & 255, c & 255]);
+    }
+  }
+  final header = ByteData(13)
+    ..setUint32(0, side)
+    ..setUint32(4, side)
+    ..setUint8(8, 8)
+    ..setUint8(9, 2);
+  return (BytesBuilder()
+        ..add(const [137, 80, 78, 71, 13, 10, 26, 10])
+        ..add(pngChunk('IHDR', header.buffer.asUint8List()))
+        ..add(pngChunk('IDAT', zlib.encode(raw.takeBytes())))
+        ..add(pngChunk('IEND', const [])))
+      .takeBytes();
+}
+
+/// Un mes inventado, como lo dibuja `JournalWidget.kt`, sin letras.
+/// Lleva más de cinco colores: no vale [encodeIndexedPng].
+void _journalPreview(SceneState state, ScenePalette palette) {
+  const side = 120, zoom = 4;
+  final pixels = Uint32List(side * side);
+  void box(int x, int y, int w, int h, int color) {
+    for (var j = y; j < y + h; j++) {
+      pixels.fillRange(j * side + x, j * side + x + w, color);
+    }
+  }
+
+  void map(List<String> rows, int x, int y, int argb) {
+    for (final (j, row) in rows.indexed) {
+      for (var i = 0; i < 9; i++) {
+        if (row[i] == '#') box(x + i, y + j, 1, 1, argb);
+      }
+    }
+  }
+
+  /// Con las esquinas a escalones, como en `diary_tile.dart`.
+  void tile(int x, int y, int size, int color) {
+    box(x, y + 1, size, size - 2, color);
+    box(x + 1, y, size - 2, size, color);
+  }
+
+  final argb = SceneColors(palette).argb;
+  box(0, 0, side, side, argb[0]);
+  // La cala de arriba, como en las pantallas de la aplicación.
+  final cove = SceneEngine(side, 32)..render(state, 4);
+  for (var i = 0; i < side * 32; i++) {
+    final c = cove.pixels[i];
+    pixels[i] = (c & 255) << 16 | (c >> 8 & 255) << 8 | (c >> 16 & 255);
+  }
+  const today = 24;
+  final skies = [...skyBitmaps.values];
+  for (var d = 1; d <= 31; d++) {
+    final x = 15 + d % 7 * 13, y = 35 + d ~/ 7 * 13;
+    final m = Mood.values[const [1, 0, 2, 1, 3, 0, 1, 4][(d * d + d ~/ 3) % 8]];
+    if (d < today && d % 11 != 4) {
+      tile(x, y, 11, m.color);
+      map(skies[(d * 5 + d ~/ 4) % skies.length], x + 1, y + 1, m.ink);
+    } else {
+      tile(x, y, 11, d == today ? argb[4] : argb[1]);
+      if (d >= today) tile(x + 1, y + 1, 9, argb[0]);
+    }
+  }
+  for (final (i, m) in Mood.values.indexed) {
+    tile(12 + i * 20, 102, 15, m.color);
+    map(moodBitmaps[m]!, 15 + i * 20, 105, m.ink);
+  }
+  File('$res/drawable-nodpi/journal_preview.png').writeAsBytesSync(
+    _rgbPng(side * zoom, (x, y) => pixels[y ~/ zoom * side + x ~/ zoom]),
   );
 }
 
@@ -230,17 +310,21 @@ void _paintFront(ToneBuffer b) {
   // Acantilado y faro, a la derecha. Tonos múltiplos de 1/4: colores lisos, sin
   // trama, para que se distingan del cielo.
   for (var x = 31; x < n; x++) {
-    final top = 34 - math.min(4, (x - 31) ~/ 2);
+    // Llano bajo el faro, para que se apoye entero.
+    final top = 34 - math.min(4, x - 31);
     for (var y = top; y < 44; y++) {
-      b.put(x, y, y == top ? .5 : .25);
+      b.put(x, y, .25);
     }
   }
   const fx = towerX;
-  for (var j = 0; j < 12; j++) {
+  // Acaba en franja clara y zócalo: una oscura se fundía con la roca y el faro
+  // parecía flotar.
+  for (var j = 0; j < 9; j++) {
     final wide = j > 5 ? 1 : 0, dark = (j ~/ 3).isOdd;
     b.rect(fx - 2 - wide, towerY + j, 5 + wide * 2, 1, dark ? .25 : 1);
     b.rect(fx + 2 + wide, towerY + j, 1, 1, dark ? 0 : .75);
   }
+  b.rect(fx - 3, towerY + 9, 7, 1, 0);
   b.rect(fx - 3, towerY - 1, 7, 1, 0);
   b.rect(fx - 1, towerY - 4, 3, 3, 1);
   b.rect(fx - 2, towerY - 5, 5, 1, 0);
@@ -272,12 +356,18 @@ Uint32List _colors(ToneBuffer b, ScenePalette palette) {
 Uint32List _mono() {
   final b = ToneBuffer(n, n)..tones.fillRange(0, n * n, -1);
   b.bitmap(cat, catX, catY, 0);
-  for (var j = 0; j < 12; j++) {
+  for (var j = 0; j < 9; j++) {
     if ((j ~/ 3).isEven) {
       b.rect(towerX - 2 - (j > 5 ? 1 : 0), towerY + j, j > 5 ? 7 : 5, 1, 0);
     }
   }
   b.rect(towerX - 1, towerY - 5, 3, 4, 0);
+  b.rect(towerX - 3, towerY + 9, 7, 1, 0);
+  // La roca, hasta la loma.
+  for (var x = 32; x < n; x++) {
+    final top = 34 - math.min(4, x - 31);
+    b.rect(x, top, 1, 12, 0);
+  }
   for (var x = 0; x < n; x++) {
     final top = 39 + (math.pow((x - 22) / 15, 2) * 1.6).round();
     for (var y = top; y < n; y++) {

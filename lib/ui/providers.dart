@@ -66,6 +66,7 @@ final festiveStoreProvider = Provider<FestiveStore>((_) => FestiveStore());
 final diaryStoreProvider = Provider<DiaryStore>(
   (_) => DiaryStore(getApplicationSupportDirectory),
 );
+final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
 final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());

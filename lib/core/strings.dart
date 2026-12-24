@@ -1,4 +1,5 @@
 import '../domain/air.dart';
+import '../domain/diary.dart';
 import '../domain/feast.dart';
 
 /// Quien firma la aplicación.
@@ -133,7 +134,6 @@ class Strings {
 
   // Fiestas.
   String feastName(Feast feast) => switch (feast) {
-    Feast.christmasSeason => _t('Navidad', 'Christmas season'),
     Feast.christmas => _t('Navidad', 'Christmas'),
     Feast.newYearEve => _t('Nochevieja', "New Year's Eve"),
     Feast.newYear => _t('Año Nuevo', "New Year's Day"),
@@ -186,10 +186,8 @@ class Strings {
     Feast.winter => _t('Invierno', 'Winter'),
   };
 
-  /// La fiesta del día. De las estaciones solo se anuncia el comienzo, y de las
-  /// semanas de Navidad, nada.
+  /// La fiesta del día. De las estaciones solo se anuncia el comienzo.
   String? feastLine(FeastDay f) => switch (f.feast) {
-    Feast.christmasSeason => null,
     final feast when feast.isSeason =>
       f.day > 1
           ? null
@@ -453,17 +451,44 @@ class Strings {
 
   // Diario.
   String get diary => _t('Diario', 'Diary');
-  String get diaryTile =>
-      _t('Diario: tu mes en píxeles', 'Diary: your month in pixels');
+  String get diaryAsk =>
+      _t('Diario: ¿cómo estás hoy?', 'Diary: how are you today?');
+  String diaryToday(String mood) =>
+      _t('Diario: hoy, ${mood.toLowerCase()}', 'Diary: ${mood.toLowerCase()}');
+  String get howAreYou => _t('¿Cómo estás hoy?', 'How are you today?');
+  String mood(Mood m) => switch (m) {
+    Mood.great => _t('Genial', 'Great'),
+    Mood.good => _t('Bien', 'Good'),
+    Mood.okay => _t('Normal', 'Okay'),
+    Mood.low => _t('Flojo', 'Low'),
+    Mood.bad => _t('Mal', 'Bad'),
+  };
+  String get diaryLine =>
+      _t('Una línea sobre hoy, si quieres', 'A line about today, if you like');
   String get diaryNote => _t(
-    'Cada día se guarda como lo viste la última vez que abriste Cala. Si no la '
-        'abres, se rellena con el tiempo que hizo, hasta siete días atrás. Solo '
-        'en este móvil y sin decir la ciudad.',
-    'Each day is saved the way you last saw it in Cala. If you do not open the '
-        'app, it is filled in with the weather that day, up to seven days back. '
-        'Only on this phone, and without naming the city.',
+    'Marca un color al día. Cala guarda también el tiempo que hace en ese '
+        'momento. Se queda solo en este móvil: si desinstalas la app, se pierde.',
+    'Mark one color a day. Cala also keeps the weather at that moment. It stays '
+        'only on this phone: if you uninstall the app, it is lost.',
   );
-  String get diaryEmpty => _t('Aún no hay ningún día.', 'No days yet.');
+  String get diaryNotSaved => _t(
+    'No se ha podido guardar. Mira si queda espacio en el móvil.',
+    'It could not be saved. Check that your phone has free space.',
+  );
+  String get monthWord => _t('Mes', 'Month');
+  String get year => _t('Año', 'Year');
+  String get yearShare => _t('Compartir el año', 'Share the year');
+  String get yearBefore => _t('Año anterior', 'Previous year');
+  String get yearAfter => _t('Año siguiente', 'Next year');
+  String get weekLetters => _t('LMXJVSD', 'MTWTFSS');
+  String shortMonth(DateTime d) => _t(
+    _capital(_monthsEs[d.month - 1]).substring(0, 3),
+    _monthsEn[d.month - 1].substring(0, 3),
+  );
+  String daysMarked(int n) => _t(
+    n == 1 ? '1 día apuntado' : '$n días apuntados',
+    n == 1 ? '1 day marked' : '$n days marked',
+  );
   String get diaryShare => _t('Compartir el mes', 'Share the month');
   String get diaryClear => _t('Borrar el diario', 'Delete the diary');
   String get diaryClearSure => _t('¿Borrarlo todo?', 'Delete everything?');
@@ -505,6 +530,9 @@ class Strings {
       _t('Hora, fecha y tiempo', 'Time, date and weather');
   String get catWidget => _t('Cala, el gato', 'Cala the cat');
   String get catWidgetText => _t('Tócalo y juega', 'Tap it and it plays');
+  String get diaryWidget => _t('Diario', 'Diary');
+  String get diaryWidgetText =>
+      _t('Marca cómo estás y mira tu mes', 'Mark how you feel, see your month');
   String get addWidgetByHand => _t(
     'No he podido. Mantén pulsada la pantalla de inicio, toca «Widgets» y '
         'busca Cala.',

@@ -167,6 +167,55 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         }
     }
 
+    /** Colores de la hora: fondo, casilla vacía, borde y texto. */
+    val panel get() = back
+    val panelDim get() = colors[1]
+    val panelSoft get() = soft
+    val panelInk get() = ink
+
+    /** Lado de un punto de la escena, para que lo demás case con ella. */
+    val dot get() = cell
+
+    /** El número de una casilla. No crece con la letra del sistema: no cabría. */
+    fun number(c: Canvas, value: Int, x: Float, y: Float, color: Int) {
+        val text = textPaint(9f).apply {
+            textSize = 9.5f * screenDensity
+            this.color = color
+        }
+        // Las cifras no tienen la altura de los acentos: se arriman arriba.
+        c.drawText("$value", x, y + text.textSize * .72f, text)
+    }
+
+    /**
+     * Como las pantallas de la aplicación: arriba, la cala de ahora con un título; debajo, un
+     * panel liso que dibuja [body].
+     */
+    fun page(w: Int, h: Int, scene: Int, title: String, body: (Canvas) -> Unit): Bitmap {
+        density = screenDensity
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        c.drawColor(back)
+        val pixel = cell.toFloat()
+        val size = ceil(w / pixel - .01f).toInt() to ceil(scene / pixel - .01f).toInt()
+        sizes += size
+        hour?.let { drawScene(c, it, w, scene, size, pixel) }
+        val text = textPaint(18f).apply { textSize = dp(18f) }
+        // A la derecha va el reloj, que lo escribe Android.
+        val clock = dp(70f)
+        label(c, title, dp(12f), dp(9f) - text.ascent(), w - dp(12f) - clock, text)
+        // Un tiempo de ayer no es «ahora».
+        if (!stale) {
+            val beside = w - clock - dp(60f)
+            if (beside > dp(24f) + text.measureText(title)) {
+                drawSmallWeather(c, beside, dp(9f), notice = false)
+            } else if (scene >= dp(56f)) {
+                drawSmallWeather(c, dp(12f), dp(34f), notice = false)
+            }
+        }
+        body(c)
+        return rounded(out)
+    }
+
     val hasPet get() = petStrip != null
 
     /** Las cuatro imágenes del gato: en reposo (0), con mimos (1) o con la mariposa (2). */
@@ -198,21 +247,21 @@ class WidgetPainter(private val context: Context, private val now: Long) {
                 RectF(left, top, left + fw * dot, top + strip.height * dot),
                 sharp,
             )
-            drawPetWeather(c)
+            drawSmallWeather(c, dp(12f), dp(10f), notice = true)
             rounded(out)
         }
         strip.recycle()
         return images
     }
 
-    /** En pequeño, arriba a la izquierda: el icono del cielo y los grados. */
-    private fun drawPetWeather(c: Canvas) {
+    /** En pequeño: el icono del cielo y los grados. Con [notice], también si son viejos. */
+    private fun drawSmallWeather(c: Canvas, left: Float, top: Float, notice: Boolean) {
         val now = hour ?: return
         val icon = index!!.getJSONObject("icons").getJSONArray(now.getString("kind"))
         val dot = max(1f, (dp(18f) / 9).toInt().toFloat())
         // Sin decimales: si no, se ven costuras entre los puntos.
-        val x = dp(12f).toInt().toFloat()
-        val y = dp(10f).toInt().toFloat()
+        val x = left.toInt().toFloat()
+        val y = top.toInt().toFloat()
         val paint = Paint()
         for (outline in listOf(true, false)) {
             paint.color = if (outline) back else ink
@@ -230,7 +279,7 @@ class WidgetPainter(private val context: Context, private val now: Long) {
         label(c, "$temp°", at, base, dp(80f), text)
         val letter = textPaint(8f).apply { textSize = dp(8f) }
         label(c, index.optString("unit"), at + text.measureText(temp), base + dp(1f), dp(20f), letter)
-        if (stale) {
+        if (stale && notice) {
             val small = textPaint(12f).apply { textSize = dp(12f) }
             label(c, staleShort, x, y + dot * 9 + dp(16f), c.width - x * 2, small)
         }

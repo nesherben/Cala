@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
 /// Los widgets de Cala. El nombre es el que entiende `CalaActivity.kt`.
-enum HomeWidget { weather, clock, cat }
+enum HomeWidget { weather, clock, cat, diary }
 
 /// Pide a la pantalla de inicio que coloque un widget.
 class WidgetPinner {

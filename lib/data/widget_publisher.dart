@@ -103,7 +103,7 @@ List<SceneSize> widgetSizes(Directory folder) {
       File('${folder.path}_sizes.json').readAsStringSync(),
     ) as List;
     return [
-      for (final [int w, int h] in list.cast<List<dynamic>>().take(6))
+      for (final [int w, int h] in list.cast<List<dynamic>>().take(8))
         if (w >= 30 && h >= 20 && w <= 600 && h <= 600) (w, h),
     ];
   } catch (_) {
@@ -120,7 +120,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v28';
+const _version = 'v29';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.

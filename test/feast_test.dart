@@ -270,6 +270,29 @@ SceneParams _scene(Feast? feast, double hour) => SceneParams(
 );
 
 void main() {
+  test('la Navidad sale solo en sus dos días', () {
+    List<String> days(String zone, String country, double lat) {
+      final city = CityTime(zone);
+      return [
+        for (var i = 0; i < 70; i++)
+          if (DateTime.utc(2026, 12, 1 + i) case final d)
+            if (feastOn(city, d, lat: lat, country: country)?.feast ==
+                Feast.christmas)
+              '${d.month}-${d.day}',
+      ];
+    }
+
+    expect(days('Europe/Madrid', 'ES', 39.5), ['12-24', '12-25']);
+    expect(days('America/New_York', 'US', 40.7), ['12-24', '12-25']);
+    expect(days('Europe/Belgrade', 'RS', 44.8), ['1-6', '1-7']);
+    expect(days('Asia/Riyadh', 'SA', 24.7), isEmpty);
+    final city = CityTime('Europe/Madrid');
+    for (final d in [DateTime.utc(2026, 12, 23), DateTime.utc(2026, 12, 26)]) {
+      final feast = feastOn(city, d, lat: 39.5, country: 'ES')!.feast;
+      expect(feast.isSeason, isTrue);
+    }
+  });
+
   test('las fechas calculadas son las publicadas', () {
     _published.forEach((name, entry) {
       final (dates, compute, margin) = entry;

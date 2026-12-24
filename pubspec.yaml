@@ -2,7 +2,7 @@ name: cala
 description: "El tiempo en píxeles"
 publish_to: 'none'
 
-version: 1.10.0+22
+version: 1.11.0+23
 
 environment:
   sdk: ^3.13.2
@@ -39,6 +39,7 @@ flutter:
     - android/app/src/main/res/drawable-nodpi/widget_preview.png
     - android/app/src/main/res/drawable-nodpi/clock_preview.png
     - android/app/src/main/res/drawable-nodpi/pet_preview.png
+    - android/app/src/main/res/drawable-nodpi/journal_preview.png
   fonts:
     - family: CalaPixel
       fonts:

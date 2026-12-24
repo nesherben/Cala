@@ -7,6 +7,16 @@
     <string name="pet_label">Cala, el gato</string>
     <string name="pet_description">Cala, el gato, con la hora y el tiempo. Tócalo para jugar</string>
     <string name="pet_touch">Cala, el gato. Tócalo para jugar</string>
+    <string name="journal_label">Diario de Cala</string>
+    <string name="journal_description">Cómo estás cada día, en píxeles. Toca una cara para marcar hoy</string>
+    <string name="journal_date">d \'de\' MMMM</string>
+    <string name="journal_ask">¿Cómo estás hoy?</string>
+    <string name="journal_today">Hoy: %1$s</string>
+    <string name="mood_great">Genial</string>
+    <string name="mood_good">Bien</string>
+    <string name="mood_okay">Normal</string>
+    <string name="mood_low">Flojo</string>
+    <string name="mood_bad">Mal</string>
     <string name="choose_city">Elige tu ciudad</string>
     <string name="open_to_update">Abre Cala para actualizar</string>
     <string name="my_location">Mi ubicación</string>

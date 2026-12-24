@@ -301,39 +301,59 @@ class TestFestiveStore implements FestiveStore {
   Future<void> write(bool on) async {}
 }
 
-/// Mes y medio inventado, para ver el diario lleno.
+/// Mes y medio inventado, para ver el diario lleno. Hoy está sin marcar.
 class TestDiaryStore implements DiaryStore {
-  TestDiaryStore(this._lab);
-
-  final TestLab _lab;
-  bool _cleared = false;
-
-  @override
-  Future<List<DiaryDay>> read() async {
-    if (_cleared) return [];
-    final now = _lab.now(), city = CityTime(TestLab.place.timezone);
-    final today = city.dateOf(now);
-    return [
-      for (var i = 45; i >= 0; i--)
-        if (today.subtract(Duration(days: i)) case final date)
+  TestDiaryStore(this._lab) {
+    final today = dayOf(_lab.now());
+    _days = [
+      for (var i = 45; i > 0; i--)
+        // Algún día se olvida, como en la vida.
+        if (i % 11 != 4)
           DiaryDay(
-            date: date,
-            hour: const [9.0, 18.75, 13.0, 22.0, 7.75][i * 3 % 5],
-            sky: SkyKind.values[(i * i + i ~/ 3) % 7],
-            cloud: TestLab.usualCloud(SkyKind.values[(i * i + i ~/ 3) % 7]),
-            windKmh: 12,
-            min: 6 + i % 5,
-            max: 14 + i % 7,
-            moon: i / 29.5 % 1,
-            feast: feastOn(city, date, lat: TestLab.place.lat, country: 'ES'),
+            date: today.subtract(Duration(days: i)),
+            minute: 600 + i * 37 % 700,
+            mood: const [
+              Mood.good,
+              Mood.great,
+              Mood.okay,
+              Mood.good,
+              Mood.low,
+              Mood.great,
+              Mood.okay,
+              Mood.bad,
+            ][(i * i + i ~/ 3) % 8],
+            weather: DiaryWeather(
+              hour: const [9.0, 18.75, 13.0, 22.0, 7.75][i * 3 % 5],
+              sky: SkyKind.values[(i * i + i ~/ 3) % 7],
+              cloud: TestLab.usualCloud(SkyKind.values[(i * i + i ~/ 3) % 7]),
+              windKmh: 12,
+              temp: 10 + i % 7,
+              moon: i / 29.5 % 1,
+            ),
           ),
     ];
   }
 
+  final TestLab _lab;
+  late List<DiaryDay> _days;
+
   @override
-  Future<void> add(({List<DiaryDay> past, DiaryDay? today}) seen) async {}
+  Future<void> prepare() async {}
   @override
-  Future<void> clear() async => _cleared = true;
+  Future<List<DiaryDay>> read() async => _days;
+  @override
+  Future<void> put(DiaryDay day) async => _days = [
+    for (final d in _days)
+      if (d.date != day.date) d,
+    day,
+  ];
+  @override
+  Future<void> clear() async => _days = [];
+}
+
+class TestDiaryLink implements DiaryLink {
+  @override
+  Future<({Mood? mood})?> take() async => null;
 }
 
 class TestRainAlerts implements RainAlerts {

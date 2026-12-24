@@ -36,7 +36,6 @@ enum Decor {
 /// Fiestas y estaciones, con lo poco que añade cada una a la cala. Las religiosas
 /// solo llevan luces, velas o farolillos: el gato no se disfraza.
 enum Feast {
-  christmasSeason({Decor.bulbs, Decor.tree}),
   christmas({Decor.bulbs, Decor.tree, Decor.santaHat}),
   newYearEve({Decor.partyHat, Decor.fireworks}),
   newYear({Decor.partyHat, Decor.fireworks}),
@@ -355,10 +354,6 @@ final _rules = <(Feast, _Where, _When)>[
   (Feast.halloween, _halloween, _yearly(10, 31)),
   (Feast.newYear, null, _yearly(1, 1)),
   (Feast.newYearEve, null, _yearly(12, 31)),
-  (Feast.christmasSeason, _december, _yearly(12, 8, 23)),
-  (Feast.christmasSeason, _december, _yearly(1, 2, 5)),
-  (Feast.christmasSeason, _set('RU BY RS ME MK GE KZ'), _yearly(12, 20, 11)),
-  (Feast.christmasSeason, _set('RU BY RS ME MK GE KZ'), _yearly(1, 2, 7)),
   // De todo el mundo.
   (Feast.catDay, null, _yearly(8, 8)),
   (Feast.perseids, null, _yearly(8, 12, 2)),

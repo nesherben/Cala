@@ -37,9 +37,24 @@ class CalaActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         alive = true
+        if (savedInstanceState == null) noteDiary(intent)
         Background.plan(applicationContext)
         // Los botones de volumen mueven el multimedia, también cuando no suena nada.
         volumeControlStream = AudioManager.STREAM_MUSIC
+    }
+
+    /** Lo tocado en el widget del diario, hasta que la aplicación lo pregunte. */
+    private var diaryTouch: String? = null
+
+    private fun noteDiary(intent: Intent) {
+        // Al volver desde «Recientes», Android repite el último toque: no cuenta.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.getStringExtra(JournalWidget.EXTRA)?.let { diaryTouch = it }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        noteDiary(intent)
     }
 
     override fun onDestroy() {
@@ -71,6 +86,10 @@ class CalaActivity : FlutterActivity() {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "timezone" -> result.success(TimeZone.getDefault().id)
                     "placeName" -> placeName(call.arguments as List<*>, result)
+                    "diaryTouch" -> {
+                        result.success(diaryTouch)
+                        diaryTouch = null
+                    }
                     "canAddWidget" -> result.success(canAddWidget())
                     "addWidget" -> result.success(addWidget(call.arguments as String))
                     "setRainAlerts" -> setRainAlerts(call.arguments as Boolean, result)
@@ -173,6 +192,7 @@ class CalaActivity : FlutterActivity() {
         val widget = when (kind) {
             "clock" -> ClockWidget::class.java
             "cat" -> PetWidget::class.java
+            "diary" -> JournalWidget::class.java
             else -> CalaWidget::class.java
         }
         return getSystemService(AppWidgetManager::class.java)

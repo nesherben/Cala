@@ -257,7 +257,7 @@ Pedido por el usuario el 24-12-2026: de todo el mundo, muy discretas, cada una e
 
 | Dónde | Fiestas y su adorno |
 |---|---|
-| Muchos países | Navidad (luces, ciprés con estrella y gorro el 24 y el 25; el 7 de enero donde toca), Nochevieja y Año Nuevo (fuegos sobre el mar y gorro de fiesta), San Valentín (corazones de humo), Carnaval (banderines y confeti), Pascua occidental y ortodoxa (huevos), Halloween (calabaza) |
+| Muchos países | Navidad (luces, ciprés con estrella y gorro, solo el 24 y el 25 de diciembre, o el 6 y el 7 de enero donde toca; hasta la 1.10.0 el árbol y las luces duraban un mes, y al usuario le sobraba), Nochevieja y Año Nuevo (fuegos sobre el mar y gorro de fiesta), San Valentín (corazones de humo), Carnaval (banderines y confeti), Pascua occidental y ortodoxa (huevos), Halloween (calabaza) |
 | Todo el mundo | Día del Gato, 8 de agosto (corona), y Perseidas (estrellas fugaces), salvo muy al sur |
 | Asia oriental | Año Nuevo lunar, Setsubun, Día del Gato japonés, Hinamatsuri, Día de los Niños (carpas), Nacimiento de Buda, barcos dragón, Tanabata (bambú con deseos), Obon (farolillos en el agua), Fiesta de la Luna, Chuseok |
 | India y sudeste asiático | Holi, Ganesh Chaturthi, Diwali, Songkran, Vesak, Loy Krathong |
@@ -298,9 +298,10 @@ Elegidos por el usuario el 24-12-2026.
 ### ☑ F20. Avisos de lluvia
 - Petición del usuario del 24-12-2026. En «Ajustes», apagados al instalar. Las reglas están en `rain_alert.dart` y `background_refresh.dart`.
 
-### ☑ F21. Diario: tu mes en píxeles
-- Petición del usuario del 24-12-2026. En el pie, sobre los tres botones. `diary.dart` decide qué se apunta y `diary_store.dart` lo guarda en `diary.json`.
-- No guarda por dónde se ha estado, igual que las previsiones, que se borran al quitar la ciudad.
+### ☑ F21. Diario: ¿cómo estás hoy?
+- **Origen:** la 1.10.0 traía «tu mes en píxeles», un paisaje por día que se rellenaba solo. Al usuario le pareció mal enfocado (24-12-2026): quiere un diario desde que se instala, sin días que no se hayan vivido, como los calendarios de estado de ánimo en píxeles, con el tiempo de cuando se apunta y con su widget.
+- **Cómo:** `diary.dart` tiene los estados y el tiempo guardado, `diary_store.dart` lo escribe en `journal.json` y `JournalWidget.kt` lee ese mismo archivo. Los paisajes automáticos de la 1.10.0 (`diary.json`) se borran: no eran apuntes.
+- **Límite conocido:** aún no hay copia de seguridad (P5). Si se desinstala la app o se cambia de móvil, se pierde.
 
 ## Propuestas
 
@@ -332,6 +333,11 @@ Elegidos por el usuario el 24-12-2026.
 ### ☐ P4. Paisajes según el sitio
 - **Preguntado por el usuario (24-12-2026):** es posible y gratis; no se ha programado.
 - **Datos:** la búsqueda de Open-Meteo da población, altitud y tipo de sitio (comprobado con Valencia, Sagunto, Zermatt y Albarracín). Con «Mi ubicación» habría que buscar el nombre que da el móvil. Que haya mar se puede deducir del servicio marino de Open-Meteo, por confirmar tierra adentro.
+
+### ☐ P5. Copia de seguridad del diario en Drive
+- **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play.
+- **Camino previsto:** la copia automática de Android (`allowBackup` y `data_extraction_rules.xml`), que guarda en el Drive de cada usuario, sin cuentas ni servidores de Cala. Incluir solo `journal.json`; las ciudades y la previsión siguen fuera.
+- **Antes de publicarla:** cambiar la política de privacidad y el texto del diario, que hoy dicen que no entra en ninguna copia, y probar una reinstalación. La copia va unida a la firma: la de la versión de GitHub no sirve para la de Play.
 
 ## Fallos corregidos
 

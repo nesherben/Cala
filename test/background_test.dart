@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cala/core/strings.dart';
@@ -207,40 +208,79 @@ void main() {
 
   group('diario', () {
     final hours = [for (var i = -60; i < 12; i++) hour(i, dry)];
-    test('apunta hoy y los días pasados, sin decir el lugar', () {
-      final seen = diaryFrom(forecast(hours), noon);
-      expect(seen.today?.date, DateTime.utc(2026, 12, 24));
-      expect(seen.today?.sky, dry);
-      expect(seen.past.map((d) => d.date.day), [22, 23]);
-      final json = seen.today!.toJson();
-      expect(
-        json.keys,
-        isNot(contains(anyOf('lat', 'lon', 'place', 'sunrise'))),
-      );
-      expect('$json', isNot(contains('Valencia')));
-      final again = DiaryDay.fromJson(json);
-      expect(again.toJson(), json);
-    });
-    test('en el archivo: lo visto manda sobre lo rellenado', () async {
+    DiaryDay day(int d, Mood mood, {String note = ''}) => DiaryDay(
+      date: DateTime.utc(2026, 12, d),
+      minute: 1085,
+      mood: mood,
+      note: note,
+      weather: weatherAt(forecast(hours), noon),
+    );
+    DiaryStore storeIn(Directory folder) => DiaryStore(() async => folder);
+    Directory temp() {
       final folder = Directory.systemTemp.createTempSync('cala_diary');
       addTearDown(() => folder.deleteSync(recursive: true));
-      final store = DiaryStore(() async => folder);
-      final seen = diaryFrom(forecast(hours), noon);
-      await store.add(seen);
-      // Al día siguiente, el 24 ya es pasado y no se pisa.
-      await store.add((
-        today: null,
-        past: [
-          DiaryDay.fromJson({...seen.today!.toJson(), 'sky': 'storm'}),
-        ],
-      ));
+      return folder;
+    }
+
+    test('guarda el tiempo del momento, sin decir el lugar', () {
+      final json = day(24, Mood.good, note: 'Paseo').toJson();
+      expect((json['weather'] as Map)['sky'], dry.name);
+      expect(
+        '$json',
+        isNot(contains(RegExp('Valencia|lat|lon|sunrise|timezone'))),
+      );
+      expect(
+        DiaryDay.fromJson(jsonDecode(jsonEncode(json)) as Map<String, dynamic>)
+            .toJson(),
+        json,
+      );
+    });
+    test('sin previsión para ese momento, no inventa el tiempo', () {
+      expect(
+        weatherAt(forecast(hours), noon.add(const Duration(days: 30))),
+        isNull,
+      );
+    });
+    test('un día se cambia, no se repite, y nada se rellena', () async {
+      final store = storeIn(temp());
+      await store.put(day(24, Mood.low));
+      await store.put(day(20, Mood.great));
+      await store.put(day(24, Mood.good, note: 'Mejor'));
       final days = await store.read();
-      expect(days.map((d) => d.date.day), [22, 23, 24]);
-      expect(days.last.sky, dry);
+      expect(days.map((d) => d.date.day), [20, 24]);
+      expect(days.last.mood, Mood.good);
+      expect(days.last.note, 'Mejor');
       await store.clear();
       expect(await store.read(), isEmpty);
-      File('${folder.path}/diary.json').writeAsStringSync('[{"y":1},');
+    });
+    test('quita los paisajes automáticos y conserva los apuntes', () async {
+      final folder = temp(), store = storeIn(folder);
+      File('${folder.path}/diary.json').writeAsStringSync('[]');
+      await store.put(day(24, Mood.good));
+      await store.prepare();
+      expect(File('${folder.path}/diary.json').existsSync(), isFalse);
+      expect(await store.read(), hasLength(1));
+    });
+    test('un archivo dañado se aparta, no se pisa', () async {
+      final folder = temp(), store = storeIn(folder);
+      File('${folder.path}/journal.json').writeAsStringSync('{"days":[');
       expect(await store.read(), isEmpty);
+      expect(File('${folder.path}/journal.json.bad').existsSync(), isTrue);
+      await store.put(day(24, Mood.good));
+      expect(await store.read(), hasLength(1));
+    });
+    test('el widget encuentra lo que necesita dibujar', () async {
+      final folder = temp();
+      await storeIn(folder).put(day(24, Mood.bad));
+      final json = jsonDecode(
+        File('${folder.path}/journal.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect((json['moods'] as List).map((m) => (m as Map)['name']), [
+        for (final m in Mood.values) m.name,
+      ]);
+      final entry = (json['days'] as List).single as Map;
+      expect(entry['date'], '2026-12-24');
+      expect(json['icons'], contains((entry['weather'] as Map)['icon']));
     });
   });
 }

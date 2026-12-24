@@ -9,6 +9,16 @@
     <string name="pet_label">Cala the cat</string>
     <string name="pet_description">Cala the cat, with the time and the weather. Touch it to play</string>
     <string name="pet_touch">Cala the cat. Touch it to play</string>
+    <string name="journal_label">Cala diary</string>
+    <string name="journal_description">How you feel each day, in pixels. Tap a face to mark today</string>
+    <string name="journal_date">MMMM d</string>
+    <string name="journal_ask">How are you today?</string>
+    <string name="journal_today">Today: %1$s</string>
+    <string name="mood_great">Great</string>
+    <string name="mood_good">Good</string>
+    <string name="mood_okay">Okay</string>
+    <string name="mood_low">Low</string>
+    <string name="mood_bad">Bad</string>
     <string name="choose_city">Choose your city</string>
     <string name="open_to_update">Open Cala to update</string>
     <string name="my_location">My location</string>

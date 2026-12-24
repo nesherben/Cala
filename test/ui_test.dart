@@ -33,6 +33,7 @@ import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/ui/widgets/scene_theme.dart';
+import 'package:cala/ui/diary/diary_card.dart';
 import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
 import 'package:cala/ui/home/refresh_strip.dart';
@@ -235,19 +236,30 @@ class FakeFestiveStore implements FestiveStore {
 
 class FakeDiary implements DiaryStore {
   final days = <DateTime, DiaryDay>{};
+  bool full = false;
+  @override
+  Future<void> prepare() async {}
   @override
   Future<List<DiaryDay>> read() async =>
       days.values.toList()..sort((a, b) => a.date.compareTo(b.date));
   @override
-  Future<void> add(({DiaryDay? today, List<DiaryDay> past}) seen) async {
-    for (final d in seen.past) {
-      days.putIfAbsent(d.date, () => d);
-    }
-    if (seen.today case final d?) days[d.date] = d;
+  Future<void> put(DiaryDay day) async {
+    if (full) throw const FileSystemException('Sin espacio');
+    days[day.date] = day;
   }
 
   @override
   Future<void> clear() async => days.clear();
+}
+
+class FakeLink implements DiaryLink {
+  ({Mood? mood})? touch;
+  @override
+  Future<({Mood? mood})?> take() async {
+    final t = touch;
+    touch = null;
+    return t;
+  }
 }
 
 class FakeAlerts implements RainAlerts {
@@ -302,6 +314,7 @@ class World {
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
   final diary = FakeDiary();
+  final link = FakeLink();
   final alerts = FakeAlerts();
   final soundStore = FakeSoundStore();
   final sounds = FakeSounds();
@@ -342,6 +355,7 @@ class World {
       shareStoreProvider.overrideWithValue(shareStore),
       festiveStoreProvider.overrideWithValue(festiveStore),
       diaryStoreProvider.overrideWithValue(diary),
+      diaryLinkProvider.overrideWithValue(link),
       rainAlertsProvider.overrideWithValue(alerts),
       widgetPublisherProvider.overrideWithValue(publisher),
       imageSharerProvider.overrideWithValue(sharer),
@@ -1265,47 +1279,72 @@ void main() {
     expect(find.textContaining('Navidad'), findsNothing);
   });
 
-  testWidgets('el diario apunta el día, se comparte y se borra', (
+  testWidgets('el diario empieza vacío, se marca a mano y se borra', (
     tester,
   ) async {
     final w = World(place: madrid);
     await open(tester, w);
-    expect(w.diary.days, isNotEmpty);
-    await tapText(tester, 'Diario: tu mes en píxeles');
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(seconds: 1)),
-    );
+    // Abrir la app no apunta nada.
+    expect(w.diary.days, isEmpty);
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    expect(find.byType(TextField), findsNothing);
+    await tapText(tester, 'Bien');
+    final day = w.diary.days.values.single;
+    expect(day.mood, Mood.good);
+    expect(day.weather, isNotNull);
+    await tester.enterText(find.byType(TextField), 'Paseo por el puerto');
+    await tester.pump(const Duration(seconds: 1));
     await settle(tester);
-    expect(find.byType(RawImage), findsWidgets);
-    expect(find.textContaining('Madrid'), findsNothing);
+    expect(w.diary.days.values.single.note, 'Paseo por el puerto');
+    expect(find.textContaining('. Bien. '), findsOneWidget);
+    // Cambiar de idea no borra lo escrito.
+    await tapText(tester, 'Mal');
+    expect(w.diary.days.values.single.mood, Mood.bad);
+    expect(w.diary.days.values.single.note, 'Paseo por el puerto');
+    expectNoCuts(tester);
+    await tapText(tester, 'Año');
+    expect(find.text('Dic'), findsOneWidget);
     expectNoCuts(tester);
     await tapText(tester, 'Borrar el diario');
     // Un toque sin querer no borra nada.
     expect(w.diary.days, isNotEmpty);
     await tapText(tester, '¿Borrarlo todo?');
     expect(w.diary.days, isEmpty);
-    expect(find.text('Aún no hay ningún día.'), findsOneWidget);
   });
 
-  testWidgets('con la ubicación en la lista, otra ciudad no toca el diario', (
+  test('en el diario, solo es olvido un día de en medio', () {
+    final since = DateTime.utc(2026, 12, 10),
+        today = DateTime.utc(2026, 12, 24);
+    bool skipped(int d) => isSkipped(DateTime.utc(2026, 12, d), since, today);
+    expect([9, 10, 11, 23, 24, 25].map(skipped), [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(isSkipped(since, null, today), isFalse);
+  });
+
+  testWidgets('si no se puede guardar el día, lo dice', (tester) async {
+    final w = World(place: madrid)..diary.full = true;
+    await open(tester, w);
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    await tapText(tester, 'Genial');
+    expect(find.textContaining('No se ha podido guardar'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('una cara del widget abre el diario con el día marcado', (
     tester,
   ) async {
-    final w = World(place: madrid);
-    w.store.saved = (
-      all: [
-        madrid,
-        Place(
-          name: Place.hereName,
-          lat: 41,
-          lon: 2,
-          timezone: 'Europe/Madrid',
-          isHere: true,
-        ),
-      ],
-      active: 0,
-    );
+    final w = World(place: madrid)..link.touch = (mood: Mood.great);
     await open(tester, w);
-    expect(w.diary.days, isEmpty);
+    await settle(tester);
+    expect(w.diary.days.values.single.mood, Mood.great);
+    expect(w.diary.days.values.single.weather, isNotNull);
+    expect(find.text('¿Cómo estás hoy?'), findsOneWidget);
   });
 
   testWidgets('los avisos de lluvia se encienden, o dicen por qué no', (

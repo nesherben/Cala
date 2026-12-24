@@ -66,6 +66,13 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
             'clock',
           ),
           (HomeWidget.cat, catBitmap, tr.catWidget, tr.catWidgetText, 'pet'),
+          (
+            HomeWidget.diary,
+            diaryBitmap,
+            tr.diaryWidget,
+            tr.diaryWidgetText,
+            'journal',
+          ),
         ])
           PixelCard(
             icon: icon,

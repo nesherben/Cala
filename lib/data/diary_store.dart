@@ -1,19 +1,22 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../domain/diary.dart';
+import 'package:flutter/services.dart';
 
-/// El diario, en un archivo de este móvil. Un archivo dañado empieza de cero.
+import '../domain/diary.dart';
+import '../scene/bitmaps.dart';
+
+/// El diario, en un archivo de este móvil que también lee su widget.
 class DiaryStore {
   DiaryStore(this._folder);
 
-  /// Algo más de un año.
-  static const maxDays = 400;
+  static const _platform = MethodChannel('cala/platform');
 
   final Future<Directory> Function() _folder;
   Future<void> _queue = Future.value();
 
-  Future<File> get _file async => File('${(await _folder()).path}/diary.json');
+  Future<File> _file(String name) async =>
+      File('${(await _folder()).path}/$name');
 
   /// Del más antiguo al más nuevo.
   Future<List<DiaryDay>> read() async {
@@ -22,47 +25,95 @@ class DiaryStore {
   }
 
   Future<List<DiaryDay>> _read() async {
+    final file = await _file('journal.json');
+    if (!await file.exists()) return [];
+    final text = await file.readAsString();
     try {
-      final list = jsonDecode(await (await _file).readAsString()) as List;
       final days = <DiaryDay>[];
-      for (final j in list) {
+      for (final j in (jsonDecode(text) as Map)['days'] as List) {
         try {
           days.add(DiaryDay.fromJson(j as Map<String, dynamic>));
         } catch (_) {
           // Un día dañado no se lleva a los demás.
         }
       }
-      return days;
+      return days..sort((a, b) => a.date.compareTo(b.date));
     } catch (_) {
+      // Son apuntes de una persona: lo que no se entiende se aparta, no se pisa.
+      await file.rename('${file.path}.bad');
       return [];
     }
   }
 
-  /// Hoy se apunta de nuevo cada vez; de los pasados, solo los que faltan.
-  Future<void> add(({DiaryDay? today, List<DiaryDay> past}) seen) =>
-      _then(() async {
-        final days = {for (final d in await _read()) d.date: d};
-        for (final d in seen.past) {
-          days.putIfAbsent(d.date, () => d);
-        }
-        if (seen.today case final d?) days[d.date] = d;
-        final all = days.values.toList()
-          ..sort((a, b) => a.date.compareTo(b.date));
-        final kept = all.skip(all.length > maxDays ? all.length - maxDays : 0);
-        final file = await _file, draft = File('${file.path}.tmp');
-        await draft.writeAsString(
-          jsonEncode([for (final d in kept) d.toJson()]),
-          flush: true,
-        );
-        await draft.rename(file.path);
-      });
+  /// Deja el archivo listo para el widget, y quita los paisajes automáticos de la
+  /// 1.10.0, que no eran apuntes.
+  Future<void> prepare() => _then(() async {
+    final old = await _file('diary.json');
+    if (await old.exists()) await old.delete();
+    if (!await (await _file('journal.json')).exists()) await _write([]);
+  }).catchError((_) {});
 
-  Future<void> clear() => _then(() async {
-    final file = await _file;
-    if (await file.exists()) await file.delete();
+  /// Apunta el día, o lo cambia si ya estaba. Lanza un error si no se ha podido guardar.
+  Future<void> put(DiaryDay day) => _then(() async {
+    final days = await _read();
+    await _write([
+      for (final d in days)
+        if (d.date != day.date) d,
+      day,
+    ]);
   });
 
-  /// En fila, y sin fallar hacia fuera: el diario es un extra.
-  Future<void> _then(Future<void> Function() job) =>
-      _queue = _queue.then((_) => job()).catchError((_) {});
+  Future<void> clear() => _then(() => _write([]));
+
+  Future<void> _write(List<DiaryDay> days) async {
+    final file = await _file('journal.json'), draft = File('${file.path}.tmp');
+    await draft.writeAsString(
+      jsonEncode({
+        'days': [for (final d in days) d.toJson()],
+        // Los dibujos y colores, para no repetirlos en el lado nativo.
+        'moods': [
+          for (final m in Mood.values)
+            {
+              'name': m.name,
+              'color': m.color,
+              'ink': m.ink,
+              'face': moodBitmaps[m],
+            },
+        ],
+        'icons': {
+          for (final e in skyBitmaps.entries) e.key.name: e.value,
+          'moon': moonBitmap,
+        },
+      }),
+      flush: true,
+    );
+    await draft.rename(file.path);
+    try {
+      await _platform.invokeMethod<void>('updateWidget');
+    } catch (_) {
+      // Sin widgets, o en una prueba.
+    }
+  }
+
+  /// En fila. Un fallo lo recibe quien lo pidió, y no para a los siguientes.
+  Future<void> _then(Future<void> Function() job) {
+    final done = _queue.then((_) => job());
+    _queue = done.catchError((_) {});
+    return done;
+  }
+}
+
+/// Lo que se ha tocado en el widget del diario para abrir la app.
+class DiaryLink {
+  static const _platform = MethodChannel('cala/platform');
+
+  /// `null` si no se ha abierto desde ahí. Solo contesta una vez.
+  Future<({Mood? mood})?> take() async {
+    try {
+      final name = await _platform.invokeMethod<String>('diaryTouch');
+      return name == null ? null : (mood: Mood.values.asNameMap()[name]);
+    } catch (_) {
+      return null;
+    }
+  }
 }

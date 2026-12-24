@@ -25,7 +25,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Tres widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, y el gato.
 - Los widgets se actualizan solos, y si quieres te avisa antes de que llueva.
-- Diario: tu mes en píxeles, un paisaje por día, para mirarlo o compartirlo.
+- Diario: marca cómo estás cada día y llena tu año de píxeles, con el tiempo que hacía. Con su widget.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
 - El icono de la aplicación cambia de color con la hora y el tiempo.
 - Sin conexión, conserva la última previsión.
@@ -62,7 +62,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Three home screen widgets: the weather, the weather with clock and date, and the cat.
 - Widgets update on their own and, if you want, Cala tells you before it rains.
-- Diary: your month in pixels, one landscape per day, to look back on or share.
+- Diary: mark how you feel each day and fill your year with pixels, along with the weather. It has its own widget.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
 - The app icon changes colour with the time of day and the weather.
 - Offline, it keeps the latest forecast.

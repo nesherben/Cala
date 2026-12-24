@@ -2,70 +2,72 @@ import 'dart:math' as math;
 
 import '../scene/scene_params.dart';
 import 'city_time.dart';
-import 'feast.dart';
 import 'forecast.dart';
 import 'scene_mapping.dart';
 import 'sky_kind.dart';
 
-/// Un día del diario: lo justo para volver a dibujarlo. No dice la ciudad ni sus
-/// coordenadas, ni la hora de su amanecer: por dónde se ha estado no se guarda.
-class DiaryDay {
-  const DiaryDay({
-    required this.date,
+/// Cómo se ha estado. El nombre se guarda y lo usa `JournalWidget.kt`: no cambiarlo.
+/// Cada color es más oscuro que el anterior, para distinguirlos también por la luz.
+enum Mood {
+  great(0xffffd166, 0xff231942),
+  good(0xff8fd694, 0xff231942),
+  okay(0xff63aed4, 0xff231942),
+  low(0xff7768bd, 0xffffffff),
+  bad(0xffa03c58, 0xffffffff);
+
+  const Mood(this.color, this.ink);
+
+  final int color;
+
+  /// Para dibujar encima.
+  final int ink;
+}
+
+/// El tiempo del momento en que se apunta el día. No dice la ciudad ni sus coordenadas,
+/// ni la hora de su amanecer: por dónde se ha estado no se guarda.
+class DiaryWeather {
+  const DiaryWeather({
     required this.hour,
     required this.sky,
     required this.cloud,
     required this.windKmh,
-    required this.min,
-    required this.max,
+    required this.temp,
     required this.moon,
-    this.feast,
   });
 
-  factory DiaryDay.fromJson(Map<String, dynamic> j) => DiaryDay(
-    date: DateTime.utc(j['y'] as int, j['m'] as int, j['d'] as int),
+  factory DiaryWeather.fromJson(Map<String, dynamic> j) => DiaryWeather(
     hour: (j['hour'] as num).toDouble(),
     sky: SkyKind.values.byName(j['sky'] as String),
     cloud: (j['cloud'] as num).toDouble(),
     windKmh: (j['wind'] as num).toDouble(),
-    min: (j['min'] as num).toDouble(),
-    max: (j['max'] as num).toDouble(),
+    temp: (j['temp'] as num).toDouble(),
     moon: (j['moon'] as num).toDouble(),
-    // Una fiesta que ya no exista en otra versión no estropea el día.
-    feast: switch (Feast.values.asNameMap()[j['feast']]) {
-      final f? => (feast: f, day: j['feastDay'] as int? ?? 1),
-      null => null,
-    },
   );
 
   /// Con el sol siempre de siete y media a siete y media.
   static const rise = 7.5, set = 19.5;
 
-  /// Día del calendario, como medianoche UTC.
-  final DateTime date;
-
   /// Hora de la escena, entre [rise] y [set] si era de día.
   final double hour;
   final SkyKind sky;
-  final double cloud, windKmh, min, max, moon;
-  final FeastDay? feast;
+  final double cloud, windKmh, temp, moon;
+
+  bool get isMoon => sky == SkyKind.clear && (hour < rise || hour > set);
+
+  /// Nombre del dibujo de 9×9 que entiende el widget.
+  String get icon => isMoon ? 'moon' : sky.name;
 
   Map<String, dynamic> toJson() => {
-    'y': date.year,
-    'm': date.month,
-    'd': date.day,
     'hour': hour,
     'sky': sky.name,
+    'icon': icon,
     'cloud': cloud,
     'wind': windKmh,
-    'min': min,
-    'max': max,
+    'temp': temp,
     'moon': moon,
-    'feast': ?feast?.feast.name,
-    'feastDay': ?feast?.day,
   };
 
-  SceneParams scene({bool festive = true}) => SceneParams(
+  SceneParams get scene => SceneParams(
     hour: hour,
     sky: sky,
     cloud: cloud,
@@ -73,56 +75,91 @@ class DiaryDay {
     sunrise: rise,
     sunset: set,
     moonPhase: moon,
-    celsius: max,
-    feast: festive ? feast?.feast : null,
-    feastDay: feast?.day ?? 1,
+    celsius: temp,
   );
 }
 
-/// Lo que la previsión permite apuntar: hoy, con la hora que es, y los días pasados
-/// como fueron a mediodía, con su peor cielo.
-({DiaryDay? today, List<DiaryDay> past}) diaryFrom(Forecast f, DateTime now) {
-  final city = CityTime(f.place.timezone), today = city.dateOf(now);
-  DiaryDay? of(DaySummary day) {
-    final isToday = day.date == today;
-    final slots = city.slots(day.date, f.hours);
-    final at = isToday ? now : city.noonOf(day.date);
-    final i = slots.lastIndexWhere((s) => !s.timeUtc.isAfter(at));
-    final p = i < 0 ? null : slots[i].point;
-    if (p == null) return null;
-    final scene = sceneFor(city, f.place, day, slots[i]);
-    return DiaryDay(
-      date: day.date,
-      hour: isToday
-          ? _standardHour(
-              city.clockHours(now, day.date),
-              scene.sunrise,
-              scene.sunset,
-            )
-          : 13,
-      sky: isToday ? p.sky : day.sky,
-      cloud: p.cloud,
-      windKmh: p.windKmh ?? 10,
-      min: day.min,
-      max: day.max,
-      moon: scene.moonPhase ?? .5,
-      feast: feastAt(city, f.place, day),
-    );
-  }
+/// Un día apuntado.
+class DiaryDay {
+  const DiaryDay({
+    required this.date,
+    required this.minute,
+    required this.mood,
+    this.note = '',
+    this.weather,
+  });
 
-  DiaryDay? first;
-  final past = <DiaryDay>[];
-  for (final day in f.days) {
-    if (day.date.isAfter(today)) continue;
-    final entry = of(day);
-    if (entry == null) continue;
-    if (day.date == today) {
-      first = entry;
-    } else {
-      past.add(entry);
-    }
-  }
-  return (today: first, past: past);
+  factory DiaryDay.fromJson(Map<String, dynamic> j) => DiaryDay(
+    date: DateTime.parse('${j['date']}T00:00:00Z'),
+    minute: j['minute'] as int,
+    mood: Mood.values.byName(j['mood'] as String),
+    note: j['note'] as String? ?? '',
+    weather: switch (j['weather']) {
+      final Map<String, dynamic> w => DiaryWeather.fromJson(w),
+      _ => null,
+    },
+  );
+
+  static const maxNote = 120;
+
+  /// Día del calendario del móvil, como medianoche UTC.
+  final DateTime date;
+
+  /// Minuto del día en que se marcó, con el reloj del móvil.
+  final int minute;
+  final Mood mood;
+  final String note;
+
+  /// `null` si no había previsión.
+  final DiaryWeather? weather;
+
+  DiaryDay withNote(String note) => DiaryDay(
+    date: date,
+    minute: minute,
+    mood: mood,
+    note: note,
+    weather: weather,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'date': date.toIso8601String().substring(0, 10),
+    'minute': minute,
+    'mood': mood.name,
+    if (note.isNotEmpty) 'note': note,
+    'weather': ?weather?.toJson(),
+  };
+}
+
+/// El día de hoy en el móvil, como medianoche UTC.
+DateTime dayOf(DateTime now) {
+  final local = now.toLocal();
+  return DateTime.utc(local.year, local.month, local.day);
+}
+
+/// El tiempo que hace [now], o `null` si la previsión no llega.
+DiaryWeather? weatherAt(Forecast f, DateTime now) {
+  final city = CityTime(f.place.timezone), today = city.dateOf(now);
+  final day = f.days.where((d) => d.date == today).firstOrNull;
+  if (day == null) return null;
+  final slot = city
+      .slots(today, f.hours)
+      .where((s) => !s.timeUtc.isAfter(now))
+      .lastOrNull;
+  final p = slot?.point;
+  if (slot == null || p == null) return null;
+  final scene = sceneFor(city, f.place, day, slot);
+  return DiaryWeather(
+    hour: _standardHour(
+      city.clockHours(now, today),
+      scene.sunrise,
+      scene.sunset,
+    ),
+    sky: p.sky,
+    cloud: p.cloud,
+    windKmh: p.windKmh ?? 10,
+    temp: p.temp,
+    moon: scene.moonPhase ?? .5,
+  );
 }
 
 /// La hora que se vería igual con el sol del diario: mismo punto del día o de la noche.
@@ -130,7 +167,7 @@ double _standardHour(double hour, double sunrise, double sunset) {
   // Sol de medianoche y noche polar.
   if (sunrise < 0 && sunset > 24) return 13;
   if (sunrise > sunset) return 23;
-  const rise = DiaryDay.rise, set = DiaryDay.set;
+  const rise = DiaryWeather.rise, set = DiaryWeather.set;
   final at = hour < sunrise
       ? hour / math.max(.1, sunrise) * rise
       : hour < sunset

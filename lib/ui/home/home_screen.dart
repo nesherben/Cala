@@ -12,6 +12,8 @@ import '../../scene/palettes.dart';
 import '../../scene/pixel_scene.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_params.dart';
+import '../diary/diary_controller.dart';
+import '../diary/diary_screen.dart';
 import '../onboarding/onboarding_panel.dart';
 import '../providers.dart';
 import '../search/search_sheet.dart';
@@ -83,12 +85,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
+  void _takeColors() {
+    final scene = ref.read(sceneProvider);
+    if (scene == null) return;
+    final state = SceneState()..advance(scene, snap: true);
+    _colors.value = SceneColors(ScenePalette.forState(state));
+  }
+
+  /// Si se ha tocado el widget del diario: lo abre y, con una cara, marca el día.
+  Future<void> _openDiary() async {
+    final touch = await ref.read(diaryLinkProvider).take();
+    if (touch == null || !mounted) return;
+    if (touch.mood case final mood?) {
+      unawaited(ref.read(diaryProvider.notifier).mark(mood));
+    }
+    _takeColors();
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              SceneTheme(notifier: _colors, child: const DiaryScreen()),
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openDiary());
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.read(homeProvider.notifier).resume();
+        unawaited(_openDiary());
         // El permiso se puede haber quitado en los ajustes del móvil.
         unawaited(ref.read(rainAlertsOnProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
@@ -175,6 +205,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Con otra pantalla delante, la cala de aquí no se pinta y no pasa sus colores.
+    ref.listen(sceneProvider, (_, _) {
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) _takeColors();
+    });
     // Al elegir la primera ciudad, la pantalla nueva empieza por arriba.
     ref.listen(homeProvider.select((s) => s.place == null), (_, none) {
       if (!none && _scroll.hasClients) _scroll.jumpTo(0);
@@ -393,7 +427,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : _emptyScene()),
               temperatureTop: _headerBottom + 10,
               temperatureLeft: _margin,
-              onPalette: (p) => _colors.value = SceneColors(p),
+              onPalette: (p) {
+                // Tapada, se queda a medio cambiar: entonces manda [_takeColors].
+                if (ModalRoute.of(context)?.isCurrent ?? true) {
+                  _colors.value = SceneColors(p);
+                }
+              },
             ),
           ),
         ),
