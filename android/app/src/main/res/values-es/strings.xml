@@ -4,9 +4,9 @@
     <string name="widget_description">El tiempo de tu ciudad en la cala, hora a hora</string>
     <string name="clock_label">Cala con reloj</string>
     <string name="clock_description">La hora, la fecha y el tiempo de tu ciudad sobre la cala</string>
-    <string name="pet_label">El gato de Cala</string>
-    <string name="pet_description">El gato de la cala, con la hora y el tiempo. Tócalo para jugar</string>
-    <string name="pet_touch">El gato. Tócalo para jugar</string>
+    <string name="pet_label">Cala, el gato</string>
+    <string name="pet_description">Cala, el gato, con la hora y el tiempo. Tócalo para jugar</string>
+    <string name="pet_touch">Cala, el gato. Tócalo para jugar</string>
     <string name="choose_city">Elige tu ciudad</string>
     <string name="open_to_update">Abre Cala para actualizar</string>
     <string name="my_location">Mi ubicación</string>

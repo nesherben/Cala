@@ -5,8 +5,10 @@ import '../../core/strings.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
+import '../widgets/pixel_toggle.dart';
 import '../widgets/scene_theme.dart';
 import 'share_card.dart';
+import 'share_spot_controller.dart';
 
 /// «Compartir» la escena que se está viendo.
 class ShareButton extends ConsumerStatefulWidget {
@@ -31,8 +33,12 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
       _failed = false;
     });
     try {
-      // La ubicación del móvil no se cuenta a nadie.
-      final city = place.isHere ? null : place.name;
+      // La ubicación del móvil no se cuenta a nadie si no se ha encendido.
+      final city = !place.isHere
+          ? place.name
+          : ref.read(shareSpotProvider)
+          ? place.spot
+          : null;
       final units = ref.read(unitsProvider);
       final now = ref.read(clockProvider)();
       await sharer.share(
@@ -50,6 +56,13 @@ class _ShareButtonState extends ConsumerState<ShareButton> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       PixelButton(tr.share, framed: true, onPressed: _busy ? null : _share),
+      if (ref.watch(homeProvider.select((s) => s.place)) case final p?
+          when p.isHere && p.spot != null)
+        PixelToggle(
+          tr.shareSpot(p.spot!),
+          on: ref.watch(shareSpotProvider),
+          onChanged: ref.read(shareSpotProvider.notifier).toggle,
+        ),
       if (_failed)
         Semantics(
           liveRegion: true,

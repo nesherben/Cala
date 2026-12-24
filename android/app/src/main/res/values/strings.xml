@@ -6,9 +6,9 @@
     <string name="widget_description">Your city\'s weather in the cove, hour by hour</string>
     <string name="clock_label">Cala with clock</string>
     <string name="clock_description">The time, the date and your city\'s weather over the cove</string>
-    <string name="pet_label">Cala\'s cat</string>
-    <string name="pet_description">The cove cat, with the time and the weather. Touch it to play</string>
-    <string name="pet_touch">The cat. Touch it to play</string>
+    <string name="pet_label">Cala the cat</string>
+    <string name="pet_description">Cala the cat, with the time and the weather. Touch it to play</string>
+    <string name="pet_touch">Cala the cat. Touch it to play</string>
     <string name="choose_city">Choose your city</string>
     <string name="open_to_update">Open Cala to update</string>
     <string name="my_location">My location</string>

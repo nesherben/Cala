@@ -24,6 +24,15 @@ class Updater {
   Future<String> installed() async =>
       (await _platform.invokeMethod<String>('installed'))!;
 
+  /// Si al móvil le vale el archivo ligero. Ante la duda, el completo.
+  Future<bool> _isArm64() async {
+    try {
+      return await _platform.invokeMethod<bool>('arm64') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// La versión más nueva publicada para el móvil. Lanza si GitHub no contesta.
   Future<Release?> latest() async {
     final r = await _client
@@ -37,27 +46,37 @@ class Updater {
     if (r.statusCode != 200) {
       throw http.ClientException('GitHub ${r.statusCode}');
     }
-    return parse(utf8.decode(r.bodyBytes, allowMalformed: true));
+    return parse(
+      utf8.decode(r.bodyBytes, allowMalformed: true),
+      arm64: await _isArm64(),
+    );
   }
 
-  /// El archivo se llama `Cala-1.2.3.apk`: el del reloj no vale.
-  static Release? parse(String body) {
-    final name = RegExp(r'^Cala-(\d+(?:\.\d+)+)\.apk$');
+  /// El archivo se llama `Cala-1.2.3.apk`, o `Cala-1.2.3-arm64.apk` el ligero, que con
+  /// [arm64] se prefiere. El del reloj no vale.
+  static Release? parse(String body, {bool arm64 = false}) {
+    final name = RegExp(r'^Cala-(\d+(?:\.\d+)+)(-arm64)?\.apk$');
     Release? best;
+    var light = false;
     for (final release in (jsonDecode(body) as List).cast<Map>()) {
       if (release['draft'] == true) continue;
       for (final file in (release['assets'] as List).cast<Map>()) {
-        final version = name.firstMatch(file['name'] as String)?.group(1);
+        final match = name.firstMatch(file['name'] as String);
+        final version = match?.group(1), isLight = match?.group(2) != null;
         final url = file['browser_download_url'] as String;
         final digest = file['digest'] as String? ?? '';
         if (version == null ||
+            isLight && !arm64 ||
             !digest.startsWith('sha256:') ||
             !url.startsWith(
               RegExp('https://github.com/$_repository/', caseSensitive: false),
             )) {
           continue;
         }
-        if (best == null || isNewer(version, best.version)) {
+        if (best == null ||
+            isNewer(version, best.version) ||
+            isLight && !light && !isNewer(best.version, version)) {
+          light = isLight;
           best = (version: version, url: url, sha256: digest.substring(7));
         }
       }

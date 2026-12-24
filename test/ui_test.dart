@@ -5,6 +5,7 @@ import 'package:cala/app.dart';
 import 'package:cala/core/strings.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
+import 'package:cala/domain/air.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
 import 'package:cala/data/location_service.dart';
@@ -12,11 +13,13 @@ import 'package:cala/data/met_norway_api.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/place_store.dart';
 import 'package:cala/data/sound_player.dart';
+import 'package:cala/data/share_store.dart';
 import 'package:cala/data/sound_store.dart';
 import 'package:cala/data/units_store.dart';
 import 'package:cala/data/updater.dart';
 import 'package:cala/data/weather_cache.dart';
 import 'package:cala/data/weather_repository.dart';
+import 'package:cala/data/widget_pinner.dart';
 import 'package:cala/data/widget_publisher.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
@@ -170,6 +173,18 @@ class FakeUpdater implements Updater {
   Future<void> install() async => done.add('install');
 }
 
+class FakePinner implements WidgetPinner {
+  bool can = true, works = true;
+  final added = <HomeWidget>[];
+  @override
+  Future<bool> canAdd() async => can;
+  @override
+  Future<bool> add(HomeWidget widget) async {
+    added.add(widget);
+    return works;
+  }
+}
+
 class FakeUnits implements UnitsStore {
   Units? saved;
   @override
@@ -189,6 +204,14 @@ class FakeSharer implements ImageSharer {
 
   @override
   Future<void> clean() async {}
+}
+
+class FakeShareStore implements ShareStore {
+  bool on = false;
+  @override
+  Future<bool> read() async => on;
+  @override
+  Future<void> write(bool value) async => on = value;
 }
 
 class FakeSoundStore implements SoundStore {
@@ -222,6 +245,8 @@ class World {
   final publisher = FakePublisher();
   final sharer = FakeSharer();
   final units = FakeUnits();
+  final pinner = FakePinner();
+  final shareStore = FakeShareStore();
   final soundStore = FakeSoundStore();
   final sounds = FakeSounds();
   FakeUpdater? updater;
@@ -257,6 +282,8 @@ class World {
       httpProvider.overrideWithValue(_client),
       placeStoreProvider.overrideWithValue(store),
       locationProvider.overrideWithValue(location),
+      widgetPinnerProvider.overrideWithValue(pinner),
+      shareStoreProvider.overrideWithValue(shareStore),
       widgetPublisherProvider.overrideWithValue(publisher),
       imageSharerProvider.overrideWithValue(sharer),
       unitsStoreProvider.overrideWithValue(units),
@@ -952,6 +979,57 @@ void main() {
     expect(find.text('No se ha podido compartir.'), findsOneWidget);
   });
 
+  testWidgets('la ciudad donde estoy solo sale en la imagen si se enciende', (
+    tester,
+  ) async {
+    final w = World()..location.town = 'Sagunto';
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    Future<Uint8List> share() async {
+      await tester.ensureVisible(find.text('Compartir'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Compartir'));
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      });
+      await settle(tester);
+      return w.sharer.shared.last;
+    }
+
+    const label = 'Poner «Sagunto» en la imagen';
+    final secret = await share();
+    expect(await share(), secret);
+    await tapText(tester, label);
+    expect(w.shareStore.on, isTrue);
+    final named = await share();
+    expect(named, isNot(secret));
+    await tapText(tester, label);
+    expect(w.shareStore.on, isFalse);
+    expect(await share(), secret);
+  });
+
+  testWidgets('con una ciudad buscada no hay interruptor', (tester) async {
+    await open(tester, World(place: madrid));
+    expect(find.textContaining('en la imagen'), findsNothing);
+  });
+
+  testWidgets('el interruptor se recuerda y se lee con TalkBack', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final w = World()
+      ..location.town = 'Sagunto'
+      ..shareStore.on = true;
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel('Poner «Sagunto» en la imagen'),
+      ),
+      isSemantics(isToggled: true, hasToggledState: true, hasTapAction: true),
+    );
+    handle.dispose();
+  });
+
   group('primer arranque animado', () {
     double hour(WidgetTester tester) =>
         tester.widget<PixelScene>(find.byType(PixelScene)).params.hour;
@@ -1095,6 +1173,57 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, w, locales: const [Locale('es', 'US')]);
     expect(find.textContaining('km/h'), findsWidgets);
+  });
+
+  testWidgets('aire y polen, solo si hay datos', (tester) async {
+    await open(tester, World(place: madrid));
+    expect(find.text('Aire'), findsNothing);
+    expect(find.text('Polen'), findsNothing);
+    expect(find.textContaining('CAMS'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    final f = OpenMeteoApi.parse(
+      World._read('open_meteo_madrid'),
+      madrid,
+      start,
+    );
+    const air = AirPoint(aqi: 72, pollen: 3, pollenKind: Pollen.olive);
+    final w = World(
+      place: madrid,
+      saved: f.withAir({for (final h in f.hours) h.timeUtc: air}),
+    );
+    await open(tester, w);
+    expect(find.text('Aire'), findsOneWidget);
+    expect(find.textContaining('malo', findRichText: true), findsOneWidget);
+    expect(find.text('Polen de olivo alto'), findsOneWidget);
+    expect(find.textContaining('CAMS'), findsOneWidget);
+    final scene = tester.widget<PixelScene>(find.byType(PixelScene)).params;
+    expect((scene.aqi, scene.pollen), (72, 3));
+  });
+
+  testWidgets('los widgets se añaden desde la app', (tester) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    await tapText(tester, 'Widgets');
+    await tester.ensureVisible(find.text('Añadir').first);
+    await tester.tap(find.text('Añadir').first);
+    await settle(tester);
+    expect(w.pinner.added, [HomeWidget.weather]);
+    expect(find.textContaining('No he podido'), findsNothing);
+    w.pinner.works = false;
+    await tester.ensureVisible(find.text('Añadir').first);
+    await tester.tap(find.text('Añadir').first);
+    await settle(tester);
+    expect(find.textContaining('No he podido'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sin permiso de la pantalla de inicio no hay botón', (
+    tester,
+  ) async {
+    final w = World(place: madrid)..pinner.can = false;
+    await open(tester, w);
+    expect(find.text('Unidades'), findsOneWidget);
+    expect(find.text('Widgets'), findsNothing);
   });
 
   testWidgets('avisa de una versión nueva, la baja y la instala', (

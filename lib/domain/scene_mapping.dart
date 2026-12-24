@@ -44,5 +44,7 @@ SceneParams sceneFor(
     rainProbability: p?.rainProbability,
     rainMm: p?.rainMm,
     uv: p?.uv,
+    aqi: p?.aqi,
+    pollen: p?.pollen,
   );
 }

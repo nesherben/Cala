@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/strings.dart';
 import '../../domain/sky_kind.dart';
@@ -10,6 +9,7 @@ import '../home/home_controller.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
 import '../update/update_notice.dart';
+import '../widgets/open_link.dart';
 import '../widgets/pixel_card.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
@@ -28,16 +28,7 @@ class AboutScreen extends ConsumerWidget {
         s,
         framed: true,
         icon: openBitmap,
-        onPressed: () async {
-          try {
-            await launchUrl(
-              Uri.parse(url),
-              mode: LaunchMode.externalApplication,
-            );
-          } catch (_) {
-            // Sin navegador instalado no hay nada que abrir.
-          }
-        },
+        onPressed: () => openLink(url),
       ),
     );
     final icons = [
@@ -88,6 +79,12 @@ class AboutScreen extends ConsumerWidget {
               link(tr.dataLicence, tr.dataLicenceUrl),
             ],
           ),
+        ),
+        PixelCard(
+          icon: windBitmap,
+          title: tr.airTitle,
+          text: tr.airText,
+          child: link('CAMS', 'https://atmosphere.copernicus.eu/'),
         ),
         if (metContact.isNotEmpty)
           PixelCard(

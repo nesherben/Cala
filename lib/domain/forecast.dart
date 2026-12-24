@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'air.dart';
 import 'place.dart';
 import 'sky_kind.dart';
 
@@ -24,6 +25,9 @@ class HourPoint {
     this.rainMm,
     this.gustKmh,
     this.uv,
+    this.aqi,
+    this.pollen,
+    this.pollenKind,
   });
 
   factory HourPoint.fromJson(List<dynamic> j) => HourPoint(
@@ -39,6 +43,11 @@ class HourPoint {
     // Añadidos después: las previsiones guardadas antes no los llevan.
     gustKmh: j.length > 9 ? _num(j[9]) : null,
     uv: j.length > 10 ? _num(j[10]) : null,
+    aqi: j.length > 11 ? _num(j[11]) : null,
+    pollen: j.length > 12 ? j[12] as int? : null,
+    pollenKind: j.length > 13 && j[13] != null
+        ? Pollen.values.byName(j[13] as String)
+        : null,
   );
 
   final DateTime timeUtc;
@@ -58,6 +67,13 @@ class HourPoint {
 
   /// Rachas e índice UV; `null` con MET Norway.
   final double? gustKmh, uv;
+
+  /// Índice europeo de calidad del aire.
+  final double? aqi;
+
+  /// Nivel de polen de su día, de 0 a 3, y la planta que lo da.
+  final int? pollen;
+  final Pollen? pollenKind;
   final SkyKind sky;
 
   List<dynamic> toJson() => [
@@ -72,7 +88,27 @@ class HourPoint {
     rainMm,
     gustKmh,
     uv,
+    aqi,
+    pollen,
+    pollenKind?.name,
   ];
+
+  HourPoint withAir(AirPoint air) => HourPoint(
+    timeUtc: timeUtc,
+    temp: temp,
+    feelsLike: feelsLike,
+    humidity: humidity,
+    cloud: cloud,
+    windKmh: windKmh,
+    sky: sky,
+    rainProbability: rainProbability,
+    rainMm: rainMm,
+    gustKmh: gustKmh,
+    uv: uv,
+    aqi: air.aqi,
+    pollen: air.pollen,
+    pollenKind: air.pollenKind,
+  );
 }
 
 class DaySummary {
@@ -175,6 +211,25 @@ class Forecast {
           ...toJson(),
           'place': p.withTimezone(place.timezone).toJson(),
         });
+
+  /// Si lleva datos de aire o de polen.
+  bool get hasAir => hours.any((h) => h.aqi != null || h.pollen != null);
+
+  /// La misma previsión con el aire de cada hora.
+  Forecast withAir(Map<DateTime, AirPoint> air) => air.isEmpty
+      ? this
+      : Forecast(
+          place: place,
+          source: source,
+          fetchedAt: fetchedAt,
+          expiresAt: expiresAt,
+          lastModified: lastModified,
+          hours: [
+            for (final h in hours)
+              h.withAir(air[h.timeUtc] ?? const AirPoint()),
+          ],
+          days: days,
+        );
 
   Forecast renewed({
     required DateTime fetchedAt,

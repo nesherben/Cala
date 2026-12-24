@@ -205,12 +205,28 @@ void paintCat(
   final jolt = shake == null || shake > _shakeTime
       ? 0.0
       : math.sin(shake * 38) * math.sin(shake / _shakeTime * math.pi) * c;
-  final hx = cx + (look * c + jolt * 2.4).round();
+  // Con polen, cada ocho segundos echa la cabeza atrás y estornuda.
+  final sneeze =
+      play != null &&
+          s.pollen > .5 &&
+          !wet &&
+          !petted &&
+          !play.still &&
+          !play.visible
+      ? seconds % 8
+      : 8.0;
+  final (back, nod) = _sneezePose(sneeze);
+  final hx = cx + (look * c + jolt * 2.4 + back * c).round();
+  final hy = y + (nod * c).round();
+  // La mascarilla va justo debajo de los ojos.
+  final eyes = play != null && s.mask > .5 ? 3.8 : 5;
   // Al saltar se estira: las patas de atrás no dejan la roca.
   if (y < top) b.bitmap(_cat.sublist(9), cx, top + (9 * c).round(), 0, k: c);
   b
     ..bitmap(_cat.sublist(9), cx - jolt, y + (9 * c).round(), 0, k: c)
-    ..bitmap(head, hx, y, 0, k: c);
+    ..bitmap(head, hx, hy, 0, k: c);
+  // El cuello, si la cabeza se separa del cuerpo.
+  if (nod < 0) b.rect(cx + 3 * c, y + 7 * c, 7 * c, 3 * c, 0);
   if (identical(head, _catWet)) {
     // Las puntas asoman a los lados.
     b
@@ -244,7 +260,7 @@ void paintCat(
   if (petted) {
     final t = play!.petting;
     for (final eye in const [3, 7]) {
-      b.bitmap(_happy, hx + eye * c, y + 5 * c, light);
+      b.bitmap(_happy, hx + eye * c, y + eyes * c, light);
     }
     _sticker(
       b,
@@ -253,13 +269,23 @@ void paintCat(
       y - (6 + t * 12) * c,
       1,
     );
+  } else if (sneeze > .35 && sneeze < _sneezeTime) {
+    // Con los ojos apretados.
+    for (final eye in const [3, 7]) {
+      b.bitmap(_happy, hx + eye * c, hy + (eyes - .5) * c, light);
+    }
   } else if (s.night > .4 && seconds % 4.7 < 4.5) {
     // De noche se le ven los ojos, y parpadea.
     b
-      ..rect(hx + 3.4 * c, y + 5 * c, 1.6 * c, 1.6 * c, 1)
-      ..rect(hx + 7.8 * c, y + 5 * c, 1.6 * c, 1.6 * c, 1);
+      ..rect(hx + 3.4 * c, hy + eyes * c, 1.6 * c, 1.6 * c, 1)
+      ..rect(hx + 7.8 * c, hy + eyes * c, 1.6 * c, 1.6 * c, 1);
   }
+  if (play != null && s.mask > .5) _paintMask(b, s, hx, hy, c);
   if (shake != null) _paintSplash(b, shake, cx, y, c);
+  // Con mascarilla no sale nada.
+  if (sneeze > _sneezeAt && s.mask <= .5) {
+    _paintSneeze(b, sneeze - _sneezeAt, hx, hy, c);
+  }
   final reach = play?.reach ?? 0;
   if (reach > 0) {
     // La pata, del hombro a la lucecita.
@@ -274,6 +300,52 @@ void paintCat(
       );
     }
   }
+}
+
+/// Cuándo suelta el estornudo y cuándo vuelve a su postura, en segundos.
+const _sneezeAt = 1.0, _sneezeTime = 1.7;
+
+/// Cuánto se va la cabeza a un lado y arriba o abajo, en celdas.
+(double, double) _sneezePose(double age) {
+  if (age >= _sneezeTime) return (0, 0);
+  if (age < _sneezeAt) {
+    // Toma aire a tirones: a, a, a...
+    final t = age / _sneezeAt, hitch = math.sin(age * 19) * .5;
+    return ((t * 2.2 + hitch * t), -(t * 2.4 + hitch * t));
+  }
+  // ...chís, de golpe, y se recompone.
+  final t = (age - _sneezeAt) / (_sneezeTime - _sneezeAt);
+  final hit = 1 - t * t;
+  return (-3.4 * hit, 2.2 * hit);
+}
+
+/// La nubecilla del estornudo, hacia la izquierda.
+void _paintSneeze(ToneBuffer b, double age, double hx, double hy, double c) {
+  if (age > .7) return;
+  for (final edge in const [1, 0]) {
+    for (var i = 0; i < 14; i++) {
+      // Repartidas sin formar filas.
+      final a = i * .7549 % 1, d = i * .5698 % 1, life = .35 + a * .35;
+      if (age > life) continue;
+      final out = 1 - math.pow(1 - age / life, 2);
+      final px = (hx + (2 - out * (5 + a * 15)) * c).round();
+      final py = (hy + (6.5 + (d - .5) * out * 15 + age * age * 9) * c).round();
+      final size = math.max(1, (d > .5 ? 1.4 : .8) * c).round();
+      b
+        ..rect(px - edge, py, size + edge * 2, size, 1.0 - edge)
+        ..rect(px, py - edge, size, size + edge * 2, 1.0 - edge);
+    }
+  }
+}
+
+/// Mascarilla con sus gomas y dos pliegues.
+void _paintMask(ToneBuffer b, SceneState s, double hx, double hy, double c) {
+  final tone = lerp(.95, .78, s.night), line = math.max(1, .7 * c);
+  b
+    ..rect(hx + c, hy + 5.8 * c, 11 * c, line, tone)
+    ..rect(hx + 2.6 * c, hy + 5.8 * c, 7.8 * c, 3 * c, tone)
+    ..rect(hx + 3.6 * c, hy + 8.4 * c, 5.8 * c, 1.2 * c, tone)
+    ..rect(hx + 3.6 * c, hy + 7.2 * c, 5.8 * c, line, tone - .35);
 }
 
 /// Lo que dura la sacudida y lo que tardan en caer las últimas gotas, en segundos.

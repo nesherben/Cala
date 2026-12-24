@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.7.2
+- **Puesta al día:** 24-12-2026, con la versión 1.8.0
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -48,8 +48,8 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
 | Barras | Una por hora real del día (23, 24 o 25); altura según temperatura. Detrás, el cielo de ese día con el sol o la luna |
 | Días | 7 botones: día, icono, máxima y mínima |
-| Datos | Sensación, lluvia, viento, cantidad, rachas, humedad, UV, amanece y anochece, en 3 columnas |
-| Pie | Aviso de datos o de error, «Reintentar» si procede, atribución, «Compartir», «Unidades», «Fuentes y privacidad», versión instalada y firma |
+| Datos | Sensación, lluvia, viento, cantidad, rachas, humedad, UV, aire, polen, amanece y anochece, en 3 columnas |
+| Pie | Aviso de datos o de error, «Reintentar» si procede, atribución, «Compartir», «Unidades», «Widgets», «Fuentes y privacidad», versión instalada y firma |
 
 **Reglas**
 
@@ -96,14 +96,16 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 
 | Función | Regla | Detalle |
 |---|---|---|
+| Aire y polen | Con polen moderado o alto, el gato estornuda y flotan motas verdes de un píxel. Con aire malo (más de 60), el gato lleva mascarilla y el cielo se oscurece poco a poco | F17 y E9 |
 | Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
-| Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar. En «Ahora», la hora va al minuto | C15 |
+| Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar, salvo que el usuario encienda «Poner … en la imagen»: apagado al instalar, se recuerda y solo sale si se sabe la ciudad. Nunca salen las coordenadas. En «Ahora», la hora va al minuto | C15 |
 | Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |
-| Gato | El toque es una caricia y el arrastre lateral, una mariposa. El arrastre vertical es de la pantalla | E7 |
+| Gato | Se llama Cala, como la app (24-12-2026). El toque es una caricia y el arrastre lateral, una mariposa. El arrastre vertical es de la pantalla | E7 |
 | Widgets | Tres: tiempo, tiempo con reloj y gato. Usan la previsión guardada, sin conectarse. Pasadas 24 horas dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4 y E8 |
+| Añadir widget | «Widgets» en el pie, solo si la pantalla de inicio lo admite: los tres con su dibujo y «Añadir». Android pide la confirmación. Si no se puede, explica cómo ponerlo a mano | F16 |
 | Icono | Cambia de color con la hora y el tiempo, nunca con la app a la vista | F5 |
 | Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj | F3 |
-| Actualizador | Solo en la variante `github`. Comprueba la huella SHA-256 y pide permiso antes de descargar. «Cancelar» borra lo bajado; sin red, espera y sigue | F8 |
+| Actualizador | Solo en la variante `github`. Comprueba la huella SHA-256 y pide permiso antes de descargar. «Cancelar» borra lo bajado; sin red, espera y sigue. En móviles arm64 baja el archivo ligero, `Cala-<versión>-arm64.apk`, si está publicado; si no, el completo | F8 |
 | Modo de pruebas | `@TEST` en «Buscar». No toca las ciudades guardadas. Fuera de la versión definitiva | F7 |
 
 ## 3. Arquitectura
@@ -169,6 +171,9 @@ class HourPoint {
   final double? rainProbability;  // 0-100; null con MET Norway
   final double? rainMm;           // en la hora que empieza
   final double? gustKmh, uv;      // null con MET Norway
+  final double? aqi;              // índice europeo; null sin dato
+  final int? pollen;              // nivel del día, de 0 a 3; null sin dato
+  final Pollen? pollenKind;       // la planta de ese nivel
   final SkyKind sky;
 }
 
@@ -221,6 +226,33 @@ Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en l
 | 71-77, 85, 86 | `snow` |
 | 95-99 | `storm` |
 
+### 5.1 bis. Aire y polen: Open-Meteo Air Quality
+
+Pedido por el usuario el 24-12-2026. `GET https://air-quality-api.open-meteo.com/v1/air-quality`, sin clave.
+
+| Parámetro | Valor |
+|---|---|
+| `hourly` | `european_aqi,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen` |
+| `forecast_days` | `7`; llegan unos 5 de aire y 4 de polen |
+| `timezone`, `timeformat` | `auto`, `unixtime` |
+
+- **Nunca estorba al tiempo:** se pide a la vez, espera 5 s como mucho y, si falla, se conservan los datos anteriores o no se enseña nada.
+- **Aire:** índice europeo de esa hora. Hasta 20 bueno, 40 aceptable, 60 regular, 80 malo, 100 muy malo; más, pésimo.
+- **Polen:** solo Europa y en temporada. El nivel del día sale de la media de sus horas, con 12 como mínimo, y se queda con la planta de nivel más alto.
+
+| Planta | Moderado desde | Alto desde | Umbrales de |
+|---|---|---|---|
+| Gramíneas, artemisa | 26 | 51 | Red Española de Aerobiología |
+| Olivo | 51 | 201 | Red Española de Aerobiología |
+| Abedul, aliso | 11 | 70 | MeteoSwiss |
+| Ambrosía | 6 | 11 | MeteoSwiss |
+
+En granos/m³. De 1 al moderado, bajo; menos de 1, nada. Son orientativos: no es un consejo médico.
+
+- **Atribución:** los datos son de CAMS (Copernicus), a través de Open-Meteo. Se dice en el pie y en «Fuentes y privacidad».
+
+Fuentes: https://open-meteo.com/en/docs/air-quality-api · https://www.zaragoza.es/sede/servicio/informacion-polen/ · https://www.meteoswiss.admin.ch/dam/jcr:43b4f361-8bc1-4af7-a232-c126de0f2f80/Belastungsklassen-der-allergenen-Pollenarten_E.pdf
+
 ### 5.2 Búsqueda: Open-Meteo Geocoding
 
 `GET https://geocoding-api.open-meteo.com/v1/search?name=…&count=6&language=es`, o `en` con la app en inglés
@@ -261,6 +293,7 @@ Comprobar en ese orden.
 - Pedir datos solo con la app abierta: al abrir, al volver a ella y al deslizar para actualizar, siempre que la caché haya caducado.
 - Sin reintentos automáticos en bucle. Con un 429, pasar al respaldo y no volver a Open-Meteo durante una hora, aunque se cierre la aplicación.
 - Un archivo por ciudad.
+- Conexión siempre cifrada. La app lleva el certificado raíz «ISRG Root X1», que Android 7.0 no trae y que firma a Open-Meteo.
 - La caché caducada se conserva para usarla sin conexión.
 
 ### 5.5 Condiciones de uso
@@ -270,7 +303,7 @@ Comprobar en ese orden.
 | Open-Meteo gratis | Solo uso no comercial: excluye suscripciones, anuncios y productos comerciales; admite donaciones voluntarias. Menos de 10.000 llamadas al día, 5.000 por hora y 600 por minuto. Atribución CC BY 4.0 |
 | MET Norway | Permite uso comercial. Exige identificarse, respetar la caché y citar la fuente |
 
-**Decidido:** Open-Meteo gratis como principal y MET Norway de respaldo. La app no puede llevar anuncios, suscripciones ni precio de compra mientras use Open-Meteo gratis. Atribución a los dos servicios visible en el pie.
+**Decidido:** Open-Meteo gratis como principal y MET Norway de respaldo. La app no puede llevar anuncios, suscripciones ni precio de compra mientras use Open-Meteo gratis. Atribución al servicio usado, visible en el pie y con enlace a su página: lo pide la licencia de Open-Meteo.
 
 Fuentes: https://open-meteo.com/en/terms · https://docs.api.met.no/doc/TermsOfService · https://docs.api.met.no/doc/FAQ · https://api.met.no/blog
 

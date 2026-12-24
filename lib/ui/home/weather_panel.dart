@@ -5,15 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
 import '../../core/units.dart';
+import '../../domain/air.dart';
 import '../../domain/forecast.dart';
 import '../about/about_button.dart';
 import '../share/share_button.dart';
 import '../dates.dart';
 import '../widgets/scene_theme.dart';
 import '../units/units_controller.dart';
+import '../pin/widgets_screen.dart';
 import '../units/units_screen.dart';
 import '../widgets/measure_text.dart';
 import '../widgets/motion.dart';
+import '../widgets/open_link.dart';
 import '../widgets/sky_icon.dart';
 import 'home_controller.dart';
 import 'home_state.dart';
@@ -75,10 +78,11 @@ class WeatherPanel extends ConsumerWidget {
             ],
           ),
         ),
-        if (view.rain case final rain?) ...[
+        if (view.rain case final rain?)
           Text(rain, style: pixelText(17, t.text)),
-          const SizedBox(height: 6),
-        ],
+        if (view.pollen case final pollen?)
+          Text(pollen, style: pixelText(17, t.text)),
+        const SizedBox(height: 6),
         HourBars(view: view, units: units, onSelect: home.selectSlot),
         const SizedBox(height: 12),
         _Days(view, units, onSelect: home.selectDay),
@@ -111,6 +115,9 @@ class _Facts extends StatelessWidget {
     return Measure('$n', ' ${tr.uvLevel(n)}');
   }
 
+  Measure _air(double? v) =>
+      _or(v, (v) => Measure('${v.round()}', ' ${tr.airLevel(airBand(v))}'));
+
   Measure _sun(DateTime? utc) {
     if (utc != null) return Measure(clock(view.city.local(utc)));
     return Measure(view.day.alwaysUp ? tr.sunAllDay : tr.polarNight);
@@ -135,6 +142,12 @@ class _Facts extends StatelessWidget {
       if (has((h) => h.gustKmh)) (tr.gusts, _or(p?.gustKmh, units.speed)),
       (tr.humidity, _percent(p?.humidity)),
       if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
+      if (has((h) => h.aqi)) (tr.air, _air(p?.aqi)),
+      if (has((h) => h.pollen?.toDouble()))
+        (
+          tr.pollen,
+          p?.pollen == null ? _none : Measure(tr.pollenLevel(p!.pollen!)),
+        ),
       (tr.sunrise, _sun(view.day.sunrise)),
       (tr.sunset, _sun(view.day.sunset)),
     ];
@@ -168,6 +181,44 @@ class _Facts extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// De quién son los datos, con enlace: lo pide su licencia.
+class _Credit extends StatelessWidget {
+  const _Credit(this.forecast);
+
+  final Forecast forecast;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
+    void open() => openLink(switch (forecast.source) {
+      WeatherSource.openMeteo => 'https://open-meteo.com/',
+      WeatherSource.metNorway => 'https://api.met.no/',
+    });
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: open,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: Text(
+              '${tr.credit(forecast.source.label)}.'
+              '${forecast.hasAir ? ' ${tr.airCredit}' : ''}',
+              style: pixelText(14, t.soft).copyWith(
+                decoration: TextDecoration.underline,
+                decorationColor: t.soft,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -307,16 +358,13 @@ class PanelFooter extends ConsumerWidget {
           const ShareButton(),
           const SizedBox(height: 12),
         ],
-        if (view != null)
-          Text(
-            '${tr.credit(view.forecast.source.label)}.',
-            style: pixelText(14, t.soft),
-          ),
+        if (view != null) _Credit(view.forecast),
         Transform.translate(
           offset: const Offset(-12, 0),
           child: Wrap(
             children: [
               if (view != null) const UnitsButton(),
+              if (view != null) const WidgetsButton(),
               const AboutButton(),
             ],
           ),

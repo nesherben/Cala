@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/strings.dart';
 import '../../core/units.dart';
 import '../../data/sound_player.dart';
+import '../../domain/air.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/palettes.dart';
 import '../../scene/scene_colors.dart';
@@ -53,6 +55,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       locationProvider.overrideWithValue(TestLocationService(_lab)),
       placeStoreProvider.overrideWithValue(TestPlaceStore(empty: _empty)),
       unitsStoreProvider.overrideWithValue(TestUnitsStore(units)),
+      shareStoreProvider.overrideWithValue(TestShareStore()),
       soundStoreProvider.overrideWithValue(
         TestSoundStore(ref.read(soundProvider)),
       ),
@@ -305,6 +308,22 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
         0,
         100,
         (v) => _change(() => _lab.humidity = v),
+      ),
+      _slider(
+        t,
+        'Aire: ${_lab.aqi.round()} ${tr.airLevel(airBand(_lab.aqi))}',
+        _lab.aqi,
+        0,
+        150,
+        (v) => _change(() => _lab.aqi = v),
+      ),
+      _slider(
+        t,
+        'Polen: ${tr.pollenLevel(_lab.pollen)}',
+        _lab.pollen.toDouble(),
+        0,
+        3,
+        (v) => _change(() => _lab.pollen = v.round()),
       ),
       _slider(
         t,

@@ -33,6 +33,7 @@ Future<Uint8List> renderShareCard(
   final engine = SceneEngine(_sceneWidth, _sceneHeight);
   final degrees = view.scene(units).temperature;
   final palette = engine.render(
+    motes: true,
     SceneState()..advance(view.scene(units), snap: true),
     4,
     temperature: degrees == null

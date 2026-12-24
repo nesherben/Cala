@@ -22,18 +22,21 @@
 Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche.
 
 <p align="center">
-  <img src="docs/tienda/captura_5.png" width="19%" alt="Amanecer despejado en Valencia">
-  <img src="docs/tienda/captura_2.png" width="19%" alt="Lluvia en Bilbao">
-  <img src="docs/tienda/captura_4.png" width="19%" alt="Nieve en Sapporo">
-  <img src="docs/tienda/captura_1.png" width="19%" alt="Anochecer en Valencia">
-  <img src="docs/tienda/captura_3.png" width="19%" alt="Noche de luna en Valencia">
+  <img src="docs/tienda/captura_5.png" width="16%" alt="Amanecer despejado en Valencia">
+  <img src="docs/tienda/captura_2.png" width="16%" alt="Lluvia en Oslo">
+  <img src="docs/tienda/captura_4.png" width="16%" alt="Nieve en Sapporo">
+  <img src="docs/tienda/captura_1.png" width="16%" alt="Anochecer en Valencia">
+  <img src="docs/tienda/captura_3.png" width="16%" alt="Noche de luna en Valencia">
+  <img src="docs/tienda/captura_6.png" width="16%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
 </p>
 
 - **Previsión** hora a hora y de siete días, y «¿va a llover?» en una frase.
 - **Luz de verdad:** cada roca y cada casa se iluminan según dónde estén el sol o la luna, y la luna sale en su fase.
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
 - **Paisaje vivo:** el mar riela, pasan gaviotas y los juncos se doblan con el viento. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
-- **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato.
+- **Aire y polen:** el índice europeo de calidad del aire y, en Europa y en temporada, el nivel de polen. Si el aire está sucio, el cielo se oscurece.
+- **Tres widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj y el gato. Se añaden desde la propia aplicación.
+- **Comparte la escena** como imagen. Si es de tu ubicación, tú decides si dice la ciudad.
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
 - **Hasta cinco ciudades**, y la última previsión a mano sin conexión.
 - **En español e inglés.** Sin anuncios, sin cuentas y sin estadísticas de uso.
@@ -42,9 +45,9 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 
 ![Los siete cielos por la mañana, por la tarde y de noche](docs/imagenes/estados.png)
 
-### Un gato con quien jugar
+### Cala, el gato
 
-Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Con lluvia se sacude y salpica, con frío se pone la bufanda y de noche duerme. También vive en su propio widget.
+Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Con lluvia se sacude y salpica, con frío se pone la bufanda y de noche duerme. Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget.
 
 ![El gato de día, con frío, mojado, de noche y con nieve](docs/imagenes/gato.gif)
 
@@ -62,7 +65,7 @@ Una esfera para Wear OS 5 o posterior, con la cala, el tiempo y las fases de la 
 
 ### Instalar
 
-1. En [la última versión](https://github.com/nesherben/cala/releases/latest), descarga `Cala-….apk` en un móvil con Android 7 o posterior y ábrelo.
+1. En [la última versión](https://github.com/nesherben/cala/releases/latest), descarga `Cala-….apk` en un móvil con Android 7 o posterior y ábrelo. Si tu móvil es de 64 bits (arm64), como casi todos los actuales, te vale `Cala-…-arm64.apk`, que pesa menos de la mitad.
 2. Android pedirá permiso para instalar aplicaciones de esa procedencia.
 3. Las versiones siguientes las avisa la propia aplicación, y las instala si quieres. Mientras se descarga, un gato corre por la barra. Si se corta la conexión, se sienta a esperar y la descarga sigue cuando vuelve; si la cancelas, se cae.
 
@@ -76,15 +79,17 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
 - **A living cove:** the sea shimmers, gulls fly past and the reeds bend with the wind. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.
-- **A cat to play with:** pet it, or slide your finger across the scene and it will chase a butterfly. In the rain it shakes itself dry.
-- **Three home screen widgets:** the weather, the weather with a clock, and the cat.
+- **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. In the rain it shakes itself dry, with pollen about it sneezes, and when the air is bad it wears a mask.
+- **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
+- **Three home screen widgets:** the weather, the weather with a clock, and the cat. Add them from the app itself.
+- **Share the scene** as an image. If it shows your location, you decide whether it names the city.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Up to five cities**, with the latest forecast available offline.
 - **An app icon that changes colour** with the time of day and the weather.
 - **A watch face** for Wear OS 5 or later. It works without the phone.
 - **In English and Spanish.** No ads, no accounts, no usage statistics.
 
-**To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
+**To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
 
 ## Licencia · Licence
 
@@ -92,4 +97,4 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 
 © 2026 Nestor Hernandez. **All rights reserved.** The source is visible, but this is not open source: it may not be copied, modified or redistributed without permission. See [LICENSE](LICENSE).
 
-Datos del tiempo · Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Letra derivada de · Typeface derived from Pixelify Sans (SIL OFL 1.1).
+Datos del tiempo · Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Aire y polen · Air and pollen: CAMS (Copernicus). Letra derivada de · Typeface derived from Pixelify Sans (SIL OFL 1.1).

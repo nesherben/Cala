@@ -145,6 +145,7 @@ class _PixelSceneState extends State<PixelScene> {
     _state.advance(widget.params, snap: _first || !_moving);
     _play?.still = _still;
     final palette = engine.render(
+      motes: true,
       _state,
       seconds,
       temperature: _temperature(engine),

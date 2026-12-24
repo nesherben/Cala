@@ -112,6 +112,8 @@ void main() {
       double? humidity,
       double? celsius,
       double moon = .5,
+      double? aqi,
+      int? pollen,
     }) => SceneParams(
       hour: hour,
       sky: sky,
@@ -126,6 +128,8 @@ void main() {
       uv: uv,
       humidity: humidity,
       celsius: celsius,
+      aqi: aqi,
+      pollen: pollen,
     );
     final engine = SceneEngine(216, 278);
     for (final (name, from, to) in [
@@ -137,11 +141,13 @@ void main() {
         at(13, sky: SkyKind.rain),
         at(13, sky: SkyKind.rain, mm: 8),
       ),
+      ('cielo sucio', at(13), at(13, aqi: 120)),
+      ('motas de polen', at(13), at(13, pollen: 3)),
       ('barcas', at(1), at(1, moon: 0)),
       ('luciérnagas', at(1), at(1, celsius: 24, humidity: 85)),
     ]) {
       final state = SceneState()..advance(from, snap: true);
-      engine.render(state, 4);
+      engine.render(state, 4, motes: true);
       final before = [...engine.pixels];
       int changed() => [
         for (var i = 0; i < before.length; i++)
@@ -149,14 +155,35 @@ void main() {
       ].length;
       // La luna cambia de golpe: ahí solo se mira que salgan las barcas.
       state.advance(to);
-      engine.render(state, 4);
+      engine.render(state, 4, motes: true);
       final first = changed();
       for (var i = 0; i < 120; i++) {
         state.advance(to);
       }
-      engine.render(state, 4);
+      engine.render(state, 4, motes: true);
       expect(changed(), greaterThan(15), reason: name);
       if (name != 'barcas') expect(first, lessThan(changed()), reason: name);
     }
+  });
+
+  test('el verde del polen no entra en las imágenes de cinco colores', () {
+    final engine = SceneEngine(216, 278);
+    final state = SceneState()
+      ..advance(
+        const SceneParams(
+          hour: 13,
+          sky: SkyKind.clear,
+          cloud: 0,
+          windKmh: 8,
+          sunrise: 7.6,
+          sunset: 18.4,
+          pollen: 3,
+        ),
+        snap: true,
+      );
+    engine.render(state, 4);
+    expect(engine.pixels.toSet().length, lessThanOrEqualTo(5));
+    engine.render(state, 4, motes: true);
+    expect(engine.pixels.toSet().length, 7);
   });
 }

@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import '../core/weather_failure.dart';
+import '../domain/air.dart';
 import '../domain/forecast.dart';
 import '../domain/place.dart';
+import 'air_quality_api.dart';
 import 'met_norway_api.dart';
 import 'open_meteo_api.dart';
 import 'weather_cache.dart';
@@ -20,6 +22,7 @@ class WeatherRepository {
     required this._metNorway,
     required this._cache,
     required this._clock,
+    this._air,
   });
 
   static const limitPause = Duration(hours: 1);
@@ -27,6 +30,7 @@ class WeatherRepository {
   final OpenMeteoApi _openMeteo;
   final MetNorwayApi _metNorway;
   final WeatherCache _cache;
+  final AirQualityApi? _air;
   final DateTime Function() _clock;
   DateTime? _pausedUntil;
 
@@ -47,15 +51,19 @@ class WeatherRepository {
         !now.isBefore(old.fetchedAt)) {
       return (forecast: old, failure: null, downloaded: false);
     }
+    // A la vez que el tiempo, y sin poder estropearlo.
+    final air = _air?.fetch(place) ?? Future.value(const {});
+    Future<WeatherLoad> store(Forecast f) async =>
+        _store(f.withAir(_orOld(await air, old)));
     WeatherFailure failure;
     try {
-      return await _store(await _fromOpenMeteo(place, now));
+      return await store(await _fromOpenMeteo(place, now));
     } on WeatherFailure catch (e) {
       failure = e;
     }
     if (_metNorway.isEnabled) {
       try {
-        return await _store(await _metNorway.fetch(place, now, old));
+        return await store(await _metNorway.fetch(place, now, old));
       } on WeatherFailure {
         // Se cuenta el fallo del servicio principal.
       }
@@ -63,6 +71,21 @@ class WeatherRepository {
     if (old == null) throw failure;
     return (forecast: old, failure: failure, downloaded: false);
   }
+
+  /// Sin aire nuevo valen las horas que ya se sabían.
+  static Map<DateTime, AirPoint> _orOld(
+    Map<DateTime, AirPoint> air,
+    Forecast? old,
+  ) => air.isNotEmpty || old == null || !old.hasAir
+      ? air
+      : {
+          for (final h in old.hours)
+            h.timeUtc: AirPoint(
+              aqi: h.aqi,
+              pollen: h.pollen,
+              pollenKind: h.pollenKind,
+            ),
+        };
 
   Future<Forecast> _fromOpenMeteo(Place place, DateTime now) async {
     final pause = _pausedUntil ??= await _cache.readPause();

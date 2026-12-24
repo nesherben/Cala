@@ -28,6 +28,8 @@ class SceneParams {
     this.rainProbability,
     this.rainMm,
     this.uv,
+    this.aqi,
+    this.pollen,
   });
 
   /// Horas locales con decimales, de 0 a 24.
@@ -58,6 +60,10 @@ class SceneParams {
       rainMm,
       uv;
 
+  /// Índice europeo de calidad del aire y nivel de polen, de 0 a 3.
+  final double? aqi;
+  final int? pollen;
+
   /// La misma cala sin los grados encima.
   SceneParams get bare => SceneParams(
     hour: hour,
@@ -74,6 +80,8 @@ class SceneParams {
     rainProbability: rainProbability,
     rainMm: rainMm,
     uv: uv,
+    aqi: aqi,
+    pollen: pollen,
   );
 
   @override
@@ -94,7 +102,9 @@ class SceneParams {
       other.gustKmh == gustKmh &&
       other.rainProbability == rainProbability &&
       other.rainMm == rainMm &&
-      other.uv == uv;
+      other.uv == uv &&
+      other.aqi == aqi &&
+      other.pollen == pollen;
 
   @override
   int get hashCode => Object.hash(
@@ -114,6 +124,8 @@ class SceneParams {
     rainProbability,
     rainMm,
     uv,
+    aqi,
+    pollen,
   );
 }
 
@@ -132,6 +144,9 @@ class SceneState {
 
   /// De 0 a 1: humo, torrenteras, manga, sombrilla y luciérnagas.
   double chill = 0, torrent = 0, gust = 0, shade = 0, sultry = 0;
+
+  /// De 0 a 1: aire sucio, que oscurece el cielo; mascarilla del gato, y polen.
+  double smog = 0, mask = 0, pollen = 0;
 
   /// Recorrido del viento acumulado imagen a imagen. Con `null` se calcula como
   /// el prototipo, segundos × viento, que da saltos si el viento cambia.
@@ -192,6 +207,10 @@ class SceneState {
     final damp = smoothstep(50, 70, p.humidity ?? 0);
     final still = 1 - smoothstep(12, 25, p.windKmh);
     sultry = lerp(sultry, wet ? 0 : warm * damp * still, e);
+    final aqi = p.aqi ?? 0;
+    smog = lerp(smog, smoothstep(50, 110, aqi), e);
+    mask = lerp(mask, aqi.round() > 60 ? 1 : 0, e);
+    pollen = lerp(pollen, (p.pollen ?? 0) / 3, e);
     wind = lerp(wind, p.windKmh.clamp(3.0, 60.0), e);
   }
 }

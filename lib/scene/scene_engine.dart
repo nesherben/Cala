@@ -7,6 +7,7 @@ import 'painters/front_painter.dart';
 import 'painters/land_painter.dart';
 import 'painters/life_painter.dart';
 import 'painters/orb_painter.dart';
+import 'painters/pollen_painter.dart';
 import 'painters/sea_painter.dart';
 import 'painters/sky_painter.dart';
 import 'palettes.dart';
@@ -59,6 +60,8 @@ class SceneEngine {
     CatPlay? play,
     // La esfera del reloj pone la lluvia y la nieve aparte.
     bool falling = true,
+    // Verdes: en los archivos de cinco colores no caben.
+    bool motes = false,
   }) {
     final Scenery(:noise, :drops) = _scenery;
     final b = _buffer;
@@ -92,6 +95,7 @@ class SceneEngine {
     }
     final palette = ScenePalette.forState(state);
     dither(b, palette, pixels);
+    if (motes) paintPollen(pixels, width, height, state, seconds);
     return palette;
   }
 
@@ -110,6 +114,7 @@ class SceneEngine {
       short(s.snow),
       short(s.fog),
       short(s.storm),
+      short(s.smog),
       (s.wind * 10).round(),
       s.moonPhase,
     );

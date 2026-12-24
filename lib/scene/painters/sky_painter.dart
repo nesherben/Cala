@@ -12,6 +12,7 @@ void paintSky(ToneBuffer b, SceneState s, Noise noise) {
   final heavy = smoothstep(.35, .95, s.cloud);
   final amount = .1 + heavy * .62, darken = heavy * .07;
   final sx = .55 / k, sy = 1.7 / k;
+  final dirty = 1 - s.smog * lerp(.3, .2, night);
   for (var y = 0; y < b.horizon; y++) {
     final g = y / b.horizon;
     final base = lerp(
@@ -24,14 +25,17 @@ void paintSky(ToneBuffer b, SceneState s, Noise noise) {
     final reach = amount * (.55 + .45 * g);
     for (var x = 0; x < w; x++) {
       final n = noise.soft(x * sx, v);
-      b.tones[row + x] = (base + (n - .5) * reach - darken).clamp(0.0, .9);
+      b.tones[row + x] = ((base + (n - .5) * reach - darken) * dirty).clamp(
+        0.0,
+        .9,
+      );
     }
   }
 }
 
 /// Capa 2: estrellas, solo de noche y con pocas nubes.
 void paintStars(ToneBuffer b, SceneState s, List<Star> stars) {
-  final show = smoothstep(.3, .7, s.night);
+  final show = smoothstep(.3, .7, s.night) * (1 - s.smog * .7);
   if (show <= 0 || s.cloud >= .8) return;
   final count = (stars.length * math.min(1, b.unit * 1.1)).round();
   for (final star in stars.take(count)) {

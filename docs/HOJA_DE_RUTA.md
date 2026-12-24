@@ -29,7 +29,7 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
 - **Antes del 2 ene:**
   - Correo de contacto creado para la app: lo piden MET Norway y la política de privacidad (`docs/tienda/privacidad.html`).
   - Clave de subida (`DESARROLLO.md`).
-  - Política de privacidad en una dirección pública. Puede servirla GitHub Pages.
+  - Política de privacidad: ya se publica en https://nesherben.github.io/Cala/. Falta cambiar el contacto por el correo.
   - Crear la app en Play Console, aceptar la firma de Play y rellenar ficha y declaraciones (`docs/tienda/ficha.md`).
   - Lo mismo para la esfera, que es otra aplicación (`docs/tienda/reloj/ficha.md`): hay que activar Wear OS en los formatos avanzados.
 - **Antes de enviarla:** probar en un móvil y un reloj reales, sobre todo el sonido, la ubicación, la fluidez, la vibración de las barras, los widgets, compartir y el cambio de icono.
@@ -83,7 +83,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.7.2 de la app y 1.3.0 de la esfera, publicadas en GitHub el 24-12-2026.
+Versión 1.7.2 de la app y 1.3.0 de la esfera, publicadas en GitHub el 24-12-2026. La 1.8.0 está programada, sin publicar.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
@@ -91,5 +91,7 @@ Versión 1.7.2 de la app y 1.3.0 de la esfera, publicadas en GitHub el 24-12-202
 - **Widgets:** tiempo, tiempo con reloj y gato. El del tiempo, con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
 - **Idiomas:** español e inglés, según el móvil (F1 de `FUNCIONES.md`).
 - **Reloj:** esfera para Wear OS 5 en `watchface/` (F3), vista en el emulador.
-- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Las capturas del móvil son anteriores a la 1.7.0: hay que rehacerlas.
-- **Sin comprobar:** reloj real, móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.
+- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Capturas del móvil rehechas con la 1.8.0.
+- **Comprobado en el emulador el 24-12-2026:** tamaño de tableta en vertical y variante de Play sin el actualizador ni su permiso. En Android 7.0 fallaba la conexión: corregido, sin repetir la prueba allí.
+- **Pruebas automáticas** en GitHub con cada subida.
+- **Sin comprobar:** reloj real, móvil real de gama media y TalkBack con una persona.

@@ -5,11 +5,13 @@ import '../../core/weather_failure.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/place_store.dart';
+import '../../data/share_store.dart';
 import '../../data/sound_store.dart';
 import '../../data/units_store.dart';
 import '../../data/updater.dart';
 import '../../data/weather_repository.dart';
 import '../../data/widget_publisher.dart';
+import '../../domain/air.dart';
 import '../../domain/city_time.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
@@ -64,6 +66,10 @@ class TestLab {
 
   /// Lluvia por hora, si el cielo la da, y humedad.
   double rain = 1.4, humidity = 65;
+
+  /// Índice europeo del aire y nivel de polen, de 0 a 3.
+  double aqi = 30;
+  int pollen = 0;
 
   /// Días que se adelanta el reloj: cada noche tiene su fase de la luna.
   int days = 0;
@@ -145,6 +151,11 @@ class TestLab {
       rainMm: kind.isWet ? rain : 0,
       gustKmh: wind * 1.5,
       uv: math.max(0, 8 * math.sin((hour - 7) / 12 * math.pi)),
+      aqi: aqi,
+      pollen: pollen,
+      pollenKind: pollen == 0
+          ? null
+          : Pollen.values[day % Pollen.values.length],
     );
   }
 }
@@ -257,6 +268,13 @@ class TestUnitsStore implements UnitsStore {
   Future<Units?> read() async => _units;
   @override
   Future<void> write(Units units) async {}
+}
+
+class TestShareStore implements ShareStore {
+  @override
+  Future<bool> read() async => false;
+  @override
+  Future<void> write(bool on) async {}
 }
 
 class TestSoundStore implements SoundStore {

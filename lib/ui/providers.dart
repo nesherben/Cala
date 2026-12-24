@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../core/trusted_client.dart';
+import '../data/air_quality_api.dart';
 import '../data/app_version.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
@@ -9,12 +11,14 @@ import '../data/location_service.dart';
 import '../data/met_norway_api.dart';
 import '../data/open_meteo_api.dart';
 import '../data/place_store.dart';
+import '../data/share_store.dart';
 import '../data/sound_player.dart';
 import '../data/sound_store.dart';
 import '../data/units_store.dart';
 import '../data/updater.dart';
 import '../data/weather_cache.dart';
 import '../data/weather_repository.dart';
+import '../data/widget_pinner.dart';
 import '../data/widget_publisher.dart';
 
 /// Correo que MET Norway exige en cada petición. Se pasa al compilar:
@@ -27,7 +31,7 @@ final clockProvider = Provider<DateTime Function()>(
 );
 
 final httpProvider = Provider<http.Client>((ref) {
-  final client = http.Client();
+  final client = trustedClient();
   ref.onDispose(client.close);
   return client;
 });
@@ -39,6 +43,7 @@ final repositoryProvider = Provider<WeatherRepository>((ref) {
     metNorway: MetNorwayApi(client, contact: metContact),
     cache: WeatherCache(getApplicationSupportDirectory),
     clock: ref.watch(clockProvider),
+    air: AirQualityApi(client),
   );
 });
 
@@ -51,8 +56,14 @@ final imageSharerProvider = Provider<ImageSharer>(
 );
 final placeStoreProvider = Provider<PlaceStore>((_) => PlaceStore());
 final unitsStoreProvider = Provider<UnitsStore>((_) => UnitsStore());
+final shareStoreProvider = Provider<ShareStore>((_) => ShareStore());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
+
+final widgetPinnerProvider = Provider<WidgetPinner>((_) => WidgetPinner());
+final canAddWidgetsProvider = FutureProvider<bool>(
+  (ref) => ref.watch(widgetPinnerProvider).canAdd(),
+);
 
 final appVersionProvider = FutureProvider<String?>((_) => readAppVersion());
 

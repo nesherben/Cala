@@ -1,6 +1,8 @@
 package io.github.nesherben.cala
 
+import android.appwidget.AppWidgetManager
 import android.content.ClipData
+import android.content.ComponentName
 import android.content.Intent
 import android.location.Address
 import android.location.Geocoder
@@ -64,6 +66,8 @@ class CalaActivity : FlutterActivity() {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "timezone" -> result.success(TimeZone.getDefault().id)
                     "placeName" -> placeName(call.arguments as List<*>, result)
+                    "canAddWidget" -> result.success(canAddWidget())
+                    "addWidget" -> result.success(addWidget(call.arguments as String))
                     "updateWidget" -> {
                         val main = Handler(Looper.getMainLooper())
                         CalaWidget.updateAll(applicationContext) {
@@ -123,6 +127,21 @@ class CalaActivity : FlutterActivity() {
             }
             reply(found)
         }
+    }
+
+    private fun canAddWidget() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        getSystemService(AppWidgetManager::class.java).isRequestPinAppWidgetSupported
+
+    /** Android enseña su ventana y pregunta. */
+    private fun addWidget(kind: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !canAddWidget()) return false
+        val widget = when (kind) {
+            "clock" -> ClockWidget::class.java
+            "cat" -> PetWidget::class.java
+            else -> CalaWidget::class.java
+        }
+        return getSystemService(AppWidgetManager::class.java)
+            .requestPinAppWidget(ComponentName(this, widget), null, null)
     }
 
     private fun shareImage(name: String) {

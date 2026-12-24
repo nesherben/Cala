@@ -18,7 +18,8 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Hasta cinco ciudades.
 - Sonido de la cala, si lo enciendes: olas, viento, lluvia, truenos y grillos según el tiempo.
 - Comparte la escena como imagen.
-- Un gato con quien jugar: acarícialo o haz que persiga una mariposa.
+- Cala, el gato: acarícialo o haz que persiga una mariposa. Estornuda con el polen y se pone mascarilla si el aire está mal.
+- Calidad del aire y, en Europa y en temporada, polen.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Tres widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, y el gato.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
@@ -26,7 +27,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Sin conexión, conserva la última previsión.
 - Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
 
-Datos de Open-Meteo.com con licencia CC BY 4.0.
+Datos de Open-Meteo.com con licencia CC BY 4.0. Aire y polen: CAMS (Copernicus).
 
 **Categoría:** Tiempo · **Contiene anuncios:** no · **Compras:** no
 
@@ -50,7 +51,8 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Up to five cities.
 - Sound of the cove, if you turn it on: waves, wind, rain, thunder and crickets to match the weather.
 - Share the scene as an image.
-- A cat to play with: pet it, or let it chase a butterfly.
+- Cala the cat: pet it, or let it chase a butterfly. It sneezes when there is pollen and wears a mask when the air is bad.
+- Air quality and, for Europe in season, pollen.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Three home screen widgets: the weather, the weather with clock and date, and the cat.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
@@ -58,7 +60,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Offline, it keeps the latest forecast.
 - No ads and no accounts. It only asks for your approximate location, and only if you want.
 
-Weather data by Open-Meteo.com, under the CC BY 4.0 licence.
+Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAMS (Copernicus).
 
 ## Seguridad de los datos
 
@@ -77,5 +79,5 @@ Antes de enviarlo, contrastar estas respuestas con las opciones exactas del form
 - `icono_512.png`: icono, el del atardecer.
 - `captura_*.png`: capturas de móvil.
 - `grafico_1024x500.png`: gráfico de funciones.
-- `privacidad.html`: en español e inglés, para la app y la esfera. Publicarla en una dirección pública y completar el correo, que sale dos veces.
+- `privacidad.html`: en español e inglés, para la app y la esfera. Se publica sola en https://nesherben.github.io/Cala/ al subir un cambio. Falta el correo, que sale dos veces; mientras, remite a las incidencias de GitHub.
 - `reloj/`: ficha, icono y capturas de la esfera, que en Play es otra aplicación.

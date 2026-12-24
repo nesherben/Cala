@@ -1,0 +1,27 @@
+# Publica la política de privacidad, y solo ella, en GitHub Pages.
+name: Privacidad
+on:
+  push:
+    branches: [master]
+    paths: [docs/tienda/privacidad.html, .github/workflows/privacidad.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir sitio && cp docs/tienda/privacidad.html sitio/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: pages
+        uses: actions/deploy-pages@v4

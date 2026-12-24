@@ -50,6 +50,31 @@ void main() {
     expect(Updater.parse('[]'), isNull);
   });
 
+  test('en arm64 baja el ligero, y si no está, el completo', () {
+    final both = [file('Cala-1.8.0.apk'), file('Cala-1.8.0-arm64.apk')];
+    for (final assets in [both, both.reversed.toList()]) {
+      final body = jsonEncode([
+        {'draft': false, 'assets': assets},
+        {
+          'draft': false,
+          'assets': [file('Cala-1.7.9-arm64.apk')],
+        },
+      ]);
+      expect(
+        Updater.parse(body, arm64: true)!.url,
+        endsWith('/Cala-1.8.0-arm64.apk'),
+      );
+      expect(Updater.parse(body)!.url, endsWith('/Cala-1.8.0.apk'));
+    }
+    final old = jsonEncode([
+      {
+        'draft': false,
+        'assets': [file('Cala-1.7.2.apk')],
+      },
+    ]);
+    expect(Updater.parse(old, arm64: true)!.version, '1.7.2');
+  });
+
   test('compara versiones número a número', () {
     expect(Updater.isNewer('1.10.0', '1.9.9'), isTrue);
     expect(Updater.isNewer('1.4.0', '1.4.0'), isFalse);

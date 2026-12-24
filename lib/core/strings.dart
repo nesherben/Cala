@@ -1,3 +1,5 @@
+import '../domain/air.dart';
+
 /// Quien firma la aplicación.
 const authorName = 'Nestor Hernandez';
 
@@ -73,6 +75,38 @@ class Strings {
     <= 10 => _t('muy alto', 'very high'),
     _ => _t('extremo', 'extreme'),
   };
+
+  String get air => _t('Aire', 'Air');
+  String airLevel(int band) => switch (band) {
+    0 => _t('bueno', 'good'),
+    1 => _t('aceptable', 'fair'),
+    2 => _t('regular', 'moderate'),
+    3 => _t('malo', 'poor'),
+    4 => _t('muy malo', 'very poor'),
+    _ => _t('pésimo', 'awful'),
+  };
+  String get pollen => _t('Polen', 'Pollen');
+  String pollenLevel(int level) => switch (level) {
+    0 => _t('nada', 'none'),
+    1 => _t('bajo', 'low'),
+    2 => _t('moderado', 'moderate'),
+    _ => _t('alto', 'high'),
+  };
+  String plant(Pollen p) => switch (p) {
+    Pollen.alder => _t('aliso', 'alder'),
+    Pollen.birch => _t('abedul', 'birch'),
+    Pollen.grass => _t('gramíneas', 'grass'),
+    Pollen.mugwort => _t('artemisa', 'mugwort'),
+    Pollen.olive => _t('olivo', 'olive'),
+    Pollen.ragweed => _t('ambrosía', 'ragweed'),
+  };
+
+  /// «Polen de olivo alto».
+  String pollenToday(Pollen p, int level) => _t(
+    'Polen de ${plant(p)} ${pollenLevel(level)}',
+    '${pollenLevel(level)[0].toUpperCase()}${pollenLevel(level).substring(1)} '
+        '${plant(p)} pollen',
+  );
 
   // Cielos.
   String get clear => _t('Despejado', 'Clear');
@@ -184,9 +218,11 @@ class Strings {
   );
   String get welcomeText => _t(
     'El paisaje cambia con la hora y el cielo. Solo hace falta tu ubicación '
-        'aproximada, o el nombre de una ciudad. Y si tocas al gato, juega.',
+        'aproximada, o el nombre de una ciudad. Y si tocas a Cala, el gato, '
+        'juega.',
     'The landscape changes with the time and the sky. All it needs is your '
-        'approximate location, or the name of a city. Touch the cat and it plays.',
+        'approximate location, or the name of a city. Touch Cala, the cat, '
+        'and it plays.',
   );
   String get searchCity => _t('Buscar ciudad', 'Search for a city');
   String get city => _t('Ciudad', 'City');
@@ -225,11 +261,25 @@ class Strings {
 
   // Compartir y atribución.
   String get share => _t('Compartir', 'Share');
+  String shareSpot(String city) =>
+      _t('Poner «$city» en la imagen', 'Show “$city” in the image');
   String get cannotShare =>
       _t('No se ha podido compartir.', 'It could not be shared.');
   String credit(String source) => _t(
     'Datos de $source (CC BY 4.0), adaptados por Cala',
     'Data from $source (CC BY 4.0), adapted by Cala',
+  );
+  String get airCredit => _t(
+    'Aire y polen: CAMS (Copernicus).',
+    'Air and pollen: CAMS (Copernicus).',
+  );
+  String get airTitle => _t('El aire y el polen', 'Air and pollen');
+  String get airText => _t(
+    'Son de CAMS, el servicio de atmósfera de Copernicus, a través de '
+        'Open-Meteo. El polen, solo en Europa y en temporada. Los niveles son '
+        'orientativos.',
+    'They come from CAMS, the Copernicus atmosphere service, via Open-Meteo. '
+        'Pollen is only for Europe, in season. Levels are a rough guide.',
   );
   String get madeBy => _t('Hecho por $authorName', 'Made by $authorName');
 
@@ -274,6 +324,24 @@ class Strings {
   String get unitsNote => _t(
     'También cambian en los widgets y al compartir.',
     'They also change in the widgets and when you share.',
+  );
+
+  // Añadir widgets.
+  String get widgets => 'Widgets';
+  String get add => _t('Añadir', 'Add');
+  String get weatherWidget => _t('El tiempo', 'The weather');
+  String get weatherWidgetText =>
+      _t('Cambia de tamaño a tu gusto', 'Resize it as you like');
+  String get clockWidget => _t('Con reloj', 'With clock');
+  String get clockWidgetText =>
+      _t('Hora, fecha y tiempo', 'Time, date and weather');
+  String get catWidget => _t('Cala, el gato', 'Cala the cat');
+  String get catWidgetText => _t('Tócalo y juega', 'Tap it and it plays');
+  String get addWidgetByHand => _t(
+    'No he podido. Mantén pulsada la pantalla de inicio, toca «Widgets» y '
+        'busca Cala.',
+    'That did not work. Touch and hold the home screen, tap “Widgets” and '
+        'look for Cala.',
   );
 
   // Fuentes y privacidad.
@@ -350,7 +418,7 @@ class Strings {
     'Para decirte en qué ciudad estás, esas mismas coordenadas redondeadas '
         'llegan al servicio de mapas del móvil, que suele ser el de Google.',
     'Al compartir, la imagen va a la aplicación que elijas. Si es de tu '
-        'ubicación, no dice el lugar.',
+        'ubicación, no dice el lugar, salvo que actives poner la ciudad.',
   ];
   static const _privacyEn = [
     'Cala has no accounts, ads or usage statistics, and stores nothing on any '
@@ -368,7 +436,8 @@ class Strings {
     'To tell you which city you are in, those same rounded coordinates reach '
         'your phone\'s map service, usually Google\'s.',
     'When you share, the image goes to the app you choose. If it shows your '
-        'location, it does not name the place.',
+        'location, it does not name the place unless you turn on naming the '
+        'city.',
   ];
 }
 

@@ -73,7 +73,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ C15. Compartir la escena
 - **Se ve:** «Compartir» en el pie. Abre el menú de Android con una imagen de 1080×1350: escena elegida, ciudad, día, hora (en «Ahora», al minuto), temperatura, cielo y atribución.
-- **Límites:** con «Mi ubicación» no se pone lugar. Sin datos no hay botón. Sin permisos ni paquetes nuevos.
+- **Límites:** con «Mi ubicación» no se pone lugar, salvo con el interruptor «Poner … en la imagen», pedido por el usuario (24-12-2026). Está debajo del botón, apagado al instalar, y solo sale si se sabe la ciudad. Sin datos no hay botón. Sin permisos ni paquetes nuevos.
 - La fecha va completa, porque la imagen se verá otro día. La imagen se borra a partir de una hora después.
 
 ### ☑ C16. Luna real
@@ -115,6 +115,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Código en `lib/scene/painters/life_painter.dart`.
 
 ### ☑ E7. Jugar con el gato
+- Se llama Cala: así lo dicen la bienvenida, los widgets y el README.
 - Tocarlo es una caricia: cierra los ojos, sube un corazón y mueve más la cola.
 - Tocar o arrastrar a los lados por la escena trae una mariposa (de noche, una luciérnaga): la sigue con la cabeza y, si se acerca, le da un zarpazo.
 - Se duerme si no se le toca: a los 20 s de noche y a los 90 s de día. Con lluvia agacha las orejas y, cada nueve segundos o al acariciarlo, se sacude y suelta gotas; con frío lleva bufanda.
@@ -167,7 +168,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Con la ubicación del móvil, el título es el pueblo o la ciudad, y debajo pone «Mi ubicación». Igual en la lista de ciudades; en los widgets, solo el nombre.
 - Lo dice el servicio de mapas del propio Android (`Geocoder`): gratis y sin clave. Recibe las coordenadas ya redondeadas.
 - Llega después del tiempo, para no retrasarlo. Si no hay respuesta, se queda «Mi ubicación» y se repite al actualizar.
-- Al compartir sigue sin decirse el lugar.
+- Al compartir solo se dice la ciudad si se enciende su interruptor (C15).
 - Sigue al móvil: al abrir la app, volver a ella o actualizar, mira dónde está (cada cinco minutos como mucho) y, si se ha movido 2 km o más, cambia de sitio. Solo si ya hay permiso: el permiso se pide únicamente al tocar «Usar mi ubicación».
 
 ### ☑ F5. Icono que cambia de color
@@ -204,7 +205,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - El aviso es una fila fina. Al descargar, un gato corre por la barra de progreso.
 - Si se va la conexión a la mitad, el gato se sienta, avisa, y la descarga sigue donde estaba. «Cancelar» la para y borra lo bajado: la barra se vacía y el gato se cae. Sin animaciones, vuelve al aviso sin más.
 - La de Google Play no lleva nada de esto, ni el permiso para instalar: allí actualiza Play. Son dos variantes, `github` y `play`.
-- Cada publicación debe llevar `Cala-<versión>.apk`, firmado con la misma clave.
+- Cada publicación debe llevar `Cala-<versión>.apk`, para cualquier móvil y para las versiones hasta la 1.7.2, y desde la 1.8.0 también `Cala-<versión>-arm64.apk`, más ligero. Los dos, firmados con la misma clave.
 
 ### ☑ F9. Colores de cada cielo
 - La tormenta es gris plomo, también de noche; antes era morada. El cubierto tiene sus propios grises y no enseña el sol; antes salía con los colores del despejado. La lluvia es azul grisácea y la niebla, gris neutra.
@@ -227,6 +228,19 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Al tirar hacia abajo se abre una fila bajo la escena con un sol al que le salen los rayos; de noche, una luna que crece. Giran mientras se actualiza y la misma fila dice cómo ha ido. Se cierra a los 4 s.
 - Al final de la pantalla, encima de «Hecho por», sale la versión instalada.
 
+### ☑ F16. Añadir widget desde la app
+- **Se ve:** «Widgets» en el pie. Una tarjeta por widget, con su dibujo y «Añadir»: Android enseña su ventana y lo coloca.
+- **Límites:** el botón solo sale si la pantalla de inicio admite el encargo. Si aun así falla, se explica cómo ponerlo a mano. No se avisa ni se insiste en ningún otro sitio.
+
+### ☑ F17. Aire y polen
+- **Se ve:** «Aire» («37 aceptable») y «Polen» («alto») entre los datos, y una línea bajo la de la lluvia si el polen del día es moderado o alto: «Polen de olivo alto».
+- **Límites:** el polen solo existe en Europa y en temporada. Sin dato no ocupa sitio. Servicio, umbrales y atribución, en el apartado 5.1 bis de `ESPECIFICACIONES.md`.
+
+### ☑ E9. El gato y el aire
+- **Polen moderado o alto:** cada ocho segundos echa la cabeza atrás y estornuda. Por la escena flotan motas verdes de un píxel, más cuantas más haya, llevadas por el viento. La lluvia las quita.
+- **Aire malo:** mascarilla. El cielo se oscurece y se agrisa desde un índice de 50, al máximo con 110.
+- El verde es el único color fuera de la paleta: se pinta después de la trama. En los widgets no salen las motas; en el del gato, sí la mascarilla. En el reloj, nada: no tiene el dato.
+
 ## Propuestas
 
 ### ☐ P1. Música lofi
@@ -239,6 +253,30 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - **Sin confirmar:** si OPPO deja que una aplicación de fuera una su icono a su widget, y qué pide a cambio (alta, revisión, código propio). Su guía no se ha podido leer.
 - **Siguiente paso:** leer esa guía en un navegador y probar en un móvil con ColorOS a estirar el icono de Cala.
 - **Mientras tanto:** se puede estudiar un botón «Añadir widget» dentro de la aplicación, que es de Android. Hay un aviso de que ColorOS 16 lo bloquea.
+
+### ☐ P3. Más vida para Cala
+- **Pedido por el usuario (24-12-2026):** detalles y estados simpáticos. Son propuestas: falta que elija.
+
+| Cuándo | Qué hace |
+|---|---|
+| Lluvia | Se mete bajo un paraguas rojo clavado en la roca. Con racha fuerte, se le da la vuelta |
+| Tormenta | Con el rayo se le eriza el lomo, y se esconde tras la roca con los ojos asomando |
+| Mucho calor (32 °C o más) | Tumbado panza arriba, con abanico y un cuenco de agua |
+| Mucho frío (0 °C o menos) | Bufanda, tirita y le sale vaho. Con nieve, un muñeco a su lado que crece con las horas |
+| Buen tiempo | Una mariposa viene sola, se le posa en la nariz y él bizquea |
+| Mucho viento | Se agarra a la roca con las orejas hacia atrás; pasa volando una hoja y la persigue |
+| UV alto | Gafas de sol |
+| Niebla | Lleva un farolillo |
+| Noche despejada | Mira una estrella fugaz |
+| Luna llena | Se sienta erguido y maúlla a la luna |
+| Al amanecer | Se despereza |
+| Caricias seguidas | Se tumba y enseña la barriga; si insistes, un mordisquito |
+| Muchos días sin abrir la app | Te recibe con un pez |
+| Fechas | Gorro en Navidad, uvas en Nochevieja, calabaza en Halloween |
+
+### ☐ P4. Paisajes según el sitio
+- **Preguntado por el usuario (24-12-2026):** es posible y gratis; no se ha programado.
+- **Datos:** la búsqueda de Open-Meteo da población, altitud y tipo de sitio (comprobado con Valencia, Sagunto, Zermatt y Albarracín). Con «Mi ubicación» habría que buscar el nombre que da el móvil. Que haya mar se puede deducir del servicio marino de Open-Meteo, por confirmar tierra adentro.
 
 ## Fallos corregidos
 
@@ -277,6 +315,10 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - En el widget 4×2, el velero se colaba entre la máxima y la mínima.
 - El paquete para Play se podía generar firmado con la clave de pruebas; ahora se detiene y dice qué falta.
 
+### Versión 1.8.0
+- En Android 7.0 no se podía conectar con Open-Meteo: le falta el certificado raíz que usa. Ahora lo lleva la app.
+- La atribución de los datos no llevaba enlace, y la licencia lo pide.
+
 Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 
 ## Descartado
@@ -286,6 +328,5 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 | Avisos de lluvia | Piden permiso y trabajo con la app cerrada; con datos viejos avisarían mal |
 | Widget que se conecta solo | Contradice la decisión 3 de la hoja de ruta; C14 evita el engaño |
 | Radar, avisos oficiales | Otro servicio, otra pantalla o una clave |
-| Calidad del aire y polen | Otro servicio; polen solo en Europa y en temporada. Primer candidato para la 1.1 |
 | Más de 7 días, presión, rocío, visibilidad | Poco fiable o ruido para la mayoría |
 | Más idiomas, paisajes, tableta, iOS | Siguen fuera, como en `CARACTERISTICAS.md` |

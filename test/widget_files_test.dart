@@ -153,7 +153,9 @@ void main() {
   });
 
   test('contraste de los textos en cualquier hora y cielo', () {
-    for (final sky in SkyKind.values) {
+    for (final (sky, aqi) in [
+      for (final sky in SkyKind.values) ...[(sky, 20.0), (sky, 150.0)],
+    ]) {
       for (var hour = 0.0; hour < 24; hour += .25) {
         final s = SceneState()
           ..advance(
@@ -164,11 +166,12 @@ void main() {
               windKmh: 10,
               sunrise: 7.6,
               sunset: 18.4,
+              aqi: aqi,
             ),
             snap: true,
           );
         final c = SceneColors(ScenePalette.forState(s));
-        final reason = '${sky.name} a las $hour';
+        final reason = '${sky.name} a las $hour, aire $aqi';
         expect(
           SceneColors.contrast(c.soft, c.argb[0]),
           greaterThanOrEqualTo(4.5),

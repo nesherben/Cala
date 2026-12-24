@@ -55,6 +55,10 @@ class ScenePalette {
     0x1e2a34, 0x455868, 0x758995, 0xb5c1c7, 0xf5f2e8, //
   ]);
 
+  static final smog = ScenePalette.hex(const [
+    0x1b1a1e, 0x3c3a3e, 0x6c6764, 0xaba396, 0xf3ecd9, //
+  ]);
+
   /// Paleta del momento (sección 7.2 de las especificaciones).
   static ScenePalette forState(SceneState s) {
     final h = s.hour, sr = s.sunrise, ss = s.sunset, dark = s.night;
@@ -82,6 +86,8 @@ class ScenePalette {
         p = p.mix(weather.mix(night, dark * blue), amount * weight);
       }
     }
+    // El aire sucio agrisa, pero deja ver la hora y el cielo.
+    if (s.smog > .01) p = p.mix(smog.mix(night, dark * .5), s.smog * .4);
     return p;
   }
 }

@@ -28,8 +28,9 @@ Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app func
 ## Publicar en GitHub
 1. Subir la versión en `pubspec.yaml` (nombre y número) y compilar: `flutter build apk --release --target-platform android-arm,android-arm64,android-x64`.
 2. Publicar `app-github-release.apk` con el nombre `Cala-<versión>.apk` y la etiqueta `v<versión>`: así lo encuentra el actualizador.
-3. Va firmado con la clave de pruebas de este equipo. Sin ella, los móviles no aceptarán la actualización: conviene guardar una copia de `~/.android/debug.keystore`.
-4. Antes de publicar un cambio en el actualizador, probarlo entero en el emulador: compilar con `--build-name` y `--build-number` más bajos que lo publicado, pulsar «Actualizar» y llegar hasta «Aplicación instalada». Las pruebas no cubren la parte nativa; así se escaparon los dos fallos de la 1.4.0.
+3. Compilar también la ligera, `flutter build apk --release --target-platform android-arm64`, y publicarla en la misma versión como `Cala-<versión>-arm64.apk`. No usar `--split-per-abi`: cambia el número de versión.
+4. Va firmado con la clave de pruebas de este equipo. Sin ella, los móviles no aceptarán la actualización: conviene guardar una copia de `~/.android/debug.keystore`.
+5. Antes de publicar un cambio en el actualizador, probarlo entero en el emulador: compilar con `--build-name` y `--build-number` más bajos que lo publicado, pulsar «Actualizar» y llegar hasta «Aplicación instalada». Las pruebas no cubren la parte nativa; así se escaparon los dos fallos de la 1.4.0.
 
 ## Esfera del reloj
 - Compilar, desde `watchface/`: `../android/gradlew -p . assembleRelease` (APK) o `bundleRelease` (Play). Necesita `watchface/local.properties` con la ruta del SDK (`sdk.dir=...`).

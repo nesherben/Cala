@@ -77,6 +77,17 @@ class ForecastView {
   bool get isNow => isToday && slotIndex == nowIndex;
 
   /// «Lluvia de 17 a 19», para el día elegido.
+  /// Solo si hay bastante para que se note. Es el mismo todo el día.
+  String? get pollen {
+    for (final s in slots) {
+      final level = s.point?.pollen, kind = s.point?.pollenKind;
+      if (level != null && kind != null && level > 1) {
+        return tr.pollenToday(kind, level);
+      }
+    }
+    return null;
+  }
+
   String? get rain =>
       rainSummary(slots, from: isToday ? nowIndex : 0, today: isToday);
 

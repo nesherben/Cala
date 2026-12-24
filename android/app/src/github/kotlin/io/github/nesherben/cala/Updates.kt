@@ -5,6 +5,7 @@ import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -44,6 +45,7 @@ object Updates {
         val context = activity.applicationContext
         return when (call.method) {
             "installed" -> context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            "arm64" -> Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
             "start" -> start(
                 context,
                 call.argument<String>("url")!!,
