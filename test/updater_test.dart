@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:cala/data/updater.dart';
@@ -54,5 +55,16 @@ void main() {
     expect(Updater.isNewer('1.4.0', '1.4.0'), isFalse);
     expect(Updater.isNewer('1.4', '1.4.0'), isFalse);
     expect(Updater.isNewer('1.4.0.1', '1.4.0'), isTrue);
+  });
+
+  // FileProvider falla si se le da la ruta de un archivo: la 1.4.0 no podía instalar.
+  test('las rutas que se prestan a otras aplicaciones son carpetas', () {
+    final xml = File('android/app/src/main/res/xml/share_paths.xml')
+        .readAsStringSync();
+    final paths = RegExp(r' path="([^"]*)"').allMatches(xml);
+    expect(paths, hasLength(2));
+    for (final p in paths) {
+      expect(p[1], endsWith('/'));
+    }
   });
 }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo las imágenes que se comparten y, en la versión de GitHub, la actualización. -->
+<!-- Solo las imágenes que se comparten y, en la versión de GitHub, la actualización.
+     Han de ser carpetas: con la ruta de un archivo, FileProvider falla. -->
 <paths>
     <cache-path name="share" path="share/" />
-    <external-files-path name="update" path="Download/cala.apk" />
+    <external-files-path name="update" path="Download/" />
 </paths>

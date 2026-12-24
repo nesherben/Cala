@@ -31,7 +31,10 @@ object Updates {
             worker.execute {
                 val answer = runCatching { handle(activity, call) }
                 main.post {
-                    answer.fold(result::success) { result.error("update", it.message, null) }
+                    // Flutter no entiende `Unit`, lo que devuelven las órdenes sin respuesta.
+                    answer.fold({ result.success(it.takeIf { it != Unit }) }) {
+                        result.error("update", it.message, null)
+                    }
                 }
             }
         }
