@@ -280,7 +280,7 @@ Elegidos por el usuario el 24-12-2026.
 
 | Cuándo | Qué hace |
 |---|---|
-| Lluvia | Se sienta bajo un paraguas de gajos, abombado y con luz y sombra, que se abre poco a poco, se mece, se inclina hacia la lluvia y suelta gotas. Con rachas de unos 35 km/h o más, cada 16 s se le da la vuelta, se moja y se sacude |
+| Lluvia | Se sienta bajo un paraguas de gajos, abombado y con luz y sombra, que asoma cerrado por detrás y se abre separando las varillas, se mece, se inclina hacia la lluvia y suelta gotas. Con rachas de unos 35 km/h o más, cada 16 s se le da la vuelta, se moja y se sacude |
 | Tormenta | Con cada rayo da un salto con la cola ahuecada y se esconde tras la roca, con los ojos asomando. Sale antes del siguiente y se sacude. Sin paraguas |
 | Sensación de 32 °C o más | Se tumba y se abanica con la cola, con un abanico de pliegues |
 | Sensación de 0 °C o menos | Tirita y echa vaho. Si nieva, a su lado hay un muñeco de dos bolas, con dos puntos por ojos y la sombra en trama al lado contrario de la luz, que crece durante el día y se deshace a medianoche |
@@ -426,6 +426,10 @@ Elegidos por el usuario el 24-12-2026.
 - Al abrir la app se veía un momento una cala que no era la de la ciudad, y Android fundía el icono encima. Ahora la pantalla empieza vacía y se construye punto a punto.
 - Al cambiar de ciudad, los dos paisajes se mezclaban medio transparentes, con dos cielos a la vez. Ahora la escena se vacía y se construye la nueva.
 - En el icono, el faro asomaba un punto fuera de la roca y parecía flotar. Se apoya entero en los catorce colores, y el de una tinta lleva el mismo faro.
+
+### Versión 1.13.2
+- La imagen de «Compartir» salía sin lo que lleva Cala según el tiempo (paraguas, bufanda, mascarilla, abanico, muñeco de nieve, mariposa) y casi nunca con el rayo, los fuegos o la estrella fugaz.
+- El paraguas aparecía en miniatura y se inflaba. Ahora asoma cerrado y se abre.
 
 Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 

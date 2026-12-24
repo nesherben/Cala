@@ -930,7 +930,8 @@ void _paintScared(
     ..rect(cx + 7.8 * c, y + 5 * c, 1.6 * c, 1.6 * c, eye);
 }
 
-/// Paraguas de gajos, abombado y con la luz de su lado. [open] de 0 a 1; [flip] es 1
+/// Paraguas de gajos, abombado y con la luz de su lado. Con [open], de 0 a 1, asoma
+/// cerrado por detrás de Cala y después se le separan las varillas; [flip] es 1
 /// del derecho y -1 del revés. Se inclina hacia donde viene la lluvia y se mece.
 void _paintUmbrella(
   ToneBuffer b,
@@ -949,17 +950,19 @@ void _paintUmbrella(
       math.sin(seconds * 1.4) * (.035 + force * .05);
   final cos = math.cos(tilt), sin = math.sin(tilt);
   // Gira sobre la pata que lo sujeta, detrás del gato.
-  final px = cx + 6.5 * c, py = y + 8 * c;
-  final half = 12 * c * open, tall = 8.5 * c * open * math.max(.12, flip.abs());
+  final raised = smoothstep(0, .35, open), spread = smoothstep(.3, .9, open);
+  final px = cx + 6.5 * c, py = y + (8 + (1 - raised) * 17) * c;
+  // Cerrado es largo y estrecho; al abrirse, la punta no se mueve y el borde sube.
+  final half = lerp(2.4, 12, spread) * c, long = lerp(14, 8.5, spread) * c;
+  final tall = long * math.max(.12, flip.abs()), low = 18 * c - long;
   // Del revés, el centro baja y el borde queda por encima, como una copa.
-  final rim = 9.5 * c + (flip < 0 ? tall : 0), apex = 9.5 * c + tall;
+  final rim = low + (flip < 0 ? tall : 0), apex = low + tall;
   (double, double) at(double u, double v) =>
       (px + u * cos + v * sin, py + u * sin - v * cos);
-  for (var v = 0.0; v < (flip < 0 ? 9.5 * c : apex + 1.8 * c); v += .5) {
+  for (var v = 0.0; v < (flip < 0 ? low : apex + 1.8 * c); v += .5) {
     final (x, yy) = at(0, v);
     b.rect(x - .4 * c, yy, math.max(1, .9 * c), 1, 0);
   }
-  if (half < 1) return;
   final glow = orbGlow(b, s);
   final side = glow == null ? .3 : sideLight(b, glow.x, 1, px);
   final dim = lerp(1, .72, s.night);
@@ -971,8 +974,8 @@ void _paintUmbrella(
     final wide = math.sqrt(math.max(.02, 1 - h * h));
     final turn = math.asin((u / wide).clamp(-1.0, 1.0)) / math.pi + .5;
     final gore = turn * 5 % 1, fold = math.sin(gore * math.pi);
-    final low = math.asin(u) / math.pi + .5;
-    if (h < math.sin(low * 5 % 1 * math.pi) * .2) return null;
+    final hem = math.asin(u) / math.pi + .5;
+    if (h < math.sin(hem * 5 % 1 * math.pi) * .2) return null;
     final lit = .5 + u * side * .4 + h * .5;
     // Del revés se ve por dentro, en sombra.
     final cloth = (flip < 0 ? .3 : .42) + lit * .55 + (fold - .7) * .3;
@@ -981,7 +984,7 @@ void _paintUmbrella(
 
   final reach = (half + 2).ceil(), top = (apex + 3 * c).ceil();
   for (final edge in const [true, false]) {
-    for (var j = -top; j <= -6 * c; j++) {
+    for (var j = -top; j <= 3.5 * c - low; j++) {
       for (var i = -reach - top ~/ 3; i <= reach + top ~/ 3; i++) {
         final t = tone(i + .5, j + .5);
         if (t == null) continue;

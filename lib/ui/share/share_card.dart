@@ -11,7 +11,7 @@ import '../../domain/landscape.dart';
 import '../../domain/forecast.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_engine.dart';
-import '../../scene/scene_params.dart';
+import '../../scene/snapshot.dart';
 import '../home/home_state.dart';
 import '../dates.dart';
 import '../widgets/scene_theme.dart';
@@ -37,10 +37,9 @@ Future<Uint8List> renderShareCard(
   final engine = SceneEngine(_sceneWidth, _sceneHeight);
   final params = view.scene(units, feast: feast, land: land);
   final degrees = params.temperature;
-  final palette = engine.render(
-    motes: true,
-    SceneState()..advance(params, snap: true),
-    4,
+  final palette = paintSnapshot(
+    engine,
+    params,
     temperature: degrees == null
         ? null
         : (
