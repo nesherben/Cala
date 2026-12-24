@@ -56,6 +56,6 @@ android {
 // Mejor fallar aquí que descubrirlo al subirlo a Play.
 gradle.taskGraph.whenReady {
     if (!keyFile.exists() && allTasks.any { it.name == "bundleRelease" }) {
-        throw GradleException("Falta android/key.properties: ver docs/TRASPASO.md")
+        throw GradleException("Falta android/key.properties: ver docs/DESARROLLO.md")
     }
 }

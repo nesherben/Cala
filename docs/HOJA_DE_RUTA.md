@@ -25,8 +25,14 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
 
 ### Tareas tuyas, en paralelo
 
-- **Antes del 28 dic:** nombre definitivo e identificador.
-- **Antes del 2 ene:** crear la app en Play Console y tener la política de privacidad en una dirección pública.
+- **Antes del 28 dic:** nombre definitivo e identificador. Ahora «Cala» e `io.github.nesherben.cala`; quedan fijos con la primera subida.
+- **Antes del 2 ene:**
+  - Correo de contacto creado para la app: lo piden MET Norway y la política de privacidad (`docs/tienda/privacidad.html`).
+  - Clave de subida (`DESARROLLO.md`).
+  - Política de privacidad en una dirección pública. Puede servirla GitHub Pages.
+  - Crear la app en Play Console, aceptar la firma de Play y rellenar ficha y declaraciones (`docs/tienda/ficha.md`).
+  - Lo mismo para la esfera, que es otra aplicación (`docs/tienda/reloj/ficha.md`): hay que activar Wear OS en los formatos avanzados.
+- **Antes de enviarla:** probar en un móvil y un reloj reales, sobre todo el sonido, la ubicación, la fluidez, la vibración de las barras, los widgets, compartir y el cambio de icono.
 - **Antes del 5 ene:** lista de probadores; pueden ser los de KeepInventory.
 - **Cuando puedas:** escribir a Open-Meteo sobre las propinas, que quedan para la 1.1.
 
@@ -40,7 +46,7 @@ Google puede tardar en revisar la primera versión. Para salir a producción pid
 |---|---|---|---|
 | 1 | Identificador de la app | `io.github.nesherben.cala`, como KeepInventory en Google Play. Queda fijo desde la primera subida a Play, también en pruebas | Fase 8 |
 | 2 | ¿Cómo cambian los fondos según la ubicación? | Lo definirás más adelante. Hasta entonces, siempre la cala | Sin fecha |
-| 3 | ¿El widget pide datos con la app cerrada? | No en la 1.0: usa la previsión guardada (ver C9) | Fase 6 |
+| 3 | ¿El widget pide datos con la app cerrada? | Resuelta: no en la 1.0. Usa la previsión guardada (ver C9) | – |
 | 4 | Correo de contacto para MET Norway | Uno creado para la app, no el personal: viaja en cada petición y se puede extraer de la app | Fase 2 |
 | 5 | Nombre definitivo | «Cala» mientras se comprueba | Fase 7 (icono y ficha) |
 
@@ -73,15 +79,17 @@ Añadidas al programar, el 23-12-2026:
 2. Durante la fase: pruebas automáticas de la lógica y comparación de la escena con el prototipo.
 3. Al terminar: prueba en el móvil o en el emulador, capturas y tu visto bueno.
 4. Solo servicios gratuitos de mapas y del tiempo. Lo que necesite una cuenta o un dato tuyo se deja aparte, sin simularlo, y se sigue con la interfaz y las funciones.
-5. Los cambios de comportamiento se escriben primero en `ESPECIFICACIONES.md` y después en el código.
+5. Los cambios de comportamiento se escriben primero en `ESPECIFICACIONES.md` y después en el código. Entre el 23 y el 24-12-2026 no se cumplió: se apuntaron en `FUNCIONES.md` a la vez que el código. Las especificaciones se pusieron al día el 24-12-2026.
 
 ## 5. Qué hay hecho ya
+
+Versión 1.7.2 de la app y 1.3.0 de la esfera, publicadas en GitHub el 24-12-2026.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
 - **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md` y las funciones de `FUNCIONES.md`.
-- **Widget:** con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
+- **Widgets:** tiempo, tiempo con reloj y gato. El del tiempo, con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada.
 - **Idiomas:** español e inglés, según el móvil (F1 de `FUNCIONES.md`).
 - **Reloj:** esfera para Wear OS 5 en `watchface/` (F3), vista en el emulador.
-- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`.
-- **Sin comprobar:** reloj real y con el tiempo real del reloj, móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.
+- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Las capturas del móvil son anteriores a la 1.7.0: hay que rehacerlas.
+- **Sin comprobar:** reloj real, móvil real de gama media, TalkBack con una persona, tableta y versiones antiguas de Android.

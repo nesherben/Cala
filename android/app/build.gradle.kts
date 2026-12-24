@@ -92,7 +92,7 @@ gradle.taskGraph.whenReady {
         throw GradleException("El paquete para Play se genera con --flavor play")
     }
     if (!keyFile.exists() && allTasks.any { it.name == "bundlePlayRelease" }) {
-        throw GradleException("Falta android/key.properties: ver docs/TRASPASO.md")
+        throw GradleException("Falta android/key.properties: ver docs/DESARROLLO.md")
     }
 }
 

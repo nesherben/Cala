@@ -3,7 +3,9 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
+- **Puesta al día:** 24-12-2026, con la versión 1.7.2
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
+- **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
 - **Inspiración:** un vídeo de X (@AadiChowdhury7, «weather app but make it pixels»). Se toma la idea, no su paisaje ni su diseño.
 
@@ -15,11 +17,12 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 
 1. Tiempo de una ciudad, con previsión por horas y 7 días.
 2. Escena pixelada animada según hora, nubes, lluvia, nieve, niebla, tormenta y viento.
-3. Arrastre por las 24 horas del día elegido y reproducción automática del día.
+3. Arrastre por las horas del día elegido y reproducción automática del día.
 4. Búsqueda de ciudad y ubicación del móvil.
 5. Funcionamiento sin conexión con los últimos datos guardados.
 6. Interfaz en español e inglés, según el idioma del móvil, y solo en vertical.
-7. App gratis. Las propinas (sección 11) quedan para la 1.1.
+7. Widgets, esfera para Wear OS, unidades, sonido, compartir y juego con el gato (apartado 2.5).
+8. App gratis. Las propinas (sección 11) quedan para la 1.1.
 
 ### Fuera de la versión 1
 
@@ -38,13 +41,15 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Zona | Contenido |
 |---|---|
 | Escena | 58 % del alto de pantalla, entre 360 y 620 dp. Llega hasta debajo de la barra de estado; los textos respetan `SafeArea` |
-| Sobre la escena | Ciudad, estado del cielo, botón «Buscar» y temperatura en dígitos de píxeles |
-| Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora» |
+| Sobre la escena | Ciudad, estado del cielo, altavoz, botón «Buscar» y temperatura en dígitos de píxeles, con la C o la F debajo del «°» |
+| Actualizar | Fila que se abre al tirar hacia abajo (apartado 2.4) |
+| Versión nueva | Solo en la versión de GitHub y si la hay: aviso en una fila fina |
+| Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora». En «Ahora», la hora real de la ciudad, al minuto |
 | Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
-| Barras | 24 columnas; altura según temperatura |
+| Barras | Una por hora real del día (23, 24 o 25); altura según temperatura. Detrás, el cielo de ese día con el sol o la luna |
 | Días | 7 botones: día, icono, máxima y mínima |
 | Datos | Sensación, lluvia, viento, cantidad, rachas, humedad, UV, amanece y anochece, en 3 columnas |
-| Pie | Aviso de datos o de error, «Reintentar» si procede, y atribución |
+| Pie | Aviso de datos o de error, «Reintentar» si procede, atribución, «Compartir», «Unidades», «Fuentes y privacidad», versión instalada y firma |
 
 **Reglas**
 
@@ -78,41 +83,45 @@ Explicación breve con dos opciones: «Usar mi ubicación» y «Buscar ciudad».
 | Datos del servicio de respaldo | Datos y nota «Datos de MET Norway» |
 | Sin conexión con datos guardados | Datos y nota «Sin conexión. Datos de las 11:40» |
 | Sin conexión y sin datos | Causa del error y «Reintentar» |
+| Tirar hacia abajo | Fila bajo la escena con un sol, o una luna de noche: «Tira para actualizar», «Suelta para actualizar», «Actualizando» y el resultado, que se va a los 4 s |
 | Permiso denegado | «Sin permiso de ubicación. Busca tu ciudad.» |
 | Permiso denegado para siempre | Lo anterior y un botón a los ajustes de la app |
 | Ubicación del móvil apagada | Aviso y botón a los ajustes de ubicación |
 
 Nunca se muestran datos de ejemplo como si fueran reales ni se oculta un fallo.
 
+### 2.5 Funciones añadidas
+
+Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md` que se indica.
+
+| Función | Regla | Detalle |
+|---|---|---|
+| Unidades | Los datos se guardan en °C, km/h y mm; solo se convierten al enseñarlos. Al instalar se eligen por el país del móvil | F6 |
+| Compartir | Imagen de 1080×1350. Con «Mi ubicación» no se dice el lugar. En «Ahora», la hora va al minuto | C15 |
+| Sonido | Empieza apagado, suena solo con la app a la vista y manda el volumen multimedia | F10 |
+| Gato | El toque es una caricia y el arrastre lateral, una mariposa. El arrastre vertical es de la pantalla | E7 |
+| Widgets | Tres: tiempo, tiempo con reloj y gato. Usan la previsión guardada, sin conectarse. Pasadas 24 horas dicen de qué día son los datos | C9 de `CARACTERISTICAS.md`, C14, E3, E4 y E8 |
+| Icono | Cambia de color con la hora y el tiempo, nunca con la app a la vista | F5 |
+| Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj | F3 |
+| Actualizador | Solo en la variante `github`. Comprueba la huella SHA-256 y pide permiso antes de descargar. «Cancelar» borra lo bajado; sin red, espera y sigue | F8 |
+| Modo de pruebas | `@TEST` en «Buscar». No toca las ciudades guardadas. Fuera de la versión definitiva | F7 |
+
 ## 3. Arquitectura
 
 ```
 lib/
-  main.dart
-  app.dart
-  core/          errores, red, reloj inyectable
-  data/
-    open_meteo_api.dart
-    met_norway_api.dart
-    geocoding_api.dart
-    location_service.dart
-    weather_cache.dart
-    weather_repository.dart
-  domain/
-    place.dart
-    forecast.dart
-    sky_kind.dart
-    sun_times.dart
-  scene/
-    scene_params.dart     estado visual y suavizado
-    palettes.dart
-    noise.dart
-    tone_buffer.dart
-    painters/             cielo, astros, nubes, mar, acantilado, primer plano, lluvia...
-    dither.dart
-    pixel_scene.dart      widget
-  ui/
-    home/  search/  onboarding/  widgets/
+  main.dart, app.dart
+  core/       textos en los dos idiomas, unidades, errores y red
+  data/       servicios del tiempo, caché, ubicación, ajustes guardados,
+              archivos del widget, compartir, sonido y actualizador
+  domain/     previsión, lugar, hora de la ciudad, sol, luna, frase de lluvia,
+              mezcla de sonido e icono que toca
+  scene/      motor: parámetros, paletas, trama, relieve, gato y painters/
+  ui/         home/ search/ onboarding/ share/ sound/ units/ about/ update/
+              tester/ widgets/
+android/      widgets, icono, sonido e instalador nativos (Kotlin)
+watchface/    esfera de Wear OS, aplicación aparte
+tool/         generadores de iconos, letra, sonidos y esfera
 test/
 docs/prototipo/cala.html
 ```
@@ -121,17 +130,18 @@ docs/prototipo/cala.html
 - Los dos servicios del tiempo se convierten al mismo `Forecast`. La interfaz no distingue cuál ha respondido, salvo por la nota.
 - El reloj se inyecta para poder probar cambios de hora y de día.
 
-### Paquetes propuestos
+### Paquetes
 
 | Uso | Paquete |
 |---|---|
 | Estado | `flutter_riverpod` |
 | Red | `http` |
 | Ubicación y permisos | `geolocator` |
-| Ciudad guardada | `shared_preferences` |
+| Ciudades y ajustes guardados | `shared_preferences` |
+| Abrir enlaces | `url_launcher` |
 | Caché del tiempo | archivo JSON con `path_provider` |
 | Zonas horarias | `timezone`; la del móvil la da `CalaActivity.kt` |
-| Textos y fechas en español e inglés | Propios, en `lib/core/strings.dart` |
+| Textos y fechas en español e inglés | Propios, en `lib/core/strings.dart`; `flutter_localizations` para los de Android |
 | Propinas (1.1) | `in_app_purchase` |
 
 Usar la última versión estable de cada uno al crear el proyecto y fijarla en `pubspec.lock`. Fuente: Pixelify Sans, incluida como recurso junto con su licencia, sin descargarla en marcha.
@@ -146,15 +156,19 @@ class Place {
   final String name;
   final double lat, lon;
   final String timezone;      // IANA, p. ej. Europe/Madrid
+  final String? region;       // para distinguir nombres repetidos
+  final bool isHere;          // la ubicación del móvil
+  final String? spot;         // pueblo o ciudad donde está
 }
 
 class HourPoint {
   final DateTime timeUtc;
-  final double temp, feelsLike;   // °C
-  final double humidity, cloud;   // 0-100
-  final double windKmh;
+  final double temp;              // °C
+  final double cloud;             // 0-100
+  final double? feelsLike, humidity, windKmh;  // null si no viene
   final double? rainProbability;  // 0-100; null con MET Norway
-  final double? rainMm;           // null con Open-Meteo
+  final double? rainMm;           // en la hora que empieza
+  final double? gustKmh, uv;      // null con MET Norway
   final SkyKind sky;
 }
 
@@ -163,12 +177,14 @@ class DaySummary {
   final SkyKind sky;
   final double min, max;
   final DateTime? sunrise, sunset;  // null con sol de medianoche o noche polar
+  final bool alwaysUp;            // true con sol de medianoche
 }
 
 class Forecast {
   final Place place;
   final WeatherSource source;
   final DateTime fetchedAt, expiresAt;
+  final String? lastModified;     // para renovar con MET Norway
   final List<HourPoint> hours;
   final List<DaySummary> days;    // 7
 }
@@ -263,6 +279,7 @@ Fuentes: https://open-meteo.com/en/terms · https://docs.api.met.no/doc/TermsOfS
 - Permiso: solo `ACCESS_COARSE_LOCATION`. La ubicación aproximada basta para el tiempo. Sin permiso en segundo plano.
 - Añadir también `INTERNET` en el manifiesto principal: la plantilla puede traerlo solo en depuración, y entonces la versión final no conecta.
 - Orden: última posición conocida si tiene menos de 30 minutos; si no, posición actual con precisión media y límite de 6 s; si falla, un segundo intento directo a Android.
+- Con «Mi ubicación» elegida, al abrir, volver o actualizar mira si el móvil se ha movido 2 km o más, cada 5 minutos como mucho. Nunca pide el permiso por su cuenta.
 - Redondear a 2 decimales antes de guardar o enviar.
 - Zona horaria: la del dispositivo.
 - Nombre mostrado: el pueblo o la ciudad, según el servicio de mapas de Android (`Geocoder`), y debajo «Mi ubicación». Si no responde, solo «Mi ubicación».
@@ -310,14 +327,24 @@ De oscuro a claro. El color 0 es también el fondo de la app; el 4, el texto pri
 
 ```
 noche   = 1 - S(sr-1, sr+0.6, h) * (1 - S(ss-0.6, ss+1, h))
-dorada  = exp(-min((h-sr-0.3)², (h-ss+0.3)²) / 1.3)
+sale    = exp(-(h-sr-0.3)² / 1.3)
+pone    = exp(-(h-ss+0.3)² / 1.3)
+dorada  = max(sale, pone)
 paleta  = mezcla(Día, Noche, noche)
-paleta  = mezcla(paleta, h < (sr+ss)/2 ? Amanecer : Atardecer, dorada * 0.95)
+paleta  = mezcla(paleta, mezcla(Amanecer, Atardecer, pone / (sale+pone)), dorada * 0.95)
 por cada tiempo activo:
-  paleta = mezcla(paleta, mezcla(PaletaTiempo, Noche, noche*0.6), intensidad * peso)
+  paleta = mezcla(paleta, mezcla(PaletaTiempo, Noche, noche * azul), intensidad * peso)
 ```
 
-Pesos: cubierto 0,75; lluvia 0,88; nieve 0,80; niebla 0,85; tormenta 0,96.
+Las diferencias de hora van por el camino corto, también a medianoche.
+
+| Tiempo | Peso | Azul de noche |
+|---|---|---|
+| Cubierto | 0,75 | 0,7 |
+| Lluvia | 0,88 | 0,6 |
+| Nieve | 0,80 | 0,6 |
+| Niebla | 0,85 | 0,5 |
+| Tormenta | 0,96 | 0,25: sigue gris |
 
 ### 7.3 Suavizado
 
@@ -339,7 +366,7 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 2. Estrellas: solo de noche y con menos del 80 % de nubes.
 3. Sol o luna: recorre un arco entre amanecer y anochecer, o al revés de noche.
 4. Montes lejanos.
-5. Nubes: hasta 9, más rápidas con viento.
+5. Nubes: hasta 9, quietas.
 6. Rayo: solo en tormenta, uno cada 7 s aproximadamente, sin destello de pantalla.
 7. Mar con ruido en movimiento y reflejo del astro.
 8. Velero que se mece.
@@ -404,6 +431,8 @@ Medido en modo profile y en un móvil Android de gama media:
 
 ## 10. Fases
 
+**Superado:** el calendario y el estado están en `HOJA_DE_RUTA.md`. Se conserva como origen.
+
 | Fase | Resultado | Terminada cuando |
 |---|---|---|
 | 1. Base | Proyecto, modelos, servicios, caché y repositorio | Pasan las pruebas de datos y se ve la temperatura real en texto simple |
@@ -448,10 +477,7 @@ Fuentes: https://support.google.com/googleplay/android-developer/answer/9858738 
 
 ### Decisiones pendientes
 
-1. Nombre definitivo e identificador (`com.tudominio.cala`). El identificador no se puede cambiar tras publicar.
-2. ¿El paisaje es siempre la cala o cambia según la ciudad?
-3. ¿El widget entra justo después de la versión 1? Si es así, conviene que el motor pueda generar una imagen suelta desde el principio.
-4. Correo de contacto para MET Norway.
+Están en `HOJA_DE_RUTA.md`, apartado 2.
 
 ## 12. Qué está comprobado en el prototipo
 
@@ -459,6 +485,8 @@ Fuentes: https://support.google.com/googleplay/android-developer/answer/9858738 
 - **Sin comprobar:** el prototipo completo con datos reales en un móvil. La previsión de Open-Meteo devolvió «límite diario agotado» durante las pruebas.
 
 ## 13. Primeros pasos en VS Code
+
+**Superado:** el proyecto ya existe. Compilar, probar y publicar está en `DESARROLLO.md`.
 
 ```bash
 flutter create --org com.tudominio --platforms android,ios cala
