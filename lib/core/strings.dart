@@ -39,6 +39,7 @@ class Strings {
   String get playDay => _t('Ver el día', 'Play the day');
   String get now => _t('Ahora', 'Now');
   String get today => _t('Hoy', 'Today');
+  String get yesterday => _t('Ayer', 'Yesterday');
   String get hourOfDay => _t('Hora del día', 'Time of day');
   String get retry => _t('Reintentar', 'Try again');
 
@@ -154,6 +155,7 @@ class Strings {
   String get maybeLater => _t(' y quizá más tarde', ' and maybe again later');
   String mightRain(int chance) =>
       _t('Podría llover (hasta $chance %)', 'It might rain (up to $chance%)');
+  String get dryDay => _t('Sin lluvia', 'No rain');
   String get noRain => _t('Sin lluvia prevista', 'No rain expected');
 
   // Fechas.
@@ -175,13 +177,6 @@ class Strings {
 
   String weekday(DateTime d) =>
       _t(_daysEs[d.weekday - 1], _daysEn[d.weekday - 1]);
-
-  /// «25» o, al empezar el mes, «1 ene».
-  String shortDate(DateTime d) {
-    if (d.day > 1) return '${d.day}';
-    final month = _t(_monthsEs[d.month - 1], _monthsEn[d.month - 1]);
-    return _t('1 ${month.substring(0, 3)}', '${month.substring(0, 3)} 1');
-  }
 
   /// «Vie», para los botones de los días.
   String shortWeekday(DateTime d) => _capital(weekday(d)).substring(0, 3);
@@ -391,9 +386,11 @@ class Strings {
       _t('De dónde salen los datos', 'Where the data comes from');
   String get sourcesText => _t(
     'La previsión y la búsqueda de ciudades son de Open-Meteo, con licencia '
-        'CC BY 4.0. Cala redondea los datos y los convierte en dibujo.',
+        'CC BY 4.0. Cala redondea los datos y los convierte en dibujo. Los días pasados son '
+        'los del propio servicio, no medidas de una estación.',
     'The forecast and the city search come from Open-Meteo, under the '
-        'CC BY 4.0 licence. Cala rounds the data and turns it into a drawing.',
+        'CC BY 4.0 licence. Cala rounds the data and turns it into a drawing. '
+        'Past days come from the same service, not from weather stations.',
   );
   String get backupText => _t(
     'Si Open-Meteo no responde, la previsión es de MET Norway, también con '

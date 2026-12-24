@@ -24,7 +24,8 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Hora sin datos: barra baja con trama y «Sin datos» al elegirla.
 - **Hecha cuando:** el arrastre no bloquea el desplazamiento vertical y pasan las pruebas de los días de 23 y 25 horas en Madrid.
 
-### C3. Siete días
+### C3. Siete días, y los siete anteriores
+- Los siete anteriores, a petición del usuario (24-12-2026).
 - Botones con día, icono, máxima y mínima. Al cambiar de día se conserva la hora.
 - **Hecha cuando:** los días son los de la ciudad, aunque el móvil esté en otra fecha.
 

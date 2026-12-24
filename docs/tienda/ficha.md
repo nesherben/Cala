@@ -10,7 +10,7 @@ Abre Cala y mira qué tiempo hace: una cala con su pueblo blanco, un faro, un ve
 
 Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche.
 
-- Previsión hora a hora y de siete días.
+- Previsión hora a hora y de siete días, los siete anteriores.
 - Sol, nubes, niebla, lluvia, nieve y tormenta.
 - «¿Va a llover?» en una frase, para cada día.
 - Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
@@ -45,7 +45,7 @@ Open Cala and see what the weather is like: a cove with its white village, a lig
 
 Slide your finger across the hours and watch the sun rise, the clouds gather, the rain fall or the night come in.
 
-- Hour-by-hour and seven-day forecast.
+- Hour-by-hour and seven-day forecast, plus the seven days before.
 - Sun, clouds, fog, rain, snow and thunderstorms.
 - “Will it rain?” answered in one sentence, for each day.
 - Temperature, feels like, rain, wind and gusts, humidity, UV index, sunrise and sunset.

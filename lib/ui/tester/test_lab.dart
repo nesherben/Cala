@@ -110,7 +110,7 @@ class TestLab {
     final city = CityTime(place.timezone);
     final today = city.dateOf(now);
     final hours = <HourPoint>[], summaries = <DaySummary>[];
-    for (var d = 0; d < 7; d++) {
+    for (var d = -Forecast.pastDays; d < 7; d++) {
       final date = today.add(Duration(days: d));
       final start = city.startOf(date), end = city.endOf(date);
       final ofDay = [

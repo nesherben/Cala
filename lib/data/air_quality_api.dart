@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../core/http_json.dart';
 import '../domain/air.dart';
 import '../domain/city_time.dart';
+import '../domain/forecast.dart';
 import '../domain/place.dart';
 
 /// Aire y polen de CAMS (Copernicus), servidos por Open-Meteo. Son un añadido: si
@@ -33,6 +34,7 @@ class AirQualityApi {
           ].join(','),
           'timezone': 'auto',
           'forecast_days': '7',
+          'past_days': '${Forecast.pastDays}',
           'timeformat': 'unixtime',
         }),
         limit: _wait,

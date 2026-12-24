@@ -90,7 +90,8 @@ class MetNorwayApi {
       ];
       final hours = <HourPoint>[];
       final days = <DaySummary>[];
-      for (var i = 0; i < 7; i++) {
+      // Los días pasados, de lo que ya se sabía.
+      for (var i = -Forecast.pastDays; i < 7; i++) {
         final date = DateTime.utc(today.year, today.month, today.day + i);
         final own = <HourPoint>[];
         for (final slot in city.slots(date, past)) {
@@ -115,7 +116,9 @@ class MetNorwayApi {
           ),
         );
       }
-      if (days.isEmpty) throw WeatherFailure.service;
+      if (days.isEmpty || days.last.date.isBefore(today)) {
+        throw WeatherFailure.service;
+      }
       return Forecast(
         place: place,
         source: WeatherSource.metNorway,

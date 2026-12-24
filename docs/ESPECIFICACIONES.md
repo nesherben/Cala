@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 24-12-2026, con la versión 1.8.2
+- **Puesta al día:** 24-12-2026, con la versión 1.8.3
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -47,7 +47,7 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Hora | «16:00 hoy» o «16:00 viernes», botones «Ver el día» y «Ahora». En «Ahora», la hora real de la ciudad, al minuto |
 | Frase | «¿Va a llover?» en una línea (C11 de `FUNCIONES.md`) |
 | Barras | Una por hora real del día (23, 24 o 25); altura según temperatura. Detrás, el cielo de ese día con el sol o la luna |
-| Días | 7 botones: día, fecha (el número y, el día 1, también el mes: «1 ene»), icono, máxima y mínima. TalkBack lee la fecha completa |
+| Días | Fila que se desliza: los 7 días anteriores, hoy y los 6 siguientes. Se abre con hoy delante y asomando ayer; el día que se toca entra entero. Cada día, en tres líneas para que no quede alargado: día y número («Jue 24»), icono, y máxima y mínima juntas. Los pasados, más apagados |
 | Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
 | Aviso | Encima de la hora, en un recuadro: qué falla, de cuándo son los datos y «Reintentar» |
 | Pie | «Compartir» con su interruptor; bajo el título «Más», tres botones iguales con icono: «Unidades», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
@@ -58,7 +58,8 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 - Al abrir: día 0 y hora actual **de la ciudad**, no del móvil.
 - Arrastrar o tocar las barras cambia la hora al momento. El arrastre horizontal no debe bloquear el desplazamiento vertical.
 - «Ver el día» empieza a las 00 y avanza una hora cada 650 ms. Al llegar a las 23 se para. Mientras corre, el botón dice «Parar». Cualquier otra acción lo detiene.
-- Si se ha movido la hora de hoy con el dedo, a los 8 s sin tocar la pantalla vuelve sola a «Ahora». No ocurre con el dedo puesto, al mirar otro día, en «Ver el día» ni con TalkBack.
+- Si se ha movido la hora de hoy con el dedo, a los 3 s sin tocar la pantalla vuelve sola a «Ahora». No ocurre con el dedo puesto, al mirar otro día, en «Ver el día» ni con TalkBack.
+- En un día pasado, la hora dice «ayer» o «lunes 21», la frase de lluvia cuenta lo que hubo («Sin lluvia») y no sale la probabilidad. Son los datos del servicio del tiempo, no medidas de una estación. Al empezar un día nuevo solo vuelve a hoy quien estaba en hoy o más adelante.
 - «Ahora» solo aparece si no se está viendo el día 0 a la hora actual.
 - Al cambiar de día se conserva la hora elegida.
 - Barras: anteriores a la elegida en color 2 de la paleta, posteriores en el color suave, una raya bajo la hora real, lluvia, nieve o tormenta con trama de cuadros y la elegida en color 4.
@@ -214,6 +215,7 @@ No suponer que un día tiene 24 horas: al cambiar la hora oficial tiene 23 o 25.
 | `daily` | `weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,sunshine_duration` |
 | `timezone` | `auto` |
 | `forecast_days` | `8`; se enseñan 7 |
+| `past_days` | `7`. También en el aire y el mar |
 | `timeformat` | `unixtime`, para tener instantes sin ambigüedad |
 
 La lluvia, el código del cielo, las rachas y el UV de cada fila son de la hora **anterior**: se toman de la fila siguiente. El cielo del día es el más severo de sus horas.
@@ -232,7 +234,7 @@ Comprobar en la documentación cómo combina `unixtime` con `timezone=auto` en l
 
 ### 5.1 ter. Mar: Open-Meteo Marine
 
-Pedido por el usuario el 24-12-2026. `GET https://marine-api.open-meteo.com/v1/marine`, sin clave, con `hourly=wave_height,sea_surface_temperature`, `forecast_days=8`, `timezone=auto` y `timeformat=unixtime`.
+Pedido por el usuario el 24-12-2026. `GET https://marine-api.open-meteo.com/v1/marine`, sin clave, con `hourly=wave_height,sea_surface_temperature`, `forecast_days=8`, `past_days=7`, `timezone=auto` y `timeformat=unixtime`.
 
 - **Nunca estorba al tiempo:** igual que el aire. En el interior contesta sin datos: se apunta que ya se ha preguntado y no se repite hasta que caduque la previsión.
 - **En el dibujo:** desde 0,3 m, cuanto más altas las olas, más se marca el mar y más espuma hay en la orilla; al máximo con 3 m. Sin dato, el mar de siempre.

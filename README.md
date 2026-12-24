@@ -19,7 +19,7 @@
 
 ## Español
 
-Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche. Cuando dejas de tocar, vuelve sola a la hora actual.
+Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche. Cuando dejas de tocar, vuelve sola a la hora actual. También puedes mirar los siete días anteriores.
 
 <p align="center">
   <img src="docs/tienda/captura_5.png" width="16%" alt="Amanecer despejado en Valencia">
@@ -30,7 +30,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
   <img src="docs/tienda/captura_6.png" width="16%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
 </p>
 
-- **Previsión** hora a hora y de siete días, y «¿va a llover?» en una frase.
+- **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
 - **Luz de verdad:** cada roca y cada casa se iluminan según dónde estén el sol o la luna, y la luna sale en su fase.
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
 - **Paisaje vivo:** el mar riela, pasan gaviotas y los juncos se doblan con el viento. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca.
@@ -86,7 +86,7 @@ La esfera es el archivo `Cala-reloj-….apk` y se instala en el reloj con `adb`.
 
 Open Cala and see what the weather is like: a white village, a lighthouse, a sailboat and a cat, under your city's sky. Slide your finger across the hours and watch the sun rise, the clouds gather, the rain fall or the night come in. Let go, and it returns to the current time by itself.
 
-- **Forecast** hour by hour and for seven days, and “will it rain?” answered in one sentence.
+- **Forecast** hour by hour and for seven days, plus the seven before, and “will it rain?” answered in one sentence.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
 - **A living cove:** the sea shimmers, gulls fly past and the reeds bend with the wind. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights.

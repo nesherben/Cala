@@ -40,7 +40,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - El marcador es el velero de Cala navegando sobre las barras. Cada hora cruzada con el dedo da un toque de vibración; «Ver el día» no vibra.
 
 ### ☑ D7. La semana, a la vista
-- Los días pasan delante de los datos y se recorta el espacio vacío. En un móvil de 411×914 dp se ven sin desplazar los siete días con su mínima y la primera fila de datos.
+- Los días pasan delante de los datos y se recorta el espacio vacío. En un móvil de 411×914 dp se ven sin desplazar los días con su mínima y la primera fila de datos. Desde la 1.8.3 la fila de días se desliza y enseña cinco a la vez, más anchos (petición del usuario, 24-12-2026).
 
 ## Ciclo 2: uso diario y claridad
 

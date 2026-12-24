@@ -229,6 +229,9 @@ class Forecast {
     this.seaAsked = false,
   });
 
+  /// Cuántos días anteriores a hoy se enseñan.
+  static const pastDays = 7;
+
   factory Forecast.fromJson(Map<String, dynamic> j) => Forecast(
     place: Place.fromJson(j['place'] as Map<String, dynamic>),
     source: WeatherSource.values.byName(j['source'] as String),

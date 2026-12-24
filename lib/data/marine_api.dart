@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../core/http_json.dart';
+import '../domain/forecast.dart';
 import '../domain/place.dart';
 import '../domain/sea.dart';
 
@@ -27,6 +28,7 @@ class MarineApi {
           'hourly': 'wave_height,sea_surface_temperature',
           'timezone': 'auto',
           'forecast_days': '8',
+          'past_days': '${Forecast.pastDays}',
           'timeformat': 'unixtime',
         }),
         limit: _wait,

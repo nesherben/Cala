@@ -110,4 +110,13 @@ void main() {
       'Possible rain until 08:00',
     );
   });
+
+  test('un día pasado cuenta lo que hubo, sin probabilidades', () {
+    expect(rainSummary(day({}, chance: 60), past: true), 'Sin lluvia');
+    expect(
+      rainSummary(day({...rain(9, 11)}, chance: 30), past: true),
+      startsWith('Lluvia de'),
+    );
+    expect(rainSummary(day({}, missing: {4}), past: true), isNull);
+  });
 }

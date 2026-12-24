@@ -7,18 +7,25 @@ import 'forecast.dart';
 /// Responde a «¿va a llover?» en una frase, con los mismos tramos que la trama
 /// de las barras. [from] es la primera hora que cuenta: la actual si es hoy.
 ///
+/// Con [past] cuenta lo que hubo, sin probabilidades.
+///
 /// Devuelve `null` si faltan horas y no se puede afirmar nada.
-String? rainSummary(List<HourSlot> slots, {int from = 0, bool today = false}) {
+String? rainSummary(
+  List<HourSlot> slots, {
+  int from = 0,
+  bool today = false,
+  bool past = false,
+}) {
   final spells = <_Spell>[];
   for (var i = from; i < slots.length; i++) {
     if (!(slots[i].point?.sky.isWet ?? false)) continue;
     if (spells.isNotEmpty && spells.last.end == i - 1) {
       spells.last.end = i;
     } else {
-      spells.add(_Spell(slots, i));
+      spells.add(_Spell(slots, i, past));
     }
   }
-  if (spells.isEmpty) return _dry(slots.skip(from));
+  if (spells.isEmpty) return _dry(slots.skip(from), past);
 
   // El primero que parece seguro; una llovizna dudosa no debe tapar la tormenta
   // de la tarde.
@@ -51,23 +58,26 @@ String? rainSummary(List<HourSlot> slots, {int from = 0, bool today = false}) {
 }
 
 class _Spell {
-  _Spell(this._slots, this.start) : end = start;
+  _Spell(this._slots, this.start, this._past) : end = start;
 
   final List<HourSlot> _slots;
   final int start;
+  final bool _past;
   int end;
 
   Iterable<HourPoint> get points =>
       _slots.getRange(start, end + 1).map((s) => s.point!);
 
   bool get unsure {
+    if (_past) return false;
     final chances = [for (final p in points) ?p.rainProbability];
     return chances.isNotEmpty && chances.reduce(math.max) < 50;
   }
 }
 
-String? _dry(Iterable<HourSlot> slots) {
+String? _dry(Iterable<HourSlot> slots, bool past) {
   if (slots.any((s) => s.point == null)) return null;
+  if (past) return tr.dryDay;
   final top = slots
       .map((s) => s.point!.rainProbability ?? 0)
       .fold(0.0, math.max);

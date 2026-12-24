@@ -25,7 +25,7 @@ class HomeController extends Notifier<HomeState> {
   static const playStep = Duration(milliseconds: 650);
 
   /// Cuánto se espera sin tocar la pantalla para volver a la hora actual.
-  static const returnAfter = Duration(seconds: 8);
+  static const returnAfter = Duration(seconds: 3);
 
   Timer? _player, _minute, _return;
 
@@ -167,10 +167,13 @@ class HomeController extends Notifier<HomeState> {
     return '${failure.message}.';
   }
 
-  /// Si la hora elegida era de un día que ya ha pasado, vuelve a la actual.
+  /// Si el día elegido acaba de quedar atrás, vuelve a la hora actual. Uno pasado se
+  /// ha elegido a propósito: se queda.
   void _leavePast() {
     final v = state.view;
-    if (v == null || !v.day.date.isBefore(v.city.dateOf(_now))) return;
+    if (v == null || v.isPast || !v.day.date.isBefore(v.city.dateOf(_now))) {
+      return;
+    }
     _stop();
     _followNow = true;
     state = state.copy(playing: false);

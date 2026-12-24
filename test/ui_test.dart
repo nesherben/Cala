@@ -27,12 +27,14 @@ import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sea.dart';
 import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
+import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/ui/widgets/scene_theme.dart';
 import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
 import 'package:cala/ui/home/refresh_strip.dart';
 import 'package:cala/ui/providers.dart';
 import 'package:cala/ui/sound/sound_button.dart';
+import 'package:cala/ui/tester/test_lab.dart';
 import 'package:cala/ui/tester/tester_screen.dart';
 import 'package:cala/ui/update/cat_progress.dart';
 import 'package:cala/ui/widgets/sky_icon.dart';
@@ -381,8 +383,8 @@ void main() {
     expect(find.text('18:30 hoy'), findsOneWidget);
     expect(find.text('Ahora'), findsNothing);
     expect(find.text('08:35'), findsOneWidget);
-    expect(find.text('Hoy'), findsOneWidget);
-    expect(find.text('Mar'), findsOneWidget);
+    expect(find.text('Hoy 23'), findsOneWidget);
+    expect(find.text('Mar 29'), findsOneWidget);
     expect(find.textContaining('Datos de Open-Meteo'), findsOneWidget);
     expect(w.publisher.published, hasLength(1));
   });
@@ -395,7 +397,7 @@ void main() {
     );
     await settle(tester);
     expect(find.text('03:00 hoy'), findsOneWidget);
-    await tapText(tester, 'Vie');
+    await tapText(tester, 'Vie 25');
     expect(find.text('03:00 viernes'), findsOneWidget);
     final moved = tester.getRect(find.byType(HourBars));
     await tester.dragFrom(
@@ -433,7 +435,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 650));
     await tester.pump(const Duration(milliseconds: 650));
     expect(find.text('02:00 hoy'), findsOneWidget);
-    await tapText(tester, 'Jue');
+    await tapText(tester, 'Jue 24');
     expect(find.text('Ver el día'), findsOneWidget);
     await tester.tap(find.text('Ver el día'));
     for (var i = 0; i < 26; i++) {
@@ -1218,13 +1220,13 @@ void main() {
     }
 
     await tester.tapAt(bars.centerLeft + const Offset(10, 0));
-    await wait(6);
+    await wait(2);
     expect(find.text('Ahora'), findsOneWidget);
     // Tocar en otro sitio cuenta como actividad.
     await tester.tapAt(const Offset(200, 300));
-    await wait(6);
+    await wait(2);
     expect(find.text('Ahora'), findsOneWidget);
-    await wait(3);
+    await wait(2);
     expect(find.text('Ahora'), findsNothing);
     expect(find.text('18:30 hoy'), findsOneWidget);
     // Con el dedo puesto no se mueve.
@@ -1233,10 +1235,10 @@ void main() {
     await wait(10);
     expect(find.text('Ahora'), findsOneWidget);
     await finger.up();
-    await wait(9);
+    await wait(4);
     expect(find.text('Ahora'), findsNothing);
     // Otro día se elige a propósito: ahí se queda.
-    await tapText(tester, 'Vie');
+    await tapText(tester, 'Vie 25');
     await tester.tapAt(bars.centerLeft + const Offset(10, 0));
     await wait(10);
     expect(find.text('Ahora'), findsOneWidget);
@@ -1244,10 +1246,47 @@ void main() {
 
   testWidgets('cada día lleva su fecha', (tester) async {
     await open(tester, World(place: madrid));
-    for (final day in ['23', '24', '25', '29']) {
+    for (final day in ['Hoy 23', 'Jue 24', 'Vie 25', 'Mar 29']) {
       expect(find.text(day), findsOneWidget, reason: day);
     }
-    expect(tr.shortDate(DateTime.utc(2027, 1, 1)), '1 ene');
+  });
+
+  testWidgets('los días pasados se ven, dicen cuál son y no predicen', (
+    tester,
+  ) async {
+    final lab = TestLab()..setSky(SkyKind.clear);
+    final w = World(
+      place: madrid,
+      saved: lab
+          .forecast(madrid, start)
+          .renewed(
+            fetchedAt: start,
+            expiresAt: start.add(const Duration(hours: 1)),
+          ),
+    );
+    await open(tester, w);
+    // Se abre en hoy, con ayer asomando y el resto a un lado.
+    final today = tester.getRect(find.text('Hoy 23'));
+    expect(today.left, inInclusiveRange(16, 60));
+    expect(tester.getRect(find.text('Mar 22')).right, greaterThan(0));
+    expect(find.text('Sin lluvia prevista'), findsOneWidget);
+    // Solo asoma: al tocarlo entra entero.
+    await tester.tapAt(Offset(20, today.center.dy));
+    await settle(tester);
+    expect(tester.getRect(find.text('Mar 22')).left, greaterThan(16));
+    expect(find.textContaining('ayer'), findsOneWidget);
+    expect(find.text('Sin lluvia'), findsOneWidget);
+    expect(find.text('Lluvia'), findsNothing);
+    await tapText(tester, 'Mié 16');
+    expect(find.textContaining('miércoles 16'), findsOneWidget);
+    expectNoCuts(tester);
+    // Pasa el tiempo y sigue ahí: se ha elegido a propósito.
+    await tester.pump(const Duration(minutes: 2));
+    await tester.pump();
+    expect(find.textContaining('miércoles 16'), findsOneWidget);
+    await tapText(tester, 'Ahora');
+    expect(find.text('18:30 hoy'), findsOneWidget);
+    expect(tester.getRect(find.text('Hoy 23')).left, closeTo(today.left, 1));
   });
 
   testWidgets('los datos van por grupos y solo los que importan', (
@@ -1563,7 +1602,7 @@ void main() {
         textScale: scale,
         locales: const [Locale('fr', 'FR')],
       );
-      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Today 23'), findsOneWidget);
       expect(find.text('Feels like'), findsOneWidget);
       expect(find.text('Made by $authorName'), findsOneWidget);
       expectNoCuts(tester);

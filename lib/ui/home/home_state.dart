@@ -15,6 +15,7 @@ class ForecastView {
     this.forecast,
     this.city,
     this.days,
+    this.todayIndex,
     this.dayIndex,
     this.slots,
     this.slotIndex,
@@ -32,43 +33,48 @@ class ForecastView {
     final today = city.dateOf(now);
     final days = [
       for (final d in forecast.days)
-        if (!d.date.isBefore(today)) d,
+        if (today.difference(d.date).inDays <= Forecast.pastDays) d,
     ];
+    final first = days.indexWhere((d) => !d.date.isBefore(today));
     // Un día de adelanto se acepta: el reloj del móvil puede ir algo atrasado
     // justo a medianoche.
-    if (days.isEmpty || days.first.date.difference(today).inDays > 1) {
+    if (first < 0 || days[first].date.difference(today).inDays > 1) {
       return null;
     }
-    var day = date == null ? 0 : days.indexWhere((d) => d.date == date);
-    if (day < 0) day = 0;
+    var day = date == null ? first : days.indexWhere((d) => d.date == date);
+    if (day < 0) day = first;
     final slots = city.slots(days[day].date, forecast.hours);
     final view = ForecastView._(
       forecast,
       city,
       days,
+      first,
       day,
       slots,
       (slotIndex ?? 0).clamp(0, slots.length - 1),
       now,
     );
-    return slotIndex == null && day == 0 ? view._at(view.nowIndex) : view;
+    return slotIndex == null && day == first ? view._at(view.nowIndex) : view;
   }
 
   final Forecast forecast;
   final CityTime city;
+
+  /// Los anteriores a hoy que se conozcan, hoy y los siguientes.
   final List<DaySummary> days;
-  final int dayIndex;
+  final int todayIndex, dayIndex;
   final List<HourSlot> slots;
   final int slotIndex;
   final DateTime now;
 
   ForecastView _at(int i) =>
-      ForecastView._(forecast, city, days, dayIndex, slots, i, now);
+      ForecastView._(forecast, city, days, todayIndex, dayIndex, slots, i, now);
 
   DaySummary get day => days[dayIndex];
   HourSlot get slot => slots[slotIndex];
   HourPoint? get point => slot.point;
-  bool get isToday => dayIndex == 0;
+  bool get isToday => dayIndex == todayIndex;
+  bool get isPast => dayIndex < todayIndex;
 
   /// La hora actual dentro de las de hoy.
   late final int nowIndex = slots
@@ -88,12 +94,23 @@ class ForecastView {
     return null;
   }
 
-  String? get rain =>
-      rainSummary(slots, from: isToday ? nowIndex : 0, today: isToday);
+  String? get rain => rainSummary(
+    slots,
+    from: isToday ? nowIndex : 0,
+    today: isToday,
+    past: isPast,
+  );
 
   SkyKind? get sky => point?.sky;
   String get skyLabel => sky?.label ?? tr.noData;
-  String get dayName => isToday ? tr.today.toLowerCase() : tr.weekday(day.date);
+
+  /// «hoy», «ayer», «sábado» o, de los pasados, «lunes 21».
+  String get dayName => switch (dayIndex - todayIndex) {
+    0 => tr.today.toLowerCase(),
+    -1 => tr.yesterday.toLowerCase(),
+    < 0 => '${tr.weekday(day.date)} ${day.date.day}',
+    _ => tr.weekday(day.date),
+  };
   SceneParams scene(Units units) =>
       sceneFor(city, forecast.place, day, slot, units: units);
 

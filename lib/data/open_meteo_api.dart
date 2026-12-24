@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
@@ -35,6 +34,7 @@ class OpenMeteoApi {
         'timezone': 'auto',
         // Uno de más: la última hora necesita la fila siguiente.
         'forecast_days': '8',
+        'past_days': '${Forecast.pastDays}',
         'timeformat': 'unixtime',
       }),
     );
@@ -53,7 +53,7 @@ class OpenMeteoApi {
         fetchedAt: now,
         expiresAt: now.add(validity),
         hours: hours,
-        days: _days(j['daily'] as Map<String, dynamic>, place, hours),
+        days: _days(j['daily'] as Map<String, dynamic>, place, hours, now),
       );
     } on WeatherFailure {
       rethrow;
@@ -104,8 +104,10 @@ class OpenMeteoApi {
     Map<String, dynamic> d,
     Place place,
     List<HourPoint> hours,
+    DateTime now,
   ) {
     final city = CityTime(place.timezone);
+    final end = city.dateOf(now).add(const Duration(days: 7));
     final time = d['time'] as List;
     // Open-Meteo usa un desfase fijo para toda la semana: con un cambio de hora
     // por medio, sus días no empiezan a medianoche. Solo se usa el primero.
@@ -113,8 +115,9 @@ class OpenMeteoApi {
       _instant(time.first)!.add(const Duration(hours: 12)),
     );
     final out = <DaySummary>[];
-    for (var i = 0; i < math.min(7, time.length); i++) {
+    for (var i = 0; i < time.length; i++) {
       final date = DateTime.utc(first.year, first.month, first.day + i);
+      if (!date.isBefore(end)) break;
       final own = [for (final s in city.slots(date, hours)) ?s.point];
       final code = (d['weather_code'] as List)[i] as num?;
       final max = (d['temperature_2m_max'] as List)[i] as num?;

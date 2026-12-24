@@ -157,7 +157,7 @@ class _Facts extends StatelessWidget {
     final groups = {
       tr.weatherGroup: [
         (tr.feelsLike, _or(p?.feelsLike, units.temperatureOf)),
-        if (has((h) => h.rainProbability))
+        if (!view.isPast && has((h) => h.rainProbability))
           (tr.rain, _percent(p?.rainProbability)),
         if (has((h) => h.rainMm)) (tr.amount, _or(p?.rainMm, units.amount)),
         (tr.wind, _or(p?.windKmh, units.speed)),
@@ -360,61 +360,142 @@ class _Days extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Se escala el tamaño de letra real: Android no agranda todos por igual.
-    // «Today» es más largo que «Hoy».
-    final letters = tr.today.length > 3 ? 3.0 : 2.4;
-    final need = MediaQuery.textScalerOf(context).scale(15) * letters + 4;
+    // «Today 24» es más largo que «Hoy 24».
+    final letters = tr.today.length > 3 ? 4.6 : 3.9;
+    final need = MediaQuery.textScalerOf(context).scale(14) * letters + 5;
     return LayoutBuilder(
       builder: (context, box) {
-        final width = math.max(math.max(48.0, need), box.maxWidth / 7);
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          // Con letra normal caben los siete y no hay nada que desplazar.
-          physics: width * view.days.length <= box.maxWidth + .5
-              ? const NeverScrollableScrollPhysics()
-              : null,
-          // El recuadro se desliza de un día a otro.
-          child: TweenAnimationBuilder(
-            tween: Tween(end: view.dayIndex.toDouble()),
-            duration: motion(context),
-            curve: Curves.easeOutCubic,
-            builder: (context, at, _) => Stack(
-              children: [
-                Positioned(
-                  left: width * at + 1.5,
-                  width: width - 3,
-                  top: 0,
-                  bottom: 0,
-                  child: ColoredBox(color: SceneTheme.of(context).text),
-                ),
-                Row(
-                  children: [
-                    for (var i = 0; i < view.days.length; i++)
-                      SizedBox(
-                        width: width,
-                        child: _day(context, i, covered: (i - at).abs() < .5),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+        final width = math.max(need, box.maxWidth / 5.5);
+        return _DayRow(
+          // Con otro ancho, o al llegar los días pasados, se coloca de nuevo.
+          key: ValueKey((width, view.todayIndex)),
+          view,
+          units,
+          width: width,
+          onSelect: onSelect,
         );
       },
+    );
+  }
+}
+
+/// Empieza con hoy delante, y asoman ayer por un lado y otro día por el otro: así se
+/// ve que se desliza.
+class _DayRow extends StatefulWidget {
+  const _DayRow(
+    this.view,
+    this.units, {
+    super.key,
+    required this.width,
+    required this.onSelect,
+  });
+
+  final ForecastView view;
+  final Units units;
+  final double width;
+  final ValueChanged<int> onSelect;
+
+  @override
+  State<_DayRow> createState() => _DayRowState();
+}
+
+class _DayRowState extends State<_DayRow> {
+  late final double _home = math.max(
+    0,
+    (widget.view.todayIndex - .25) * widget.width,
+  );
+  late final _scroll = ScrollController(initialScrollOffset: _home);
+
+  @override
+  void didUpdateWidget(_DayRow old) {
+    super.didUpdateWidget(old);
+    final view = widget.view, was = old.view;
+    if (view.dayIndex == was.dayIndex || !_scroll.hasClients) return;
+    // Al volver a «Ahora», la fila también vuelve. Si no, el día elegido entra entero.
+    final at = _scroll.position, left = view.dayIndex * widget.width;
+    final margin = widget.width * .25;
+    final to = view.isNow
+        ? _home
+        : at.pixels.clamp(
+            left + widget.width + margin - at.viewportDimension,
+            math.max(
+              left - margin,
+              left + widget.width + margin - at.viewportDimension,
+            ),
+          );
+    final end = to.clamp(0.0, at.maxScrollExtent).toDouble();
+    final time = motion(context);
+    if (time == Duration.zero) {
+      _scroll.jumpTo(end);
+    } else {
+      _scroll.animateTo(end, duration: time, curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _DayRow(:view, :width) = widget;
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      // El recuadro se desliza de un día a otro.
+      child: TweenAnimationBuilder(
+        tween: Tween(end: view.dayIndex.toDouble()),
+        duration: motion(context),
+        curve: Curves.easeOutCubic,
+        builder: (context, at, _) => Stack(
+          children: [
+            Positioned(
+              left: width * at + 1.5,
+              width: width - 3,
+              top: 0,
+              bottom: 0,
+              child: ColoredBox(color: SceneTheme.of(context).text),
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < view.days.length; i++)
+                  SizedBox(
+                    width: width,
+                    child: _day(context, i, covered: (i - at).abs() < .5),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   /// [covered] si tiene detrás el recuadro.
   Widget _day(BuildContext context, int i, {required bool covered}) {
+    final _DayRow(:view, :units, :onSelect) = widget;
     final t = SceneTheme.of(context);
-    final d = view.days[i], chosen = i == view.dayIndex;
-    final color = covered ? t.back : t.text;
+    final d = view.days[i], today = view.todayIndex;
+    // Los pasados, más apagados.
+    final color = covered
+        ? t.back
+        : i < today
+        ? t.soft
+        : t.text;
     final max = units.degrees(d.max), min = units.degrees(d.min);
     final letter = units.temperature.letter;
+    final near = switch (i - today) {
+      0 => '${tr.today}, ',
+      -1 => '${tr.yesterday}, ',
+      _ => '',
+    };
     return Semantics(
       button: true,
-      selected: chosen,
+      selected: i == view.dayIndex,
       label:
-          '${i == 0 ? '${tr.today}, ' : ''}${tr.longDate(d.date)}, '
+          '$near${tr.longDate(d.date)}, '
           '${d.sky.label}, '
           '${tr.maxMin(max, min)}',
       onTap: () => onSelect(i),
@@ -422,28 +503,36 @@ class _Days extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onSelect(i),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
-          padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 7),
           child: Column(
-            spacing: 3,
+            spacing: 5,
             children: [
               Text(
-                i == 0 ? tr.today : tr.shortWeekday(d.date),
+                '${i == today ? tr.today : tr.shortWeekday(d.date)} '
+                '${d.date.day}',
                 maxLines: 1,
-                style: pixelText(15, color),
-              ),
-              Text(
-                tr.shortDate(d.date),
-                maxLines: 1,
-                style: pixelText(14, covered ? t.back : t.soft),
+                style: pixelText(14, color),
               ),
               SkyIcon(d.sky, color: color),
-              MeasureText(Measure('$max°', letter), size: 15, color: color),
-              MeasureText(
-                Measure('$min°', letter),
-                size: 14,
-                color: covered ? t.back : t.soft,
+              // Con tres cifras o bajo cero, un poco más pequeño antes que cortado.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  spacing: 5,
+                  children: [
+                    MeasureText(
+                      Measure('$max°', letter),
+                      size: 15,
+                      color: color,
+                    ),
+                    MeasureText(
+                      Measure('$min°', letter),
+                      size: 14,
+                      color: covered ? t.back : t.soft,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
