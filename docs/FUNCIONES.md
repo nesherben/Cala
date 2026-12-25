@@ -202,7 +202,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ F7. Modo de pruebas
 - Escribir `@TEST` en «Buscar» abre la app de verdad con datos inventados y un panel para ver cada cielo, hora, luna, animación, fallo y aviso. No toca las ciudades guardadas ni se conecta. «Enviar al widget y al icono» sí cambia los del móvil, hasta la próxima previsión.
-- **Es temporal:** la versión definitiva se compila con `--dart-define=TESTER=false`.
+- **Solo en la de GitHub:** la versión de Play nunca lo lleva (25-12-2026). En otra, se quita con `--dart-define=TESTER=false`.
 
 ### ☑ F8. Actualización desde GitHub
 - La versión de GitHub mira si hay otra publicada, la descarga si el usuario lo pide, comprueba su huella SHA-256 y abre el instalador de Android, que pide confirmación.

@@ -12,9 +12,9 @@ powershell -ExecutionPolicy Bypass -File tool\crear_clave.ps1
 Pide la contraseña, crea `cala-upload.jks` en la carpeta del usuario y escribe `android/key.properties`, que git no guarda. Si ya existe alguno de los dos, no toca nada.
 
 ## Generar el paquete para Play
-`flutter build appbundle --release --flavor play --dart-define=MET_CONTACT=correo --dart-define=TESTER=false`
+`flutter build appbundle --release --flavor play --dart-define=MET_CONTACT=correo`
 
-`TESTER=false` quita el modo de pruebas (`@TEST`); para la prueba cerrada se puede dejar.
+El modo de pruebas (`@TEST`) nunca va en la versión de Play.
 
 Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app funciona, pero sin servicio de respaldo.
 

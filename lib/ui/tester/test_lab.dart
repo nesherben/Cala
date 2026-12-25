@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show appFlavor;
+
 import '../../core/units.dart';
 import '../../core/weather_failure.dart';
 import '../../data/diary_store.dart';
@@ -25,9 +27,10 @@ import '../../domain/landscape.dart';
 import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
 
-/// `@TEST` en el buscador abre el modo tester. En la versión definitiva se quita al
-/// compilar, con `--dart-define=TESTER=false`.
-const testerMode = bool.fromEnvironment('TESTER', defaultValue: true);
+/// `@TEST` en el buscador abre el modo tester. La versión de Play nunca lo lleva; en las
+/// demás se quita al compilar, con `--dart-define=TESTER=false`.
+const testerMode =
+    appFlavor != 'play' && bool.fromEnvironment('TESTER', defaultValue: true);
 
 bool isTesterCode(String text) =>
     testerMode && text.trim().toUpperCase() == '@TEST';

@@ -120,7 +120,7 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Icono | Cambia de color con la hora y el tiempo, nunca con la app a la vista | F5 |
 | Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj | F3 |
 | Actualizador | Solo en la variante `github`. Comprueba la huella SHA-256 y pide permiso antes de descargar. «Cancelar» borra lo bajado; sin red, espera y sigue. En móviles arm64 baja el archivo ligero, `Cala-<versión>-arm64.apk`, si está publicado; si no, el completo | F8 |
-| Modo de pruebas | `@TEST` en «Buscar». No toca las ciudades guardadas. Fuera de la versión definitiva | F7 |
+| Modo de pruebas | `@TEST` en «Buscar». No toca las ciudades guardadas. La versión de Play no lo lleva | F7 |
 
 ## 3. Arquitectura
 

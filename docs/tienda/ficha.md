@@ -1,6 +1,6 @@
 # Ficha de Google Play
 
-**Nombre (30 máx.):** Cala: el tiempo en píxeles
+**Nombre (30 máx.):** Cala: Weather (solo en Play; en el móvil la app se llama «Cala»)
 
 **Descripción breve (80 máx.):** El tiempo de tu ciudad en un paisaje de píxeles que cambia con el cielo.
 
@@ -38,7 +38,7 @@ Datos de Open-Meteo.com con licencia CC BY 4.0. Aire y polen: CAMS (Copernicus).
 
 ## Ficha en inglés
 
-**Nombre (30 máx.):** Cala: the weather in pixels
+**Nombre (30 máx.):** Cala: Weather
 
 **Descripción breve (80 máx.):** Your city's weather in a pixel landscape that changes with the sky.
 
