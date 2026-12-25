@@ -18,9 +18,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "El diario se ve en tu paisaje, no siempre en la cala, y el icono sale más nítido.",
+    "es-ES": "El diario se ve en tu paisaje, no siempre en la cala, y el icono sale más nítido. "
+    "Los campos, bosques y demás paisajes se dibujan con más definición.",
     "en-US": "The diary now shows your own landscape instead of always the cove, and the icon is "
-    "sharper.",
+    "sharper. Fields, forests and other landscapes are drawn more crisply.",
 }
 
 

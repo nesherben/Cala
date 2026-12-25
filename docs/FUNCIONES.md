@@ -440,6 +440,7 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 ### Versión 1.13.4
 - El diario enseñaba siempre la cala, aunque el paisaje fuera otro, en cuanto había un día marcado.
 - En el móvil, Android suavizaba el icono al encogerlo y los bordes de los píxeles salían borrosos. En la tienda, unos píxeles eran más anchos que otros.
+- En campo, canales, estepa, bosque, montaña, selva, desierto, costa atlántica y sabana, el suelo era una trama sin contorno y se veía borroso. Ahora tiene la cresta marcada, el cuerpo liso y matas sueltas.
 
 ## Descartado
 

@@ -385,6 +385,7 @@ color = paleta[min(4, i + (v - i > bayer[y & 7][x & 7] ? 1 : 0))]
 
 El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del prototipo.
 
+- **Suelos nítidos:** cada loma o ladera lleva la cresta marcada con una línea de un píxel, el cuerpo de un tono liso, el pie en sombra y alguna mata suelta. Nada de ruido por píxel: con la trama se ve borroso.
 - **Desde el 23-12-2026** el dibujo no copia al prototipo: tiene más resolución y más detalle (E1 de `FUNCIONES.md`). Se conservan la trama, las paletas y el orden de las capas.
 - Resolución: unos 225 píxeles de ancho. Tamaño de píxel: `max(1, round(anchoDp / 225 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
 - Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.

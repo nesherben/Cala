@@ -34,15 +34,15 @@ class JunglePainter extends LandBrush {
       final round = math.sqrt(math.max(0, 1 - side * side)) * wide * .5;
       final top = hy - (up + lift + round) * k;
       for (var y = top.floor(); y < hy; y++) {
-        final n = noise.at((x * 7 / k).round(), (y * 9 / k).round());
-        // Cada copa, clara arriba y oscura por debajo.
-        final low = smoothstep(0, wide * .8, (y - top) / k) * deep;
+        // Cada copa, clara arriba y oscura por debajo, sin medias tintas.
+        final down = (y - top) / k;
+        final low = down < wide * .3 ? 0.0 : (down < wide * .7 ? .6 : 1) * deep;
         put(
           x,
           y,
           (
-            tone.$1 - low + (n > .6 ? .07 : 0),
-            tone.$2 - low * .5 + (n > .6 ? .03 : 0),
+            tone.$1 - low + (down < 1.5 ? .1 : 0),
+            tone.$2 - low * .5 + (down < 1.5 ? .04 : 0),
           ),
           nx: side * .2 * (1 - smoothstep(wide * .3, wide, (y - top) / k)),
           ny: .1 - low * .5,
@@ -87,8 +87,8 @@ class JunglePainter extends LandBrush {
       final top = floor(x.toDouble());
       final tuft = noise.at((x * 9 / k).round(), 14) * 3 * k;
       for (var y = (top - tuft).floor(); y < hy; y++) {
-        final n = noise.at((x * 5 / k).round(), (y * 8 / k).round());
-        put(x, y, n > .6 ? (.42, .2) : (.28, .13), ny: .06);
+        final tone = turf(x, y, top - tuft, .27);
+        put(x, y, (tone, tone * .48), ny: .06);
       }
     }
   }

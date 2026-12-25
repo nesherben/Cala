@@ -49,15 +49,14 @@ class CanalPainter extends CountryPainter {
       for (var y = (hy - up).floor(); y < hy; y++) {
         final far = (hy - y) / up;
         // Se juntan en un punto de fuga.
-        final u = (x / b.span - .24) * 60 / (1.25 - far) + 200;
+        final u = (x / b.span - .24) * 18 / (1.25 - far) + 200;
         final band = u.floor() % 4;
-        final n = noise.at((x * 7 / k).round(), (y * 9 / k).round()) > .5;
         final tone = switch (band) {
           0 => bloom ? .92 : .62,
           2 => bloom ? .7 : .52,
-          _ => .34,
+          _ => .25,
         };
-        put(x, y, (tone + (n ? .05 : 0), tone * .46), ny: .06);
+        put(x, y, (tone, tone * .46), ny: .02);
       }
     }
   }

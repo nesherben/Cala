@@ -57,7 +57,11 @@ class DesertPainter extends LandBrush {
             cx + half * (.15 + math.sin(down * 3.6) * .13 - down * .1);
         final left = x < ridge;
         final wave = math.sin((y + math.sin(x * .09 / k) * 3 * k) * 1.1 / k);
-        final tone = (left ? .8 : .56) + wave * .03 - down * .06;
+        // Las ondas del viento, rayas sueltas sobre la cara lisa.
+        final edge = y < hy - up + 1;
+        final tone = edge
+            ? .96
+            : (left ? .8 : .52) - (wave > .86 && down > .25 ? .1 : 0);
         put(x, y, (tone, left ? .38 : .24), nx: left ? -.14 : .24, ny: .06);
       }
     }
@@ -69,8 +73,8 @@ class DesertPainter extends LandBrush {
       final top = floor(x.toDouble()), near = floor(x + 2 * k) - top;
       for (var y = top.floor(); y < hy; y++) {
         final wave = math.sin((y + noise.soft(x * 2 / k, 30) * 12 * k) / k);
-        final low = smoothstep(0, 1, (y - top) / (hy - top + 1)) * .12;
-        final tone = .68 + wave * .05 - low;
+        final crest = y < top + 1, line = wave > .8 && y > top + 3 * k;
+        final tone = crest ? .92 : (line ? .56 : .72);
         put(
           x,
           y,

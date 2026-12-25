@@ -78,12 +78,11 @@ class AtlanticPainter extends LandBrush {
         if (depth < green) {
           // Prados cercados con muros de piedra.
           final u = x / k + depth / k * .8, wallHere = u % 23 < 1.1;
-          final n = noise.soft(x * 4 / k, y * 8 / k + 60);
           b.cover = wallHere ? Cover.still : Cover.grass;
           put(
             x,
             y,
-            wallHere ? (.66, .36) : (.48 + (n - .5) * .22, .23),
+            wallHere ? (.74, .38) : (turf(x, y, top, .46), .23),
             ny: .08,
           );
           b.cover = Cover.still;

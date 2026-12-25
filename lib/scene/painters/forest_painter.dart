@@ -1,5 +1,4 @@
 import '../relief_map.dart';
-import '../scene_params.dart';
 import 'land_brush.dart';
 import 'land_plan.dart';
 
@@ -8,8 +7,8 @@ class ForestPainter extends LandBrush {
   ForestPainter(super.b, super.noise);
 
   void paint() {
-    _ridge(36, 24, (.52, .27), 12, 3);
-    _ridge(20, 22, (.38, .17), 88, 4);
+    _ridge(36, 24, (.5, .27), 12, 3);
+    _ridge(20, 22, (.34, .17), 88, 4);
     soil(Cover.grass, () => _ridge(8, 13, (.24, .1), 140, 5.5));
     soil(Cover.grass, _bank);
     // Detrás de las casas, más altos.
@@ -37,14 +36,12 @@ class ForestPainter extends LandBrush {
       final top = hy - h * k;
       for (var y = top.floor(); y < hy; y++) {
         final layer = ((y - top) / k / wide + tree * .37) % 1;
-        final n = noise.at((x * 7 / k).round(), (y * 9 / k).round());
+        // Cada piso de ramas: claro arriba y, debajo, una franja de sombra.
+        final shade = layer > .62 ? .1 : 0.0;
         put(
           x,
           y,
-          (
-            tone.$1 + (n > .62 ? .07 : 0) - layer * .07,
-            tone.$2 + (n > .62 ? .03 : 0) - layer * .03,
-          ),
+          (tone.$1 - shade, tone.$2 - shade * .4),
           nx: tooth * .1,
           ny: .03,
         );
@@ -56,9 +53,7 @@ class ForestPainter extends LandBrush {
     for (var x = (b.span * .43).floor(); x < b.width; x++) {
       final top = floor(x.toDouble());
       for (var y = top.floor(); y < hy; y++) {
-        final n = noise.soft(x * 4 / k, y * 8 / k + 60);
-        final low = smoothstep(0, 1, (y - top) / (hy - top + 1)) * .14;
-        final tone = .42 + (n - .5) * .24 - low;
+        final tone = turf(x, y, top, .45);
         put(x, y, (tone, tone * .48), ny: .08);
       }
     }

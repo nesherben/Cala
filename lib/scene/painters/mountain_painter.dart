@@ -137,7 +137,7 @@ class MountainPainter extends LandBrush {
     }
   }
 
-  /// El prado, con surcos de hierba segada.
+  /// El prado, con alguna mata suelta.
   void _meadow() {
     final base = switch (b.land.season) {
       Season.spring => .5,
@@ -149,10 +149,7 @@ class MountainPainter extends LandBrush {
       final top = floor(x.toDouble());
       final near = floor(x + 2 * k) - top;
       for (var y = top.floor(); y < hy; y++) {
-        final n = noise.soft(x * 4 / k, y * 8 / k + 60);
-        final tuft = noise.at((x * 5 / k).round(), (y * 11 / k).round()) > .7;
-        final low = smoothstep(0, 1, (y - top) / (hy - top + 1)) * .16;
-        final tone = base + (n - .5) * .22 - low - (tuft ? .12 : 0);
+        final tone = turf(x, y, top, base);
         put(
           x,
           y,

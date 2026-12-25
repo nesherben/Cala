@@ -60,6 +60,19 @@ class LandBrush {
     b.grow((x: x, base: floor(x) + 2 * k, size: size, give: give), draw);
   }
 
+  /// Una mata de hierba suelta: una raya corta.
+  bool tuft(int x, int y) {
+    final row = (y / k).floor();
+    return noise.at((x / k / 3).floor() * 5 + row % 2, row * 7) > .86;
+  }
+
+  /// Hierba de una ladera: la cresta clara, el cuerpo liso, el pie en sombra y alguna mata.
+  double turf(int x, int y, double top, double tone) {
+    if (y < top + 1) return tone + .22;
+    final foot = (y - top) / (hy - top + 1) > .72 ? .1 : 0.0;
+    return tone - foot - (tuft(x, y) ? .16 : 0);
+  }
+
   /// Pinta un suelo de hierba o de agua.
   void soil(Cover cover, void Function() draw) {
     b.cover = cover;

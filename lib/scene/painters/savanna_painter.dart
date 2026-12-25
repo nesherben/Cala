@@ -54,8 +54,7 @@ class SavannaPainter extends LandBrush {
       );
       final blade = noise.at((x * 9 / k).round(), 14) * 2.4 * k;
       for (var y = (hy - rise - blade).floor(); y < hy; y++) {
-        final n = noise.at((x * 6 / k).round(), (y * 2 / k).round());
-        final tone = n > .55 ? .74 : .6;
+        final tone = turf(x, y, hy - rise - blade, .7);
         put(x, y, (tone, tone * .46), ny: .06);
       }
     }

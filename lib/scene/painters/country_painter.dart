@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../relief_map.dart';
-import '../scene_params.dart';
 import '../tone_buffer.dart';
 import 'land_brush.dart';
 import 'land_plan.dart';
@@ -61,8 +60,8 @@ class CountryPainter extends LandBrush {
               noise.soft(x * .8 / k, 12) * 16) *
           k;
       for (var y = (hy - h).floor(); y < hy; y++) {
-        final grain = (noise.soft(x * 3 / k, y * 4 / k) - .5) * .12;
-        put(x, y, (.52 + grain, .28 + grain * .6));
+        // Lisa y con la cresta marcada, para que se recorte contra el cielo.
+        put(x, y, y < hy - h + 1 ? (.36, .2) : (.5, .27));
       }
     }
   }
@@ -82,15 +81,15 @@ class CountryPainter extends LandBrush {
         final furrow = switch (kind) {
           0 => (depth * 1.0).floor().isEven,
           1 => ((u + depth) / 2.4).floor().isEven,
-          _ => noise.at(x * 5, y * 7) > .62,
+          _ => tuft(x, y),
         };
         final tone = switch ((ripe, kind)) {
           (Season.winter, 0 || 1) => furrow ? .34 : .24,
           (Season.summer, 0 || 1) => furrow ? .82 : .68,
           (Season.autumn, 0) => furrow ? .7 : .52,
           (Season.autumn, 1) => furrow ? .34 : .24,
-          (Season.spring, 0) => furrow ? .58 : .46,
-          _ => furrow ? .48 : .4,
+          (Season.spring, 0) => furrow ? .66 : .42,
+          _ => furrow ? .25 : .42,
         };
         put(x, y, hedge ? (.16, .07) : (tone, tone * .48), ny: .08);
       }
@@ -102,9 +101,7 @@ class CountryPainter extends LandBrush {
     for (var x = (b.span * .42).floor(); x < b.width; x++) {
       final top = floor(x.toDouble()), near = floor(x + 2 * k) - top;
       for (var y = top.floor(); y < hy; y++) {
-        final n = noise.soft(x * 4 / k, y * 8 / k + 60);
-        final low = smoothstep(0, 1, (y - top) / (hy - top + 1)) * .14;
-        final tone = .42 + (n - .5) * .24 - low;
+        final tone = turf(x, y, top, .42);
         put(
           x,
           y,

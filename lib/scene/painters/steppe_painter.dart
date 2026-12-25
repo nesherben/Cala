@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import '../../domain/landscape.dart';
 import '../relief_map.dart';
-import '../scene_params.dart';
 import 'land_plan.dart';
 import 'mountain_painter.dart';
 
@@ -50,9 +49,7 @@ class SteppePainter extends MountainPainter {
 
   void _column(int x, double top, double tone) {
     for (var y = top.floor(); y < hy; y++) {
-      final n = noise.at((x * 6 / k).round(), (y * 3 / k).round());
-      final low = smoothstep(0, 1, (y - top) / (hy - top + 1)) * .12;
-      final t = math.min(.74, tone + _dry - low + (n > .6 ? .08 : 0));
+      final t = math.min(.9, turf(x, y, top, tone + _dry));
       put(x, y, (t, t * .46), ny: .07);
     }
   }
