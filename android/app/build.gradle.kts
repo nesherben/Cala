@@ -84,6 +84,8 @@ kotlin {
 dependencies {
     // FileProvider. Es la versión que ya traen los demás paquetes.
     implementation("androidx.core:core:1.18.0")
+    // Permiso de Google para la copia en Drive. La versión de GitHub no lo lleva.
+    "playImplementation"("com.google.android.gms:play-services-auth:21.6.0")
 }
 
 // Mejor fallar aquí que descubrirlo al subirlo a Play.

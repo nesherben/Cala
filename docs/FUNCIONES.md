@@ -301,7 +301,14 @@ Elegidos por el usuario el 24-12-2026.
 ### ☑ F21. Diario: ¿cómo estás hoy?
 - **Origen:** la 1.10.0 traía «tu mes en píxeles», un paisaje por día que se rellenaba solo. Al usuario le pareció mal enfocado (24-12-2026): quiere un diario desde que se instala, sin días que no se hayan vivido, como los calendarios de estado de ánimo en píxeles, con el tiempo de cuando se apunta y con su widget.
 - **Cómo:** `diary.dart` tiene los estados y el tiempo guardado, `diary_store.dart` lo escribe en `journal.json` y `JournalWidget.kt` lee ese mismo archivo. Los paisajes automáticos de la 1.10.0 (`diary.json`) se borran: no eran apuntes.
-- **Límite conocido:** aún no hay copia de seguridad (P5). Si se desinstala la app o se cambia de móvil, se pierde.
+- **Límite conocido:** en la versión de GitHub no hay copia de seguridad: si se desinstala la app o se cambia de móvil, se pierde. En la de Google Play está F23.
+
+### ☑ F23. Copia del diario en Google Drive (era P5)
+- **Decisión del usuario:** un gestor de copias, solo en la versión de Google Play (24 y 25-12-2026).
+- **Cómo:** `Drive.kt` (una por sabor; la de GitHub está vacía) pide el permiso con la biblioteca de Google, `drive_backup.dart` lleva el archivo por la API de Drive y `backup_controller.dart` decide cuándo. El comportamiento está en `ESPECIFICACIONES.md`, «Copia del diario».
+- **Por qué no la copia automática de Android:** no se puede ver, ni restaurar cuando se quiera, ni saber si existe.
+- **Por qué «Desconectar» no retira el permiso de Google:** al retirarlo, Google podría borrar la carpeta oculta con la copia. Se quita en los ajustes de la cuenta.
+- **Acceso (25-12-2026):** proyecto `cala-weather` en Google Cloud, con la API de Drive activa y clientes OAuth de Android para `io.github.nesherben.cala` (clave de subida, firma de Play y firma para Android 17). La pantalla de consentimiento está en producción, abierta a cualquier cuenta de Google; pedir permisos sensibles o poner logotipo exigiría verificarla.
 
 ### ☑ E13. Viento de verdad en todos los paisajes
 - **Origen:** el usuario pidió que los paisajes nuevos se vieran tan vivos como la cala y preguntó si seguían la dirección del viento (24-12-2026). Hasta entonces todo iba siempre a la izquierda, aunque la flecha del panel dijera otra cosa.
@@ -373,12 +380,6 @@ Elegidos por el usuario el 24-12-2026.
 ### ☐ P4. Paisajes solo a mano
 - Volcán, gran cañón y otros sitios que no se deducen del clima. Los seis que sí se distinguen solos ya están en F22.
 
-### ☐ P5. Copia de seguridad del diario en Drive
-- **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play. El 25-12-2026 precisa que será un gestor de copias, solo en la versión de Play.
-- **Acceso a Drive ya preparado (25-12-2026):** proyecto `cala-weather` en Google Cloud, con la API de Drive activa y clientes OAuth para `io.github.nesherben.cala` (clave de subida, firma de Play y firma para Android 17). ID del cliente web, que no es secreto: `399940537354-5k2mcc010ui8304aemre4qcphlndtaj9.apps.googleusercontent.com`. Permiso previsto: solo `drive.appdata`. La pantalla de consentimiento está en producción, abierta a cualquier cuenta de Google; pedir permisos sensibles o poner logotipo exigiría verificarla.
-- **Camino previsto:** la copia automática de Android (`allowBackup` y `data_extraction_rules.xml`), que guarda en el Drive de cada usuario, sin cuentas ni servidores de Cala. Incluir solo `journal.json`; las ciudades y la previsión siguen fuera.
-- **Antes de publicarla:** cambiar la política de privacidad y el texto del diario, que hoy dicen que no entra en ninguna copia, y probar una reinstalación. Revisar también en Play Console «Seguridad de los datos» (el diario saldría del móvil; si se inicia sesión con Google, también la cuenta). La copia va unida a la firma: la de la versión de GitHub no sirve para la de Play.
-
 ## Fallos corregidos
 
 ### Dibujo nuevo
@@ -441,6 +442,9 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El diario enseñaba siempre la cala, aunque el paisaje fuera otro, en cuanto había un día marcado.
 - En el móvil, Android suavizaba el icono al encogerlo y los bordes de los píxeles salían borrosos. En la tienda, unos píxeles eran más anchos que otros.
 - En campo, canales, estepa, bosque, montaña, selva, desierto, costa atlántica y sabana, el suelo era una trama sin contorno y se veía borroso. Ahora tiene la cresta marcada, el cuerpo liso y matas sueltas.
+
+### Versión 1.14.0
+- Nueva: la copia del diario en Google Drive (F23).
 
 ## Descartado
 

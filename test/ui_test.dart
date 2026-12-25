@@ -23,6 +23,9 @@ import 'package:cala/data/sound_player.dart';
 import 'package:cala/data/share_store.dart';
 import 'package:cala/data/sound_store.dart';
 import 'package:cala/data/units_store.dart';
+import 'package:cala/data/backup_store.dart';
+import 'package:cala/data/drive_backup.dart';
+import 'package:cala/domain/backup.dart';
 import 'package:cala/data/updater.dart';
 import 'package:cala/data/weather_cache.dart';
 import 'package:cala/data/weather_repository.dart';
@@ -282,7 +285,44 @@ class FakeDiary implements DiaryStore {
   }
 
   @override
+  Future<List<DiaryDay>> add(List<DiaryDay> others) async {
+    for (final d in others) {
+      days.putIfAbsent(d.date, () => d);
+    }
+    return read();
+  }
+
+  @override
   Future<void> clear() async => days.clear();
+}
+
+class FakeBackups implements BackupStore {
+  BackupNote? note;
+  @override
+  Future<BackupNote?> read() async => note;
+  @override
+  Future<void> write(BackupNote? n) async => note = n;
+}
+
+/// Un Drive de mentira, con la copia que tenga.
+class FakeDrive implements DriveBackup {
+  List<DiaryDay>? days;
+  BackupProblem? problem;
+  @override
+  Future<BackupCopy?> read({bool ask = false, bool choose = false}) async {
+    if (problem case final p?) throw BackupException(p);
+    return days == null ? null : (id: 'a', saved: start, days: days!);
+  }
+
+  @override
+  Future<BackupCopy> write(
+    List<DiaryDay> days, {
+    String? id,
+    bool ask = false,
+  }) async => (id: 'a', saved: start, days: this.days = days);
+
+  @override
+  Future<void> delete(String id) async => days = null;
 }
 
 class FakeLink implements DiaryLink {
@@ -349,6 +389,8 @@ class World {
   final festiveStore = FakeFestiveStore();
   final landscapeStore = FakeLandscapeStore();
   final diary = FakeDiary();
+  DriveBackup? drive;
+  final backups = FakeBackups();
   final link = FakeLink();
   final alerts = FakeAlerts();
   final soundStore = FakeSoundStore();
@@ -391,6 +433,8 @@ class World {
       festiveStoreProvider.overrideWithValue(festiveStore),
       landscapeStoreProvider.overrideWithValue(landscapeStore),
       diaryStoreProvider.overrideWithValue(diary),
+      driveBackupProvider.overrideWithValue(drive),
+      backupStoreProvider.overrideWithValue(backups),
       diaryLinkProvider.overrideWithValue(link),
       rainAlertsProvider.overrideWithValue(alerts),
       widgetPublisherProvider.overrideWithValue(publisher),
@@ -1403,6 +1447,58 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, w);
     expect(find.textContaining('Navidad'), findsNothing);
+  });
+
+  testWidgets('la copia en Drive: conectar, restaurar y borrar', (
+    tester,
+  ) async {
+    final old = DiaryDay(
+      date: DateTime.utc(2026, 12, 20),
+      minute: 600,
+      mood: Mood.great,
+    );
+    final drive = FakeDrive()..days = [old];
+    final w = World(place: madrid)..drive = drive;
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    expect(find.textContaining('guarda una copia en tu Google'), findsOne);
+    await tapText(tester, 'Copia del diario');
+    expect(find.text('Sin conectar'), findsOneWidget);
+    expect(find.text('Restaurar'), findsNothing);
+    expectNoCuts(tester);
+    await tapText(tester, 'Conectar con Google Drive');
+    expect(
+      find.text('La copia tiene 1 día que no está en este móvil.'),
+      findsOne,
+    );
+    expectNoCuts(tester);
+    await tapText(tester, 'Restaurar');
+    expect(find.text('Ha vuelto 1 día.'), findsOneWidget);
+    expect(w.diary.days.values.single.mood, Mood.great);
+    expect(w.backups.note?.id, 'a');
+    // Sin red se dice, y la copia sigue apuntada.
+    drive.problem = BackupProblem.offline;
+    await tapText(tester, 'Guardar ahora');
+    expect(find.textContaining('Sin conexión'), findsOneWidget);
+    drive.problem = null;
+    await tapText(tester, 'Borrar la copia');
+    expect(drive.days, isNotNull);
+    await tapText(tester, '¿Borrarla de Drive?');
+    expect(drive.days, isNull);
+    expect(w.backups.note?.auto, isFalse);
+    expect(w.diary.days, hasLength(1));
+    await tapText(tester, 'Desconectar');
+    expect(w.backups.note, isNull);
+    expect(find.text('Sin conectar'), findsOneWidget);
+    // Vence el temporizador de la copia automática.
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('sin Google no se habla de copias', (tester) async {
+    await open(tester, World(place: madrid));
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    expect(find.text('Copia del diario'), findsNothing);
+    expect(find.textContaining('Se queda solo en este móvil'), findsOneWidget);
   });
 
   testWidgets('el diario empieza vacío, se marca a mano y se borra', (

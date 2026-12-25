@@ -22,6 +22,7 @@ import '../providers.dart';
 import '../search/search_sheet.dart';
 import '../sound/sound_button.dart';
 import '../sound/sound_controller.dart';
+import '../backup/backup_controller.dart';
 import '../update/update_controller.dart';
 import '../update/update_notice.dart';
 import '../widgets/motion.dart';
@@ -125,7 +126,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openDiary());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_openDiary());
+      // Lo que no se pudo copiar la última vez. Desde aquí sigue atento al diario.
+      unawaited(ref.read(backupProvider.notifier).catchUp());
+    });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.read(homeProvider.notifier).resume();
@@ -133,6 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // El permiso se puede haber quitado en los ajustes del móvil.
         unawaited(ref.read(rainAlertsOnProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
+        unawaited(ref.read(backupProvider.notifier).catchUp());
       },
       onHide: () {
         _hidden = true;

@@ -133,6 +133,14 @@ class DiaryDay {
   };
 }
 
+/// Los días de los dos sitios, por orden. Si uno está en ambos, vale el de [mine].
+List<DiaryDay> joinDays(List<DiaryDay> mine, List<DiaryDay> others) => [
+  ...{
+    for (final d in others) d.date: d,
+    for (final d in mine) d.date: d,
+  }.values,
+]..sort((a, b) => a.date.compareTo(b.date));
+
 /// El día de hoy en el móvil, como medianoche UTC.
 DateTime dayOf(DateTime now) {
   final local = now.toLocal();

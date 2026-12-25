@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/strings.dart';
 import '../../domain/landscape.dart';
 import '../../scene/bitmaps.dart';
+import '../backup/backup_screen.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../home/landscape_controller.dart';
@@ -47,6 +48,7 @@ class SettingsScreen extends ConsumerWidget {
       PageTitle(tr.general),
       const _LandscapeCard(),
       const _RainCard(),
+      if (watchHasBackup(ref)) const BackupCard(),
       for (final (icon, title, label, note, on, toggle) in [
         (
           lanternBitmap,

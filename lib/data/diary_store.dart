@@ -73,6 +73,13 @@ class DiaryStore {
     ]);
   });
 
+  /// Añade los días que faltan, sin tocar los que ya están. Devuelve cómo queda.
+  Future<List<DiaryDay>> add(List<DiaryDay> others) async {
+    late List<DiaryDay> all;
+    await _then(() async => _write(all = joinDays(await _read(), others)));
+    return all;
+  }
+
   Future<void> clear() => _then(() => _write([]));
 
   Future<void> _write(List<DiaryDay> days) async {

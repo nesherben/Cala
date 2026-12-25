@@ -8,6 +8,8 @@ import '../../core/units.dart';
 import '../../domain/diary.dart';
 import '../../domain/landscape.dart';
 import '../../scene/bitmaps.dart';
+import '../backup/backup_controller.dart';
+import '../backup/backup_screen.dart';
 import '../dates.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
@@ -277,7 +279,15 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             ],
           ),
         const SizedBox(height: 8),
-        PageText(tr.diaryNote),
+        if (watchHasBackup(ref)) ...[
+          PageText(
+            '${tr.diaryNote} '
+            '${tr.diaryKept(copied: ref.watch(backupProvider).note?.id != null)}',
+          ),
+          const SizedBox(height: 8),
+          const Align(alignment: Alignment.centerLeft, child: BackupButton()),
+        ] else
+          PageText('${tr.diaryNote} ${tr.diaryOnlyHere}'),
       ],
     );
   }

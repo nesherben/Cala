@@ -1,4 +1,5 @@
 import '../domain/air.dart';
+import '../domain/backup.dart';
 import '../domain/diary.dart';
 import '../domain/feast.dart';
 import '../domain/landscape.dart';
@@ -563,9 +564,136 @@ class Strings {
       _t('Una línea sobre hoy, si quieres', 'A line about today, if you like');
   String get diaryNote => _t(
     'Marca un color al día. Cala guarda también el tiempo que hace en ese '
-        'momento. Se queda solo en este móvil: si desinstalas la app, se pierde.',
-    'Mark one color a day. Cala also keeps the weather at that moment. It stays '
-        'only on this phone: if you uninstall the app, it is lost.',
+        'momento.',
+    'Mark one color a day. Cala also keeps the weather at that moment.',
+  );
+  String get diaryOnlyHere => _t(
+    'Se queda solo en este móvil: si desinstalas la app, se pierde.',
+    'It stays only on this phone: if you uninstall the app, it is lost.',
+  );
+  String diaryKept({required bool copied}) => copied
+      ? _t(
+          'Hay una copia en tu Google Drive.',
+          'There is a backup in your Google Drive.',
+        )
+      : _t(
+          'Se queda en este móvil: para no perderlo al cambiar de móvil o '
+              'desinstalar la app, guarda una copia en tu Google Drive.',
+          'It stays on this phone: to keep it when you change phones or '
+              'uninstall the app, save a backup to your Google Drive.',
+        );
+
+  // Copia del diario en Google Drive.
+  String get driveTitle => _t('Copia del diario', 'Diary backup');
+  String get driveOpen => _t('Ver la copia', 'View backup');
+  String get driveOff => _t('Sin conectar', 'Not connected');
+  String get driveNone => _t('Aún no hay ninguna copia', 'No backup yet');
+
+  /// «25 de diciembre a las 14:30 · 23 días apuntados».
+  String driveCopy(DateTime t, int days) => _t(
+    '${t.day} de ${_monthsEs[t.month - 1]} ${_at2(t)} · ${daysMarked(days)}',
+    '${_monthsEn[t.month - 1]} ${t.day} ${_at2(t)} · ${daysMarked(days)}',
+  );
+  String _at2(DateTime t) => _t(
+    'a ${t.hour == 1 ? 'la' : 'las'} ${_two(t.hour)}:${_two(t.minute)}',
+    'at ${_two(t.hour)}:${_two(t.minute)}',
+  );
+  String get driveIntro => _t(
+    'Guarda tu diario en tu propio Google Drive y recupéralo si cambias de '
+        'móvil o desinstalas la app.',
+    'Save your diary to your own Google Drive and get it back if you change '
+        'phones or uninstall the app.',
+  );
+  String get driveConnect =>
+      _t('Conectar con Google Drive', 'Connect to Google Drive');
+  String get driveSave => _t('Guardar ahora', 'Back up now');
+  String get driveRestore => _t('Restaurar', 'Restore');
+  String get driveAuto => _t('Copia automática', 'Automatic backup');
+  String get driveDisconnect => _t('Desconectar', 'Disconnect');
+  String get driveDelete => _t('Borrar la copia', 'Delete the backup');
+  String get driveDeleteSure =>
+      _t('¿Borrarla de Drive?', 'Delete it from Drive?');
+  String driveMissing(int n) => _t(
+    n == 1
+        ? 'La copia tiene 1 día que no está en este móvil.'
+        : 'La copia tiene $n días que no están en este móvil.',
+    n == 1
+        ? 'The backup has 1 day that is not on this phone.'
+        : 'The backup has $n days that are not on this phone.',
+  );
+  String driveRestored(int n) => switch (n) {
+    0 => _t(
+      'Este móvil ya tenía todos los días de la copia.',
+      'This phone already had every day in the backup.',
+    ),
+    1 => _t('Ha vuelto 1 día.', '1 day restored.'),
+    _ => _t('Han vuelto $n días.', '$n days restored.'),
+  };
+  String driveDoing(BackupJob job) => switch (job) {
+    BackupJob.connect => _t('Conectando…', 'Connecting…'),
+    BackupJob.save => _t('Guardando…', 'Backing up…'),
+    BackupJob.restore => _t('Restaurando…', 'Restoring…'),
+    BackupJob.delete => _t('Borrando…', 'Deleting…'),
+  };
+  String driveProblem(BackupProblem p) => switch (p) {
+    BackupProblem.cancelled => _t('Cancelado.', 'Cancelled.'),
+    BackupProblem.denied => _t(
+      'Google no ha dado permiso. Toca «Guardar ahora» o vuelve a conectar.',
+      'Google did not grant permission. Tap “Back up now” or connect again.',
+    ),
+    BackupProblem.offline => _t(
+      'Sin conexión. Se volverá a intentar al abrir la app.',
+      'No connection. It will try again when you open the app.',
+    ),
+    BackupProblem.full => _t(
+      'No queda espacio en tu Google Drive.',
+      'Your Google Drive is full.',
+    ),
+    BackupProblem.newer => _t(
+      'La copia es de una versión más nueva de Cala. Actualiza la app.',
+      'The backup comes from a newer version of Cala. Update the app.',
+    ),
+    BackupProblem.unreadable => _t(
+      'La copia de Drive está dañada y no se ha tocado. Puedes borrarla y '
+          'guardar otra.',
+      'The backup in Drive is damaged and was left untouched. You can delete '
+          'it and save a new one.',
+    ),
+    BackupProblem.gone => _t(
+      'La copia ya no está en Drive. «Guardar ahora» crea otra.',
+      'The backup is no longer in Drive. “Back up now” creates a new one.',
+    ),
+    BackupProblem.notSaved => diaryNotSaved,
+    BackupProblem.failed => _t(
+      'Google Drive no ha respondido bien. Prueba más tarde.',
+      'Google Drive did not respond properly. Try again later.',
+    ),
+  };
+  String get driveNote => _t(
+    'La automática copia el diario poco después de cada cambio, con la app '
+        'abierta. Restaurar solo añade los días que falten: lo que hay en este '
+        'móvil no cambia. Borrar el diario no borra la copia.',
+    'Automatic backup saves the diary shortly after each change, while the app '
+        'is open. Restoring only adds missing days: what is on this phone does '
+        'not change. Deleting the diary does not delete the backup.',
+  );
+  String get driveShort => _t(
+    'Solo si la conectas, en tu Google Drive',
+    'Only if you connect it, in your Google Drive',
+  );
+  String get drivePrivacy => _t(
+    'Si conectas Google Drive, tu diario se guarda en una carpeta oculta de tu '
+        'cuenta, que solo usa Cala: cómo estabas, lo que escribiste y el tiempo '
+        'de cada día, sin la ciudad. Cala no ve tus otros archivos, tu nombre '
+        'ni tu correo, y nadie más recibe la copia. Se borra con «Borrar la '
+        'copia». El permiso se puede quitar en los ajustes de tu cuenta de '
+        'Google.',
+    'If you connect Google Drive, your diary is saved in a hidden folder of '
+        'your account that only Cala uses: how you felt, what you wrote and the '
+        'weather each day, without the city. Cala cannot see your other files, '
+        'your name or your email, and nobody else receives the backup. Delete '
+        'it with “Delete the backup”. You can remove the permission in your '
+        'Google Account settings.',
   );
   String get diaryNotSaved => _t(
     'No se ha podido guardar. Mira si queda espacio en el móvil.',
@@ -683,14 +811,14 @@ class Strings {
           ('Tu ubicación', 'Solo la aproximada, y redondeada'),
           ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
           ('Lo que se envía', 'Coordenadas, IP y nombres de ciudad'),
-          ('Lo que se guarda', 'Tus ciudades y el diario, solo en este móvil'),
+          ('Lo que se guarda', 'Tus ciudades y el diario, en este móvil'),
           ('Al compartir', 'La imagen va a la app que elijas'),
         ]
       : const [
           ('Your location', 'Only approximate, and rounded'),
           ('The name of your city', 'From your phone\'s map service'),
           ('What is sent', 'Coordinates, IP and city names'),
-          ('What is saved', 'Your cities and diary, only on this phone'),
+          ('What is saved', 'Your cities and diary, on this phone'),
           ('When you share', 'The image goes to the app you choose'),
         ];
   String get updatesTitle => _t('Actualizaciones', 'Updates');

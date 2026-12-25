@@ -81,6 +81,19 @@ class DiaryController extends Notifier<List<DiaryDay>?> {
     }
   }
 
+  /// Los días de una copia que aquí no están. Lanza un error si no se han podido guardar.
+  Future<void> add(List<DiaryDay> others) async {
+    await _ready;
+    final all = await ref.read(diaryStoreProvider).add(others);
+    if (ref.mounted) state = all;
+  }
+
+  /// Cuando ya se han leído.
+  Future<List<DiaryDay>> read() async {
+    await _ready;
+    return state ?? const [];
+  }
+
   Future<bool> clear() async {
     await _ready;
     if (!ref.mounted) return false;

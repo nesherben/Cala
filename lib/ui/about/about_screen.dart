@@ -56,6 +56,13 @@ class AboutScreen extends ConsumerWidget {
             text: text,
             details: tr.privacyTexts[i + 1],
           ),
+        if (ref.watch(driveBackupProvider) != null)
+          PixelDetails(
+            icon: cloudUpBitmap,
+            title: tr.driveTitle,
+            text: tr.driveShort,
+            details: tr.drivePrivacy,
+          ),
         if (updates)
           PixelDetails(
             icon: downloadBitmap,

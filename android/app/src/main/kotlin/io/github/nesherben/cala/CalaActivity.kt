@@ -84,6 +84,7 @@ class CalaActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         ambience = Ambience(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         Updates.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        Drive.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "cala/platform")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -147,7 +148,15 @@ class CalaActivity : FlutterActivity() {
         asking = null
     }
 
+    @Deprecated("Es la que hay en una Activity sin AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        Drive.onResult(this, requestCode, data)
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        Drive.release()
         ambience?.release()
         ambience = null
         super.cleanUpFlutterEngine(flutterEngine)

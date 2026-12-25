@@ -50,6 +50,7 @@ Cada versión sale **a la vez en GitHub y en Google Play**, con el mismo número
 | Archivo | dos APK: para todos los móviles y solo arm64 | un AAB |
 | Actualizaciones | las busca y descarga la app, con el gato corriendo | las da Play |
 | Modo `@TEST` | sí | no |
+| Copia del diario en Google Drive | no | sí |
 | Firma | la de siempre en GitHub | clave de subida; Play firma con la suya |
 
 ## Subir a Google Play por la API

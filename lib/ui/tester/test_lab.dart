@@ -383,6 +383,10 @@ class TestDiaryStore implements DiaryStore {
     day,
   ];
   @override
+  Future<List<DiaryDay>> add(List<DiaryDay> others) async =>
+      _days = joinDays(_days, others);
+
+  @override
   Future<void> clear() async => _days = [];
 }
 

@@ -6,7 +6,9 @@ import '../core/trusted_client.dart';
 import '../data/air_quality_api.dart';
 import '../data/climate_api.dart';
 import '../data/app_version.dart';
+import '../data/backup_store.dart';
 import '../data/diary_store.dart';
+import '../data/drive_backup.dart';
 import '../data/festive_store.dart';
 import '../data/landscape_store.dart';
 import '../data/geocoding_api.dart';
@@ -74,6 +76,12 @@ final festiveStoreProvider = Provider<FestiveStore>((_) => FestiveStore());
 final diaryStoreProvider = Provider<DiaryStore>(
   (_) => DiaryStore(getApplicationSupportDirectory),
 );
+
+/// `null` en la versión de GitHub: sin Google no hay copia.
+final driveBackupProvider = Provider<DriveBackup?>(
+  (ref) => hasDrive ? DriveBackup(ref.watch(httpProvider)) : null,
+);
+final backupStoreProvider = Provider<BackupStore>((_) => BackupStore());
 final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
 final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
