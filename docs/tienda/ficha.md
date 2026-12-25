@@ -10,7 +10,7 @@ Abre Cala y mira qué tiempo hace: una cala con su pueblo blanco, un faro, un ve
 
 Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche.
 
-- Previsión hora a hora y de siete días, los siete anteriores.
+- Previsión hora a hora y de siete días, más los siete anteriores.
 - Sol, nubes, niebla, lluvia, nieve y tormenta.
 - «¿Va a llover?» en una frase, para cada día.
 - Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
@@ -83,7 +83,9 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | ¿Va cifrada? | Sí |
 | ¿Se pueden borrar los datos? | Los del móvil, sí: al quitar la ciudad o desinstalar. Cala no guarda nada en servidores; Open-Meteo declara que puede registrar coordenadas e IP y que lo borra a los 90 días; MET Norway también declara que las registra |
 
-Antes de enviarlo, contrastar estas respuestas con las opciones exactas del formulario de Play.
+Respondido en Play el 25-12-2026: «Ubicación aproximada» e «Historial de búsquedas en aplicaciones», recogidos y compartidos, no temporales, opcionales y para el funcionamiento de la aplicación; cifrados y sin cuentas.
+
+Otras declaraciones: sin anuncios ni ID de publicidad, a partir de 13 años, clasificación para todas las edades, sin funciones de salud ni financieras, no gubernamental, no es actividad comercial y recursos sin etiqueta de IA (capturas reales; icono y gráfico, dibujados por el motor).
 
 ## Archivos
 

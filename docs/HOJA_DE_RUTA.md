@@ -28,9 +28,9 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
 - **Nombre e identificador:** «Cala» e `io.github.nesherben.cala`, confirmados por el usuario el 24-12-2026. Quedan fijos con la primera subida.
 - **Antes del 2 ene:**
   - Correo de contacto creado para la app: lo piden MET Norway y la política de privacidad (`docs/tienda/privacidad.html`).
-  - Clave de subida (`DESARROLLO.md`).
+  - ~~Clave de subida (`DESARROLLO.md`).~~ Hecha el 25-12-2026; falta que el usuario guarde una copia.
   - Política de privacidad: ya se publica en https://nesherben.github.io/Cala/. Ya lleva el correo de contacto (25-12-2026).
-  - Crear la app en Play Console, aceptar la firma de Play y rellenar ficha y declaraciones (`docs/tienda/ficha.md`).
+  - ~~Crear la app en Play Console y rellenar ficha y declaraciones~~ Hecho el 25-12-2026: «Cala: Weather», gratis, 11 declaraciones, ficha en español e inglés, prueba cerrada Alpha en 178 países con el grupo de probadores de KeepInventory. Falta subir el paquete firmado y enviar a revisión.
   - Lo mismo para la esfera, que es otra aplicación (`docs/tienda/reloj/ficha.md`): hay que activar Wear OS en los formatos avanzados.
 - **Antes de enviarla:** probar en un móvil y un reloj reales, sobre todo el sonido, la ubicación, la fluidez, la vibración de las barras, los widgets, compartir y el cambio de icono.
 - **Antes del 5 ene:** lista de probadores; pueden ser los de KeepInventory.

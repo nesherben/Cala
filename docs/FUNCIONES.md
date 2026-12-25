@@ -374,9 +374,9 @@ Elegidos por el usuario el 24-12-2026.
 - Volcán, gran cañón y otros sitios que no se deducen del clima. Los seis que sí se distinguen solos ya están en F22.
 
 ### ☐ P5. Copia de seguridad del diario en Drive
-- **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play.
+- **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play. El 25-12-2026 precisa que será un gestor de copias, solo en la versión de Play.
 - **Camino previsto:** la copia automática de Android (`allowBackup` y `data_extraction_rules.xml`), que guarda en el Drive de cada usuario, sin cuentas ni servidores de Cala. Incluir solo `journal.json`; las ciudades y la previsión siguen fuera.
-- **Antes de publicarla:** cambiar la política de privacidad y el texto del diario, que hoy dicen que no entra en ninguna copia, y probar una reinstalación. La copia va unida a la firma: la de la versión de GitHub no sirve para la de Play.
+- **Antes de publicarla:** cambiar la política de privacidad y el texto del diario, que hoy dicen que no entra en ninguna copia, y probar una reinstalación. Revisar también en Play Console «Seguridad de los datos» (el diario saldría del móvil; si se inicia sesión con Google, también la cuenta). La copia va unida a la firma: la de la versión de GitHub no sirve para la de Play.
 
 ## Fallos corregidos
 
