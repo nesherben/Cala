@@ -41,6 +41,17 @@ Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app func
 - Regenerar lo dibujado: `dart run tool/make_icon.dart` y `python tool/make_font.py` (necesita `fonttools`).
 - Rendimiento del motor: `dart compile exe tool/bench_scene.dart`.
 
+## Publicar una versión
+
+Cada versión sale **a la vez en GitHub y en Google Play**, con el mismo número: `bash tool/publicar.sh <notas.md>`. Las diferencias están en los sabores:
+
+| | `github` | `play` |
+|---|---|---|
+| Archivo | dos APK: para todos los móviles y solo arm64 | un AAB |
+| Actualizaciones | las busca y descarga la app, con el gato corriendo | las da Play |
+| Modo `@TEST` | sí | no |
+| Firma | la de siempre en GitHub | clave de subida; Play firma con la suya |
+
 ## Subir a Google Play por la API
 
 `python tool/play.py status` muestra las versiones de cada canal y `python tool/play.py upload <aab> --track alpha --name "1.14.0 (30)"` sube un paquete en borrador; con `--send`, además lo envía a revisión. Antes de subir hay que cambiar las notas de la versión en `NOTES`.

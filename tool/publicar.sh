@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Publica la versión de pubspec.yaml en GitHub y en Google Play a la vez.
+#
+#   bash tool/publicar.sh <notas.md>
+#
+# Antes: subir la versión en pubspec.yaml, poner las notas de Play en NOTES (tool/play.py),
+# pasar las pruebas y guardar los cambios. Las notas de GitHub van en <notas.md>.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+notes=${1:?Falta el archivo con las notas de GitHub}
+[ -s "$notes" ] || { echo "No hay notas en $notes"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin guardar"; exit 1; }
+full=$(sed -n 's/^version: *//p' pubspec.yaml | tr -d '\r')
+name=${full%+*} code=${full#*+} python=${PYTHON:-python}
+! gh release view "v$name" >/dev/null 2>&1 || { echo "v$name ya está en GitHub"; exit 1; }
+
+out=$(mktemp -d)
+apk=build/app/outputs/flutter-apk/app-github-release.apk
+aab=build/app/outputs/bundle/playRelease/app-play-release.aab
+
+# Una detrás de otra: comparten la carpeta build.
+flutter build apk --release --flavor github
+cp "$apk" "$out/Cala-$name.apk"
+flutter build apk --release --flavor github --target-platform android-arm64
+cp "$apk" "$out/Cala-$name-arm64.apk"
+flutter build appbundle --release --flavor play
+
+# La esfera va aparte: se vuelve a adjuntar la de la última publicación.
+gh release download --pattern 'Cala-reloj-*.apk' --dir "$out"
+
+git push origin HEAD
+# Primero Play: si lo rechaza, GitHub no se queda por delante.
+"$python" tool/play.py upload "$aab" --track alpha --name "$name ($code)" --send
+gh release create "v$name" "$out"/*.apk --title "Cala $name" --notes-file "$notes"
+"$python" tool/play.py status
