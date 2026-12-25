@@ -46,6 +46,66 @@
             android:src="@drawable/pet_preview" />
     </ViewFlipper>
 
+    <!-- Cada sitio, un juego. Las partes son las del dibujo: 64 puntos de ancho y 80 de alto. -->
+    <LinearLayout
+        android:id="@+id/pet_zones"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/pet_sky"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="31" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="33"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/pet_left"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="16"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="32"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/pet_head"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/pet_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/pet_right"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="16"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/pet_ground"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="16" />
+    </LinearLayout>
+
     <!-- Arriba, el tiempo y la hora: abren la aplicación. -->
     <FrameLayout
         android:id="@+id/pet_top"

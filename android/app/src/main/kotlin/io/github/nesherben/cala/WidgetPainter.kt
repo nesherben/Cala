@@ -220,7 +220,67 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
 
     val hasPet get() = petStrip != null
 
-    /** Las cuatro imágenes del gato: en reposo (0), con mimos (1) o con la mariposa (2). */
+    /** Lo de la notificación, o `null` sin el tiempo de ahora. */
+    fun notice(): WeatherNotice.Content? {
+        val now = hour ?: return null
+        val range = context.getString(R.string.max_min, now.getInt("max").toString(), now.getInt("min").toString())
+        return WeatherNotice.Content(
+            "${now.getInt("temp")}°${index!!.optString("unit")} · ${if (stale) staleText else skyName(now)}",
+            "$city · $range",
+            colors[2],
+            degreesIcon(now.getInt("temp")),
+            petStrip?.let { petFace(it) },
+            // Con el ancho de una notificación y su alto máximo caben las horas siguientes.
+            draw(400f, 200f),
+        )
+    }
+
+    /** Los grados, en blanco: Android los tiñe en la barra de estado. */
+    private fun degreesIcon(temp: Int): Bitmap {
+        val set = index!!.getJSONObject("glyphs").getJSONObject("10")
+        val glyphs = "$temp".map { set.getJSONArray("$it") }
+        val side = (24 * screenDensity).roundToInt()
+        val wide = glyphs.sumOf { it.getString(0).length + 1 } - 1
+        val tall = glyphs[0].length()
+        val dot = max(1, side / max(wide, tall))
+        val out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val paint = Paint().apply { color = Color.WHITE }
+        var left = (side - wide * dot) / 2
+        val top = (side - tall * dot) / 2
+        for (g in glyphs) {
+            eachDot(g) { i, j ->
+                val x = (left + i * dot).toFloat()
+                val y = (top + j * dot).toFloat()
+                c.drawRect(x, y, x + dot, y + dot, paint)
+            }
+            left += (g.getString(0).length + 1) * dot
+        }
+        return out
+    }
+
+    /** Cala en un cuadrado, del primer fotograma de su tira. */
+    private fun petFace(name: String): Bitmap? {
+        val strip = BitmapFactory.decodeFile(
+            File(folder, name).path,
+            BitmapFactory.Options().apply { inScaled = false },
+        ) ?: return null
+        val wide = strip.width / (4 * PetWidget.MOODS)
+        val side = min(wide, strip.height)
+        val left = (wide - side) / 2
+        val dot = max(1, (64 * screenDensity / side).roundToInt())
+        val out = Bitmap.createBitmap(side * dot, side * dot, Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(
+            strip,
+            Rect(left, strip.height - side, left + side, strip.height),
+            Rect(0, 0, side * dot, side * dot),
+            Paint().apply { isFilterBitmap = false },
+        )
+        strip.recycle()
+        return out
+    }
+
+    /** Las cuatro imágenes del gato: en reposo (0) o en uno de sus juegos. */
     fun pet(widthDp: Float, heightDp: Float, mood: Int): List<Bitmap> {
         density = screenDensity
         val w = max(1, dp(widthDp).toInt())
@@ -232,7 +292,7 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
             )
         } ?: return listOf(draw(widthDp, heightDp))
         val frames = 4
-        val fw = strip.width / (frames * 3)
+        val fw = strip.width / (frames * PetWidget.MOODS)
         // Un número entero de píxeles por punto, hasta cubrir el hueco.
         val dot = max(ceil(w / fw.toFloat()), ceil(h / strip.height.toFloat()))
         val left = (w - fw * dot) / 2

@@ -24,7 +24,9 @@ import '../data/sound_player.dart';
 import '../data/sound_store.dart';
 import '../data/units_store.dart';
 import '../data/updater.dart';
+import '../data/wallpaper.dart';
 import '../data/weather_cache.dart';
+import '../data/weather_notice.dart';
 import '../data/weather_repository.dart';
 import '../data/widget_pinner.dart';
 import '../data/widget_cities.dart';
@@ -84,12 +86,18 @@ final driveBackupProvider = Provider<DriveBackup?>(
 final backupStoreProvider = Provider<BackupStore>((_) => BackupStore());
 final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
 final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());
+final weatherNoticeProvider = Provider<WeatherNotice>((_) => WeatherNotice());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
 
 final widgetPinnerProvider = Provider<WidgetPinner>((_) => WidgetPinner());
 final canAddWidgetsProvider = FutureProvider<bool>(
   (ref) => ref.watch(widgetPinnerProvider).canAdd(),
+);
+
+final wallpaperProvider = Provider<Wallpaper>((_) => Wallpaper());
+final wallpaperInfoProvider = FutureProvider<WallpaperInfo?>(
+  (ref) => ref.watch(wallpaperProvider).info(),
 );
 
 final appVersionProvider = FutureProvider<String?>((_) => readAppVersion());

@@ -15,6 +15,7 @@ import '../../data/share_store.dart';
 import '../../data/sound_store.dart';
 import '../../data/units_store.dart';
 import '../../data/updater.dart';
+import '../../data/weather_notice.dart';
 import '../../data/weather_repository.dart';
 import '../../data/widget_cities.dart';
 import '../../data/widget_publisher.dart';
@@ -126,18 +127,9 @@ class TestLab {
 
   DateTime now() => DateTime.now().toUtc().add(Duration(days: days));
 
-  static double usualCloud(SkyKind sky) => switch (sky) {
-    SkyKind.clear => 5,
-    SkyKind.partly => 45,
-    SkyKind.cloudy => 100,
-    SkyKind.fog => 80,
-    SkyKind.rain || SkyKind.snow => 90,
-    SkyKind.storm => 95,
-  };
-
   void setSky(SkyKind? value) {
     sky = value;
-    if (value != null) cloud = usualCloud(value);
+    if (value != null) cloud = value.usualCloud;
   }
 
   Forecast forecast(Place place, DateTime now, {Duration age = Duration.zero}) {
@@ -181,7 +173,7 @@ class TestLab {
       temp: temp,
       feelsLike: temp - wind / 10,
       humidity: humidity,
-      cloud: sky == null ? usualCloud(kind) : cloud,
+      cloud: sky == null ? kind.usualCloud : cloud,
       windKmh: wind,
       sky: kind,
       rainProbability: kind.isWet ? 80 : 0,
@@ -360,7 +352,7 @@ class TestDiaryStore implements DiaryStore {
             weather: DiaryWeather(
               hour: const [9.0, 18.75, 13.0, 22.0, 7.75][i * 3 % 5],
               sky: SkyKind.values[(i * i + i ~/ 3) % 7],
-              cloud: TestLab.usualCloud(SkyKind.values[(i * i + i ~/ 3) % 7]),
+              cloud: SkyKind.values[(i * i + i ~/ 3) % 7].usualCloud,
               windKmh: 12,
               temp: 10 + i % 7,
               moon: i / 29.5 % 1,
@@ -393,6 +385,15 @@ class TestDiaryStore implements DiaryStore {
 class TestDiaryLink implements DiaryLink {
   @override
   Future<({Mood? mood})?> take() async => null;
+}
+
+class TestWeatherNotice implements WeatherNotice {
+  bool _on = false;
+
+  @override
+  Future<bool> isOn() async => _on;
+  @override
+  Future<bool> set(bool on) async => _on = on;
 }
 
 class TestRainAlerts implements RainAlerts {

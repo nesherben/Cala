@@ -4,19 +4,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers.dart';
 
-/// Si se avisa de la lluvia, y si Android no ha dejado encenderlo.
-typedef RainAlertsState = ({bool on, bool denied});
+/// Si está encendido, y si Android no ha dejado encenderlo.
+typedef NotifyState = ({bool on, bool denied});
 
-final rainAlertsOnProvider =
-    NotifierProvider<RainAlertsController, RainAlertsState>(
-      RainAlertsController.new,
-    );
+final rainAlertsOnProvider = NotifierProvider<NotifyController, NotifyState>(
+  RainAlertsController.new,
+);
 
-class RainAlertsController extends Notifier<RainAlertsState> {
+final weatherNoticeOnProvider = NotifierProvider<NotifyController, NotifyState>(
+  WeatherNoticeController.new,
+);
+
+class RainAlertsController extends NotifyController {
+  @override
+  Future<bool> isOn() => ref.read(rainAlertsProvider).isOn();
+  @override
+  Future<bool> set(bool on) => ref.read(rainAlertsProvider).set(on);
+}
+
+class WeatherNoticeController extends NotifyController {
+  @override
+  Future<bool> isOn() => ref.read(weatherNoticeProvider).isOn();
+  @override
+  Future<bool> set(bool on) => ref.read(weatherNoticeProvider).set(on);
+}
+
+/// Lo que necesita permiso para notificar.
+abstract class NotifyController extends Notifier<NotifyState> {
+  Future<bool> isOn();
+  Future<bool> set(bool on);
+
   bool _busy = false;
 
   @override
-  RainAlertsState build() {
+  NotifyState build() {
     unawaited(refresh());
     return (on: false, denied: false);
   }
@@ -24,7 +45,7 @@ class RainAlertsController extends Notifier<RainAlertsState> {
   /// También al volver de los ajustes del móvil: allí se puede quitar el permiso.
   Future<void> refresh() async {
     if (_busy) return;
-    final on = await ref.read(rainAlertsProvider).isOn();
+    final on = await isOn();
     if (ref.mounted && !_busy) state = (on: on, denied: !on && state.denied);
   }
 
@@ -32,7 +53,7 @@ class RainAlertsController extends Notifier<RainAlertsState> {
     if (_busy) return;
     _busy = true;
     final want = !state.on;
-    final on = await ref.read(rainAlertsProvider).set(want);
+    final on = await set(want);
     _busy = false;
     if (ref.mounted) state = (on: on, denied: want && !on);
   }

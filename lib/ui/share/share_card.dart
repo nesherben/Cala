@@ -139,12 +139,15 @@ Future<Uint8List> renderShareCard(
 }
 
 /// Lo último que ha dibujado el motor.
-Future<ui.Image> engineImage(SceneEngine engine) {
+Future<ui.Image> engineImage(SceneEngine engine) =>
+    pixelImage(engine.pixels, engine.width, engine.height);
+
+Future<ui.Image> pixelImage(Uint32List pixels, int width, int height) {
   final done = Completer<ui.Image>();
   ui.decodeImageFromPixels(
-    Uint8List.sublistView(engine.pixels),
-    engine.width,
-    engine.height,
+    Uint8List.sublistView(pixels),
+    width,
+    height,
     ui.PixelFormat.rgba8888,
     done.complete,
   );

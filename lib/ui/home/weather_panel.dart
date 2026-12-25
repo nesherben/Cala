@@ -17,6 +17,7 @@ import '../share/share_button.dart';
 import '../dates.dart';
 import '../widgets/scene_theme.dart';
 import '../units/units_controller.dart';
+import '../wallpaper/wallpaper_screen.dart';
 import '../pin/widgets_screen.dart';
 import '../widgets/measure_text.dart';
 import '../widgets/motion.dart';
@@ -561,18 +562,29 @@ class PanelFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = state.view;
+    final tiles = [
+      if (view != null) ...[
+        if (ref.watch(canAddWidgetsProvider).value == true)
+          const WidgetsButton(),
+        if (ref.watch(wallpaperInfoProvider).value != null)
+          const WallpaperButton(),
+        const SettingsButton(),
+      ],
+      const AboutButton(tile: true),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (view?.point != null) const ShareButton(),
         _GroupTitle(tr.more, first: false),
         if (view != null) ...[const DiaryButton(), const SizedBox(height: 8)],
-        _Menu([
-          if (view != null) const SettingsButton(),
-          if (view != null && ref.watch(canAddWidgetsProvider).value == true)
-            const WidgetsButton(),
-          const AboutButton(tile: true),
-        ]),
+        // Cuatro van en dos filas: arriba, lo que se saca de la app.
+        if (tiles.length > 3) ...[
+          _Menu(tiles.sublist(0, 2)),
+          const SizedBox(height: 8),
+          _Menu(tiles.sublist(2)),
+        ] else
+          _Menu(tiles),
         const SizedBox(height: 12),
         if (view != null) _Credit(view.forecast),
         const MadeBy(),
@@ -588,8 +600,9 @@ class _Menu extends StatelessWidget {
   final List<Widget> buttons;
 
   @override
-  Widget build(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 13
+  Widget build(BuildContext context) => buttons.isEmpty
+      ? const SizedBox.shrink()
+      : MediaQuery.textScalerOf(context).scale(10) > 13
       ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,

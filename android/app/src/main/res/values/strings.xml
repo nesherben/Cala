@@ -7,8 +7,11 @@
     <string name="clock_label">Cala with clock</string>
     <string name="clock_description">The time, the date and your city\'s weather over the cove</string>
     <string name="pet_label">Cala the cat</string>
-    <string name="pet_description">Cala the cat, with the time and the weather. Touch it to play</string>
-    <string name="pet_touch">Cala the cat. Touch it to play</string>
+    <string name="pet_description">Cala the cat, with the time and the weather. Strokes, a butterfly, yarn or a fish, depending on where you tap</string>
+    <string name="pet_stroke">Stroke the cat</string>
+    <string name="pet_butterfly">Release a butterfly</string>
+    <string name="pet_yarn">Throw a ball of yarn</string>
+    <string name="pet_fish">Give it a fish</string>
     <string name="journal_label">Cala diary</string>
     <string name="journal_description">How you feel each day, in pixels. Tap a face to mark today</string>
     <string name="journal_date">MMMM d</string>
@@ -27,6 +30,8 @@
     <string name="loading_city">Getting the weather</string>
     <string name="more_cities">To add more cities, open Cala.</string>
     <string name="open_to_update">Open Cala to update</string>
+    <string name="wallpaper_description">Your city\'s landscape, changing with the hour and the weather</string>
+    <string name="notice_channel">Current weather</string>
     <string name="my_location">My location</string>
     <string name="stale_text">Data from %1$s</string>
     <string name="stale_short">From %1$s</string>

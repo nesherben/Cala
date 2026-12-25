@@ -12,12 +12,14 @@ import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
 import '../domain/weather_icon.dart';
 import '../scene/bitmaps.dart';
+import '../scene/cat_play.dart';
 import '../scene/painters/digit_painter.dart';
 import '../scene/palettes.dart';
 import '../scene/pet_strip.dart';
 import '../scene/scene_colors.dart';
 import '../scene/scene_engine.dart';
 import '../scene/scene_params.dart';
+import '../scene/snapshot.dart';
 import 'indexed_png.dart';
 
 /// Deja preparado el widget de inicio: una escena por cada hora que queda de
@@ -75,6 +77,7 @@ class WidgetPublisher {
           festive,
           landscapeOf(forecast, landscape, forecast.fetchedAt),
           widgetSizes(folder).toString(),
+          wallSize(folder),
         );
         // La carpeta se borra si nadie la usa, y puede volver a hacer falta.
         if (key == _done[name] && folder.existsSync()) return;
@@ -135,6 +138,21 @@ List<SceneSize> widgetSizes(Directory folder) {
   }
 }
 
+/// La medida del fondo de pantalla, que anota `CalaWallpaper.kt` si se ha puesto o se va a
+/// poner; si no, `null`. Solo lo hay de la ciudad de la aplicación.
+SceneSize? wallSize(Directory folder) {
+  try {
+    final [w as int, h as int] =
+        jsonDecode(File('${folder.path}_wall.json').readAsStringSync()) as List;
+    return w >= 60 && h >= 60 && w <= 600 && h <= 600 ? (w, h) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Horas con fondo de pantalla: después de dos días se repiten.
+const _wallHours = 48;
+
 /// Horas con la tira del gato.
 const _petHours = 48;
 
@@ -143,7 +161,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v41';
+const _version = 'v45';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -167,14 +185,14 @@ void renderWidgetFiles(
 ]) {
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
-  final exact = widgetSizes(folder);
+  final exact = widgetSizes(folder), wall = wallSize(folder);
   // Si el índice actual ya es de esta previsión, no hay nada que hacer.
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
       '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
       '${units.temperature.name}_${festive ? 1 : 0}_'
       '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
-      '${exact.map((s) => '${s.$1}x${s.$2}').join('-')}';
+      '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
     if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;
   } catch (_) {
@@ -182,6 +200,7 @@ void renderWidgetFiles(
   }
   final city = CityTime(f.place.timezone);
   final engines = <SceneSize, SceneEngine>{};
+  SceneEngine? walls;
   final hours = <Map<String, Object>>[], used = <String>{'index.json'};
   final from = f.fetchedAt.subtract(const Duration(hours: 1));
   for (final day in f.days) {
@@ -218,6 +237,23 @@ void renderWidgetFiles(
         used.add(name);
         images[id] = name;
       }
+      final wide = wall != null && hours.length < _wallHours
+          ? '${stamp}_${time}_wall.png'
+          : null;
+      if (wide != null) {
+        final engine = walls ??= SceneEngine(wall!.$1, wallpaperRows(wall.$2));
+        // Quieta, pero con todo lo que se ve en la aplicación.
+        engine.render(state, snapshotMoment(state), play: CatPlay());
+        File('${folder.path}/$wide').writeAsBytesSync(
+          encodeIndexedPng(
+            wallpaperPixels(engine, wall!.$2, colors),
+            engine.width,
+            wall.$2,
+            colors,
+          ),
+        );
+        used.add(wide);
+      }
       // El gato de su propio widget: después de dos días se repiten.
       final pet = hours.length < _petHours ? '${stamp}_${time}_pet.png' : null;
       if (pet != null) {
@@ -233,6 +269,7 @@ void renderWidgetFiles(
       }
       hours.add({
         'pet': ?pet,
+        'wall': ?wide,
         'time': time,
         'hour': slot.hour,
         'temp': units.degrees(p.temp),

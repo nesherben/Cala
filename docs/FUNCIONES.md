@@ -123,8 +123,8 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ E8. Widget del gato
 - 2×2 celdas, sin cambiar de tamaño: el gato a contraluz del sol o la luna, con la hora y el tiempo en pequeño.
-- Al tocarlo juega 3 segundos: una vez mimos y otra mariposa. La franja de arriba abre la aplicación. De noche duerme.
-- La aplicación deja hecha una tira de 12 imágenes por hora para 48 horas (`lib/scene/pet_strip.dart`); después se repite la de la misma hora.
+- Al tocarlo juega 3 segundos, y desde la 1.15.0 el juego depende de dónde se toque: cabeza, mimos; aire a los lados, mariposa; cuerpo, ovillo; suelo, pez. Con siete toques seguidos se echa una siesta. El usuario pidió más interacción (25-12-2026). La franja de arriba abre la aplicación. De noche duerme.
+- La aplicación deja hecha una tira de imágenes por hora para 48 horas (`lib/scene/pet_strip.dart`); después se repite la de la misma hora.
 
 ### ☑ E2. Todo cambia poco a poco
 - Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se desvanecen y las ventanas se encienden una a una.
@@ -350,6 +350,19 @@ Elegidos por el usuario el 24-12-2026.
 - **Privacidad:** no hay datos nuevos, pero con la app cerrada se pregunta por más de una ciudad: está dicho en la app y en la política.
 - **Comprobado:** en el emulador, Madrid, Merzouga y Valencia a la vez, y abrir la app en la ciudad tocada.
 
+### ☑ F24. Fondo de pantalla
+- **Origen:** gente que usa la app pidió el paisaje de su ciudad como fondo; el usuario pidió además poder elegir hora, tiempo y escena en el fijo, y que ni la fila de iconos ni el reloj del móvil tapen nada (25-12-2026).
+- **El que cambia solo:** `CalaWallpaper.kt` elige la imagen de la hora entre las que prepara `widget_publisher.dart`. No se anima: gastaría batería.
+- **El fijo:** `wallpaper_screen.dart` y `dreamScene` (`scene_mapping.dart`), que cambia lo elegido y deja lo demás como en la portada.
+- **Composición:** `wallpaperPixels` (`snapshot.dart`). La escena ocupa el 77 % de arriba y el suelo sigue por debajo de los iconos.
+- **Límite:** sin comprobar en móviles de otras marcas, que pueden no ofrecer fondos animados: entonces solo sale el fijo.
+
+### ☑ F25. El tiempo en una notificación
+- **Origen:** el usuario pidió algo que despierte la app cada cierto tiempo, para que el fondo y los widgets no se queden atascados, con una notificación cuidada (25-12-2026).
+- **Se ve:** los grados en la barra de estado; al desplegarla, la escena de esa hora con el dibujo del widget. No suena.
+- **Código:** `WeatherNotice.kt` y `WidgetPainter.kt`. Se rehace con los widgets, cada hora.
+- **Límite:** no obliga a Android a despertar la app a una hora exacta; con ahorro de batería puede retrasarse.
+
 ## Propuestas
 
 ### ☐ P1. Música lofi
@@ -452,6 +465,15 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - La bienvenida cuenta qué hace la app: horas y días, aviso de lluvia, paisajes, diario y widgets.
 - En la versión de Play, «Recuperar mi diario» desde la bienvenida, para quien cambia de móvil.
 - Con la primera ciudad, una tarjeta lleva una sola vez al diario y a los widgets.
+
+### Versión 1.15.0
+- Nuevas: fondos de pantalla (F24) y el tiempo en una notificación (F25).
+- El widget del gato tiene cuatro juegos, según dónde se toque, y una siesta (E8).
+- La copia en Google Drive estaba escondida: ahora se ofrece en la primera pantalla, junto al calendario del diario y en «Ajustes», y se conecta sin cambiar de pantalla.
+- El mar tenía rayas diagonales y una mancha clara detrás del velero. Las olas vuelven a ir tumbadas.
+- Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
+- El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
+- La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
 ## Descartado
 

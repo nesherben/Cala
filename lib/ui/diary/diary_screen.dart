@@ -8,7 +8,6 @@ import '../../core/units.dart';
 import '../../domain/diary.dart';
 import '../../domain/landscape.dart';
 import '../../scene/bitmaps.dart';
-import '../backup/backup_controller.dart';
 import '../backup/backup_screen.dart';
 import '../dates.dart';
 import '../home/feast_controller.dart';
@@ -16,9 +15,9 @@ import '../home/home_controller.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
 import '../widgets/pixel_options.dart';
+import '../widgets/pixel_turn.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
-import '../widgets/sky_icon.dart';
 import 'diary_card.dart';
 import 'diary_controller.dart';
 import 'diary_tile.dart';
@@ -219,7 +218,7 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
               ),
             ),
             for (final step in const [-1, 1])
-              _Turn(
+              PixelTurn(
                 _year
                     ? (step < 0 ? tr.yearBefore : tr.yearAfter)
                     : (step < 0 ? tr.monthBefore : tr.monthAfter),
@@ -261,6 +260,7 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             ),
         ],
         const SizedBox(height: 12),
+        const BackupCard(),
         if (byDate.isNotEmpty)
           Wrap(
             spacing: 8,
@@ -279,15 +279,11 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             ],
           ),
         const SizedBox(height: 8),
-        if (watchHasBackup(ref)) ...[
-          PageText(
-            '${tr.diaryNote} '
-            '${tr.diaryKept(copied: ref.watch(backupProvider).note?.id != null)}',
-          ),
-          const SizedBox(height: 8),
-          const Align(alignment: Alignment.centerLeft, child: BackupButton()),
-        ] else
-          PageText('${tr.diaryNote} ${tr.diaryOnlyHere}'),
+        PageText(
+          watchHasBackup(ref)
+              ? tr.diaryNote
+              : '${tr.diaryNote} ${tr.diaryOnlyHere}',
+        ),
       ],
     );
   }
@@ -402,38 +398,6 @@ class _NoteField extends StatelessWidget {
       ),
       onChanged: onChanged,
       onSubmitted: onDone,
-    );
-  }
-}
-
-class _Turn extends StatelessWidget {
-  const _Turn(this.label, {required this.quarters, required this.onPressed});
-
-  final String label;
-  final int quarters;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = SceneTheme.of(context);
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: label,
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-        child: RotatedBox(
-          quarterTurns: quarters,
-          child: PixelIcon(
-            downBitmap,
-            color: onPressed == null ? t.dim : t.text,
-            size: 18,
-          ),
-        ),
-      ),
     );
   }
 }

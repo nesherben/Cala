@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/strings.dart';
 import '../../domain/backup.dart';
 import '../../scene/bitmaps.dart';
+import '../diary/diary_controller.dart';
 import '../home/feast_controller.dart';
 import '../providers.dart';
 import '../widgets/pixel_card.dart';
@@ -24,17 +25,82 @@ String backupSummary(BackupNote? note) => switch (note) {
   _ => tr.driveNone,
 };
 
-/// Lleva a la copia desde el diario. No ocupa nada en la versión de GitHub.
-class BackupButton extends ConsumerWidget {
-  const BackupButton({super.key});
+/// Qué se está haciendo, qué ha fallado o cuántos días han vuelto.
+String? backupNews(BackupState s) => switch ((s.job, s.problem, s.restored)) {
+  (final j?, _, _) => tr.driveDoing(j),
+  (_, final p?, _) when p != BackupProblem.cancelled => tr.driveProblem(p),
+  (_, _, final n?) => tr.driveRestored(n),
+  _ => null,
+};
+
+/// La misma en la bienvenida, en el diario y en «Ajustes»: conecta y recupera allí mismo.
+/// En la versión de GitHub no ocupa nada.
+class BackupCard extends ConsumerWidget {
+  const BackupCard({super.key, this.welcome = false});
+
+  /// En la bienvenida: más corta y sin llevar a la pantalla con todo lo demás.
+  final bool welcome;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PixelButton(
-    tr.driveTitle,
-    framed: true,
-    icon: cloudUpBitmap,
-    onPressed: () => openScenePage(context, const BackupScreen()),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!watchHasBackup(ref)) return const SizedBox.shrink();
+    final state = ref.watch(backupProvider);
+    final backup = ref.read(backupProvider.notifier);
+    final (:note, :job, problem: _, :missing, restored: _) = state;
+    final idle = job == null;
+    // Con días apuntados y sin conectar hay algo que perder.
+    final risk =
+        note == null && (ref.watch(diaryProvider)?.isNotEmpty ?? false);
+    final buttons = [
+      if (note == null)
+        PixelButton(
+          tr.driveConnect,
+          framed: true,
+          icon: cloudUpBitmap,
+          onPressed: idle ? () => unawaited(backup.connect()) : null,
+        ),
+      if (note != null && missing > 0)
+        PixelButton(
+          tr.driveRestore,
+          framed: true,
+          icon: downloadBitmap,
+          onPressed: idle ? () => unawaited(backup.restore()) : null,
+        ),
+      if (note != null && !welcome)
+        PixelButton(
+          tr.driveOpen,
+          framed: true,
+          onPressed: () => openScenePage(context, const BackupScreen()),
+        ),
+    ];
+    final lines = [
+      ?backupNews(state),
+      if (note != null && missing > 0 && idle) tr.driveMissing(missing),
+    ];
+    return PixelCard(
+      icon: cloudUpBitmap,
+      title: risk ? tr.driveCall : tr.driveTitle,
+      text: note != null
+          ? backupSummary(note)
+          : risk
+          ? tr.driveCallText
+          : welcome
+          ? tr.driveWelcome
+          : tr.driveIntro,
+      child: buttons.isEmpty && lines.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                if (lines.isNotEmpty)
+                  Semantics(liveRegion: true, child: PageText(lines.join(' '))),
+                if (buttons.isNotEmpty)
+                  Wrap(spacing: 8, runSpacing: 8, children: buttons),
+              ],
+            ),
+    );
+  }
 }
 
 /// La copia del diario en el Google Drive de cada persona.
@@ -57,14 +123,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(backupProvider);
     final backup = ref.read(backupProvider.notifier);
-    final (:note, :job, :problem, :missing, :restored) = state;
+    final (:note, :job, problem: _, :missing, restored: _) = state;
     final idle = job == null;
-    final tell = switch ((job, problem, restored)) {
-      (final j?, _, _) => tr.driveDoing(j),
-      (_, final p?, _) when p != BackupProblem.cancelled => tr.driveProblem(p),
-      (_, _, final n?) => tr.driveRestored(n),
-      _ => null,
-    };
+    final tell = backupNews(state);
     return ScenePage(
       title: tr.driveTitle,
       scene: ref.watch(sceneProvider),
@@ -145,26 +206,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       ],
     );
   }
-}
-
-/// En «Ajustes».
-class BackupCard extends ConsumerWidget {
-  const BackupCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => PixelCard(
-    icon: cloudUpBitmap,
-    title: tr.driveTitle,
-    text: backupSummary(ref.watch(backupProvider).note),
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: PixelButton(
-        tr.driveOpen,
-        framed: true,
-        onPressed: () => openScenePage(context, const BackupScreen()),
-      ),
-    ),
-  );
 }
 
 /// Si esta versión guarda copias.

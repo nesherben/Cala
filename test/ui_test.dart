@@ -26,8 +26,11 @@ import 'package:cala/data/units_store.dart';
 import 'package:cala/data/backup_store.dart';
 import 'package:cala/data/drive_backup.dart';
 import 'package:cala/domain/backup.dart';
+import 'package:cala/data/wallpaper.dart';
+import 'package:cala/domain/wallpaper_spot.dart';
 import 'package:cala/data/updater.dart';
 import 'package:cala/data/weather_cache.dart';
+import 'package:cala/data/weather_notice.dart';
 import 'package:cala/data/weather_repository.dart';
 import 'package:cala/data/widget_cities.dart';
 import 'package:cala/data/widget_pinner.dart';
@@ -225,6 +228,30 @@ class FakePinner implements WidgetPinner {
   }
 }
 
+class FakeWallpaper implements Wallpaper {
+  WallpaperInfo? can;
+  bool prepared = false, works = true;
+  int previews = 0;
+  Uint8List? png;
+  WallpaperSpot? spot;
+  @override
+  Future<WallpaperInfo?> info() async => can;
+  @override
+  Future<void> prepare() async => prepared = true;
+  @override
+  Future<bool> openLive() async {
+    previews++;
+    return works;
+  }
+
+  @override
+  Future<bool> set(Uint8List png, WallpaperSpot spot) async {
+    this.png = png;
+    this.spot = spot;
+    return works;
+  }
+}
+
 class FakeUnits implements UnitsStore {
   Units? saved;
   @override
@@ -335,6 +362,14 @@ class FakeLink implements DiaryLink {
   }
 }
 
+class FakeNotice implements WeatherNotice {
+  bool on = false, allowed = true;
+  @override
+  Future<bool> isOn() async => on;
+  @override
+  Future<bool> set(bool value) async => on = value && allowed;
+}
+
 class FakeAlerts implements RainAlerts {
   bool on = false, allowed = true;
   @override
@@ -385,6 +420,7 @@ class World {
   final sharer = FakeSharer();
   final units = FakeUnits();
   final pinner = FakePinner();
+  final wallpaper = FakeWallpaper();
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
   final landscapeStore = FakeLandscapeStore();
@@ -393,6 +429,7 @@ class World {
   final backups = FakeBackups();
   final link = FakeLink();
   final alerts = FakeAlerts();
+  final notice = FakeNotice();
   final soundStore = FakeSoundStore();
   final sounds = FakeSounds();
   FakeUpdater? updater;
@@ -429,6 +466,7 @@ class World {
       placeStoreProvider.overrideWithValue(store),
       locationProvider.overrideWithValue(location),
       widgetPinnerProvider.overrideWithValue(pinner),
+      wallpaperProvider.overrideWithValue(wallpaper),
       shareStoreProvider.overrideWithValue(shareStore),
       festiveStoreProvider.overrideWithValue(festiveStore),
       landscapeStoreProvider.overrideWithValue(landscapeStore),
@@ -437,6 +475,7 @@ class World {
       backupStoreProvider.overrideWithValue(backups),
       diaryLinkProvider.overrideWithValue(link),
       rainAlertsProvider.overrideWithValue(alerts),
+      weatherNoticeProvider.overrideWithValue(notice),
       widgetPublisherProvider.overrideWithValue(publisher),
       widgetCitiesProvider.overrideWithValue(widgetCities),
       imageSharerProvider.overrideWithValue(sharer),
@@ -1461,12 +1500,13 @@ void main() {
     final w = World(place: madrid)..drive = drive;
     await open(tester, w, size: const Size(360, 740));
     await tapText(tester, 'Diario: ¿cómo estás hoy?');
-    expect(find.textContaining('guarda una copia en tu Google'), findsOne);
-    await tapText(tester, 'Copia del diario');
-    expect(find.text('Sin conectar'), findsOneWidget);
+    expect(find.text('Copia del diario'), findsOneWidget);
     expect(find.text('Restaurar'), findsNothing);
     expectNoCuts(tester);
     await tapText(tester, 'Conectar con Google Drive');
+    expect(find.text('Restaurar'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Ver la copia');
     expect(
       find.text('La copia tiene 1 día que no está en este móvil.'),
       findsOne,
@@ -1507,19 +1547,21 @@ void main() {
     expect(find.text('Qué hace Cala'), findsOneWidget);
     expect(find.text('Aviso de lluvia'), findsOneWidget);
     expectNoCuts(tester);
-    await tapText(tester, 'Recuperar mi diario');
-    // Hasta aquí no se ha pedido la cuenta.
+    // Se ofrece sin pedir la cuenta, y se conecta aquí mismo.
     expect(w.backups.note, isNull);
     await tapText(tester, 'Conectar con Google Drive');
+    expect(w.backups.note?.auto, isTrue);
+    expect(find.text('Ver la copia'), findsNothing);
+    expectNoCuts(tester);
     await tapText(tester, 'Restaurar');
+    expect(find.text('Ha vuelto 1 día.'), findsOneWidget);
     expect(w.diary.days.values.single.mood, Mood.great);
-    await goBack(tester);
     expect(find.text('Y hay más'), findsNothing);
     await tapText(tester, 'Usar mi ubicación');
     expect(find.text('Y hay más'), findsOneWidget);
     expectNoCuts(tester);
     await tapText(tester, 'Tu diario');
-    expect(find.textContaining('Google Drive'), findsWidgets);
+    expect(find.text('Copia del diario'), findsOneWidget);
     await goBack(tester);
     expect(find.text('Y hay más'), findsNothing);
     await tester.pump(const Duration(seconds: 10));
@@ -1529,6 +1571,84 @@ void main() {
     await open(tester, World(place: madrid));
     expect(find.text('Y hay más'), findsNothing);
     expect(find.text('Qué hace Cala'), findsNothing);
+  });
+
+  testWidgets('la copia está junto al calendario y en los ajustes', (
+    tester,
+  ) async {
+    final drive = FakeDrive();
+    final w = World(place: madrid)..drive = drive;
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    // Sin nada apuntado no hay nada que perder.
+    expect(find.text('Copia del diario'), findsOneWidget);
+    await tapText(tester, 'Bien');
+    expect(find.text('Tu diario solo está en este móvil'), findsOneWidget);
+    expectNoCuts(tester);
+    // Si falla se dice ahí mismo, y se puede repetir.
+    drive.problem = BackupProblem.offline;
+    await tapText(tester, 'Conectar con Google Drive');
+    expect(find.textContaining('Sin conexión'), findsOneWidget);
+    drive.problem = null;
+    await tapText(tester, 'Conectar con Google Drive');
+    expect(drive.days, hasLength(1));
+    expect(find.text('Tu diario solo está en este móvil'), findsNothing);
+    expect(find.textContaining('1 día apuntado'), findsOneWidget);
+    await goBack(tester);
+    await tapText(tester, 'Ajustes');
+    await tapText(tester, 'Ver la copia');
+    expect(find.text('Guardar ahora'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+  testWidgets('el fondo de pantalla: el que cambia y el fijo', (tester) async {
+    final w = World(place: madrid);
+    w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Fondo de pantalla');
+    expectNoCuts(tester);
+    final before = w.publisher.published.length;
+    await tapText(tester, 'Ver y poner');
+    // Las imágenes, antes que la vista previa.
+    expect(w.wallpaper.prepared, isTrue);
+    expect(w.publisher.published.length, before + 1);
+    expect(w.wallpaper.previews, 1);
+    w.wallpaper.works = false;
+    await tapText(tester, 'Ver y poner');
+    expect(find.textContaining('No he podido abrirlo'), findsOneWidget);
+    w.wallpaper.works = true;
+    // A gusto: el tiempo y el paisaje pasan de uno en uno, y se puede volver.
+    expect(find.text('Como ahora'), findsNothing);
+    await tester.ensureVisible(find.bySemanticsLabel('Paisaje: Siguiente'));
+    await tester.tap(find.bySemanticsLabel('Paisaje: Siguiente'));
+    await tester.tap(find.bySemanticsLabel('Tiempo: Siguiente'));
+    await settle(tester);
+    expect(find.text('Ciudad'), findsOneWidget);
+    expect(find.text('Como ahora'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Como ahora');
+    expect(find.text('Cala'), findsWidgets);
+    expect(find.text('Como ahora'), findsNothing);
+    await tapText(tester, 'Bloqueo');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Poner de fondo'));
+      for (var i = 0; i < 100 && w.wallpaper.png == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await settle(tester);
+    expect(find.text('Listo: ya está puesto.'), findsOneWidget);
+    expect(w.wallpaper.spot, WallpaperSpot.lock);
+    // Ancho y alto exactos, en la cabecera del PNG.
+    final head = ByteData.sublistView(w.wallpaper.png!);
+    expect((head.getUint32(16), head.getUint32(20)), (1080, 2400));
+  });
+
+  testWidgets('sin permiso para cambiar el fondo, no se ofrece', (
+    tester,
+  ) async {
+    await open(tester, World(place: madrid));
+    expect(find.text('Fondo de pantalla'), findsNothing);
   });
 
   testWidgets('sin Google no se habla de copias', (tester) async {
@@ -1662,6 +1782,23 @@ void main() {
     w.alerts.allowed = true;
     await tapText(tester, 'Avisar si va a llover');
     expect(w.alerts.on, isTrue);
+    expect(find.textContaining('Android no deja'), findsNothing);
+  });
+
+  testWidgets('la notificación del tiempo se enciende sola, sin los avisos', (
+    tester,
+  ) async {
+    final w = World(place: madrid)..notice.allowed = false;
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Ajustes');
+    await tapText(tester, 'Tenerlo siempre a mano');
+    expect(w.notice.on, isFalse);
+    expect(find.textContaining('Android no deja'), findsOneWidget);
+    expectNoCuts(tester);
+    w.notice.allowed = true;
+    await tapText(tester, 'Tenerlo siempre a mano');
+    expect(w.notice.on, isTrue);
+    expect(w.alerts.on, isFalse);
     expect(find.textContaining('Android no deja'), findsNothing);
   });
 

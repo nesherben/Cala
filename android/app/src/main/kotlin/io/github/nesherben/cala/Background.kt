@@ -22,8 +22,8 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Actualizaciones con la aplicación cerrada: solo si hay un widget puesto o los avisos de
- * lluvia están encendidos. Con ninguno de los dos, Cala no hace nada cuando no se usa.
+ * Actualizaciones con la aplicación cerrada: solo si hay un widget puesto, el fondo de Cala,
+ * la notificación del tiempo o los avisos de lluvia. Sin nada de eso, Cala no hace nada cuando no se usa.
  */
 object Background {
     private const val JOB = 1
@@ -52,12 +52,15 @@ object Background {
             .areNotificationsEnabled()
     }
 
-    /** Cada hora con avisos; cada tres solo para los widgets. No reinicia la cuenta. */
+    private fun needed(context: Context) = CalaWidget.anyPlaced(context) ||
+        CalaWallpaper.isOn(context) || WeatherNotice.isOn(context)
+
+    /** Cada hora con avisos; cada tres solo para lo que se ve fuera de la aplicación. No reinicia la cuenta. */
     fun plan(context: Context) {
         try {
             val jobs = context.getSystemService(JobScheduler::class.java)
             val alerts = alertsOn(context)
-            if (!alerts && !CalaWidget.anyPlaced(context)) {
+            if (!alerts && !needed(context)) {
                 jobs.cancel(JOB)
                 return
             }
@@ -96,6 +99,7 @@ object Background {
                 CalaWidget.updateAll(context) { main.post { result.success(null) } }
             }
             "rainAlerts" -> result.success(alertsOn(context))
+            "weatherNotice" -> result.success(WeatherNotice.isOn(context))
             "lastRainAlert" -> result.success(prefs(context).getLong("last", 0))
             "showRainAlert" -> {
                 show(context, call)

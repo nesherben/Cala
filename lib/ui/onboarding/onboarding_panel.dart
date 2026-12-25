@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
 import '../../scene/bitmaps.dart';
 import '../about/about_button.dart';
 import '../backup/backup_screen.dart';
-import '../home/home_controller.dart';
 import '../search/locate_button.dart';
 import '../search/search_sheet.dart';
-import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 
 /// Primer arranque. El permiso solo se pide al tocar «Usar mi ubicación», y la cuenta
-/// de Google, dentro de «Recuperar mi diario».
-class OnboardingPanel extends ConsumerWidget {
+/// de Google, al tocar «Conectar con Google Drive».
+class OnboardingPanel extends StatelessWidget {
   const OnboardingPanel({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -27,7 +24,7 @@ class OnboardingPanel extends ConsumerWidget {
         Text(tr.welcomeTitle, style: pixelText(22, t.text, bold: true)),
         const SizedBox(height: 8),
         Text(tr.welcomeText, style: pixelText(16, t.soft)),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
         const LocateButton(filled: true),
         const SizedBox(height: 10),
         PixelButton(
@@ -35,18 +32,10 @@ class OnboardingPanel extends ConsumerWidget {
           framed: true,
           onPressed: () => showSearchSheet(context),
         ),
-        if (watchHasBackup(ref)) ...[
-          const SizedBox(height: 10),
-          PixelButton(
-            tr.welcomeRestore,
-            icon: downloadBitmap,
-            onPressed: () {
-              ref.read(homeProvider.notifier).pause();
-              openScenePage(context, const BackupScreen());
-            },
-          ),
-        ],
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
+        // Opcional: sin conectar se sigue igual.
+        const BackupCard(welcome: true),
+        const SizedBox(height: 10),
         Semantics(
           header: true,
           child: Text(

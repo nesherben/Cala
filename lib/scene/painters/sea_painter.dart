@@ -22,7 +22,7 @@ void paintSea(
   final tide = seconds + s.run(seconds) * .04;
   final east = tide * 1.5, west = 77 - tide * 2.1, turn = tide * .9;
   final w = b.width, h = b.height, hy = b.horizon, k = b.unit;
-  final tones = b.tones, depth = h - hy;
+  final tones = b.tones, depth = h - hy, middle = w / 2;
   final deep = lerp(.36, .18, s.night),
       swell = (.3 + s.wind / 60 * .24 + s.surf * .3) * (b.land.coast ? 1 : .72);
   final mirror = lerp(.52, .38, [s.rain, s.wind / 60, s.surf].reduce(math.max));
@@ -30,13 +30,18 @@ void paintSea(
   for (var y = hy; y < h; y++) {
     final d = (y - hy) / depth, row = y * w;
     // Más cerca, las ondas son más anchas.
-    final sx = (1.5 - d * .8) / k, sy = (11 - d * 6) / k;
-    final v = y * sy;
+    final sx = (1.5 - d * .8) / k;
+    // Lo recorrido desde el horizonte, y no `y` por la medida de esta fila: así la veta
+    // no se queda quieta a media agua ni se estira hacia abajo.
+    final v = (y - hy) * (11 - d * 3) / k;
     final from = math.max(0, hy - 1 - ((y - hy) * 1.25).floor()) * w;
     final wave = 1 + d * 5 * k;
     for (var x = 0; x < w; x++) {
-      final a = noise.soft(x * sx + east, v + turn);
-      final c = noise.soft(x * sx * 1.7 + west, v * 1.3 + 31 - turn);
+      final a = noise.soft((x - middle) * sx + 400 + east, v + turn);
+      final c = noise.soft(
+        (x - middle) * sx * 1.7 + 700 + west,
+        v * 1.3 + 31 - turn,
+      );
       final n = a * .6 + c * .4 - .5;
       final rx = (x + n * wave * 4).round().clamp(0, w - 1);
       var tone = lerp(deep, tones[from + rx], mirror * (1 - d * .45));
@@ -107,17 +112,22 @@ void paintShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     if (surge > .56) b.put(x, edge + 1 + k, foam);
     if (surge > .66) b.put(x - 1, edge + 3 * k, lerp(foam, .4, .4));
   }
-  // Embarcadero de madera, con su reflejo.
-  final x0 = b.span * .4, x1 = b.span * .5, y = hy + 4 * k;
-  b
-    ..rect(x0, y, x1 - x0, 1.6 * k, lerp(.6, .26, s.night))
-    ..rect(x0, y + 1.6 * k, x1 - x0, 1, .06);
-  for (var x = x0 + k; x < x1; x += 6 * k) {
-    b.rect(x, y - 2 * k, math.max(1, 1.3 * k), 8 * k, .06);
-    for (var j = 0; j < 5 * k; j += 2) {
-      b.put(x + math.sin(j * 1.1) * 1.2, y + 7 * k + j, .14);
+  // Embarcadero de madera: tablas claras sobre pilotes y, en la punta, dos norayes.
+  final x0 = (b.span * .39).roundToDouble(), x1 = b.span * .5;
+  final y = (hy + 2 * k).roundToDouble();
+  final deck = math.max(1.0, (1.8 * k).roundToDouble());
+  final pile = math.max(1.0, (1.4 * k).roundToDouble());
+  for (var x = x0 + k; x < x1; x += 7 * k) {
+    b.rect(x, y + deck, pile, 5 * k, .06);
+    for (var j = 0; j < 4 * k; j += 2) {
+      b.put(x + math.sin(j * 1.1) * 1.2, y + deck + 6 * k + j, .14);
     }
   }
+  b
+    ..rect(x0, y, x1 - x0, deck, lerp(.8, .34, s.night))
+    ..rect(x0, y + deck, x1 - x0, 1, .06)
+    ..rect(x0, y - 2.4 * k, pile, 2.4 * k, .06)
+    ..rect(x0 + 7 * k, y - 2.4 * k, pile, 2.4 * k, .06);
 }
 
 /// El muro del muelle, con argollas y la marca del agua.

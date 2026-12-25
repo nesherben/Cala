@@ -75,6 +75,39 @@ void main() {
     expect(total, lessThan(4 * 1024 * 1024));
   });
 
+  testWidgets('con el fondo puesto, dos días de imágenes a su medida', (
+    tester,
+  ) async {
+    final folder = Directory.systemTemp.createTempSync('cala');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final size = File('${folder.path}_wall.json')
+      ..writeAsStringSync('[108,240]');
+    addTearDown(size.deleteSync);
+    final f = OpenMeteoApi.parse(
+      File('test/data/open_meteo_madrid.json').readAsStringSync(),
+      Place(name: 'Madrid', lat: 40.42, lon: -3.7, timezone: 'Europe/Madrid'),
+      DateTime.utc(2026, 12, 23, 17, 30),
+    );
+    renderWidgetFiles(f, folder);
+    final index =
+        jsonDecode(File('${folder.path}/index.json').readAsStringSync()) as Map;
+    final walls = [for (final h in index['hours'] as List) ?(h as Map)['wall']];
+    expect(walls, hasLength(48));
+    final bytes = File('${folder.path}/${walls.first}').readAsBytesSync();
+    final image = await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(bytes);
+      return (await codec.getNextFrame()).image;
+    });
+    expect((image!.width, image.height), (108, 240));
+    final data = (await tester.runAsync(image.toByteData))!;
+    // Debajo de Cala, suelo en los dos tonos más oscuros, para los iconos.
+    final ground = {
+      for (var y = 186; y < 240; y++)
+        for (var x = 0; x < 108; x++) data.getUint32((y * 108 + x) * 4),
+    };
+    expect(ground, hasLength(2));
+  });
+
   testWidgets('publicar genera los archivos y avisa al widget', (tester) async {
     final folder = Directory.systemTemp.createTempSync('cala');
     addTearDown(() => folder.deleteSync(recursive: true));

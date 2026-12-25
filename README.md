@@ -41,8 +41,10 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
 - **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella. Cada uno puede quedarse en una ciudad distinta.
 - **Los widgets se actualizan solos**, aunque no abras la app.
+- **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, u otro a tu gusto: eliges la hora, el tiempo y el paisaje. Cala queda siempre por encima de tus iconos.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
-- **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes guardar una copia en tu Google Drive y recuperarla en otro desde la propia bienvenida.
+- **El tiempo en una notificación**, si la enciendes: los grados en la barra de estado y la escena al desplegarla, sin sonido.
+- **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil.
 - **Comparte la escena** como imagen, con sus adornos y lo que lleve Cala según el tiempo. Si es de tu ubicación, tú decides si dice la ciudad.
 - **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
@@ -92,7 +94,7 @@ Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que 
 |---|---|---|---|---|
 | <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Widget del tiempo"> | El tiempo | Los grados y el cielo de ahora; más grande, también las próximas horas | desde 2×1 | la de la app o una fija |
 | <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Widget con reloj"> | Con reloj | La hora, la fecha, el tiempo y las próximas horas | 4×2, ajustable | la de la app o una fija |
-| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | La hora y el tiempo; al tocarlo, juega | 2×2 | la de la app o una fija |
+| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | La hora y el tiempo; tócale la cabeza, el cuerpo, el aire o el suelo, y cada vez juega a una cosa | 2×2 | la de la app o una fija |
 | <img src="docs/imagenes/widgets/diario.png" width="200" alt="Widget del diario"> | Diario | Tu mes en píxeles y las cinco caras para marcar hoy | 3×3, ajustable | la de la app |
 
 Para fijar otra ciudad, mantén pulsado el widget y toca su botón de ajustes. Todos llevan el paisaje de su ciudad; así se ve el del gato en cada uno:
@@ -110,7 +112,7 @@ Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la esce
 - **Buen tiempo:** una mariposa se le posa en la cabeza.
 - **Noche:** duerme.
 
-Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget.
+Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget, donde además juega con un ovillo y con un pez; si lo tocas mucho, se cansa y duerme.
 
 ![El gato con buen tiempo, calor, lluvia y viento, tormenta, nieve y de noche](docs/imagenes/gato.gif)
 
@@ -155,8 +157,10 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
 - **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape. Each one can stay on a different city.
 - **Widgets update on their own**, even if you do not open the app.
+- **Wallpaper:** one that changes every hour with the light and weather of your city, or your own: pick the hour, the weather and the landscape. Cala always sits above your icons.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
-- **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget. It stays on your phone and, in the Google Play version, you can back it up to your Google Drive and get it back on another one right from the welcome screen.
+- **The weather in a notification**, if you turn it on: the temperature in the status bar and the scene when you expand it, with no sound.
+- **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones.
 - **Share the scene** as an image, with its decorations and whatever Cala has for the weather. If it shows your location, you decide whether it names the city.
 - **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
@@ -200,7 +204,7 @@ Until Cala knows what the place is like, it shows the cove. In “Settings” yo
 |---|---|---|---|---|
 | <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Weather widget"> | Weather | The temperature and sky right now; when larger, the next few hours too | from 2×1 | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Clock widget"> | With clock | The time, the date, the weather and the next few hours | 4×2, resizable | the one in the app or a fixed one |
-| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | The time and the weather; tap it and it plays | 2×2 | the one in the app or a fixed one |
+| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | The time and the weather; tap its head, its body, the air or the ground for a different game each | 2×2 | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/diario.png" width="200" alt="Diary widget"> | Diary | Your month in pixels and the five faces to mark today | 3×3, resizable | the one in the app |
 
 To set another city, touch and hold the widget and tap its settings button.

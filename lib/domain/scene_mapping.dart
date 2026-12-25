@@ -63,3 +63,40 @@ SceneParams sceneFor(
     land: land,
   );
 }
+
+/// La escena [base] con lo que se elija a mano; lo demás se queda como estaba.
+SceneParams dreamScene(
+  SceneParams base, {
+  double? hour,
+  SkyKind? sky,
+  Landscape? land,
+  bool festive = true,
+}) {
+  final other = sky != null && sky != base.sky;
+  final wet = other ? sky.isWet : base.sky.isWet;
+  // Con nieve, frío; el resto conserva los grados para que Cala lleve lo suyo.
+  final warm = other && sky == SkyKind.snow ? -1.0 : base.celsius;
+  return SceneParams(
+    hour: hour ?? base.hour,
+    sky: sky ?? base.sky,
+    cloud: other ? sky.usualCloud : base.cloud,
+    windKmh: base.windKmh,
+    windFrom: base.windFrom,
+    sunrise: base.sunrise,
+    sunset: base.sunset,
+    moonPhase: base.moonPhase,
+    celsius: warm,
+    feelsLike: other && sky == SkyKind.snow ? -3 : base.feelsLike,
+    humidity: base.humidity,
+    gustKmh: base.gustKmh,
+    rainProbability: other ? (wet ? 90 : 0) : base.rainProbability,
+    rainMm: other ? (wet ? 1.4 : 0) : base.rainMm,
+    // El aire turbio y el polen son del cielo de verdad.
+    aqi: other ? null : base.aqi,
+    pollen: other ? null : base.pollen,
+    wave: base.wave,
+    feast: festive ? base.feast : null,
+    feastDay: base.feastDay,
+    land: land ?? base.land,
+  );
+}

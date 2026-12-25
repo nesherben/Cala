@@ -25,7 +25,8 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Dirección del viento, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario. Cada uno, si quieres, con su ciudad.
-- Los widgets se actualizan solos, y si quieres te avisa antes de que llueva.
+- El paisaje, de fondo de pantalla: uno que cambia cada hora con el tiempo de tu ciudad, o el que prepares tú con la hora, el tiempo y el paisaje que quieras.
+- Los widgets se actualizan solos, y si quieres te avisa antes de que llueva o te deja el tiempo en una notificación.
 - Diario: marca cómo estás cada día y llena tu año de píxeles, con el tiempo que hacía. Con su widget y, si quieres, una copia en tu Google Drive.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
 - El icono de la aplicación cambia de color con la hora y el tiempo.
@@ -63,7 +64,8 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Wind direction, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Four home screen widgets: the weather, the weather with clock and date, the cat and the diary. Each can have its own city.
-- Widgets update on their own and, if you want, Cala tells you before it rains.
+- The landscape as your wallpaper: one that changes every hour with your city's weather, or your own, with the hour, weather and landscape you choose.
+- Widgets update on their own and, if you want, Cala tells you before it rains or keeps the weather in a notification.
 - Diary: mark how you feel each day and fill your year with pixels, along with the weather. It has its own widget and, if you want, a backup in your Google Drive.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
 - The app icon changes colour with the time of day and the weather.
@@ -77,7 +79,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | Pregunta | Respuesta |
 |---|---|
 | ¿Recoge o comparte datos? | Sí: ubicación aproximada, texto de la búsqueda de ciudades y nombre de la ciudad que se mira (también la de la ubicación), enviados al servicio del tiempo; la ubicación aproximada, también al servicio de mapas del móvil, para saber la ciudad |
-| ¿Con la aplicación cerrada? | Solo con un widget puesto o los avisos de lluvia encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. Nunca lee la ubicación en segundo plano |
+| ¿Con la aplicación cerrada? | Solo con un widget o el fondo que cambia puestos, o los avisos de lluvia o la notificación del tiempo encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. Nunca lee la ubicación en segundo plano |
 | Copia del diario en Google Drive (desde la 1.14.0) | «Otro contenido generado por usuarios»: se recoge, no se comparte, opcional, para el funcionamiento de la aplicación. Va al Drive de cada persona, solo si la conecta. |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |

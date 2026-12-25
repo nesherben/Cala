@@ -20,6 +20,16 @@ enum SkyKind {
     storm => tr.storm,
   };
 
+  /// Nubes de ese cielo cuando no se sabe más, de 0 a 100.
+  double get usualCloud => switch (this) {
+    clear => 5,
+    partly => 45,
+    cloudy => 100,
+    fog => 80,
+    rain || snow => 90,
+    storm => 95,
+  };
+
   bool get isWet => index >= SkyKind.rain.index;
 
   /// Códigos WMO de Open-Meteo.

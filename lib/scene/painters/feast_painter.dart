@@ -341,11 +341,11 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   }
   if (s.has(Decor.kings)) {
     // Tres en fila por la hierba, camino del pueblo; más claros que ella, para verlos.
-    for (final (i, at) in const [.3, .39, .48].indexed) {
+    for (final (i, at) in const [.27, .38, .49].indexed) {
       final x = at * w, step = math.sin(seconds * 2 + i * 2) > 0 ? 0 : 1;
-      final y = grassTop(b, noise, x) - 26 * k - step;
+      final y = grassTop(b, noise, x) - 27 * k - step;
       // Cada uno con su farolillo.
-      final lx = x + 14 * k, ly = y + 5 * k;
+      final lx = x + 16 * k, ly = y + 5 * k;
       _halo(b, lx, ly, 11 * k, a * n * .38);
       // Primero el contorno, que lo separa del mar.
       for (final (j, row) in _camel.indexed) {
@@ -364,7 +364,8 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
               math.pow(x + q - lx, 2) + math.pow(y + j - ly, 2),
             );
             final lamp = math.max(0.0, 1 - far / (13 * k)) * n * .6;
-            final back = 1 - 2 * j / (_camel.length * k);
+            // Las patas también se ven: no caen a la sombra del todo.
+            final back = math.max(-.1, 1 - 2 * j / (_camel.length * k));
             final sun = shine(x + q, y + j, 0, back * .4);
             _mix(
               b,
@@ -421,13 +422,13 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final alight = lerp(1, .25, s.rain);
   if (s.has(Decor.candles)) {
     for (final (i, (at, tall)) in const [
-      (-14.5, 3.0),
-      (-10.0, 5.0),
-      (-5.5, 3.6),
+      (-17.5, 5.0),
+      (-11.5, 8.0),
+      (-5.5, 5.6),
     ].indexed) {
       final x = cx + at * k, y = rock(x) + k, h = tall * k;
-      _box(b, x - 1.7 * k, y - h - 1, 3.8 * k, h + 1, 0, room);
-      final wide = math.max(2, (2.4 * k).round());
+      _box(b, x - 2.2 * k, y - h - 1, 5 * k, h + 1, 0, room);
+      final wide = math.max(2, (3.4 * k).round());
       for (var j = 0; j < h; j++) {
         for (var q = 0; q < wide; q++) {
           // Cilindro: un lado en sombra, y la cera brilla junto a la llama.
@@ -442,42 +443,50 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   }
   if (s.has(Decor.menorah)) {
     // Una luz más cada noche, además de la de en medio. La víspera ya es la primera.
-    final x = cx - 11 * k, y = rock(x) + k;
-    for (var j = 0.0; j < 11 * k; j++) {
-      final shine = .08 + (math.sin(j / k * 1.2) * .5 + .5) * .3;
-      _box(b, x - .6 * k, y - j - 1, 1.4 * k, 1, shine, room);
-    }
-    _box(b, x - 3 * k, y - k, 6 * k, 1.4 * k, 0, room);
-    for (var arm = 1; arm <= 4; arm++) {
-      final r = arm * 3 * k;
-      for (var t = 0.0; t <= math.pi; t += .05) {
-        _box(
-          b,
-          x - math.cos(t) * r,
-          y - 10 * k + math.sin(t) * r * .8,
-          k,
-          k,
+    final x = cx - 13 * k, y = rock(x) + k;
+    // Primero el contorno y encima el metal, claro: si no, se pierde en el mar.
+    for (final (grow, metal) in [(1.0, 0.0), (0.0, lerp(.8, .5, n))]) {
+      void bit(double px, double py, double wide, double high, double lit) =>
+          _box(
+            b,
+            px - grow,
+            py - grow,
+            wide + grow * 2,
+            high + grow * 2,
+            metal * lit,
+            room,
+          );
+      bit(x - .6 * k, y - 13 * k, 1.4 * k, 13 * k, .9);
+      bit(x - 4 * k, y - k, 8 * k, 1.4 * k, 1);
+      for (var arm = 1; arm <= 4; arm++) {
+        final r = arm * 3 * k;
+        for (var t = 0.0; t <= math.pi; t += .05) {
           // El metal brilla abajo de cada curva.
-          .06 + math.pow(math.sin(t), 6) * .5,
-          room,
-        );
+          bit(
+            x - math.cos(t) * r,
+            y - 13 * k + math.sin(t) * r * .8,
+            math.max(1, k * .8),
+            math.max(1, k * .8),
+            .75 + math.pow(math.sin(t), 6) * .25,
+          );
+        }
       }
     }
-    flame(x, y - 11 * k, 9, alight);
+    flame(x, y - 14 * k, 9, alight);
     for (var i = 0; i < math.min(8, s.feastDay); i++) {
       final slot = i < 4 ? 4 - i : 3 - i;
-      _box(b, x + slot * 3 * k, y - 12.6 * k, k, 2.6 * k, 1, room * alight);
-      _halo(b, x + slot * 3 * k, y - 12 * k, 5 * k, room * n * .2);
+      _box(b, x + slot * 3 * k, y - 16.4 * k, k, 2.6 * k, 1, room * alight);
+      _halo(b, x + slot * 3 * k, y - 15.5 * k, 5 * k, room * n * .2);
     }
   }
   if (s.has(Decor.pumpkin) || s.has(Decor.gourd)) {
-    final x = cx - 9 * k, y = rock(x) - 2.6 * k;
+    final x = cx - 10 * k, y = rock(x) - 4 * k;
     _blob(b, x, y, 6.2 * k, 5 * k, 0, room);
     _ball(b, x, y, 5.3 * k, 4.1 * k, shine, room, (lit, u, v) {
       // Los gajos se juntan arriba y abajo.
       final turn = u / math.sqrt(math.max(.08, 1 - v * v * .8));
       final rib = math.cos(turn * 8.5) * .15;
-      return (.14 + lit * .78 + rib) * lerp(1, .72, n);
+      return (.4 + lit * .56 + rib) * lerp(1, .72, n);
     });
     _box(b, x - .6 * k, y - 6.4 * k, 1.6 * k, 2.2 * k, 0, room);
     if (s.has(Decor.pumpkin)) {
@@ -550,16 +559,19 @@ const _heart = [
 
 /// Camello con su jinete, hacia la derecha.
 const _camel = [
-  '....##.......',
-  '....##.....##',
-  '...####...###',
-  '...####...#..',
-  '..#########..',
-  '.#########...',
-  '#.#######....',
-  '..#.#.#.#....',
-  '..#.#.#.#....',
-  '..#.#.#.#....',
+  '......##.......',
+  '......##.......',
+  '.....####...##.',
+  '.....####...###',
+  '....######..##.',
+  '...########.##.',
+  '.#############.',
+  '#.###########..',
+  '#.##########...',
+  '..##......##...',
+  '..##......##...',
+  '..##......##...',
+  '..##......##...',
 ];
 
 /// Bombilla: de noche parpadea despacio, cada una a su tiempo.
@@ -854,9 +866,9 @@ void _paintBamboo(
   for (var j = 0.0; j < length; j++) {
     final t = j / length;
     final x = x0 + t * t * (13 * k + sway), y = y0 - j * (1 - t * t * .12);
-    _box(b, x, y, math.max(1, (2.4 - t * 1.4) * k), 1, .02, a);
+    _box(b, x, y, math.max(1, (2.4 - t * 1.4) * k), 1, 0, a);
     // Filo de luz en la caña, cortado en cada nudo.
-    if (t < .7 && (j / k).floor() % 9 != 5) {
+    if (t > .22 && t < .7 && (j / k).floor() % 9 != 5) {
       _box(b, x + (shine(x, y, 1, 0) > 0 ? 1.2 * k : 0), y, 1, 1, .3, a);
     }
     if ((j / k).floor() % 9 != 5 || t < .3 || j % k >= 1) continue;

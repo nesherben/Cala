@@ -79,9 +79,29 @@ final _catBack = [
 const _happy = ['.#.', '#.#'];
 const _heart = ['.#.#.', '#####', '#####', '.###.', '..#..'];
 const _zed = ['#####', '...#.', '..#..', '.#...', '#####'];
+
+/// Alas de arriba grandes y de abajo pequeñas, con sus manchas; abiertas y a medio cerrar.
 const _wings = [
-  ['##...##', '###.###', '.##.##.', '##...##'],
-  ['#.....#', '##...##', '.##.##.', '..#.#..'],
+  [
+    '.###...###.',
+    '#####.#####',
+    '#oo##.##oo#',
+    '#####.#####',
+    '.####.####.',
+    '..###.###..',
+    '.#o##.##o#.',
+    '.###...###.',
+  ],
+  [
+    '...#...#...',
+    '..##...##..',
+    '..###.###..',
+    '..#o#.#o#..',
+    '..###.###..',
+    '...##.##...',
+    '...#o.o#...',
+    '...##.##...',
+  ],
 ];
 
 /// Capa final: hierbas, pitas y el gato, del color del panel de debajo.
@@ -222,13 +242,17 @@ void _paintNear(
       final y = top(0);
       // El pretil, con un filo de luz.
       b.rect(0, y - 1, w, 1, lerp(.42, k < .75 ? .06 : .2, s.night));
-      // Macetas a los dos lados.
-      for (final (at, size) in const [(.1, 21.0), (.92, 17.0)]) {
-        final x = at * w;
+      // Macetas a los dos lados, con su borde a la luz.
+      for (final (at, size) in const [(.1, 19.0), (.92, 16.0)]) {
+        final x = at * w, rim = y - 11 * k;
+        _agave(b, x, rim + k, size * k);
+        for (var j = 0.0; j < 11 * k; j++) {
+          final half = (6 - j / k * .22) * k;
+          b.rect(x - half, rim + j, half * 2, 1, 0);
+        }
         b
-          ..rect(x - 5 * k, y - 7 * k, 11 * k, 2 * k, 0)
-          ..rect(x - 4 * k, y - 6 * k, 9 * k, 7 * k, 0);
-        _agave(b, x, y - 5 * k, size * k);
+          ..rect(x - 7.4 * k, rim, 14.8 * k, 3 * k, 0)
+          ..rect(x - 7.4 * k, rim, 14.8 * k, 1, lerp(.42, .2, s.night));
       }
     case LandKind.mountain || LandKind.forest:
       _blades(b, r, top, 9, push);
@@ -253,37 +277,49 @@ void _paintNear(
       }
     case LandKind.canals:
       _blades(b, r, top, 7, push);
-      // Tulipanes, con un filo de luz en la copa.
-      for (var i = 0; i < 15; i++) {
-        final u = r.next(), tall = 13 + r.next() * 17;
-        final at = i < 10 ? u * .24 : .86 + u * .14;
-        final x = at * w + push(at, tall), y = top(at * w) - tall * k;
+      // Tulipanes sueltos: la copa con sus tres picos y una hoja larga al pie.
+      for (final (at, tall) in const [
+        (.02, 30.0),
+        (.065, 21.0),
+        (.11, 27.0),
+        (.16, 17.0),
+        (.215, 21.0),
+        (.88, 17.0),
+        (.925, 25.0),
+        (.975, 20.0),
+      ]) {
+        final foot = at * w, base = top(foot) + 2;
+        final x = foot + push(at, tall), y = base - tall * k;
         b
-          ..line(at * w, top(at * w) + 2, x, y, 0)
-          ..disc(x, y, 2.4 * k, 2.8 * k, 0)
-          ..rect(x - 2.4 * k, y - 3.6 * k, 1.4 * k, 2.4 * k, 0)
-          ..rect(x + 1.2 * k, y - 3.6 * k, 1.4 * k, 2.4 * k, 0);
-        if (k > .6) b.rect(x - k, y - k, 1, 2 * k, lerp(.5, .24, s.night));
+          ..line(foot, base, x, y, 0, thick: k > .9 ? 1.4 : 1)
+          ..bitmap(_tulip, x - 4.7 * k, y - 7 * k, 0, k: k * 1.35);
+        final side = foot < w / 2 ? 1 : -1;
+        for (var j = 0.0; j < tall * .55 * k; j++) {
+          final t = j / (tall * .55 * k);
+          b.rect(
+            foot + side * t * t * 6 * k,
+            base - j,
+            math.max(1, math.sin(t * math.pi) * 2.2 * k),
+            1,
+            0,
+          );
+        }
       }
     case LandKind.vineyard:
       _blades(b, r, top, 8, push);
-      // Dos parras en su poste, con racimos.
-      for (final (at, tall) in const [
-        (.075, 34.0),
-        (.215, 25.0),
-        (.94, 30.0),
-      ]) {
-        _vine(b, at * w, top(at * w) + 4 * k, tall, push(at, tall) * .3);
+      // Una cepa a cada lado, con hojas y racimos.
+      for (final (at, tall) in const [(.11, 38.0), (.93, 32.0)]) {
+        _vine(b, s, at * w, top(at * w) + 4 * k, tall, push(at, tall) * .3);
       }
     case LandKind.rice:
       _blades(b, r, top, 9, push);
       // Cañas de bambú.
       for (final (at, tall) in const [
-        (.015, 74.0),
-        (.05, 58.0),
-        (.09, 40.0),
-        (.96, 50.0),
-        (.99, 66.0),
+        (.02, 78.0),
+        (.075, 58.0),
+        (.135, 38.0),
+        (.925, 44.0),
+        (.98, 66.0),
       ]) {
         _bamboo(b, at * w, top(at * w) + 3 * k, tall * k, push(at, tall));
       }
@@ -297,15 +333,16 @@ void _paintNear(
       }
     case LandKind.jungle || LandKind.tropic:
       _blades(b, r, top, 9, push);
-      // Hojas grandes a los lados.
+      // Palmas que nacen del suelo y se abren hacia los lados.
       for (final (at, tall, lean) in const [
-        (-.01, 58.0, .5),
-        (.03, 44.0, .9),
-        (.09, 30.0, .7),
-        (1.01, 50.0, -.6),
-        (.95, 32.0, -.8),
+        (.03, 50.0, -.35),
+        (.035, 46.0, .75),
+        (.045, 30.0, 1.2),
+        (.975, 42.0, .3),
+        (.97, 38.0, -.8),
+        (.96, 24.0, -1.2),
       ]) {
-        _leaf(b, at * w, top(at * w) + 4 * k, tall * k, lean, push(at, tall));
+        _frond(b, at * w, top(at * w) + 4 * k, tall * k, lean, push(at, tall));
       }
     case LandKind.north:
       _blades(b, r, top, 7, push);
@@ -314,28 +351,33 @@ void _paintNear(
       }
     default:
       _blades(b, r, top, 12, push);
-      // Espigas altas a los lados: maduras, vencen la cabeza.
-      for (var i = 0; i < 26; i++) {
-        final left = i < 17, u = r.next();
-        final at = left ? u * .23 : .87 + u * .13;
-        final tall =
-            (left ? 46 - at * 110 : 24 + (at - .87) * 90) + r.next() * 9;
-        final x = at * w, y = top(x) + 2, length = tall * k;
-        final bend = push(at, tall) - 2 * k;
+      // Espigas altas a los lados, separadas: maduras, vencen la cabeza.
+      for (final (at, tall) in const [
+        (.01, 50.0),
+        (.045, 41.0),
+        (.08, 47.0),
+        (.12, 34.0),
+        (.16, 38.0),
+        (.205, 25.0),
+        (.88, 24.0),
+        (.92, 35.0),
+        (.96, 30.0),
+        (.99, 42.0),
+      ]) {
+        final x = at * w, base = top(x) + 2, length = tall * k;
+        final bend = push(at, tall) + (at < .5 ? 4 : -4) * k;
         for (var j = 0.0; j < length; j++) {
-          final t = j / length, px = x + bend * t * t;
-          b.put(px, y - j, 0);
-          if (t > .74) {
-            final grain = (j / k * .8).floor();
-            b.put(px + (grain.isEven ? 1 : -1), y - j, 0);
-            if (k > .7 && t < .94) {
-              b.put(px + (grain.isEven ? -1 : 1), y - j, 0);
-            }
-          }
+          final t = j / length;
+          b.put(x + bend * t * t, base - j, 0);
         }
-        if (k > .7) {
-          b.line(x + bend, y - length, x + bend * 1.2, y - length - 3 * k, 0);
+        // Los granos, en espiga, y las barbas solo en la punta.
+        final px = x + bend, y = base - length;
+        for (var g = 0; g < 6; g++) {
+          final gy = y + g * 2.4 * k, gx = px - bend * g * .06;
+          final wide = const [1.2, 2.0, 2.6, 2.6, 2.2, 1.4][g] * k;
+          b.rect(gx - wide, gy, wide * 2, math.max(1, 1.5 * k), 0);
         }
+        b.line(px, y, px + bend * .3, y - 6 * k, 0);
       }
       // Amapolas, con un punto de luz.
       for (final (at, tall) in const [(.29, 13.0), (.335, 9.0), (.83, 11.0)]) {
@@ -389,47 +431,152 @@ void _cactus(ToneBuffer b, double x, double base, double size) {
   }
 }
 
-/// Parra en su alambre, entre dos postes: hojas anchas y racimos colgando.
-void _vine(ToneBuffer b, double x, double base, double tall, double push) {
-  final k = b.unit, wire = base - tall * k * .72;
+/// Copa de tulipán, hoja de parra y racimo, vistos de cerca.
+const _tulip = [
+  '#..#..#',
+  '##.#.##',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+  '..###..',
+];
+const _vineLeaf = [
+  '....#....',
+  '.#.###.#.',
+  '.#######.',
+  '#########',
+  '#########',
+  '.#######.',
+  '..#####..',
+  '...###...',
+  '....#....',
+];
+const _grapes = [
+  '...#...',
+  '.##.##.',
+  '#######',
+  '#######',
+  '.#####.',
+  '.#####.',
+  '..###..',
+  '..###..',
+  '...#...',
+];
+
+/// Cepa en espaldera: un tronco retorcido entre dos postes, con los brazos tendidos
+/// por el alambre. En invierno, solo sarmientos; las uvas, en verano y en otoño.
+void _vine(
+  ToneBuffer b,
+  SceneState s,
+  double x,
+  double base,
+  double tall,
+  double push,
+) {
+  final k = b.unit, wire = base - tall * k * .72, season = b.land.season;
+  final bare = season == Season.winter;
   for (final side in const [-1, 1]) {
-    b.rect(x + side * 15 * k, wire - 4 * k, 1.6 * k, base - wire + 4 * k, 0);
+    b.rect(
+      x + side * 19 * k - k,
+      base - tall * k,
+      2.2 * k,
+      tall * k + 6 * k,
+      0,
+    );
   }
-  b
-    ..line(x - 15 * k, wire, x + 15 * k, wire, 0)
-    ..line(x, base, x - 2 * k, wire, 0, thick: 2.2 * k);
-  for (var i = -3; i <= 3; i++) {
-    final px = x + i * 4.6 * k + push * .5;
-    final py = wire + math.sin(i * 2.3 + tall) * 2.4 * k;
-    // Hoja en punta.
-    for (var j = 0.0; j < 4.4 * k; j++) {
-      final half = (2.6 - (j / k - 1.4).abs() * .8) * k;
-      if (half > 0) b.rect(px - half, py - 2 * k + j, half * 2, 1, 0);
+  for (final y in [wire, if (bare) wire + tall * k * .34]) {
+    b.rect(x - 19 * k, y, 38 * k, 1, 0);
+  }
+  for (var j = 0.0; j < base - wire; j++) {
+    final t = j / (base - wire);
+    final wave = math.sin(t * 5 + tall) * 1.8 * k;
+    final thick = (4.4 - t * 1.6) * k;
+    b.rect(x + wave - thick / 2, base - j, thick, 1, 0);
+  }
+  b.rect(x - 15 * k, wire - k, 30 * k, 2.4 * k, 0);
+  if (bare) {
+    // Sarmientos cortos y tiesos, uno por yema.
+    for (final (dx, up) in const [
+      (-14, 7.0),
+      (-9, 10.0),
+      (-4, 8.0),
+      (3, 10.0),
+      (8, 7.0),
+      (13, 9.0),
+    ]) {
+      b.line(
+        x + dx * k,
+        wire,
+        x + (dx + dx.sign * 1.6) * k + push,
+        wire - up * k,
+        0,
+      );
     }
-    if (i.isEven) continue;
-    for (var j = 0; j < 5; j++) {
-      final wide = (2.4 - j * .45) * k;
-      b.disc(px + 1.6 * k, py + (4 + j * 1.8) * k, wide, 1.2 * k, 0);
+    return;
+  }
+  for (final (dx, dy) in const [
+    (-15, -4),
+    (-10, -8),
+    (-4, -5),
+    (2, -8),
+    (8, -5),
+    (14, -7),
+    (-13, 2),
+    (13, 2),
+  ]) {
+    b.bitmap(
+      _vineLeaf,
+      x + (dx - 4.5) * k + push,
+      wire + (dy - 4) * k,
+      0,
+      k: k,
+    );
+  }
+  if (season == Season.spring) return;
+  for (final dx in const [-9, 7]) {
+    final gx = x + (dx - 4) * k + push * .5, gy = wire + 2 * k;
+    b.bitmap(_grapes, gx, gy, 0, k: k * 1.3);
+    if (k < .8) continue;
+    // Un brillo por uva.
+    for (final (i, j) in const [(1, 3), (4, 3), (3, 5), (6, 5), (4, 8)]) {
+      b.put(gx + i * k, gy + j * k, lerp(.6, .3, s.night));
     }
   }
 }
 
-/// Caña de bambú, con sus nudos y unas pocas hojas finas.
+/// Caña de bambú: gruesa, partida en nudos y con ramilletes de hojas que cuelgan.
 void _bamboo(ToneBuffer b, double x, double base, double size, double push) {
-  final k = b.unit;
+  final k = b.unit, joint = 11 * k;
+  final wide = math.max(1.0, (2.8 * k).roundToDouble());
+  double at(double j) => x + push * (j / size) * (j / size);
   for (var j = 0.0; j < size; j++) {
-    final t = j / size, px = x + push * t * t;
-    if ((j / k).floor() % 9 != 0) b.rect(px, base - j, 1.6 * k, 1, 0);
-    if (t < .35 || (j / k).floor() % 9 != 4) continue;
-    for (final side in const [-1, 1]) {
-      b.line(px, base - j, px + side * 8 * k, base - j + 3 * k, 0);
-      b.line(px, base - j, px + side * 6 * k, base - j - 2 * k, 0);
+    // El nudo es una raya sin pintar: la caña se ve a trozos.
+    if (j % joint >= 1 || k < .6) b.rect(at(j), base - j, wide, 1, 0);
+  }
+  var side = 1;
+  for (var j = joint * 2; j < size + joint; j += joint) {
+    side = -side;
+    final up = math.min(j, size), px = at(up) + wide / 2;
+    for (final (reach, drop) in const [(12.0, 1.0), (10.0, 6.0), (6.0, 9.0)]) {
+      // Hoja en lanza: ancha en medio y en punta.
+      final long = reach * k;
+      for (var i = 0.0; i < long; i++) {
+        final t = i / long;
+        b.rect(
+          px + side * i,
+          base - up + (t * drop - math.sin(t * math.pi) * 2) * k,
+          1,
+          math.max(1, math.sin(t * math.pi) * 2.2 * k),
+          0,
+        );
+      }
     }
   }
 }
 
-/// Hoja de platanera: un tallo que se vence y, a los lados, la hoja ancha.
-void _leaf(
+/// Palma: un nervio que se vence y, a los dos lados, hojas finas que cuelgan.
+void _frond(
   ToneBuffer b,
   double x,
   double base,
@@ -437,13 +584,30 @@ void _leaf(
   double lean,
   double push,
 ) {
-  for (var j = 0.0; j < size; j += .5) {
-    final t = j / size;
-    final px = x + lean * size * .7 * t * t + push * t * t;
-    final py = base - size * (t * 1.7 - t * t * .8);
-    // Estrecha en el tallo, ancha en medio y en punta.
-    final half = t < .25 ? .6 : math.sin((t - .25) / .75 * math.pi) * size * .1;
-    b.disc(px, py, math.max(.6, half), math.max(.6, half * .7), 0);
+  final k = b.unit;
+  (double, double) at(double t) => (
+    x + lean * size * t * t + push * t * t,
+    base - size * (t * 1.75 - t * t * .85),
+  );
+  for (var j = 0.0; j < size * 1.3; j += .5) {
+    final t = j / (size * 1.3);
+    final (px, py) = at(t);
+    b.rect(px, py, math.max(1, (1.8 - t) * k), 1, 0);
+  }
+  final count = math.max(5, (size / (5.4 * k)).round());
+  for (var i = 0; i <= count; i++) {
+    final t = .3 + i / count * .7;
+    final (px, py) = at(t);
+    final long = math.sin((t - .2) / .8 * math.pi * .86) * size * .3 + 2 * k;
+    for (final side in const [-1, 1]) {
+      b.line(
+        px,
+        py,
+        px + (side * .75 + lean * .5) * long,
+        py + (.35 + t * .45) * long,
+        0,
+      );
+    }
   }
 }
 
@@ -574,7 +738,14 @@ void paintCat(
     for (var i = 0; i < 2; i++) {
       final t = (seconds / 3.4 + i / 2) % 1;
       if (t > .85) continue;
-      _sticker(b, _zed, cx + (1 - t * 5) * c, y - (4 + t * 15) * c, 1);
+      final zx = (cx + (1 - t * 5) * c).round();
+      final zy = (y - (4 + t * 15) * c).round();
+      // Sobre la luna, oscura y sin borde: clara no se lee.
+      if (_glow(b, zx, zy) > .6) {
+        b.bitmap(_zed, zx, zy, 0);
+      } else {
+        _sticker(b, _zed, zx, zy, 1);
+      }
     }
     return;
   }
@@ -678,15 +849,16 @@ void paintCat(
     );
   }
   if (play != null && (s.chill > .7 || s.snow > .4)) {
-    // Bufanda, con la punta al viento.
+    // Bufanda, con la punta al viento. Clara: a media luz se confunde con el mar.
+    const wool = .75, fold = .5;
     final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
     b
-      ..rect(cx + 2 * c, y + 8.6 * c, 9 * c, 1.6 * c, .44)
+      ..rect(cx + 2 * c, y + 8.6 * c, 9 * c, 1.6 * c, wool)
       // La vuelta de abajo, en sombra y más corta: rodea el cuello.
-      ..rect(cx + 2.8 * c, y + 10.2 * c, 7.4 * c, 1.2 * c, .2)
-      ..rect(cx + 7.6 * c, y + 9.4 * c, 2.8 * c, 2.4 * c, .44)
-      ..rect(cx + (7.8 + flap * .4) * c, y + 11.8 * c, 2.4 * c, 2 * c, .27)
-      ..rect(cx + (7.8 + flap) * c, y + 13.8 * c, 2.4 * c, 2 * c, .44);
+      ..rect(cx + 2.8 * c, y + 10.2 * c, 7.4 * c, 1.2 * c, fold)
+      ..rect(cx + 7.6 * c, y + 9.4 * c, 2.8 * c, 2.4 * c, wool)
+      ..rect(cx + (7.8 + flap * .4) * c, y + 11.8 * c, 2.4 * c, 2 * c, fold)
+      ..rect(cx + (7.8 + flap) * c, y + 13.8 * c, 2.4 * c, 2 * c, wool);
   }
   if (petted) {
     final t = play!.petting;
@@ -759,14 +931,16 @@ void _paintHat(
 ) {
   if (s.dress < .5 || shelter > .02) return;
   final (rows, up) = s.has(Decor.santaHat)
-      ? (_santaHat, 5.0)
+      ? (_santaHat, 6.5)
       : s.has(Decor.partyHat)
-      ? (_partyHat, 5.0)
+      ? (_partyHat, 4.0)
       : s.has(Decor.crown)
-      ? (_crown, 2.0)
+      ? (_crown, 1.0)
       : (const <String>[], 0.0);
   if (rows.isEmpty) return;
   final light = lerp(1, .85, s.night);
+  // La tela del de Navidad, de un color liso: con trama se confunde con el mar.
+  final plain = s.has(Decor.santaHat);
   final w = rows.first.length * c, h = rows.length * c;
   final x0 = (hx + 6.5 * c - w / 2).round(), y0 = (hy - up * c).round();
   final sun = landLook(b, s, orbGlow(b, s)).light;
@@ -792,21 +966,34 @@ void _paintHat(
         final u = (i + .5) / w * 2 - 1, v = (j + .5) / h;
         final shade = relight(sun, hx, hy, u * .45, .2 - v * .45, b.span);
         final tone = code == 35 ? math.max(.82, .96 + shade) : .3 + shade;
-        b.put(x0 + i, y0 + j, tone.clamp(.06, 1.0) * light);
+        b.put(
+          x0 + i,
+          y0 + j,
+          plain && code != 35
+              ? (code == 104 ? .5 : .25)
+              : tone.clamp(.06, 1.0) * light,
+        );
       }
     }
   }
 }
 
-/// Lo claro con `#` y lo que está a media luz con `o`.
+/// Lo claro con `#`, lo que está a media luz con `o` y su lado iluminado con `h`.
+///
+/// El de Navidad se ciñe a la frente; las orejas asoman a los lados y la punta cae a la
+/// derecha, por fuera.
 const _santaHat = [
-  '....ooo..',
-  '...ooooo.',
-  '..oooooo.',
-  '..oooo.##',
-  '.ooooo.##',
-  '#########',
-  '#########',
+  '.....ooo......',
+  '....hooooo....',
+  '...hhoooooo...',
+  '...hooooooo...',
+  '...hoooo.ooo..',
+  '..hoooo...###.',
+  '..hoooo...###.',
+  '..hooooo......',
+  '.##########...',
+  '.###########..',
+  '.##......###..',
 ];
 const _partyHat = [
   '...#...',
@@ -1164,29 +1351,51 @@ void _paintSplash(ToneBuffer b, double age, double cx, double y, double c) {
   }
 }
 
-/// De día, una mariposa; de noche, una luciérnaga.
+/// La mariposa que persigue; de noche, con un resplandor.
 void paintLure(ToneBuffer b, SceneState s, double seconds, CatPlay play) {
-  if (s.night < .5) {
-    _butterfly(b, (seconds * 7).floor() % 2, play.x, play.y);
-    return;
-  }
-  for (var j = -4; j <= 4; j++) {
-    for (var i = -4; i <= 4; i++) {
-      final d = math.sqrt(i * i + j * j) / 5;
-      if (d < 1) b.add(play.x + i, play.y + j, (1 - d) * .6);
+  // De noche lleva su propia luz.
+  if (s.night >= .5) {
+    for (var j = -10; j <= 10; j++) {
+      for (var i = -10; i <= 10; i++) {
+        final d = math.sqrt(i * i + j * j) / 11;
+        if (d < 1) b.add(play.x + i, play.y - 1 + j, (1 - d) * .4);
+      }
     }
   }
-  b.rect(play.x - 1, play.y - 1, 2, 2, 1);
+  _butterfly(b, (seconds * 7).floor() % 2, play.x, play.y);
 }
 
 /// La mariposa, con el cuerpo en [x], [y].
 void _butterfly(ToneBuffer b, int beat, num x, num y) {
-  final px = x.round(), py = y.round();
-  _sticker(b, _wings[beat], px - 3, py - 2, 1);
-  b.rect(px, py - 2, 1, 4, 0);
+  final px = x.round() - 5, py = y.round() - 5, rows = _wings[beat];
+  _sticker(b, rows, px, py, 1);
+  for (final (j, row) in rows.indexed) {
+    for (var i = 0; i < row.length; i++) {
+      if (row[i] == 'o') b.put(px + i, py + j, .45);
+    }
+  }
+  // El cuerpo y las antenas.
+  b
+    ..rect(px + 5, py, 1, 8, 0)
+    ..put(px + 4, py - 1, 0)
+    ..put(px + 6, py - 1, 0)
+    ..put(px + 3, py - 2, 0)
+    ..put(px + 7, py - 2, 0);
 }
 
 /// Dibujo claro con borde oscuro, para que se vea sobre cualquier fondo.
+/// Lo claro que es, de media, el fondo donde va una letra.
+double _glow(ToneBuffer b, int x, int y) {
+  var sum = 0.0, count = 0;
+  for (var j = math.max(0, y); j < math.min(b.height, y + 5); j++) {
+    for (var i = math.max(0, x); i < math.min(b.width, x + 5); i++) {
+      sum += b.tones[j * b.width + i];
+      count++;
+    }
+  }
+  return count == 0 ? 0 : sum / count;
+}
+
 void _sticker(ToneBuffer b, List<String> rows, num x, num y, double tone) {
   final px = x.round(), py = y.round();
   for (final (i, j) in const [(-1, 0), (1, 0), (0, -1), (0, 1)]) {

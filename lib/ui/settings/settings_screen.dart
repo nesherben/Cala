@@ -46,9 +46,22 @@ class SettingsScreen extends ConsumerWidget {
       PageTitle(tr.units),
       const UnitsCards(),
       PageTitle(tr.general),
+      const BackupCard(),
       const _LandscapeCard(),
-      const _RainCard(),
-      if (watchHasBackup(ref)) const BackupCard(),
+      _NotifyCard(
+        weatherNoticeOnProvider,
+        icon: phoneBitmap,
+        title: tr.weatherNotice,
+        label: tr.weatherNoticeOn,
+        note: tr.weatherNoticeNote,
+      ),
+      _NotifyCard(
+        rainAlertsOnProvider,
+        icon: dropBitmap,
+        title: tr.rainAlerts,
+        label: tr.rainAlertsOn,
+        note: tr.rainAlertsNote,
+      ),
       for (final (icon, title, label, note, on, toggle) in [
         (
           lanternBitmap,
@@ -106,28 +119,40 @@ class _LandscapeCard extends ConsumerWidget {
           label: tr.landscapeName,
           onChoose: ref.read(landscapeChoiceProvider.notifier).choose,
         ),
+        const SizedBox(height: 10),
         PageText(tr.landscapeNote),
       ],
     ),
   );
 }
 
-class _RainCard extends ConsumerWidget {
-  const _RainCard();
+/// Con permiso para notificar. Si Android lo niega, se dice y se abren sus ajustes.
+class _NotifyCard extends ConsumerWidget {
+  const _NotifyCard(
+    this.provider, {
+    required this.icon,
+    required this.title,
+    required this.label,
+    required this.note,
+  });
+
+  final NotifierProvider<NotifyController, NotifyState> provider;
+  final List<String> icon;
+  final String title, label, note;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(rainAlertsOnProvider);
+    final state = ref.watch(provider);
     return PixelCard(
-      icon: dropBitmap,
-      title: tr.rainAlerts,
+      icon: icon,
+      title: title,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PixelToggle(
-            tr.rainAlertsOn,
+            label,
             on: state.on,
-            onChanged: ref.read(rainAlertsOnProvider.notifier).toggle,
+            onChanged: ref.read(provider.notifier).toggle,
           ),
           if (state.denied) ...[
             Semantics(liveRegion: true, child: PageText(tr.rainAlertsDenied)),
@@ -137,7 +162,7 @@ class _RainCard extends ConsumerWidget {
               onPressed: ref.read(locationProvider).openAppSettings,
             ),
           ],
-          PageText(tr.rainAlertsNote),
+          PageText(note),
         ],
       ),
     );

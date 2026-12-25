@@ -3,6 +3,7 @@ import '../domain/backup.dart';
 import '../domain/diary.dart';
 import '../domain/feast.dart';
 import '../domain/landscape.dart';
+import '../domain/wallpaper_spot.dart';
 
 /// Quien firma la aplicación.
 const authorName = 'Nestor Hernandez';
@@ -372,20 +373,15 @@ class Strings {
 
   // Ciudades.
   String get myLocation => _t('Mi ubicación', 'My location');
-  String get welcomeTitle => _t(
-    'Mira el tiempo de tu ciudad en esta cala',
-    'See your city\'s weather in this cove',
-  );
+  String get welcomeTitle =>
+      _t('El tiempo de tu ciudad', 'Your city\'s weather');
   String get welcomeText => _t(
-    'El paisaje cambia con la hora y el cielo. Solo hace falta tu ubicación '
-        'aproximada, o el nombre de una ciudad. Y si tocas a Cala, el gato, '
-        'juega.',
+    'El paisaje cambia con la hora y el cielo. Basta tu ubicación aproximada o '
+        'una ciudad.',
     'The landscape changes with the time and the sky. All it needs is your '
-        'approximate location, or the name of a city. Touch Cala, the cat, '
-        'and it plays.',
+        'approximate location or a city.',
   );
   String get searchCity => _t('Buscar ciudad', 'Search for a city');
-  String get welcomeRestore => _t('Recuperar mi diario', 'Get my diary back');
   String get featuresTitle => _t('Qué hace Cala', 'What Cala does');
   String get featureHours => _t('Hora a hora', 'Hour by hour');
   String get featureHoursText => _t(
@@ -559,6 +555,16 @@ class Strings {
     LandscapeChoice.plateau => _t('Altiplano', 'High plateau'),
     LandscapeChoice.canals => _t('Canales', 'Canals'),
   };
+  String get weatherNotice =>
+      _t('El tiempo en una notificación', 'Weather in a notification');
+  String get weatherNoticeOn => _t('Tenerlo siempre a mano', 'Keep it at hand');
+  String get weatherNoticeNote => _t(
+    'Los grados arriba, en la barra de estado, y la escena al desplegarla. Se '
+        'renueva sola y no suena. Si la quitas, vuelve al día siguiente.',
+    'The temperature up in the status bar, and the scene when you expand it. It '
+        'updates on its own and makes no sound. If you dismiss it, it comes '
+        'back the next day.',
+  );
   String get rainAlerts => _t('Avisos de lluvia', 'Rain alerts');
   String get rainAlertsOn =>
       _t('Avisar si va a llover', 'Tell me before it rains');
@@ -607,23 +613,22 @@ class Strings {
     'Se queda solo en este móvil: si desinstalas la app, se pierde.',
     'It stays only on this phone: if you uninstall the app, it is lost.',
   );
-  String diaryKept({required bool copied}) => copied
-      ? _t(
-          'Hay una copia en tu Google Drive.',
-          'There is a backup in your Google Drive.',
-        )
-      : _t(
-          'Se queda en este móvil: para no perderlo al cambiar de móvil o '
-              'desinstalar la app, guarda una copia en tu Google Drive.',
-          'It stays on this phone: to keep it when you change phones or '
-              'uninstall the app, save a backup to your Google Drive.',
-        );
 
   // Copia del diario en Google Drive.
+  String get driveCall => _t(
+    'Tu diario solo está en este móvil',
+    'Your diary is only on this phone',
+  );
+  String get driveCallText => _t(
+    'Si lo pierdes o desinstalas la app, se borra. Guárdalo en tu Google Drive.',
+    'If you lose it or uninstall the app, it is gone. Save it to your Google '
+        'Drive.',
+  );
   String get driveTitle => _t('Copia del diario', 'Diary backup');
   String get driveOpen => _t('Ver la copia', 'View backup');
   String get driveOff => _t('Sin conectar', 'Not connected');
-  String get driveNone => _t('Aún no hay ninguna copia', 'No backup yet');
+  String get driveNone =>
+      _t('Conectado. Aún no hay ninguna copia.', 'Connected. No backup yet.');
 
   /// «25 de diciembre a las 14:30 · 23 días apuntados».
   String driveCopy(DateTime t, int days) => _t(
@@ -639,6 +644,10 @@ class Strings {
         'móvil o desinstalas la app.',
     'Save your diary to your own Google Drive and get it back if you change '
         'phones or uninstall the app.',
+  );
+  String get driveWelcome => _t(
+    'Opcional: guarda tu diario o recupera el que tenías.',
+    'Optional: save your diary or get your old one back.',
   );
   String get driveConnect =>
       _t('Conectar con Google Drive', 'Connect to Google Drive');
@@ -777,6 +786,50 @@ class Strings {
   String get unitsNote => _t(
     'También cambian en los widgets y al compartir.',
     'They also change in the widgets and when you share.',
+  );
+
+  // Fondo de pantalla.
+  String get wallpaper => _t('Fondo de pantalla', 'Wallpaper');
+  String get wallpaperIntro => _t(
+    'El paisaje de tu ciudad, a la medida de tu pantalla.',
+    'Your city\'s landscape, made to fit your screen.',
+  );
+  String get wallpaperLive => _t('Que cambie solo', 'One that changes');
+  String get wallpaperLiveText => _t(
+    'Cada hora, con la luz y el tiempo que haga en la ciudad que mires en Cala.',
+    'Every hour, with the light and weather of the city you view in Cala.',
+  );
+  String get wallpaperPreview => _t('Ver y poner', 'Preview and set');
+  String get wallpaperBusy => _t('Preparando', 'Getting ready');
+  String get wallpaperStill => _t('Uno a tu gusto', 'Make your own');
+  String get wallpaperStillText => _t(
+    'Elige la hora, el tiempo y el paisaje. Se queda siempre igual.',
+    'Choose the hour, the weather and the landscape. It always stays the same.',
+  );
+  String wallpaperSpot(WallpaperSpot s) => switch (s) {
+    WallpaperSpot.home => _t('Inicio', 'Home'),
+    WallpaperSpot.lock => _t('Bloqueo', 'Lock'),
+    WallpaperSpot.both => _t('Los dos', 'Both'),
+  };
+  String get wallpaperHour => _t('Hora', 'Hour');
+  String get wallpaperSky => _t('Tiempo', 'Weather');
+  String get previous => _t('Anterior', 'Previous');
+  String get next => _t('Siguiente', 'Next');
+  String get wallpaperFeast =>
+      _t('Con los adornos de hoy', 'With today\'s decorations');
+  String get wallpaperNow => _t('Como ahora', 'As it is now');
+  String get wallpaperSet => _t('Poner de fondo', 'Set as wallpaper');
+  String get wallpaperShare => _t('Guardar o enviar', 'Save or send');
+  String get wallpaperDone => _t('Listo: ya está puesto.', 'Done: it is set.');
+  String get wallpaperFailed => _t(
+    'No se ha podido poner. Prueba con «Guardar o enviar».',
+    'It could not be set. Try “Save or send”.',
+  );
+  String get wallpaperByHand => _t(
+    'No he podido abrirlo. Elige «Cala» en los fondos animados, dentro de los '
+        'ajustes del móvil.',
+    'I could not open it. Choose “Cala” under live wallpapers in your phone\'s '
+        'settings.',
   );
 
   // Añadir widgets.

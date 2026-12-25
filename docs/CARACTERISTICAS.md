@@ -35,7 +35,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 
 ### C5. Ciudad y ubicación
 - Primer arranque con dos opciones: «Usar mi ubicación» y «Buscar ciudad». El permiso solo se pide al tocar la primera.
-- La bienvenida cuenta qué hace la app y, en la versión de Play, deja recuperar el diario de Google Drive.
+- La bienvenida cuenta qué hace la app y, en la versión de Play, ofrece conectar con Google Drive para guardar o recuperar el diario.
 - Búsqueda con hasta 6 resultados. Se guardan hasta 5 ciudades (C13 de `FUNCIONES.md`).
 - Solo ubicación aproximada, redondeada a 2 decimales.
 - Si la búsqueda falla, se avisa y se ofrece «Usar mi ubicación».
@@ -62,6 +62,8 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Y también: widgets que se actualizan solos, avisos de lluvia y diario del estado de ánimo, con su widget y, en la versión de Google Play, su copia en Google Drive (E12, F20, F21 y F23 de `FUNCIONES.md`).
 - Y también: paisajes según el lugar, con Cala siempre presente. Son diecisiete: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, atlántico, estepa, altiplano y canales (F22 de `FUNCIONES.md`).
 - Y también: los widgets del tiempo, el reloj y el gato pueden quedarse en una ciudad distinta de la de la app (F23 de `FUNCIONES.md`).
+- Y también: el paisaje como fondo de pantalla, el que cambia solo con la hora y el tiempo o uno a gusto de cada cual (F24 de `FUNCIONES.md`).
+- Y también: el tiempo en una notificación fija y callada, y más juegos en el widget del gato (F25 y E8 de `FUNCIONES.md`).
 
 ### C9. Widget de pantalla de inicio
 - Desde el 23-12-2026 hay un segundo widget con reloj, a petición del usuario (E4 de `FUNCIONES.md`).

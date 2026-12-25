@@ -101,7 +101,26 @@ class CalaActivity : FlutterActivity() {
                     }
                     "canAddWidget" -> result.success(canAddWidget())
                     "addWidget" -> result.success(addWidget(call.arguments as String))
-                    "setRainAlerts" -> setRainAlerts(call.arguments as Boolean, result)
+                    "wallpaper" -> result.success(CalaWallpaper.describe(this))
+                    "prepareWallpaper" -> {
+                        CalaWallpaper.saveSize(applicationContext)
+                        result.success(null)
+                    }
+                    "openWallpaper" -> result.success(CalaWallpaper.open(this))
+                    "setWallpaper" -> {
+                        val png = call.argument<ByteArray>("png")!!
+                        val where = call.argument<Int>("where")!!
+                        thread {
+                            val done = CalaWallpaper.set(applicationContext, png, where)
+                            Handler(Looper.getMainLooper()).post { result.success(done) }
+                        }
+                    }
+                    "setRainAlerts" -> (call.arguments as Boolean).let { on ->
+                        notify(on, result) { setAlerts(on) }
+                    }
+                    "setWeatherNotice" -> (call.arguments as Boolean).let { on ->
+                        notify(on, result) { setNotice(on) }
+                    }
                     "shareImage" -> try {
                         shareImage(call.arguments as String)
                         result.success(null)
@@ -115,26 +134,34 @@ class CalaActivity : FlutterActivity() {
             }
     }
 
-    private var asking: MethodChannel.Result? = null
+    /** Lo que se está encendiendo, a la espera de lo que se conteste a Android. */
+    private var asking: Pair<MethodChannel.Result, () -> Boolean>? = null
 
-    /** Contesta si han quedado encendidos. Desde Android 13 hay que preguntar. */
-    private fun setRainAlerts(on: Boolean, result: MethodChannel.Result) {
+    /** [turn] lo enciende y dice si ha quedado encendido. Desde Android 13 hay que preguntar. */
+    private fun notify(on: Boolean, result: MethodChannel.Result, turn: () -> Boolean) {
         val ask = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         if (ask) {
-            asking?.success(false)
-            asking = result
+            asking?.first?.success(false)
+            asking = result to turn
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFY)
             return
         }
-        answerAlerts(on, result)
+        result.success(turn())
     }
 
-    private fun answerAlerts(on: Boolean, result: MethodChannel.Result) {
+    private fun setAlerts(on: Boolean): Boolean {
         val works = on && Background.canNotify(this)
         Background.setAlerts(applicationContext, works)
-        result.success(works)
+        return works
+    }
+
+    private fun setNotice(on: Boolean): Boolean {
+        val works = on && WeatherNotice.works(this)
+        WeatherNotice.set(applicationContext, works)
+        if (works) CalaWidget.updateAll(applicationContext) {}
+        return works
     }
 
     override fun onRequestPermissionsResult(
@@ -144,7 +171,7 @@ class CalaActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != ASK_NOTIFY) return
-        asking?.let { answerAlerts(true, it) }
+        asking?.let { (result, turn) -> result.success(turn()) }
         asking = null
     }
 

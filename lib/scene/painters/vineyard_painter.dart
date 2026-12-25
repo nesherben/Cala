@@ -53,12 +53,11 @@ class VineyardPainter extends LandBrush {
   void _grove() {
     for (var x = 0; x < b.span * .5; x++) {
       for (var y = (hy - _slope(x.toDouble())).floor(); y < hy; y++) {
-        final n = noise.at((x * 7 / k).round(), (y * 9 / k).round());
-        put(x, y, (n > .6 ? .72 : .64, .33), ny: .06);
+        put(x, y, (.7, .34), ny: .06);
       }
     }
     for (var row = 0; row < 3; row++) {
-      final r = (2 + row * .6) * k, step = (8.5 + row * 1.5) * k;
+      final r = (2.2 + row * .5) * k, step = (11 + row * 2) * k;
       for (var x = row * step * .45; x < b.span * .46; x += step) {
         final cy = hy - _slope(x) + (2 + row * 5.2) * k;
         for (var j = -r; j <= r; j++) {
@@ -73,7 +72,7 @@ class VineyardPainter extends LandBrush {
             );
           }
         }
-        rect(x, cy + r, 1, 1.4 * k, (.14, .06));
+        rect(x - .6 * k, cy + r * .8, 1.4 * k, 2.4 * k, (.1, .05));
       }
     }
   }
@@ -82,19 +81,18 @@ class VineyardPainter extends LandBrush {
   void _vines() {
     final (leaf, gap) = switch (b.land.season) {
       Season.autumn => (.5, .72),
-      Season.winter => (.36, .62),
+      Season.winter => (.25, .7),
       Season.spring => (.42, .66),
       Season.summer => (.28, .66),
     };
-    final wide = b.land.season == Season.winter ? 1.4 : 2.6;
+    final wide = b.land.season == Season.winter ? 1.8 : 3.2;
     for (var x = (b.span * .42).floor(); x < b.width; x++) {
       final top = floor(x.toDouble());
       for (var y = top.floor(); y < hy; y++) {
         final depth = (y - top) / k;
-        final across = (x / k + depth * 1.3) % 5;
+        final across = (x / k + depth * .9) % 7;
         final vine = across < wide && depth > 1.5;
-        final n = noise.at((x * 7 / k).round(), (y * 9 / k).round());
-        final tone = vine ? leaf + (n > .6 ? .12 : 0) : gap;
+        final tone = vine ? leaf : gap;
         put(
           x,
           y,

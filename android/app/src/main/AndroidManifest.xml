@@ -2,11 +2,14 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Basta la aproximada: nunca se pide la exacta ni en segundo plano. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <!-- Los avisos de lluvia, si se encienden: entonces pregunta. -->
+    <!-- Los avisos de lluvia y la notificación del tiempo, si se encienden: entonces pregunta. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Para actualizar con la app cerrada: saber si hay red y seguir tras reiniciar. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Para poner una escena como fondo de pantalla, al tocar el botón. No pregunta. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER"/>
+    <uses-feature android:name="android.software.live_wallpaper" android:required="false"/>
     <uses-feature android:name="android.hardware.location" android:required="false"/>
     <application
         android:label="Cala"
@@ -20,7 +23,7 @@
             android:launchMode="singleTop"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode|assetsPaths"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
             <!-- Specifies an Android theme to apply to this Activity as soon as
@@ -207,6 +210,18 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
+        <service
+            android:name=".CalaWallpaper"
+            android:exported="true"
+            android:label="Cala"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/cala_wallpaper"/>
+        </service>
         <service
             android:name=".RefreshJob"
             android:exported="false"

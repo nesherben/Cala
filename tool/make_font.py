@@ -1,7 +1,7 @@
-"""Crea la fuente de Cala: Pixelify Sans con otras cifras, otra C y otro %.
+"""Crea la fuente de Cala: Pixelify Sans con otras cifras, otras C, G y Z y otro %.
 
 En la original, el 5, el 2 y el 8 casi no se distinguen en letra pequeña, y la C
-parece una O. Las cifras son las mismas de 5x7 de la temperatura grande.
+parece una O; la Z parece un 2 y la G, un 6. Las cifras son las mismas de 5x7 de la temperatura grande.
 Uso (con fonttools instalado): python tool/make_font.py
 """
 from pathlib import Path
@@ -17,6 +17,8 @@ rows = re.findall(r"'([01]{5})'", DART.split('digitBitmaps')[1])[:70]
 glyphs = {str(d): rows[d * 7:d * 7 + 7] for d in range(10)}
 glyphs['1'] = [r[1:4] for r in glyphs['1']]
 glyphs['C'] = '01110 10001 10000 10000 10000 10001 01110'.split()
+glyphs['G'] = '01110 10001 10000 10111 10001 10001 01110'.split()
+glyphs['Z'] = '11111 00001 00010 00100 01000 10000 11111'.split()
 glyphs['%'] = '11001 11001 00010 00100 01000 10011 10011'.split()
 
 LEFT, TOP, DOT = 60, 631, 92

@@ -5,8 +5,11 @@
     <string name="clock_label">Cala con reloj</string>
     <string name="clock_description">La hora, la fecha y el tiempo de tu ciudad sobre la cala</string>
     <string name="pet_label">Cala, el gato</string>
-    <string name="pet_description">Cala, el gato, con la hora y el tiempo. Tócalo para jugar</string>
-    <string name="pet_touch">Cala, el gato. Tócalo para jugar</string>
+    <string name="pet_description">Cala, el gato, con la hora y el tiempo. Mimos, mariposa, ovillo o pez, según dónde lo toques</string>
+    <string name="pet_stroke">Hacerle mimos</string>
+    <string name="pet_butterfly">Soltar una mariposa</string>
+    <string name="pet_yarn">Tirarle un ovillo</string>
+    <string name="pet_fish">Darle un pez</string>
     <string name="journal_label">Diario de Cala</string>
     <string name="journal_description">Cómo estás cada día, en píxeles. Toca una cara para marcar hoy</string>
     <string name="journal_date">d \'de\' MMMM</string>
@@ -25,6 +28,8 @@
     <string name="loading_city">Cargando el tiempo</string>
     <string name="more_cities">Para añadir más ciudades, abre Cala.</string>
     <string name="open_to_update">Abre Cala para actualizar</string>
+    <string name="wallpaper_description">El paisaje de tu ciudad, que cambia con la hora y el tiempo</string>
+    <string name="notice_channel">El tiempo de ahora</string>
     <string name="my_location">Mi ubicación</string>
     <string name="stale_text">Datos del %1$s</string>
     <string name="stale_short">Del %1$s</string>

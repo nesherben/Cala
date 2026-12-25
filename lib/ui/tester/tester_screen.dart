@@ -66,6 +66,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
       diaryLinkProvider.overrideWithValue(TestDiaryLink()),
       rainAlertsProvider.overrideWithValue(TestRainAlerts()),
+      weatherNoticeProvider.overrideWithValue(TestWeatherNotice()),
       forcedFeastProvider.overrideWith(
         (_) => switch (_lab.feast) {
           final feast? => (feast: feast, day: 1),
@@ -76,6 +77,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
         TestSoundStore(ref.read(soundProvider)),
       ),
       widgetPublisherProvider.overrideWithValue(TestPublisher()),
+      wallpaperInfoProvider.overrideWith((_) async => null),
       widgetCitiesProvider.overrideWithValue(TestWidgetCities()),
       updaterProvider.overrideWithValue(_update ? TestUpdater() : null),
     ],

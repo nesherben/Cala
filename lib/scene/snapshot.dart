@@ -1,6 +1,12 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import '../domain/feast.dart';
 import 'cat_play.dart';
+import 'dither.dart';
+import 'noise.dart';
 import 'palettes.dart';
+import 'scene_colors.dart';
 import 'scene_engine.dart';
 import 'scene_params.dart';
 
@@ -35,4 +41,50 @@ double snapshotMoment(SceneState s) {
   // El estornudo, si hay polen.
   if (s.pollen > .5 && s.mask < .5 && s.rain < .4) return 9.25;
   return 4;
+}
+
+/// Filas que ocupa la escena en un fondo de pantalla de [height]. Debajo va el suelo, donde
+/// el móvil pone el buscador y los iconos fijos: así no tapan a Cala.
+int wallpaperRows(int height) => (height * .77).round();
+
+/// Lo dibujado en [engine], con el suelo hasta completar [height] filas: vetas suaves y
+/// matas sueltas en los dos tonos más oscuros, para que no quede vacío ni estorbe.
+Uint32List wallpaperPixels(SceneEngine engine, int height, SceneColors colors) {
+  // La escena sale en RGBA de bytes; en enteros, el rojo es el byte bajo.
+  int ink(int i) {
+    final c = colors.argb[i];
+    return 0xFF000000 | (c & 255) << 16 | (c >> 8 & 255) << 8 | (c >> 16 & 255);
+  }
+
+  final w = engine.width, top = engine.height, light = ink(1);
+  final out = Uint32List(w * height)
+    ..fillRange(0, w * height, ink(0))
+    ..setAll(0, engine.pixels);
+  final noise = Noise(SceneRandom(11));
+  for (var y = top; y < height; y++) {
+    // Empieza poco a poco: Cala se apoya en lo oscuro.
+    final fade = math.min(1.0, (y - top) / 16);
+    for (var x = 0; x < w; x++) {
+      final vein = noise.at(x, y * 4) - .42;
+      if (vein * fade > bayerAt(x, y)) out[y * w + x] = light;
+    }
+  }
+  final random = SceneRandom(23);
+  void put(int x, int y) {
+    if (x >= 0 && x < w && y >= top && y < height) out[y * w + x] = light;
+  }
+
+  for (var i = 0; i < w ~/ 13; i++) {
+    final x = random.range(4, w - 4).round();
+    final y = random.range(top + 9, height.toDouble()).round();
+    final tall = random.range(3, 6).round();
+    for (var u = 0; u < tall; u++) {
+      put(x, y - u);
+      if (u < tall - 1) {
+        put(x - 1 - u ~/ 2, y - u);
+        put(x + 1 + u ~/ 2, y - u);
+      }
+    }
+  }
+  return out;
 }

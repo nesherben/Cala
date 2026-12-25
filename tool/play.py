@@ -22,12 +22,14 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Nueva bienvenida: cuenta qué hace la app y te lleva al diario y a los widgets. "
-    "Guarda una copia de tu diario en tu Google Drive y recupérala si cambias de móvil. "
-    "Además, el faro del icono está bien centrado.",
-    "en-US": "New welcome screen: it shows what the app does and takes you to the diary and the "
-    "widgets. Back up your diary to your own Google Drive and get it back when you change "
-    "phones. The lighthouse in the icon is also properly centred.",
+    "es-ES": "Pon el paisaje de fondo de pantalla: que cambie con la hora y el tiempo, o a tu gusto. "
+    "Lleva el tiempo en una notificación. Juega más con Cala en su widget: prueba a tocarle la "
+    "cabeza, el cuerpo o el suelo. La copia del diario en Google Drive está más a mano, y hay "
+    "dibujos retocados.",
+    "en-US": "Use the landscape as your wallpaper: one that follows the hour and the weather, or "
+    "your own. Keep the weather in a notification. More games in the cat widget: try tapping "
+    "its head, its body or the ground. The Google Drive backup of your diary is easier to "
+    "find, and some drawings have been redone.",
 }
 
 

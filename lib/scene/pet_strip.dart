@@ -14,8 +14,9 @@ import 'scenery.dart';
 import 'tone_buffer.dart';
 
 /// El gato de cerca, para el widget de la mascota. En una sola tira, de izquierda a
-/// derecha: [petFrames] imágenes en reposo, otras tantas con mimos y otras con la mariposa.
-const petWidth = 64, petHeight = 80, petFrames = 4, petMoods = 3;
+/// derecha: [petFrames] imágenes en reposo y otras tantas de cada juego, en este orden:
+/// mimos, mariposa, ovillo, pez y siesta. El mismo orden que en `PetWidget.kt`.
+const petWidth = 64, petHeight = 80, petFrames = 4, petMoods = 6;
 
 /// Donde empieza el agua.
 const _shore = 58;
@@ -31,12 +32,16 @@ Uint32List petStrip(SceneState state) {
   final pixels = Uint32List(petWidth * petHeight);
   final palette = ScenePalette.forState(state);
   var frame = 0;
-  void shoot(double seconds, CatPlay play) {
+  void shoot(double seconds, CatPlay play, [_Toy? toy]) {
     b.tones.setAll(0, back.tones);
     paintPrecipitation(b, state, _scenery.drops, seconds);
     _seat(b, state);
     paintCat(b, state, seconds, _left, _top, _scale, play);
-    if (play.visible) paintLure(b, state, seconds, play);
+    if (toy != null) {
+      toy(b);
+    } else if (play.visible) {
+      paintLure(b, state, seconds, play);
+    }
     dither(b, palette, pixels);
     for (var y = 0; y < petHeight; y++) {
       out.setRange(
@@ -95,7 +100,121 @@ Uint32List petStrip(SceneState state) {
     }
     shoot(time + i * .3, play);
   }
+  _yarnGame(state, cat, shoot);
+  _fishGame(state, cat, shoot);
+  // De tanto jugar, un rato hecho un ovillo. Mojándose no se duerme: cierra los ojos.
+  final tired = cat()..tick(100);
+  if (state.storm > .5 ||
+      !tired.asleep(
+        night: state.night > .5,
+        wet: state.rain > .4 || state.snow > .4,
+      )) {
+    tired.tap(_left + 10, _top + 14);
+  }
+  for (var i = 0; i < petFrames; i++) {
+    shoot(1 + i * .85, tired);
+  }
   return out;
+}
+
+typedef _Toy = void Function(ToneBuffer);
+typedef _Shoot = void Function(double, CatPlay, [_Toy?]);
+
+/// Con la vista en [x], [y], y la pata si llega hasta allí.
+CatPlay _eye(CatPlay cat, double x, double y, {required bool paw}) {
+  cat.start(x, y);
+  for (var t = 0.0; t < 3 && (paw ? cat.reach < .95 : t < .1); t += .05) {
+    cat.tick(.05);
+  }
+  return cat;
+}
+
+/// El ovillo llega rodando, zarpazo, bota y se va soltando hebra.
+void _yarnGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
+  for (final (i, (x, y, paw)) in const [
+    (5.0, _ground - 4, false),
+    (12.0, _ground - 5, true),
+    (7.0, _ground - 19, false),
+    (4.0, _ground - 4, false),
+  ].indexed) {
+    shoot(i * .4, _eye(cat(), x, paw ? _top + 12 : y, paw: paw), (b) {
+      final light = lerp(.96, .86, s.night);
+      // La hebra, del suelo a la bola.
+      for (var j = 0; j < 9; j++) {
+        final t = j / 8;
+        b.put(
+          lerp(0, x, t),
+          lerp(_ground + 1, y + 3, t) + math.sin(t * math.pi * 2 + i) * 1.5,
+          light,
+        );
+      }
+      b
+        ..disc(x, y, 5, 5, 0)
+        ..disc(x, y, 4, 4, light);
+      // Las vueltas de la lana, que giran al rodar.
+      for (var j = -2; j <= 2; j++) {
+        final turn = i.isEven ? j : -j;
+        b
+          ..put(x + j, y + turn, .4)
+          ..put(x + j + 2, y + turn, .4);
+      }
+    });
+  }
+}
+
+/// Un pez a sus pies: lo mira, lo prueba y deja la raspa, tan contento.
+void _fishGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
+  const x = 2, y = 60;
+  const whole = [
+    '#....####....',
+    '##.########..',
+    '#########o##.',
+    '#############',
+    '############.',
+    '##.########..',
+    '#....####....',
+  ];
+  const half = [
+    '#.....###....',
+    '##.#.#####...',
+    '.#.#.####o##.',
+    '#############',
+    '.#.#.#######.',
+    '##.#.#####...',
+    '#.....###....',
+  ];
+  const bones = [
+    '#............',
+    '##.#.#.#.##..',
+    '.#.#.#.#.#o#.',
+    '#############',
+    '.#.#.#.#.###.',
+    '##.#.#.#.##..',
+    '#............',
+  ];
+  for (final (i, rows) in const [whole, whole, half, bones].indexed) {
+    final play = i < 2
+        ? _eye(cat(), 9, i == 1 ? _top + 14 : _ground - 4, paw: i == 1)
+        : (cat()
+            ..tap(_left + 10, _top + 14)
+            ..tick(.3));
+    shoot(i * .42, play, (b) {
+      final light = lerp(.96, .86, s.night);
+      for (final edge in const [true, false]) {
+        for (final (j, row) in rows.indexed) {
+          for (var c = 0; c < row.length; c++) {
+            if (row[c] == '.') continue;
+            final px = x + c, py = y + j;
+            if (edge) {
+              b.rect(px - 1, py - 1, 3, 3, 0);
+            } else {
+              b.put(px, py, row[c] == 'o' ? 0 : light);
+            }
+          }
+        }
+      }
+    });
+  }
 }
 
 /// Los cuatro segundos que mejor cuentan lo que hace el gato con este tiempo, o `null`
