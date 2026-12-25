@@ -21,9 +21,10 @@ PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
     "es-ES": "Nuevo: guarda una copia de tu diario en tu Google Drive y recupérala si cambias de "
-    "móvil. Está en el diario y en «Ajustes».",
+    "móvil. Está en el diario y en «Ajustes». Además, el faro del icono está bien centrado.",
     "en-US": "New: back up your diary to your own Google Drive and get it back when you change "
-    "phones. Find it in the diary and in Settings.",
+    "phones. Find it in the diary and in Settings. The lighthouse in the icon is also properly "
+    "centred.",
 }
 
 

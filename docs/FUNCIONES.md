@@ -445,6 +445,8 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 
 ### Versión 1.14.0
 - Nueva: la copia del diario en Google Drive (F23).
+- El faro del icono se veía descentrado: su lado en sombra se confundía con el cielo. Ahora es simétrico.
+- Repasadas las catorce variantes del icono: de noche el tejado del faro y la roca se distinguen del cielo, y ya no hay puntos sueltos junto al sol y la cola.
 
 ## Descartado
 

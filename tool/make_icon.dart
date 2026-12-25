@@ -33,7 +33,7 @@ const cat = [
   '.##..######.....',
   '.##..#######....',
   '.##.########....',
-  '.###.########...',
+  '.############...',
   '..###########...',
   '..############..',
 ];
@@ -285,14 +285,18 @@ ScenePalette _palette(WeatherIcon icon) {
 }
 
 /// [dim] acerca los tres colores centrales al más oscuro; [light] cambia el claro.
+/// Al oscurecer, el de la roca se queda a medio camino del cielo: si no, de noche
+/// el tejado del faro y la loma se perdían en él.
 ScenePalette _tune(ScenePalette p, {double dim = 0, int? light}) {
-  int toward(int from, int to) => (from + (to - from) * dim).round();
+  int tone(int Function(int) channel, int i) {
+    double at(int i) => channel(i) + (channel(0) - channel(i)) * dim;
+    return (i == 1 && dim > 0 ? (at(1) + at(2)) / 2 : at(i)).round();
+  }
+
   return ScenePalette.hex([
     p.argb(0) & 0xFFFFFF,
     for (var i = 1; i < 4; i++)
-      toward(p.red(i), p.red(0)) << 16 |
-          toward(p.green(i), p.green(0)) << 8 |
-          toward(p.blue(i), p.blue(0)),
+      tone(p.red, i) << 16 | tone(p.green, i) << 8 | tone(p.blue, i),
     light ?? p.argb(4) & 0xFFFFFF,
   ]);
 }
@@ -304,7 +308,9 @@ void _paintBack(ToneBuffer b) {
       final d = math.sqrt(math.pow(x + .5 - sx, 2) + math.pow(y + .5 - sy, 2));
       if (y < horizon) {
         final glow = (1 - (d - r) / 20).clamp(0.0, 1.0) * .3;
-        b.put(x, y, d < r ? 1 : .2 + math.pow(y / horizon, 1.5) * .38 + glow);
+        final sky = .2 + math.pow(y / horizon, 1.5) * .38 + glow;
+        // Sin pasar de .75: por encima salían puntos del color del sol a su lado.
+        b.put(x, y, d < r ? 1 : math.min(.75, sky));
       } else {
         // Mar, sin reflejo: detrás del gato solo asomaban puntos sueltos.
         final g = (y - horizon) / (n - horizon);
@@ -328,11 +334,10 @@ void _paintFront(ToneBuffer b) {
   }
   const fx = towerX;
   // Acaba en franja clara y zócalo: una oscura se fundía con la roca y el faro
-  // parecía flotar.
+  // parecía flotar. Sin lado en sombra: se confundía con el cielo y lo descentraba.
   for (var j = 0; j < 9; j++) {
     final wide = j > 5 ? 1 : 0, dark = (j ~/ 3).isOdd;
     b.rect(fx - 2 - wide, towerY + j, 5 + wide * 2, 1, dark ? .25 : 1);
-    b.rect(fx + 2 + wide, towerY + j, 1, 1, dark ? 0 : .75);
   }
   b.rect(fx - 3, towerY + 9, 7, 1, 0);
   b.rect(fx - 3, towerY - 1, 7, 1, 0);
@@ -376,7 +381,7 @@ Uint32List _mono() {
   b.rect(towerX - 1, towerY + 3, 3, 3, -1);
   // La roca, hasta la loma.
   for (var x = 32; x < n; x++) {
-    b.rect(x, _cliff(x), 1, 12, 0);
+    b.rect(x, _cliff(x), 1, n - _cliff(x), 0);
   }
   for (var x = 0; x < n; x++) {
     final top = 39 + (math.pow((x - 22) / 15, 2) * 1.6).round();
