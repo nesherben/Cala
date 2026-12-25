@@ -12,7 +12,9 @@ notes=${1:?Falta el archivo con las notas de GitHub}
 [ -s "$notes" ] || { echo "No hay notas en $notes"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin guardar"; exit 1; }
 full=$(sed -n 's/^version: *//p' pubspec.yaml | tr -d '\r')
-name=${full%+*} code=${full#*+} python=${PYTHON:-python}
+name=${full%+*} code=${full#*+} python=${PYTHON:-$LOCALAPPDATA/Python/bin/python.exe}
+# Si falla aquí, no se ha publicado nada todavía.
+"$python" tool/play.py status
 ! gh release view "v$name" >/dev/null 2>&1 || { echo "v$name ya está en GitHub"; exit 1; }
 
 out=$(mktemp -d)
