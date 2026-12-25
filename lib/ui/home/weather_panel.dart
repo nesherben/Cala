@@ -10,6 +10,7 @@ import '../../domain/forecast.dart';
 import '../../scene/bitmaps.dart';
 import '../about/about_button.dart';
 import '../diary/diary_screen.dart';
+import '../onboarding/first_tip.dart';
 import '../providers.dart';
 import '../settings/settings_screen.dart';
 import '../share/share_button.dart';
@@ -44,6 +45,7 @@ class WeatherPanel extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FailureNotice(state: state),
+        const FirstTip(),
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Wrap(

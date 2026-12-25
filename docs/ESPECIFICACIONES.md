@@ -78,6 +78,13 @@ Hoja inferior con campo de texto, hasta 6 resultados («Ciudad, región, país»
 
 Explicación breve con dos opciones: «Usar mi ubicación» y «Buscar ciudad». El permiso del sistema solo se pide al tocar la primera. No hay ciudad por defecto ni datos de ejemplo en la versión publicada.
 
+Debajo de las dos opciones (desde la 1.14.1):
+
+- **«Recuperar mi diario»**, solo en la versión de Play: abre «Copia del diario». No pide la cuenta de Google hasta que se toca «Conectar».
+- **«Qué hace Cala»**: cinco líneas con su dibujo: las horas y los días, el aviso de lluvia, los paisajes, el diario y los widgets.
+
+Con la primera ciudad puesta, una tarjeta encima de la previsión lleva al diario y a los widgets. Se va al tocar cualquiera de sus botones o al cerrar la app, y no vuelve a salir. Quien ya tenía ciudad no la ve.
+
 **Al abrir la app** (todas las veces) la pantalla empieza vacía, de un color liso y sin icono, y se construye punto a punto cuando la escena de la ciudad está dibujada. Nunca se enseña una cala de relleno antes que la ciudad. Si la escena tarda más de cinco segundos, se abre igual. Sin animaciones en el sistema, aparece de una vez.
 
 ### 2.4 Estados

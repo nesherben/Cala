@@ -1494,7 +1494,48 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('la bienvenida cuenta qué hace y recupera el diario', (
+    tester,
+  ) async {
+    final old = DiaryDay(
+      date: DateTime.utc(2026, 12, 20),
+      minute: 600,
+      mood: Mood.great,
+    );
+    final w = World()..drive = (FakeDrive()..days = [old]);
+    await open(tester, w, size: const Size(360, 740));
+    expect(find.text('Qué hace Cala'), findsOneWidget);
+    expect(find.text('Aviso de lluvia'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Recuperar mi diario');
+    // Hasta aquí no se ha pedido la cuenta.
+    expect(w.backups.note, isNull);
+    await tapText(tester, 'Conectar con Google Drive');
+    await tapText(tester, 'Restaurar');
+    expect(w.diary.days.values.single.mood, Mood.great);
+    await goBack(tester);
+    expect(find.text('Y hay más'), findsNothing);
+    await tapText(tester, 'Usar mi ubicación');
+    expect(find.text('Y hay más'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Tu diario');
+    expect(find.textContaining('Google Drive'), findsWidgets);
+    await goBack(tester);
+    expect(find.text('Y hay más'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('con ciudad guardada no sale la tarjeta', (tester) async {
+    await open(tester, World(place: madrid));
+    expect(find.text('Y hay más'), findsNothing);
+    expect(find.text('Qué hace Cala'), findsNothing);
+  });
+
   testWidgets('sin Google no se habla de copias', (tester) async {
+    await open(tester, World());
+    expect(find.text('Qué hace Cala'), findsOneWidget);
+    expect(find.text('Recuperar mi diario'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
     await open(tester, World(place: madrid));
     await tapText(tester, 'Diario: ¿cómo estás hoy?');
     expect(find.text('Copia del diario'), findsNothing);

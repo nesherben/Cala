@@ -16,6 +16,7 @@ import '../../scene/scene_colors.dart';
 import '../../scene/scene_params.dart';
 import '../diary/diary_controller.dart';
 import '../diary/diary_screen.dart';
+import '../onboarding/first_tip.dart';
 import '../onboarding/onboarding_panel.dart';
 import '../launch_curtain.dart';
 import '../providers.dart';
@@ -230,6 +231,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.listen(homeProvider.select((s) => s.place == null), (_, none) {
       if (!none && _scroll.hasClients) _scroll.jumpTo(0);
     });
+    // Atento desde la bienvenida: la tarjeta sale con la primera ciudad.
+    ref.listen(firstTipProvider, (_, _) {});
     final state = ref.watch(homeProvider);
     final height = (MediaQuery.sizeOf(context).height * .58).clamp(
       360.0,

@@ -385,6 +385,42 @@ class Strings {
         'and it plays.',
   );
   String get searchCity => _t('Buscar ciudad', 'Search for a city');
+  String get welcomeRestore => _t('Recuperar mi diario', 'Get my diary back');
+  String get featuresTitle => _t('Qué hace Cala', 'What Cala does');
+  String get featureHours => _t('Hora a hora', 'Hour by hour');
+  String get featureHoursText => _t(
+    'Desliza el dedo por las horas y verás cambiar el cielo. Y siete días.',
+    'Slide across the hours and watch the sky change. Plus seven days.',
+  );
+  String get featureRain => _t('Aviso de lluvia', 'Rain alerts');
+  String get featureRainText => _t(
+    'Si lo enciendes, te avisa antes de que llueva.',
+    'Turn them on to know before it rains.',
+  );
+  String get featureLands =>
+      _t('Un paisaje para cada lugar', 'A landscape for every place');
+  String get featureLandsText => _t(
+    'Ciudad, montaña, desierto, selva… y siempre el gato.',
+    'City, mountains, desert, jungle… and always the cat.',
+  );
+  String get featureDiary => _t('Tu diario', 'Your diary');
+  String get featureDiaryText => _t(
+    'Marca cómo estás cada día y llena el año de píxeles.',
+    'Mark how you feel each day and fill the year with pixels.',
+  );
+  String get featureWidgetsText => _t(
+    'Para la pantalla de inicio: el tiempo, el reloj, el gato y el diario.',
+    'For your home screen: the weather, the clock, the cat and the diary.',
+  );
+
+  /// La tarjeta que sale una vez, con la primera ciudad.
+  String get tipTitle => _t('Y hay más', 'There is more');
+  String tipText({required bool widgets}) => widgets
+      ? _t(
+          'Apunta cómo estás hoy o lleva a Cala a tu pantalla de inicio.',
+          'Note how you feel today or put Cala on your home screen.',
+        )
+      : _t('Apunta cómo estás hoy.', 'Note how you feel today.');
   String get city => _t('Ciudad', 'City');
   String get yourCities => _t('Tus ciudades', 'Your cities');
   String get remove => _t('Quitar', 'Remove');

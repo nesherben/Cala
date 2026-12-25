@@ -443,10 +443,15 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - En el móvil, Android suavizaba el icono al encogerlo y los bordes de los píxeles salían borrosos. En la tienda, unos píxeles eran más anchos que otros.
 - En campo, canales, estepa, bosque, montaña, selva, desierto, costa atlántica y sabana, el suelo era una trama sin contorno y se veía borroso. Ahora tiene la cresta marcada, el cuerpo liso y matas sueltas.
 
-### Versión 1.14.0
+### Versión 1.14.0 (no se publicó: salió dentro de la 1.14.1)
 - Nueva: la copia del diario en Google Drive (F23).
 - El faro del icono se veía descentrado: su lado en sombra se confundía con el cielo. Ahora es simétrico.
 - Repasadas las catorce variantes del icono: de noche el tejado del faro y la roca se distinguen del cielo, y ya no hay puntos sueltos junto al sol y la cola.
+
+### Versión 1.14.1
+- La bienvenida cuenta qué hace la app: horas y días, aviso de lluvia, paisajes, diario y widgets.
+- En la versión de Play, «Recuperar mi diario» desde la bienvenida, para quien cambia de móvil.
+- Con la primera ciudad, una tarjeta lleva una sola vez al diario y a los widgets.
 
 ## Descartado
 
