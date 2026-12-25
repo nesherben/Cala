@@ -18,12 +18,9 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Primera versión de Cala en Google Play: el tiempo de tu ciudad en un paisaje de "
-    "píxeles, con diecisiete paisajes, cuatro widgets, diario y Cala, el gato.\n\n"
-    "Gracias por probarla. Cuéntanos qué falla o qué echas en falta.",
-    "en-US": "First version of Cala on Google Play: your city's weather in a pixel landscape, "
-    "with seventeen landscapes, four widgets, a diary and Cala the cat.\n\n"
-    "Thank you for testing. Tell us what goes wrong or what you miss.",
+    "es-ES": "El diario se ve en tu paisaje, no siempre en la cala, y el icono sale más nítido.",
+    "en-US": "The diary now shows your own landscape instead of always the cove, and the icon is "
+    "sharper.",
 }
 
 

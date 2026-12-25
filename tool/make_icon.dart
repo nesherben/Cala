@@ -60,26 +60,36 @@ void main() {
     final palette = _palette(icon), name = icon.resource;
     _save('$res/drawable-nodpi/${name}_back.png', _colors(back, palette), 8);
     _save('$res/drawable-nodpi/${name}_front.png', _colors(front, palette), 8);
+    // Sin suavizar: al encogerlas, Android mezclaba los bordes de los píxeles.
     File('$res/mipmap-anydpi-v26/$name.xml').writeAsStringSync('''
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/${name}_back" />
-    <foreground android:drawable="@drawable/${name}_front" />
-    <monochrome android:drawable="@drawable/ic_mono" />
+    <background>
+        <bitmap android:src="@drawable/${name}_back" android:filter="false" />
+    </background>
+    <foreground>
+        <bitmap android:src="@drawable/${name}_front" android:filter="false" />
+    </foreground>
+    <monochrome>
+        <bitmap android:src="@drawable/ic_mono" android:filter="false" />
+    </monochrome>
 </adaptive-icon>
 ''');
-    final center = _crop(_colors(all, palette), 9, 36);
-    for (final (folder, size) in const [
-      ('mdpi', 48),
-      ('hdpi', 72),
-      ('xhdpi', 96),
-      ('xxhdpi', 144),
-      ('xxxhdpi', 192),
+    // Cada tamaño, con un recorte que lo divide exacto: así todos los píxeles miden igual.
+    final whole = _colors(all, palette);
+    void centered(String path, int side, int size) =>
+        _saveSized(path, _crop(whole, (n - side) ~/ 2, side), side, size);
+    for (final (folder, side, size) in const [
+      ('mdpi', 48, 48),
+      ('hdpi', 36, 72),
+      ('xhdpi', 32, 96),
+      ('xxhdpi', 36, 144),
+      ('xxxhdpi', 32, 192),
     ]) {
-      _saveSized('$res/mipmap-$folder/$name.png', center, 36, size);
+      centered('$res/mipmap-$folder/$name.png', side, size);
     }
     if (icon == WeatherIcon.dusk) {
-      _saveSized('docs/tienda/icono_512.png', center, 36, 512);
+      centered('docs/tienda/icono_512.png', 32, 512);
     }
   }
 

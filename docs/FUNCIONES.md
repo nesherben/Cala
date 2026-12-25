@@ -437,6 +437,10 @@ Elegidos por el usuario el 24-12-2026.
 
 Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha revisado leyendo el código; del widget se han visto en el emulador los tamaños 2×1, 4×1, 2×2 y 4×2, con datos viejos y sin datos.
 
+### Versión 1.13.4
+- El diario enseñaba siempre la cala, aunque el paisaje fuera otro, en cuanto había un día marcado.
+- En el móvil, Android suavizaba el icono al encogerlo y los bordes de los píxeles salían borrosos. En la tienda, unos píxeles eran más anchos que otros.
+
 ## Descartado
 
 | Qué | Por qué |

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/strings.dart';
 import '../../core/units.dart';
 import '../../domain/diary.dart';
+import '../../domain/landscape.dart';
 import '../../scene/bitmaps.dart';
 import '../dates.dart';
 import '../home/feast_controller.dart';
@@ -173,9 +174,14 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       _noteDay = today;
       _note.text = now.note;
     }
+    // Hoy, la misma escena que en la portada; otro día, su tiempo en el mismo paisaje.
+    final live = ref.watch(sceneProvider);
+    final past = _chosen == today && live != null
+        ? null
+        : chosen?.weather?.sceneIn(live?.land ?? Landscape.cove);
     return ScenePage(
       title: tr.diary,
-      scene: chosen?.weather?.scene ?? ref.watch(sceneProvider),
+      scene: past ?? live,
       children: [
         PageTitle(tr.howAreYou),
         _Moods(chosen: now?.mood, onChoose: days == null ? null : _mark),

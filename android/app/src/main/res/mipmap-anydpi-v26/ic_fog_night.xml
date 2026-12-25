@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_fog_night_back" />
-    <foreground android:drawable="@drawable/ic_fog_night_front" />
-    <monochrome android:drawable="@drawable/ic_mono" />
+    <background>
+        <bitmap android:src="@drawable/ic_fog_night_back" android:filter="false" />
+    </background>
+    <foreground>
+        <bitmap android:src="@drawable/ic_fog_night_front" android:filter="false" />
+    </foreground>
+    <monochrome>
+        <bitmap android:src="@drawable/ic_mono" android:filter="false" />
+    </monochrome>
 </adaptive-icon>

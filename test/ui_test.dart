@@ -34,6 +34,7 @@ import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sea.dart';
 import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
+import 'package:cala/scene/scene_params.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/ui/widgets/scene_theme.dart';
 import 'package:cala/ui/diary/diary_card.dart';
@@ -1435,6 +1436,44 @@ void main() {
     expect(w.diary.days, isNotEmpty);
     await tapText(tester, '¿Borrarlo todo?');
     expect(w.diary.days, isEmpty);
+  });
+
+  testWidgets('el diario se ve en el paisaje elegido, también otro día', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    w.landscapeStore.choice = LandscapeChoice.mountain;
+    const rain = DiaryWeather(
+      hour: 13,
+      sky: SkyKind.rain,
+      cloud: 90,
+      windKmh: 12,
+      temp: 9,
+      moon: .5,
+    );
+    final today = dayOf(w.now),
+        before = today.subtract(const Duration(days: 1));
+    for (final date in [before, today]) {
+      w.diary.days[date] = DiaryDay(
+        date: date,
+        minute: 700,
+        mood: Mood.good,
+        weather: rain,
+      );
+    }
+    await open(tester, w);
+    SceneParams drawn() =>
+        tester.widgetList<PixelScene>(find.byType(PixelScene)).last.params;
+    final home = drawn();
+    expect(home.land.kind, LandKind.mountain);
+    expect(home.sky, isNot(SkyKind.rain));
+    await tapText(tester, 'Diario: hoy, bien');
+    // Hoy, la misma escena que en la portada.
+    expect(drawn(), home.bare);
+    // Otro día, su tiempo en el mismo paisaje.
+    await tapText(tester, '${before.day}');
+    expect(drawn().sky, SkyKind.rain);
+    expect(drawn().land.kind, LandKind.mountain);
   });
 
   test('en el diario, solo es olvido un día de en medio', () {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../scene/scene_params.dart';
 import 'city_time.dart';
 import 'forecast.dart';
+import 'landscape.dart';
 import 'scene_mapping.dart';
 import 'sky_kind.dart';
 
@@ -67,7 +68,8 @@ class DiaryWeather {
     'moon': moon,
   };
 
-  SceneParams get scene => SceneParams(
+  /// En el paisaje [land]: el de aquel día no se guarda, porque diría dónde se estuvo.
+  SceneParams sceneIn(Landscape land) => SceneParams(
     hour: hour,
     sky: sky,
     cloud: cloud,
@@ -76,6 +78,7 @@ class DiaryWeather {
     sunset: set,
     moonPhase: moon,
     celsius: temp,
+    land: land,
   );
 }
 
