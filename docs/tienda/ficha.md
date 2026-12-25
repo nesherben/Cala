@@ -78,7 +78,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 |---|---|
 | ¿Recoge o comparte datos? | Sí: ubicación aproximada, texto de la búsqueda de ciudades y nombre de la ciudad que se mira (también la de la ubicación), enviados al servicio del tiempo; la ubicación aproximada, también al servicio de mapas del móvil, para saber la ciudad |
 | ¿Con la aplicación cerrada? | Solo con un widget puesto o los avisos de lluvia encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. Nunca lee la ubicación en segundo plano |
-| Copia del diario en Google Drive (desde la 1.14.0) | «Otro contenido generado por usuarios»: se recoge, no se comparte, opcional, para el funcionamiento de la aplicación. Va al Drive de cada persona, solo si la conecta. Pendiente de declarar en Play |
+| Copia del diario en Google Drive (desde la 1.14.0) | «Otro contenido generado por usuarios»: se recoge, no se comparte, opcional, para el funcionamiento de la aplicación. Va al Drive de cada persona, solo si la conecta. |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
 | ¿Va cifrada? | Sí |
