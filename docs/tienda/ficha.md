@@ -90,5 +90,5 @@ Antes de enviarlo, contrastar estas respuestas con las opciones exactas del form
 - `icono_512.png`: icono, el del atardecer.
 - `captura_1..8.png`: capturas de móvil en español (1080 × 2150). `en/captura_1..8.png`: las mismas en inglés, para la ficha en inglés. La 8 es el diario con días de muestra.
 - `grafico_1024x500.png`: gráfico de funciones.
-- `privacidad.html`: en español e inglés, para la app y la esfera. Se publica sola en https://nesherben.github.io/Cala/ al subir un cambio. Falta el correo, que sale dos veces; mientras, remite a las incidencias de GitHub.
+- `privacidad.html`: en español e inglés, para la app y la esfera. Se publica sola en https://nesherben.github.io/Cala/ al subir un cambio.
 - `reloj/`: ficha, icono y capturas de la esfera, que en Play es otra aplicación.

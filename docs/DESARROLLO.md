@@ -6,17 +6,10 @@ Lo que queda por hacer no va aquí: está en `HOJA_DE_RUTA.md`.
 Crear la clave una sola vez y guardar una copia: sin ella hay que pedir el cambio a Google.
 
 ```
-keytool -genkey -v -keystore <carpeta>/cala-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+powershell -ExecutionPolicy Bypass -File tool\crear_clave.ps1
 ```
 
-Después, `android/key.properties` (git no lo guarda):
-
-```
-storeFile=<carpeta>/cala-upload.jks
-storePassword=...
-keyAlias=upload
-keyPassword=...
-```
+Pide la contraseña, crea `cala-upload.jks` en la carpeta del usuario y escribe `android/key.properties`, que git no guarda. Si ya existe alguno de los dos, no toca nada.
 
 ## Generar el paquete para Play
 `flutter build appbundle --release --flavor play --dart-define=MET_CONTACT=correo --dart-define=TESTER=false`

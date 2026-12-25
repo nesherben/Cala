@@ -29,7 +29,7 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
 - **Antes del 2 ene:**
   - Correo de contacto creado para la app: lo piden MET Norway y la política de privacidad (`docs/tienda/privacidad.html`).
   - Clave de subida (`DESARROLLO.md`).
-  - Política de privacidad: ya se publica en https://nesherben.github.io/Cala/. Falta cambiar el contacto por el correo.
+  - Política de privacidad: ya se publica en https://nesherben.github.io/Cala/. Ya lleva el correo de contacto (25-12-2026).
   - Crear la app en Play Console, aceptar la firma de Play y rellenar ficha y declaraciones (`docs/tienda/ficha.md`).
   - Lo mismo para la esfera, que es otra aplicación (`docs/tienda/reloj/ficha.md`): hay que activar Wear OS en los formatos avanzados.
 - **Antes de enviarla:** probar en un móvil y un reloj reales, sobre todo el sonido, la ubicación, la fluidez, la vibración de las barras, los widgets, compartir y el cambio de icono.
