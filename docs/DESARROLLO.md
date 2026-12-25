@@ -40,3 +40,9 @@ Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app func
 - Regenerar los sonidos: `python tool/make_sounds.py` (necesita `numpy` y `ffmpeg`).
 - Regenerar lo dibujado: `dart run tool/make_icon.dart` y `python tool/make_font.py` (necesita `fonttools`).
 - Rendimiento del motor: `dart compile exe tool/bench_scene.dart`.
+
+## Subir a Google Play por la API
+
+`python tool/play.py status` muestra las versiones de cada canal y `python tool/play.py upload <aab> --track alpha --name "1.14.0 (30)"` sube un paquete en borrador, sin enviarlo a revisión. Antes de subir hay que cambiar las notas de la versión en `NOTES`.
+
+Usa la cuenta de servicio `cala-releases` del proyecto `cala-weather`, que en Play Console solo entra en Cala y solo puede publicar en canales de pruebas. Su clave está en `~/cala-play-api.json`: es un secreto y nunca va al repositorio.

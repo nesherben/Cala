@@ -375,6 +375,7 @@ Elegidos por el usuario el 24-12-2026.
 
 ### ☐ P5. Copia de seguridad del diario en Drive
 - **Decisión del usuario (24-12-2026):** la pondrá al subir la app a Google Play. El 25-12-2026 precisa que será un gestor de copias, solo en la versión de Play.
+- **Acceso a Drive ya preparado (25-12-2026):** proyecto `cala-weather` en Google Cloud, con la API de Drive activa y clientes OAuth para `io.github.nesherben.cala` (clave de subida, firma de Play y firma para Android 17). ID del cliente web, que no es secreto: `399940537354-5k2mcc010ui8304aemre4qcphlndtaj9.apps.googleusercontent.com`. Permiso previsto: solo `drive.appdata`. La pantalla de consentimiento está en modo de prueba: antes de abrir la función hay que añadir usuarios de prueba o pasarla a producción.
 - **Camino previsto:** la copia automática de Android (`allowBackup` y `data_extraction_rules.xml`), que guarda en el Drive de cada usuario, sin cuentas ni servidores de Cala. Incluir solo `journal.json`; las ciudades y la previsión siguen fuera.
 - **Antes de publicarla:** cambiar la política de privacidad y el texto del diario, que hoy dicen que no entra en ninguna copia, y probar una reinstalación. Revisar también en Play Console «Seguridad de los datos» (el diario saldría del móvil; si se inicia sesión con Google, también la cuenta). La copia va unida a la firma: la de la versión de GitHub no sirve para la de Play.
 
