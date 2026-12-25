@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'detail.dart';
 import 'palettes.dart';
 import 'tone_buffer.dart';
 
@@ -22,13 +23,7 @@ double bayerAt(int x, int y) => _threshold[(y & 7) * 8 + (x & 7)];
 /// [out] se lee como `PixelFormat.rgba8888`. Android e iOS son little-endian,
 /// así que en cada entero de 32 bits el rojo es el byte bajo.
 void dither(ToneBuffer b, ScenePalette palette, Uint32List out) {
-  final colors = Uint32List.fromList([
-    for (var i = 0; i < 5; i++)
-      0xFF000000 |
-          palette.blue(i) << 16 |
-          palette.green(i) << 8 |
-          palette.red(i),
-  ]);
+  final colors = paletteInks(palette);
   final tones = b.tones;
   for (var y = 0, p = 0; y < b.height; y++) {
     final row = (y & 7) * 8;

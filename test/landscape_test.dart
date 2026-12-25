@@ -430,6 +430,8 @@ void main() {
         snap: true,
       ),
     );
+    // De esta forma saca `WidgetPainter.kt` el ancho de cada imagen, también en tiras viejas.
+    expect(petWidth * 5, petHeight * 4);
     const across = petWidth * petFrames * petMoods;
     final cove = strip(LandKind.cove);
     for (final kind in LandKind.values.skip(1)) {
@@ -440,7 +442,7 @@ void main() {
           final same = cove[y * across + x] == other[y * across + x];
           if (!same) changed++;
           // La cabeza y lo de alrededor quedan despejados.
-          if (y < 42 && x > 17 && x < 40) expect(same, isTrue, reason: '$kind');
+          if (y < 84 && x > 35 && x < 80) expect(same, isTrue, reason: '$kind');
         }
       }
       expect(changed, greaterThan(200), reason: '$kind');

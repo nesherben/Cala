@@ -161,7 +161,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v45';
+const _version = 'v53';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -240,6 +240,7 @@ void renderWidgetFiles(
       final wide = wall != null && hours.length < _wallHours
           ? '${stamp}_${time}_wall.png'
           : null;
+      List<int>? detail;
       if (wide != null) {
         final engine = walls ??= SceneEngine(wall!.$1, wallpaperRows(wall.$2));
         // Quieta, pero con todo lo que se ve en la aplicación.
@@ -252,6 +253,16 @@ void renderWidgetFiles(
             colors,
           ),
         );
+        // De cinco en cinco: sitio en medias celdas, el del punto y su color.
+        detail = [
+          for (final d in engine.details) ...[
+            (d.x * 2).round(),
+            (d.y * 2).round(),
+            d.dx,
+            d.dy,
+            d.ink,
+          ],
+        ];
         used.add(wide);
       }
       // El gato de su propio widget: después de dos días se repiten.
@@ -270,6 +281,7 @@ void renderWidgetFiles(
       hours.add({
         'pet': ?pet,
         'wall': ?wide,
+        if (detail != null && detail.isNotEmpty) 'wallDetail': detail,
         'time': time,
         'hour': slot.hour,
         'temp': units.degrees(p.temp),

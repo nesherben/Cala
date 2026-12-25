@@ -103,13 +103,13 @@ Para fijar otra ciudad, mantén pulsado el widget y toca su botón de ajustes. T
 
 ### Cala, el gato
 
-Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa. Y cada tiempo lo vive a su manera:
+Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la escena y perseguirá una mariposa o, de noche, una luciérnaga. Y cada tiempo lo vive a su manera:
 
 - **Lluvia:** abre un paraguas, que se mece y suelta gotas. Si sopla fuerte, se le da la vuelta, se moja y se sacude.
 - **Tormenta:** con cada rayo da un salto y se esconde tras la roca.
 - **Calor:** se tumba y se abanica con la cola.
 - **Frío:** se pone la bufanda, tirita y echa vaho. Si nieva, a su lado crece un muñeco de nieve.
-- **Buen tiempo:** una mariposa se le posa en la cabeza.
+- **Buen tiempo:** una mariposa se le posa en la cabeza hasta que Cala levanta la zarpa; de noche, una luciérnaga.
 - **Noche:** duerme.
 
 Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget, donde además juega con un ovillo y con un pez; si lo tocas mucho, se cansa y duerme.
@@ -151,7 +151,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
 - **A landscape for every place:** seventeen of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces, ice, vineyards, forest, Atlantic coast, steppe, high plateau or canals. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
 - **A living landscape:** the sea shimmers, gulls fly past and the wind bends reeds, trees and palms, ripples through the grass and lifts sand or snow, in the direction it is really blowing. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights. When you open the app or change city, the scene builds up pixel by pixel.
-- **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
+- **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly or, at night, a firefly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
 - **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.

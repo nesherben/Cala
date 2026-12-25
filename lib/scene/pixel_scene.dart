@@ -6,11 +6,17 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import 'cat_play.dart';
+import 'detail.dart';
+import 'detail_canvas.dart';
 import 'painters/digit_painter.dart';
 import 'palettes.dart';
 import 'pixel_sweep.dart';
+import 'scene_colors.dart';
 import 'scene_engine.dart';
 import 'scene_params.dart';
+
+/// Una imagen y lo que lleva encima, más fino.
+typedef _Frame = ({ui.Image image, List<Detail> details, List<int> argb});
 
 /// Escena animada a 16 imágenes por segundo.
 class PixelScene extends StatefulWidget {
@@ -65,7 +71,7 @@ class _PixelSceneState extends State<PixelScene> {
   bool _hidden = false;
   final _state = SceneState();
   late final _play = widget.playful ? CatPlay() : null;
-  final _image = ValueNotifier<ui.Image?>(null);
+  final _image = ValueNotifier<_Frame?>(null);
   SceneEngine? _engine;
   late Object? _place = widget.place;
 
@@ -143,7 +149,7 @@ class _PixelSceneState extends State<PixelScene> {
   void dispose() {
     _timer?.cancel();
     _lifecycle.dispose();
-    _image.value?.dispose();
+    _image.value?.image.dispose();
     _image.dispose();
     super.dispose();
   }
@@ -199,6 +205,9 @@ class _PixelSceneState extends State<PixelScene> {
         pixels = sweep.pixels;
       }
     }
+    // Mientras se construye la escena, aún no han llegado.
+    final details = _sweep == null ? [...engine.details] : const <Detail>[];
+    final argb = details.isEmpty ? const <int>[] : SceneColors(palette).argb;
     final first = _first;
     _first = false;
     ui.decodeImageFromPixels(
@@ -210,8 +219,8 @@ class _PixelSceneState extends State<PixelScene> {
         _busy = false;
         if (!mounted) return image.dispose();
         final old = _image.value;
-        _image.value = image;
-        old?.dispose();
+        _image.value = (image: image, details: details, argb: argb);
+        old?.image.dispose();
         if (first) widget.onReady?.call();
         if (_pending) {
           _pending = false;
@@ -273,7 +282,7 @@ class _PixelSceneState extends State<PixelScene> {
           child: ClipRect(
             child: CustomPaint(
               size: Size.infinite,
-              painter: _ScenePainter(_image, pixel),
+              painter: _ScenePainter(_image, pixel, dpr),
             ),
           ),
         );
@@ -300,15 +309,16 @@ class _PixelSceneState extends State<PixelScene> {
 }
 
 class _ScenePainter extends CustomPainter {
-  _ScenePainter(this.image, this.pixel) : super(repaint: image);
+  _ScenePainter(this.image, this.pixel, this.dpr) : super(repaint: image);
 
-  final ValueNotifier<ui.Image?> image;
-  final double pixel;
+  final ValueNotifier<_Frame?> image;
+  final double pixel, dpr;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final img = image.value;
-    if (img == null) return;
+    final frame = image.value;
+    if (frame == null) return;
+    final img = frame.image;
     final w = img.width.toDouble(), h = img.height.toDouble();
     canvas.drawImageRect(
       img,
@@ -316,9 +326,16 @@ class _ScenePainter extends CustomPainter {
       Rect.fromLTWH(0, 0, w * pixel, h * pixel),
       Paint()..filterQuality = FilterQuality.none,
     );
+    drawDetails(
+      canvas,
+      frame.details,
+      frame.argb,
+      (pixel * dpr).round(),
+      unit: 1 / dpr,
+    );
   }
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.pixel != pixel || old.image != image;
+      old.pixel != pixel || old.dpr != dpr || old.image != image;
 }

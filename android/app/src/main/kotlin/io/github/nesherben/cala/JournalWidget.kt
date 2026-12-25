@@ -230,7 +230,9 @@ private class JournalPainter(private val context: Context, private val scenes: W
         val step = max(2, (room / dot).toInt()) * dot.toFloat()
         val side = step - dot
         val scene = max(0f, h - faces - gap - step * lines).toInt()
-        val numbered = side >= 27 * density
+        // El número va siempre. Si no hay sitio para los dos, el que sobra es el icono.
+        val both = side >= 20 * density
+        val roomy = side >= 27 * density
         val left = floor((w - step * 7 + dot) / 2)
         val top = floor(scene + gap)
 
@@ -245,15 +247,11 @@ private class JournalPainter(private val context: Context, private val scenes: W
                     canvas.tile(x, y, side, mood.color)
                     val icon = entry?.optJSONObject("weather")?.optString("icon")
                         ?.let { icons.optJSONArray(it) }?.let { rows(it) }
-                    if (icon != null && side >= 13 * density) {
-                        // Con sitio para el número, en la esquina, como en la aplicación.
-                        if (numbered) {
-                            val size = floor(side * .6f / 9) * 9
-                            val out = side - size / 2 - 1.5f * dot
-                            canvas.icon(icon, x + out, y + out, size, mood)
-                        } else {
-                            canvas.icon(icon, x + side / 2, y + side / 2, side * .76f, mood)
-                        }
+                    if (icon != null && both) {
+                        // En la esquina, como en la aplicación.
+                        val size = floor(side * (if (roomy) .6f else .5f) / 9) * 9
+                        val out = side - size / 2 - (if (roomy) 1.5f else 1f) * dot
+                        canvas.icon(icon, x + out, y + out, size, mood)
                     }
                 } else if (day < now && since != null && key(day) > since) {
                     canvas.round(x, y, side, scenes.panelDim)
@@ -261,8 +259,12 @@ private class JournalPainter(private val context: Context, private val scenes: W
                     // Hoy, con el color del texto; lo que falta y lo anterior al diario, insinuado.
                     canvas.frame(x, y, side, if (day == now) scenes.panelInk else scenes.panelDim)
                 }
-                if (numbered) {
-                    scenes.number(canvas, day, x + 2 * dot, y + 2 * dot, mood?.ink ?: if (day == now) scenes.panelInk else scenes.panelSoft)
+                val color = mood?.ink ?: if (day == now) scenes.panelInk else scenes.panelSoft
+                if (both) {
+                    val inset = (if (roomy) 2f else 1.5f) * dot
+                    scenes.number(canvas, day, x + inset, y + inset, color)
+                } else {
+                    scenes.numberIn(canvas, day, x, y, side, color)
                 }
             }
 

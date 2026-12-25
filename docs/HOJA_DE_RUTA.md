@@ -83,7 +83,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.15.0 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 25-12-2026. Esfera 1.3.1, solo en GitHub. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.15.1 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 25-12-2026. Esfera 1.3.1, solo en GitHub. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).

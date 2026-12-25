@@ -144,12 +144,12 @@ void main() {
     ),
   );
   // El gato con mimos, al atardecer: la segunda imagen de su grupo.
-  const across = petWidth * petFrames * petMoods, zoom = 6;
+  const across = petWidth * petFrames * petMoods, zoom = 3;
   final strip = petStrip(state);
   final pet = Uint32List(petWidth * petWidth * zoom * zoom);
   for (var i = 0; i < pet.length; i++) {
     final x = i % (petWidth * zoom) ~/ zoom, y = i ~/ (petWidth * zoom) ~/ zoom;
-    pet[i] = strip[(y + 8) * across + (petFrames + 1) * petWidth + x];
+    pet[i] = strip[(y + 16) * across + (petFrames + 1) * petWidth + x];
   }
   File('$res/drawable-nodpi/pet_preview.png').writeAsBytesSync(
     encodeIndexedPng(
@@ -187,7 +187,21 @@ Uint8List _rgbPng(int side, int Function(int x, int y) color) {
       .takeBytes();
 }
 
-/// Un mes inventado, como lo dibuja `JournalWidget.kt`, sin letras.
+/// Cifras de 3×5 para la muestra del diario.
+const _tiny = [
+  '###,#.#,#.#,#.#,###',
+  '.#.,##.,.#.,.#.,###',
+  '###,..#,###,#..,###',
+  '###,..#,###,..#,###',
+  '#.#,#.#,###,..#,..#',
+  '###,#..,###,..#,###',
+  '###,#..,###,#.#,###',
+  '###,..#,..#,..#,..#',
+  '###,#.#,###,#.#,###',
+  '###,#.#,###,..#,###',
+];
+
+/// Un mes inventado, como lo dibuja `JournalWidget.kt`.
 /// Lleva más de cinco colores: no vale [encodeIndexedPng].
 void _journalPreview(SceneState state, ScenePalette palette) {
   const side = 120, zoom = 4;
@@ -222,12 +236,12 @@ void _journalPreview(SceneState state, ScenePalette palette) {
   }
   const today = 24;
   final skies = [...skyBitmaps.values];
+  Mood mood(int d) =>
+      Mood.values[const [1, 0, 2, 1, 3, 0, 1, 4][(d * d + d ~/ 3) % 8]];
   for (var d = 1; d <= 31; d++) {
     final x = 15 + d % 7 * 13, y = 35 + d ~/ 7 * 13;
-    final m = Mood.values[const [1, 0, 2, 1, 3, 0, 1, 4][(d * d + d ~/ 3) % 8]];
     if (d < today && d % 11 != 4) {
-      tile(x, y, 11, m.color);
-      map(skies[(d * 5 + d ~/ 4) % skies.length], x + 1, y + 1, m.ink);
+      tile(x, y, 11, mood(d).color);
     } else {
       tile(x, y, 11, d == today ? argb[4] : argb[1]);
       if (d >= today) tile(x + 1, y + 1, 9, argb[0]);
@@ -237,9 +251,41 @@ void _journalPreview(SceneState state, ScenePalette palette) {
     tile(12 + i * 20, 102, 15, m.color);
     map(moodBitmaps[m]!, 15 + i * 20, 105, m.ink);
   }
-  File('$res/drawable-nodpi/journal_preview.png').writeAsBytesSync(
-    _rgbPng(side * zoom, (x, y) => pixels[y ~/ zoom * side + x ~/ zoom]),
-  );
+  // Los números y el tiempo de cada día, más finos que lo demás.
+  final fine = Uint32List(side * zoom * side * zoom);
+  for (var i = 0; i < fine.length; i++) {
+    fine[i] =
+        pixels[i ~/ (side * zoom) ~/ zoom * side + i % (side * zoom) ~/ zoom];
+  }
+  void draw(List<String> rows, int x, int y, int dot, int color) {
+    for (final (j, row) in rows.indexed) {
+      for (var i = 0; i < row.length * dot; i++) {
+        if (row[i ~/ dot] != '#') continue;
+        for (var q = 0; q < dot; q++) {
+          fine[(y + j * dot + q) * side * zoom + x + i] = color;
+        }
+      }
+    }
+  }
+
+  for (var d = 1; d <= 31; d++) {
+    final x = (15 + d % 7 * 13) * zoom, y = (35 + d ~/ 7 * 13) * zoom;
+    final marked = d < today && d % 11 != 4;
+    final ink = marked
+        ? mood(d).ink
+        : d == today
+        ? argb[4]
+        : argb[2];
+    for (final (i, c) in '$d'.codeUnits.indexed) {
+      draw(_tiny[c - 48].split(','), x + 7 + i * 8, y + 7, 2, ink);
+    }
+    if (marked) {
+      draw(skies[(d * 5 + d ~/ 4) % skies.length], x + 20, y + 20, 2, ink);
+    }
+  }
+  File(
+    '$res/drawable-nodpi/journal_preview.png',
+  ).writeAsBytesSync(_rgbPng(side * zoom, (x, y) => fine[y * side * zoom + x]));
 }
 
 /// Los colores de la escena a esa hora y con ese cielo. En un icono el disco ocupa

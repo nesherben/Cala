@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../domain/landscape.dart';
+import 'detail.dart';
 
 /// Imagen pequeña de tonos entre 0 (oscuro) y 1 (claro), sin colores.
 class ToneBuffer {
@@ -28,6 +29,9 @@ class ToneBuffer {
   /// Fila del horizonte.
   final int horizon;
   final Float32List tones;
+
+  /// Lo que se dibuja más fino que las celdas, encima de los tonos.
+  final List<Detail> details = [];
 
   /// Tamaño de lo dibujado: 1 en la pantalla de un móvil, menos en el widget.
   late final double unit = math.min(width / 240, height / 205).clamp(.38, 1.25);

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../domain/landscape.dart';
 import 'cat_play.dart';
+import 'detail.dart';
 import 'dither.dart';
 import 'painters/digit_painter.dart';
 import 'painters/feast_painter.dart';
@@ -46,6 +47,9 @@ class SceneEngine {
 
   /// Resultado en RGBA. Se reutiliza en cada imagen.
   final Uint32List pixels;
+
+  /// Lo que va encima de [pixels], más fino. También se reutiliza.
+  List<Detail> get details => _now?._buffer.details ?? const [];
 
   _Stage _stage(Landscape land) {
     final now = _now;
@@ -113,6 +117,7 @@ class _Stage {
     final b = _buffer;
     _paintBase(state, seconds);
     b.tones.setAll(0, _base.tones);
+    b.details.clear();
     // La tierra, las casas y las nubes están quietas; el agua va en [_paintBase].
     paintFeastSky(b, state, _land, seconds);
     paintAurora(b, state, _land, noise, seconds);
@@ -139,7 +144,7 @@ class _Stage {
   }
 
   /// Lo que está quieto y, debajo, el mar. Lo quieto se guarda y solo se repite si
-  /// cambian la hora o el tiempo; el mar, además, seis veces por segundo.
+  /// cambian la hora o el tiempo; el mar, además, ocho veces por segundo, una de cada dos imágenes.
   void _paintBase(SceneState s, double seconds) {
     // Con menos decimales: el final de cada cambio ya no se ve.
     int short(double v) => (v * 1000).round();
@@ -157,8 +162,9 @@ class _Stage {
       short(s.surf),
       (s.wind * 10).round(),
       s.moonPhase,
+      dragonAfloat(s),
     );
-    final still = now == _drawn, step = (seconds * 6).floor();
+    final still = now == _drawn, step = (seconds * 8).floor();
     if (still && step == _seaStep) return;
     _drawn = now;
     _seaStep = step;
@@ -171,8 +177,8 @@ class _Stage {
       paintClouds(b, s, _scenery, glow);
       _copyLand(landLook(b, s, glow), b);
     }
-    final time = step / 6;
-    paintSea(b, s, noise, glow, time);
+    final time = step / 8;
+    paintSea(b, s, noise, glow, time, _land);
     paintShore(b, s, noise, time);
     paintDinghy(b, s, time);
   }

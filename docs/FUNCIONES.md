@@ -117,7 +117,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ### ☑ E7. Jugar con el gato
 - Se llama Cala: así lo dicen la bienvenida, los widgets y el README.
 - Tocarlo es una caricia: cierra los ojos, sube un corazón y mueve más la cola.
-- Tocar o arrastrar a los lados por la escena trae una mariposa (de noche, una luciérnaga): la sigue con la cabeza y, si se acerca, le da un zarpazo.
+- Tocar o arrastrar a los lados por la escena trae una mariposa (de noche, una luciérnaga: una bola de luz que late): la sigue con la cabeza y, si se acerca, le da un zarpazo.
 - Se duerme si no se le toca: a los 20 s de noche y a los 90 s de día. Si se moja (E10) o al acariciarlo con lluvia, agacha las orejas, se sacude y suelta gotas; con frío lleva bufanda.
 - El arrastre vertical sigue siendo de la pantalla. Sin animaciones no hay juego: solo la postura.
 
@@ -284,7 +284,7 @@ Elegidos por el usuario el 24-12-2026.
 | Tormenta | Con cada rayo da un salto con la cola ahuecada y se esconde tras la roca, con los ojos asomando. Sale antes del siguiente y se sacude. Sin paraguas |
 | Sensación de 32 °C o más | Se tumba y se abanica con la cola, con un abanico de pliegues |
 | Sensación de 0 °C o menos | Tirita y echa vaho. Si nieva, a su lado hay un muñeco de dos bolas, con dos puntos por ojos y la sombra en trama al lado contrario de la luz, que crece durante el día y se deshace a medianoche |
-| Buen tiempo de día: 17 a 30 °C, sin lluvia, viento ni aire malo | Cada 30 s una mariposa se le posa en la cabeza |
+| Buen tiempo: 17 a 30 °C, sin lluvia, viento ni aire malo | Cada 30 s una mariposa se le posa en la cabeza, Cala levanta la zarpa y se va; si Cala se mueve antes, huye. De noche, una luciérnaga |
 
 - De día y con luna, un filo de luz marca el lado del gato que da a la luz. Los objetos llevan luz y sombra en trama; el gato sigue siendo una silueta lisa.
 - Al acariciarlo o jugar deja lo que hacía y atiende. Al acariciarlo con lluvia sigue sacudiéndose.
@@ -474,6 +474,14 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.15.1
+- El widget del gato salía roto al actualizar desde la 1.14.1 o anterior, hasta abrir la app: leía la tira de imágenes vieja como si fuera la nueva. Ahora entiende las dos y, al actualizar, las imágenes se rehacen solas.
+- La mariposa era tan grande como la cabeza de Cala: ahora mide la mitad, con puntos más finos y alas con luz y sombra. De noche viene una luciérnaga, una bola de luz. El corazón, el ovillo y el pez del widget también tienen volumen, y la bufanda lleva rayas y borde: con nieve parecía que la cabeza flotaba. El gorro de Navidad tapaba media cabeza y su pompón parecía un ojo: ahora es ancho como la cabeza, va centrado y guarda las orejas dentro.
+- Animaciones sin tirones: Cala se tumba y se levanta poco a poco, la mariposa llega y se va volando en vez de aparecer y desaparecer (se va cuando Cala levanta la zarpa o se mueve), y el mar se mueve a un ritmo regular.
+- El calendario enseña siempre el número de cada día: faltaba en el widget del diario con su tamaño normal y en la imagen del mes que se comparte.
+- Segundo repaso, con las 226 escenas frente a la 1.15.0: la aurora pasa por detrás de la luna, la nieve de la cala no tapa puertas ni ventanas, la estepa nevada conserva sus lomas, los árboles altos tienen el tronco oscuro y la cuerda de los farolillos se ve de noche. En el widget, la zarpa va hacia el ovillo y el pez, y las palmeras no salen cortadas.
+- Repaso del dibujo con el vídeo de referencia delante; las reglas quedan en el apartado 7.1 bis de `ESPECIFICACIONES.md`. Los camellos de Reyes pisan la hierba, los farolillos cuelgan de una cuerda que se ve, las cabañas se distinguen del fondo, y los volcanes ya no parecen papel doblado. En invierno no hay espigas, amapolas ni tulipanes. El sol tapado por una casa o un monte no deja reflejo. Con cielo gris, el islote no se confunde con las nubes, y la niebla las deshace. Cala duerme con el gorro y la bufanda puestos, y con lluvia o nieve persigue una gota o un copo en vez de una mariposa. El gorro, la bufanda, las colinas del campo, el monte de la sabana y el cielo nublado de noche tenían manchas de un solo color: ahora un tono pasa al siguiente en trama.
 
 ## Descartado
 

@@ -328,7 +328,7 @@ class LandBrush {
 
   /// Casa de madera del norte: pintada, con marcos blancos y tejado muy empinado.
   void _cabin(double x, double y, double w, double h, double base, double at) {
-    final paint = at * 100 % 3 < 1.5 ? (.3, .16) : (.62, .36);
+    final paint = at * 100 % 3 < 1.5 ? (.48, .27) : (.62, .36);
     rect(x - 1, y, w + 2, h, (.14, .05));
     rect(x, y, w, h, paint, nx: -.17, ny: .03);
     rect(
@@ -444,7 +444,7 @@ class LandBrush {
       // Se abre en raíces al llegar al suelo.
       final half = (1.7 + math.pow(j / up, 9) * 5) * k * math.min(1, spread);
       for (var i = -half; i <= half; i++) {
-        put(x + i, base - up + j, (.42, .22), nx: i / half * .24);
+        put(x + i, base - up + j, (.24, .12), nx: i / half * .24);
       }
     }
     final step = 1 / math.max(1, k);

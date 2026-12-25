@@ -188,6 +188,16 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         c.drawText("$value", x, y + text.textSize * .72f, text)
     }
 
+    /** El número, en medio de una casilla pequeña y sin salirse de ella. */
+    fun numberIn(c: Canvas, value: Int, x: Float, y: Float, side: Float, color: Int) {
+        val text = textPaint(9f).apply {
+            textSize = min(9.5f * screenDensity, side * .62f)
+            this.color = color
+        }
+        val left = x + (side - text.measureText("$value")) / 2
+        c.drawText("$value", left, y + (side + text.textSize * .62f) / 2, text)
+    }
+
     /**
      * Como las pantallas de la aplicación: arriba, la cala de ahora con un título; debajo, un
      * panel liso que dibuja [body].
@@ -259,16 +269,22 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         return out
     }
 
+    /**
+     * Ancho de cada imagen de la tira, por su forma de 4 a 5. No por cuántas hay: recién
+     * actualizada la aplicación, la tira aún es la de antes, con otros juegos y otro tamaño.
+     */
+    private fun petFrame(strip: Bitmap) = max(1, strip.height * 4 / 5)
+
     /** Cala en un cuadrado, del primer fotograma de su tira. */
     private fun petFace(name: String): Bitmap? {
         val strip = BitmapFactory.decodeFile(
             File(folder, name).path,
             BitmapFactory.Options().apply { inScaled = false },
         ) ?: return null
-        val wide = strip.width / (4 * PetWidget.MOODS)
+        val wide = min(strip.width, petFrame(strip))
         val side = min(wide, strip.height)
         val left = (wide - side) / 2
-        val dot = max(1, (64 * screenDensity / side).roundToInt())
+        val dot = max(1, ceil(64 * screenDensity / side).toInt())
         val out = Bitmap.createBitmap(side * dot, side * dot, Bitmap.Config.ARGB_8888)
         Canvas(out).drawBitmap(
             strip,
@@ -292,7 +308,10 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
             )
         } ?: return listOf(draw(widthDp, heightDp))
         val frames = 4
-        val fw = strip.width / (frames * PetWidget.MOODS)
+        val fw = petFrame(strip)
+        // Si la tira aún no tiene ese juego, otro de los que trae.
+        val moods = max(1, strip.width / (frames * fw))
+        val shown = if (mood < moods) mood else min(2, moods - 1)
         // Un número entero de píxeles por punto, hasta cubrir el hueco.
         val dot = max(ceil(w / fw.toFloat()), ceil(h / strip.height.toFloat()))
         val left = (w - fw * dot) / 2
@@ -302,7 +321,7 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         val images = List(frames) { i ->
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(out)
-            val x = (mood * frames + i) * fw
+            val x = (shown * frames + i) * fw
             c.drawBitmap(
                 strip,
                 Rect(x, 0, x + fw, strip.height),

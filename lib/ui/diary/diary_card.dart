@@ -103,17 +103,15 @@ Future<Uint8List> renderDiaryCard(
       final x = left + at % 7 * step, y = top + at ~/ 7 * step;
       final day = byDate[DateTime.utc(month.year, month.month, n)];
       final box = Rect.fromLTWH(x, y, cell, cell);
+      final date = DateTime.utc(month.year, month.month, n);
       if (day == null) {
-        paintTile(
-          canvas,
-          box,
-          emptyOr(
-            byDate,
-            DateTime.utc(month.year, month.month, n),
-            today,
-            colors,
-          ),
-          8,
+        paintTile(canvas, box, emptyOr(byDate, date, today, colors), 8);
+        text(
+          '$n',
+          34,
+          x + 20,
+          y + 42,
+          date == today ? colors.back : colors.soft,
         );
         continue;
       }
@@ -121,9 +119,11 @@ Future<Uint8List> renderDiaryCard(
       paintIcon(
         canvas,
         iconOf(day),
-        Rect.fromCenter(center: box.center, width: 90, height: 90),
+        // El número, arriba a la izquierda, como en la aplicación.
+        Rect.fromLTWH(x + cell - 88, y + cell - 88, 72, 72),
         day.mood,
       );
+      text('$n', 34, x + 20, y + 42, Color(day.mood.ink));
     }
   }
   // Qué quiere decir cada color. Con seis semanas, el mes llega hasta 1056.

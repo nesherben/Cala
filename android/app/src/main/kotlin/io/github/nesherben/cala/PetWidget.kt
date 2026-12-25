@@ -56,8 +56,7 @@ class PetWidget : CalaWidget() {
         private const val ACTION_TOUCH = "io.github.nesherben.cala.TOUCH"
         private const val EXTRA_MOOD = "mood"
 
-        /** Cuántos hay en la tira de `pet_strip.dart`, contando el reposo. */
-        const val MOODS = 6
+        /** El reposo y la siesta: la primera y la última de las seis de `pet_strip.dart`. */
         private const val RESTING = 0
         private const val NAP = 5
 

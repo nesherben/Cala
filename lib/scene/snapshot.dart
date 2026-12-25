@@ -12,6 +12,8 @@ import 'scene_params.dart';
 
 /// La escena quieta, para compartirla, con todo lo que en la app se ve en movimiento: Cala
 /// con lo que lleve según el tiempo, el rayo, la estrella fugaz o la mariposa.
+///
+/// Con [SceneEngine.details] encima.
 ScenePalette paintSnapshot(
   SceneEngine engine,
   SceneParams params, {
@@ -36,8 +38,9 @@ double snapshotMoment(SceneState s) {
     if (s.has(Decor.shootingStars)) return 23.15;
     if (s.has(Decor.fireworks)) return 34;
   }
-  // La mariposa, posada.
-  if (s.fair > .5 && s.night < .3 && s.mask < .5 && s.smog < .5) return 10;
+  // La mariposa o, de noche, la luciérnaga, posada.
+  final visit = s.night < .3 || s.night > .7;
+  if (s.fair > .5 && visit && s.mask < .5 && s.smog < .5) return 10;
   // El estornudo, si hay polen.
   if (s.pollen > .5 && s.mask < .5 && s.rain < .4) return 9.25;
   return 4;

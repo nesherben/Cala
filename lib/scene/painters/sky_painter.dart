@@ -10,7 +10,10 @@ import 'orb_painter.dart';
 void paintSky(ToneBuffer b, SceneState s, Noise noise) {
   final night = s.night, w = b.width, k = b.unit;
   final heavy = smoothstep(.35, .95, s.cloud);
-  final amount = .1 + heavy * .62, darken = heavy * .07;
+  final amount = .1 + heavy * .62,
+          // De noche, las nubes son algo más claras que el cielo: si no, arriba queda negro.
+          darken =
+          heavy * lerp(.07, -.03, night);
   final sx = .55 / k, sy = 1.7 / k;
   final dirty = 1 - s.smog * lerp(.3, .2, night);
   for (var y = 0; y < b.horizon; y++) {
@@ -68,7 +71,10 @@ void paintClouds(ToneBuffer b, SceneState s, Scenery scenery, Glow? glow) {
   final top = lerp(lerp(1, .74, wet), .46, s.night * .85);
   final low = lerp(lerp(.7, .4, wet), .2, s.night * .85);
   for (var i = 0; i < many && i < scenery.clouds.length; i++) {
-    final c = scenery.clouds[i], solid = math.min(1.0, (many - i) / 3);
+    final c = scenery.clouds[i],
+            // La niebla las deshace.
+            solid =
+            math.min(1.0, (many - i) / 3) * (1 - .65 * s.fog);
     final sprite = sprites[c.sprite];
     final span = b.width + sprite.width * 2;
     final left = (c.x * span - sprite.width).round();

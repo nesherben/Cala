@@ -7,11 +7,20 @@ class CatPlay {
 
   /// La lucecita, adónde va y hacia dónde fue el último zarpazo.
   double x = 0, y = 0, _toX = 0, _toY = 0, aimX = 0, aimY = 0;
-  double _life = 0, _pet = 0, _act = 0, _rest = 0, _idle = 0, _time = 0;
+  double _rise = 0,
+      _life = 0,
+      _pet = 0,
+      _act = 0,
+      _rest = 0,
+      _idle = 0,
+      _time = 0;
   bool _held = false, _petting = false, _hop = false;
 
   /// Sin animaciones: la postura solo depende del tiempo.
   bool still = false;
+
+  /// Con un juguete delante: no hace sitio al muñeco de nieve.
+  bool busy = false;
 
   /// Desde cuándo puede volverle el viento el paraguas, y si se lo está volviendo.
   double _turnFrom = 0;
@@ -34,7 +43,37 @@ class CatPlay {
     return turn;
   }
 
+  /// De 0, sentado, a 1, tumbado; y adónde va. `null` hasta que se dibuja.
+  double _lie = 0;
+  bool? _down;
+
+  /// Lo tumbado que está. Cambia poco a poco, salvo la primera vez o sin animaciones.
+  double lie({required bool down}) {
+    if (_down == null || still) _lie = down ? 1 : 0;
+    _down = down;
+    return _lie;
+  }
+
+  /// Desde cuándo huye la mariposa que venía a posarse; negativo si no huye.
+  double fledAt = -1;
+
+  /// Si la mariposa de esta visita se ha asustado. [visit] son los segundos que lleva la
+  /// ronda, que se repite cada 30.
+  bool flee(double seconds, double visit) {
+    // En una ronda nueva, o si el reloj ha vuelto atrás, no hay susto.
+    if (fledAt >= 0 && (fledAt > seconds || seconds - fledAt > visit)) {
+      fledAt = -1;
+    }
+    final moves = petted || visible || reach > 0 || _lie > 0;
+    if (fledAt < 0 && moves && visit > 3 && visit < 10.6) fledAt = seconds;
+    return fledAt >= 0;
+  }
+
   bool get visible => _life > 0;
+
+  /// Ya no la persigue: se va volando.
+  bool get _leaving => !_held && _life < _exit;
+  static const _exit = 1.6;
   bool get petted => _pet > 0;
 
   /// De 0 a 1 mientras dura la caricia.
@@ -72,8 +111,10 @@ class CatPlay {
   void start(double px, double py) {
     _petting = _onCat(px, py);
     if (!visible) {
-      x = px;
-      y = py;
+      // Llega volando desde un lado.
+      x = px + (px < left ? -24 : 24);
+      y = py - 20;
+      _rise = 0;
     }
     move(px, py);
   }
@@ -83,12 +124,15 @@ class CatPlay {
     if (_petting) {
       // Al repetir no vuelve a empezar: el corazón acaba de subir.
       if (_pet <= 0) _pet = 1.8;
-      _life = 0;
+      // Si estaba, se va.
+      _held = false;
+      _life = math.min(_life, _exit);
       return;
     }
     _toX = px;
     _toY = py;
-    _life = 4;
+    _life = 4 + _exit;
+    _rise = 0;
     _held = true;
   }
 
@@ -100,8 +144,19 @@ class CatPlay {
     _pet = math.max(0, _pet - dt);
     _act = math.max(0, _act - dt);
     _rest = math.max(0, _rest - dt);
+    final step = dt / .45;
+    _lie = (_down ?? false)
+        ? math.min(1, _lie + step)
+        : math.max(0, _lie - step);
     if (!visible) return;
     if (!_held) _life -= dt;
+    if (_leaving) {
+      // Cada vez más deprisa, hasta salir por arriba.
+      _rise += dt * 220;
+      y -= _rise * dt;
+      x += math.sin(_time * 5) * 26 * dt;
+      return;
+    }
     final ease = math.min(1, dt * 5);
     x += (_toX + math.sin(_time * 3.1) * 4 - x) * ease;
     y += (_toY + math.sin(_time * 4.3) * 3 - y) * ease;

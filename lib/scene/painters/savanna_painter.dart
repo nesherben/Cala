@@ -34,11 +34,13 @@ class SavannaPainter extends LandBrush {
       for (var y = (hy - h).floor(); y < hy; y++) {
         final a = noise.soft(x * 4 / k, y * 1.4 / k);
         final snow = (hy - y) / height > .8 + (a - .5) * .5;
+        final low = 1 - smoothstep(0, .75, (hy - y) / height);
         put(
           x,
           y,
-          snow ? (.92, .56) : (.5 + (a - .5) * .1, .27),
-          nx: (x - cx) / half * .2,
+          // Más oscuro bajo la nieve y con bruma al pie, para que no sea una mancha lisa.
+          snow ? (.92, .56) : (.41 + low * .2 + (a - .5) * .1, .21 + low * .1),
+          nx: (x - cx) / half * .3,
         );
       }
     }

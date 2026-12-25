@@ -270,6 +270,16 @@ SceneParams _scene(Feast? feast, double hour) => SceneParams(
 );
 
 void main() {
+  test('el gorro de Navidad usa solo píxeles de la escena', () {
+    final engine = SceneEngine(216, 278);
+    final state = SceneState()
+      ..advance(_scene(Feast.christmas, 13), snap: true);
+
+    engine.render(state, 4);
+
+    expect(engine.details, isEmpty);
+  });
+
   test('la Navidad sale solo en sus dos días', () {
     List<String> days(String zone, String country, double lat) {
       final city = CityTime(zone);

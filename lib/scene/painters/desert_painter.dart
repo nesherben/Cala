@@ -61,8 +61,8 @@ class DesertPainter extends LandBrush {
         final edge = y < hy - up + 1;
         final tone = edge
             ? .96
-            : (left ? .8 : .52) - (wave > .86 && down > .25 ? .1 : 0);
-        put(x, y, (tone, left ? .38 : .24), nx: left ? -.14 : .24, ny: .06);
+            : (left ? .76 : .55) - (wave > .86 && down > .25 ? .1 : 0);
+        put(x, y, (tone, left ? .37 : .25), nx: left ? -.14 : .24, ny: .06);
       }
     }
   }

@@ -7,6 +7,7 @@ import '../tone_buffer.dart';
 import 'atlantic_painter.dart';
 import 'country_painter.dart';
 import 'front_painter.dart';
+import 'orb_painter.dart';
 
 /// Lo que se mueve en cada paisaje, además del velero: una sola cosa. En el widget pequeño sería ruido.
 void paintPlace(
@@ -61,6 +62,8 @@ void paintAurora(
   final a = smoothstep(.6, 1, s.night) * (1 - smoothstep(.3, .75, s.cover));
   if (a < .02) return;
   final k = b.unit, hy = b.horizon;
+  // Pasa por detrás de la luna: encima le borraba los cráteres.
+  final moon = orbGlow(b, s), disc = 14.5 * math.max(.42, k);
   for (var x = 0; x < b.width; x++) {
     final u = x / k;
     final foot =
@@ -72,10 +75,14 @@ void paintAurora(
     final ray = noise.soft(u * 4 + seconds * .5, 310);
     final tall = (20 + ray * 22) * k;
     final glow = a * (.12 + ray * .34) * smoothstep(0, .2, x / b.width);
-    for (var y = math.max(0, (foot - tall).floor()); y < foot + 3 * k; y++) {
+    for (var y = math.max(0, (foot - tall).floor()); y < foot + 9 * k; y++) {
       if (y >= hy || land.tones[y * b.width + x] >= 0) continue;
+      if (moon != null) {
+        final dx = x - moon.x, dy = y - moon.y;
+        if (dx * dx + dy * dy < disc * disc) continue;
+      }
       final up = (foot - y) / tall;
-      final fade = up < 0 ? 1 + (y - foot) / (-3 * k) : 1 - up;
+      final fade = up < 0 ? 1 - smoothstep(0, 9 * k, y - foot) : 1 - up;
       b.add(x, y, glow * fade.clamp(0.0, 1.0));
     }
   }

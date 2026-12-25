@@ -46,12 +46,17 @@ class PlateauPainter extends MountainPainter {
           noise.soft(x * 3 / k, cx) * 3 * k;
       for (var y = (hy - h).floor(); y < hy; y++) {
         final a = noise.soft((x - cx) * 4 / k, y * .9 / k);
+        final low = 1 - (hy - y) / height;
+        final bend =
+            math.sin(low * 7 + cx) * .1 * low +
+            (noise.soft(y * 5 / k, cx + 30) - .5) * .3 * low;
         final snow = (hy - y) / height > .66 + (a - .5) * .6;
         put(
           x,
           y,
           snow ? (.76, .46) : (.46 + (a - .5) * .16, .24 + (a - .5) * .1),
-          nx: t < 0 ? -.13 : .24,
+          // La arista baja torcida y sin corte: recta parecía un pliegue de papel.
+          nx: lerp(-.13, .24, smoothstep(-.12, .12, t - bend)),
           ny: .04,
         );
       }

@@ -31,6 +31,11 @@ open class CalaWidget : AppWidgetProvider() {
             ACTION_HOUR, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED ->
                 redraw(context)
+            // Las imágenes son de la versión anterior: se enseñan mientras se hacen otras.
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                redraw(context)
+                Background.renew(context)
+            }
             WeatherNotice.ACTION_GONE -> WeatherNotice.gone(context)
         }
     }

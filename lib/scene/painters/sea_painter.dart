@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../domain/feast.dart';
 import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../scene_params.dart';
@@ -16,6 +17,7 @@ void paintSea(
   Noise noise,
   Glow? glow,
   double seconds,
+  ToneBuffer land,
 ) {
   // Dos capas de ondas que se cruzan y cambian de forma: el agua riela sin que parezca
   // un río. Más deprisa con viento.
@@ -55,6 +57,7 @@ void paintSea(
   // El reflejo: unos destellos sueltos bajo el astro, que se pierden a media agua.
   // De noche la luna es la única luz: su estela brilla más y llega más cerca.
   final moon = glow.moon;
+  final behind = _hidden(land, glow);
   final half = (moon ? 10 : 9) * k, long = depth * (moon ? .8 : .62);
   for (var y = hy; y < hy + long; y++) {
     final d = (y - hy) / long;
@@ -68,7 +71,8 @@ void paintSea(
           (moon ? .44 : .5) +
               d * .2 +
               off * off * .3 +
-              (1 - glow.strength) * .4) {
+              (1 - glow.strength) * .4 +
+              behind * .6) {
         continue;
       }
       // El del sol, un tono más que el agua, sin llegar a su blanco.
@@ -78,6 +82,22 @@ void paintSea(
           : math.min(.86, tones[p] + lerp(.4, .2, d));
     }
   }
+}
+
+/// Cuánto tapa la tierra al astro, de 0 a 1: escondido no deja estela en el agua.
+double _hidden(ToneBuffer land, Glow glow) {
+  final r = 9 * land.unit;
+  var over = 0, all = 0;
+  for (var j = -r; j <= r; j += r / 3) {
+    for (var i = -r; i <= r; i += r / 3) {
+      final x = (glow.x + i).floor(), y = (glow.y + j).floor();
+      if (x < 0 || x >= land.width || y < 0) continue;
+      all++;
+      // Por debajo del horizonte también cuenta como tapado.
+      if (y >= land.horizon || land.tones[y * land.width + x] >= 0) over++;
+    }
+  }
+  return all == 0 ? 0 : smoothstep(.35, .9, over / all);
 }
 
 /// Capa 7: rocas quietas, la espuma que va y viene en la orilla, y el embarcadero.
@@ -169,10 +189,14 @@ void _paintReedbed(ToneBuffer b, SceneState s, Noise noise) {
   }
 }
 
+/// Si es el día de los barcos dragón.
+bool dragonAfloat(SceneState s) => s.dress > .5 && s.has(Decor.dragonBoat);
+
 /// La barca amarrada, que cabecea.
 void paintDinghy(ToneBuffer b, SceneState s, double seconds) {
   final k = b.unit;
-  if (k < .5) return;
+  // El barco dragón pasa por su sitio.
+  if (k < .5 || dragonAfloat(s)) return;
   final bob = math.sin(seconds * 1.2) > .3 ? 1 : 0;
   final rx = b.span * .47, ry = b.horizon + (b.height - b.horizon) * .2 + bob;
   b
@@ -231,7 +255,7 @@ void paintBoat(ToneBuffer b, SceneState s, double seconds, Glow? glow) {
       y + j,
       half * 2.05,
       1,
-      j < 1.2 * k ? .97 : (j < 2.6 * k ? .3 : .07),
+      j < 1.2 * k ? lerp(.97, .55, s.night) : (j < 2.6 * k ? .3 : .07),
     );
   }
   for (var j = 0.0; j < 17 * k; j += 1) {

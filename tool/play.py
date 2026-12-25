@@ -22,14 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Pon el paisaje de fondo de pantalla: que cambie con la hora y el tiempo, o a tu gusto. "
-    "Lleva el tiempo en una notificación. Juega más con Cala en su widget: prueba a tocarle la "
-    "cabeza, el cuerpo o el suelo. La copia del diario en Google Drive está más a mano, y hay "
-    "dibujos retocados.",
-    "en-US": "Use the landscape as your wallpaper: one that follows the hour and the weather, or "
-    "your own. Keep the weather in a notification. More games in the cat widget: try tapping "
-    "its head, its body or the ground. The Google Drive backup of your diary is easier to "
-    "find, and some drawings have been redone.",
+    "es-ES": "Arreglado el widget del gato, que podía salir roto al actualizar. La mariposa es más "
+    "pequeña y detallada, y de noche viene una luciérnaga. Animaciones más suaves del gato, la "
+    "mariposa y el mar. Gorro de Navidad más pequeño, sencillo y dibujado en píxeles enteros.",
+    "en-US": "Fixed the cat widget, which could look broken after an update. The butterfly is "
+    "smaller and more detailed, and at night a firefly comes instead. Smoother animations for the "
+    "cat, the butterfly and the sea. A smaller, simpler Christmas hat with crisp, whole-cell pixels.",
 }
 
 

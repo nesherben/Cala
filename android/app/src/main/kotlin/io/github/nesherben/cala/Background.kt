@@ -91,6 +91,11 @@ object Background {
         }
     }
 
+    /** Recién actualizada la aplicación: imágenes nuevas, si algo las enseña. */
+    fun renew(context: Context) {
+        if (needed(context)) refreshNow(context)
+    }
+
     /** Lo que piden por igual la aplicación abierta y la cerrada. `false` si no es de aquí. */
     fun answer(context: Context, call: MethodCall, result: MethodChannel.Result): Boolean {
         when (call.method) {

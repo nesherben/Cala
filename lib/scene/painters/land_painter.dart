@@ -25,7 +25,7 @@ import 'orb_painter.dart';
 
 /// De qué depende el aspecto de la tierra. Mientras no cambia, se reutiliza lo ya
 /// iluminado.
-typedef LandLook = ({Light light, double snow});
+typedef LandLook = ({Light light, double snow, double grey});
 
 LandLook landLook(ToneBuffer b, SceneState s, Glow? glow) {
   double steps(double v, int n) => (v * n).round() / n;
@@ -46,6 +46,13 @@ LandLook landLook(ToneBuffer b, SceneState s, Glow? glow) {
       ),
     ),
     snow: steps(s.snow, 12),
+    // Lo tapado que está el cielo, solo de día. En la niebla no: lo borra ella.
+    grey: steps(
+      [s.cover, s.rain, s.snow].reduce(math.max).clamp(0.0, 1.0) *
+          (1 - s.night) *
+          (1 - s.fog),
+      12,
+    ),
   );
 }
 
@@ -106,8 +113,9 @@ void paintLand(
   ToneBuffer? plants,
 }) {
   map.shade(look.light, b.tones);
+  if (b.land.kind == LandKind.cove) _darkenIsland(b, look.grey);
   final green = map.green;
-  if (green == null) return _paintSnow(b, look.snow, noise);
+  if (green == null) return _paintSnow(b, map, look.snow, noise);
   // La nieve se posa sobre el conjunto, y también debajo de cada planta.
   final all = plants ?? b, leaves = Float32List(b.tones.length);
   green.shade(look.light, leaves);
@@ -115,8 +123,21 @@ void paintLand(
   for (var p = 0, end = b.horizon * b.width; p < end; p++) {
     if (leaves[p] >= 0) all.tones[p] = leaves[p];
   }
-  _paintSnow(all, look.snow, noise);
-  if (plants != null) _paintSnow(b, look.snow, noise);
+  _paintSnow(all, map, look.snow, noise);
+  if (plants != null) _paintSnow(b, map, look.snow, noise);
+}
+
+/// Con el cielo gris, el islote se oscurece: a su mismo tono se confundía con las nubes.
+void _darkenIsland(ToneBuffer b, double grey) {
+  if (grey <= 0) return;
+  final k = b.unit, hy = b.horizon;
+  for (var y = 0; y < hy; y++) {
+    final dim = 1 - .2 * grey * smoothstep(5 * k, 18 * k, (hy - y).toDouble());
+    for (var x = 0; x < b.span * .46; x++) {
+      final p = y * b.width + x;
+      if (b.tones[p] > 0) b.tones[p] *= dim;
+    }
+  }
 }
 
 double lighthouseX(ToneBuffer b) => b.span * .885;
@@ -280,7 +301,7 @@ class _Cove extends LandBrush {
         put(
           fx + x,
           y,
-          band ? (.25, .15) : (.84, .57),
+          band ? (.25, .27) : (.84, .57),
           nx: turn * (band ? .13 : .3),
           ny: .02,
         );
@@ -300,13 +321,14 @@ class _Cove extends LandBrush {
     lampRect(fx, top - 8 * k, 1, 6 * k, .3, .3);
     rect(fx - 3.6 * k, top - 9.5 * k, 1, 8 * k, iron);
     rect(fx + 3 * k, top - 9.5 * k, 1, 8 * k, iron);
-    dome(fx, top - 9.5 * k, 5 * k, 4 * k, (.13, .07), .14);
+    dome(fx, top - 9.5 * k, 5 * k, 4 * k, (.13, .13), .14);
     rect(fx - 5 * k, top - 9.5 * k, 10 * k, 1.4 * k, iron);
     rect(fx, top - 17 * k, 1, 4 * k, iron);
   }
 }
 
 /// Donde los prados y los cultivos se blanquean al nevar.
+/// La estepa no está: en invierno ya es clara, y dos veces quedaba en una mancha blanca.
 const _fields = {
   LandKind.mountain,
   LandKind.country,
@@ -315,29 +337,31 @@ const _fields = {
   LandKind.vineyard,
   LandKind.forest,
   LandKind.atlantic,
-  LandKind.steppe,
   LandKind.plateau,
   LandKind.canals,
 };
 
 /// Nieve posada donde la tierra acaba contra el cielo.
-void _paintSnow(ToneBuffer b, double amount, Noise noise) {
+void _paintSnow(ToneBuffer b, ReliefMap map, double amount, Noise noise) {
   if (amount <= 0) return;
   final w = b.width, kind = b.land.kind;
   for (var x = 0; x < w; x++) {
     // A lo lejos la capa es fina, y al nivel del mar no llega a cuajar.
     final deep = (x < b.span * .47 ? 1.4 : 3.4) * b.unit * amount;
     var open = deep;
+    // En la cala, la costa del fondo es una franja llana: blanca parecía una raya en el mar.
+    final low = (kind == LandKind.cove && x < b.span * .47 ? 18 : 7) * b.unit;
     for (var y = 0; y < b.horizon; y++) {
       final p = y * w + x;
       if (b.tones[p] < 0) {
         open = deep;
-      } else if (open > 0 && b.horizon - y > 7 * b.unit) {
+      } else if (open > 0 && b.horizon - y > low) {
         b.tones[p] = 1;
         open--;
       } else if (kind == LandKind.cove) {
         // En la roca se agarra a rodales; en casas y bosques parecerían manchas.
-        if (noise.at(x * 5, y * 7) > 1.05 - amount * .4) {
+        final rock = map.tones[p] > .26 && map.tones[p] < .74;
+        if (rock && noise.at(x * 5, y * 7) > 1.05 - amount * .4) {
           b.tones[p] = math.max(b.tones[p], .9);
         }
       } else if (_fields.contains(kind) && b.tones[p] > .28) {

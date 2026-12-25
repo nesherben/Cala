@@ -9,6 +9,7 @@ import '../../core/units.dart';
 import '../../domain/feast.dart';
 import '../../domain/landscape.dart';
 import '../../domain/forecast.dart';
+import '../../scene/detail_canvas.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_engine.dart';
 import '../../scene/snapshot.dart';
@@ -68,6 +69,7 @@ Future<Uint8List> renderShareCard(
       ),
       Paint()..filterQuality = FilterQuality.none,
     );
+  drawDetails(canvas, engine.details, SceneColors(palette).argb, _scale);
 
   // El suelo de la escena y la franja de abajo son del mismo color.
   void text(

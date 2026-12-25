@@ -2,6 +2,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import '../../data/wallpaper.dart';
+import '../../scene/detail.dart';
+import '../../scene/detail_canvas.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_engine.dart';
 import '../../scene/scene_params.dart';
@@ -10,16 +12,56 @@ import '../share/share_card.dart';
 
 /// La escena a la medida de la pantalla, en puntos y sin ampliar. Sin textos: encima van la
 /// hora del móvil y los iconos.
-Future<ui.Image> paintWallpaper(SceneParams params, WallpaperInfo info) {
+Future<ui.Image> paintWallpaper(SceneParams params, WallpaperInfo info) async {
+  final (:scene, :details, :colors) = await _paint(params, info);
+  if (details.isEmpty) return scene;
+  // Al doble, para que quepan los detalles.
+  const cell = 2;
+  final recorder = ui.PictureRecorder();
+  _enlarge(ui.Canvas(recorder), scene, details, colors, cell);
+  final picture = recorder.endRecording();
+  try {
+    return await picture.toImage(scene.width * cell, scene.height * cell);
+  } finally {
+    picture.dispose();
+    scene.dispose();
+  }
+}
+
+typedef _Wallpaper = ({
+  ui.Image scene,
+  List<Detail> details,
+  SceneColors colors,
+});
+
+Future<_Wallpaper> _paint(SceneParams params, WallpaperInfo info) async {
   int cells(int pixels) => (pixels + info.cell - 1) ~/ info.cell;
   final height = cells(info.height);
   final engine = SceneEngine(cells(info.width), wallpaperRows(height));
   final colors = SceneColors(paintSnapshot(engine, params));
-  return pixelImage(
+  final scene = await pixelImage(
     wallpaperPixels(engine, height, colors),
     engine.width,
     height,
   );
+  return (scene: scene, details: engine.details, colors: colors);
+}
+
+void _enlarge(
+  ui.Canvas canvas,
+  ui.Image scene,
+  List<Detail> details,
+  SceneColors colors,
+  int cell,
+) {
+  final w = scene.width.toDouble(), h = scene.height.toDouble();
+  canvas.drawImageRect(
+    scene,
+    ui.Rect.fromLTWH(0, 0, w, h),
+    ui.Rect.fromLTWH(0, 0, w * cell, h * cell),
+    ui.Paint()..filterQuality = ui.FilterQuality.none,
+  );
+  drawDetails(canvas, details, colors.argb, cell);
 }
 
 /// La misma, en PNG y ampliada a los píxeles exactos del móvil.
@@ -27,19 +69,9 @@ Future<Uint8List> renderWallpaper(
   SceneParams params,
   WallpaperInfo info,
 ) async {
-  final scene = await paintWallpaper(params, info);
+  final (:scene, :details, :colors) = await _paint(params, info);
   final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder).drawImageRect(
-    scene,
-    ui.Rect.fromLTWH(0, 0, scene.width.toDouble(), scene.height.toDouble()),
-    ui.Rect.fromLTWH(
-      0,
-      0,
-      (scene.width * info.cell).toDouble(),
-      (scene.height * info.cell).toDouble(),
-    ),
-    ui.Paint()..filterQuality = ui.FilterQuality.none,
-  );
+  _enlarge(ui.Canvas(recorder), scene, details, colors, info.cell);
   final picture = recorder.endRecording();
   final image = await picture.toImage(info.width, info.height);
   picture.dispose();

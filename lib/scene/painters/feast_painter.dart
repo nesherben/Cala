@@ -343,7 +343,7 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     // Tres en fila por la hierba, camino del pueblo; más claros que ella, para verlos.
     for (final (i, at) in const [.27, .38, .49].indexed) {
       final x = at * w, step = math.sin(seconds * 2 + i * 2) > 0 ? 0 : 1;
-      final y = grassTop(b, noise, x) - 27 * k - step;
+      final y = grassTop(b, noise, x) - 13 * k - step;
       // Cada uno con su farolillo.
       final lx = x + 16 * k, ly = y + 5 * k;
       _halo(b, lx, ly, 11 * k, a * n * .38);
@@ -598,12 +598,15 @@ void _line(
   final x0 = b.span * .405, y0 = b.horizon - 17 * k;
   final x1 = b.span * .515;
   final y1 = ground(b, noise, b.span * .512 + 6.5 * k) - 11 * k;
-  _box(b, x0, y0, 1.2 * k, 21 * k, lerp(.06, .3, s.night), a);
+  // De noche, más clara que el mar y el cielo: a su mismo tono, los farolillos quedaban
+  // sueltos.
+  final rope = lerp(.06, .72, s.night);
+  _box(b, x0, y0, 1.2 * k, 21 * k, rope, a);
   (double, double) at(double t) =>
       (lerp(x0, x1, t), lerp(y0, y1, t) + math.sin(t * math.pi) * 5 * k);
   for (var t = 0.0; t <= 1; t += .01) {
     final (x, y) = at(t);
-    _mix(b, x, y, lerp(.06, .3, s.night), a);
+    _mix(b, x, y, rope, a);
   }
   final force = windForce(s.wind);
   for (var i = 0; i < count; i++) {
@@ -621,7 +624,7 @@ void _line(
 void _paintCarp(ToneBuffer b, SceneState s, double seconds, double a) {
   final k = b.unit, x0 = b.span * .455, y0 = b.horizon - 46 * k;
   final force = windForce(s.wind), shine = _shine(b, s);
-  _box(b, x0, y0 - 3 * k, 1.2 * k, 53 * k, lerp(.06, .3, s.night), a);
+  _box(b, x0, y0 - 3 * k, 1.2 * k, 53 * k, lerp(.06, .72, s.night), a);
   for (final (i, (long, day)) in const [
     (23.0, .22),
     (19.0, .98),

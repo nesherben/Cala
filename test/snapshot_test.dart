@@ -68,7 +68,7 @@ void main() {
         plain.pixels,
         at: (x, y) => x > 110 && y > 165,
       );
-      expect(n, greaterThan(20), reason: name);
+      expect(n + shared.details.length, greaterThan(20), reason: name);
     }
   });
 

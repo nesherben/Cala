@@ -121,7 +121,7 @@ class CalaWallpaper : WallpaperService() {
                 holder.lockCanvas()
             }) ?: return
             try {
-                show(canvas, picked?.file)
+                show(canvas, picked)
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }
@@ -133,10 +133,10 @@ class CalaWallpaper : WallpaperService() {
             }
         }
 
-        private fun show(c: Canvas, file: File?) {
+        private fun show(c: Canvas, picked: Picked?) {
             val plain = BitmapFactory.Options().apply { inScaled = false }
             c.drawColor(NIGHT)
-            val scene = file?.let { BitmapFactory.decodeFile(it.path, plain) }
+            val scene = picked?.file?.let { BitmapFactory.decodeFile(it.path, plain) }
                 ?: BitmapFactory.decodeResource(resources, R.drawable.widget_preview, plain)
                 ?: return
             // Un número entero de píxeles por punto, para que salga nítido.
@@ -150,6 +150,19 @@ class CalaWallpaper : WallpaperService() {
                 RectF(left, top, left + scene.width * scale, top + scene.height * scale),
                 Paint().apply { isFilterBitmap = false },
             )
+            // Lo más fino, encima: la mariposa o la luciérnaga.
+            val detail = picked?.detail
+            if (detail != null) {
+                val dot = ceil(scale / 2)
+                val paint = Paint()
+                for (i in 0 until detail.length() / 5) {
+                    fun at(k: Int) = detail.getInt(i * 5 + k)
+                    val x = left + (at(0) * scale / 2).roundToInt() + at(2) * dot
+                    val y = top + (at(1) * scale / 2).roundToInt() + at(3) * dot
+                    paint.color = picked.colors[at(4)]
+                    c.drawRect(x, y, x + dot, y + dot, paint)
+                }
+            }
             // Sin reciclarla: la gráfica la pinta después.
         }
 
@@ -160,7 +173,7 @@ class CalaWallpaper : WallpaperService() {
         }
     }
 
-    private class Picked(val file: File, val until: Long, val colors: IntArray)
+    private class Picked(val file: File, val until: Long, val colors: IntArray, val detail: JSONArray?)
 
     companion object {
         private const val HOUR = 3_600_000L
@@ -251,6 +264,7 @@ class CalaWallpaper : WallpaperService() {
                 File(folder, name),
                 now + HOUR - passed % HOUR,
                 IntArray(5) { tones.getLong(it).toInt() },
+                hour.optJSONArray("wallDetail"),
             )
         }
 

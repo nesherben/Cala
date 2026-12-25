@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../relief_map.dart';
+import '../scene_params.dart';
 import '../tone_buffer.dart';
 import 'land_brush.dart';
 import 'land_plan.dart';
@@ -60,8 +61,14 @@ class CountryPainter extends LandBrush {
               noise.soft(x * .8 / k, 12) * 16) *
           k;
       for (var y = (hy - h).floor(); y < hy; y++) {
-        // Lisa y con la cresta marcada, para que se recorte contra el cielo.
-        put(x, y, y < hy - h + 1 ? (.36, .2) : (.5, .27));
+        // La cresta marcada, para que se recorte contra el cielo, y la ladera cada vez más
+        // clara hacia el pie, donde se junta la bruma. Sin ruido: solo la trama.
+        final low = smoothstep(0, 26 * k, y - (hy - h));
+        put(
+          x,
+          y,
+          y < hy - h + 1 ? (.36, .2) : (.43 + low * .1, .22 + low * .1),
+        );
       }
     }
   }

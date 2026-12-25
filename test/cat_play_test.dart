@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cala/domain/sky_kind.dart';
@@ -28,7 +29,10 @@ void main() {
     expect(p.petted, isFalse);
     p.tap(60, 200);
     expect((p.petted, p.look), (false, -1));
-    _wait(p, 4.2);
+    final height = p.y;
+    _wait(p, 5.5);
+    expect(p.y, lessThan(height - 100), reason: 'se va volando');
+    _wait(p, .3);
     expect(p.look, isNull);
     p
       ..start(110, 225)
@@ -50,6 +54,62 @@ void main() {
     expect(p.asleep(night: true, wet: true), isFalse);
     p.tap(60, 200);
     expect(p.asleep(night: true, wet: false), isFalse);
+  });
+
+  test('se tumba y se levanta poco a poco', () {
+    final p = _cat();
+    expect(p.lie(down: true), 1, reason: 'la primera vez, ya tumbado');
+    p.lie(down: false);
+    var last = 1.0;
+    for (var i = 0; i < 8; i++) {
+      p.tick(.062);
+      final now = p.lie(down: false);
+      expect(last - now, inInclusiveRange(0, .2));
+      last = now;
+    }
+    expect(last, 0);
+  });
+
+  test('la mariposa posada huye si Cala se mueve', () {
+    final p = _cat();
+    expect(p.flee(39, 9), isFalse);
+    p.tap(145, 238);
+    expect(p.flee(39.1, 9.1), isTrue);
+    _wait(p, 2);
+    // Sigue huyendo aunque Cala ya esté quieta, y en la ronda siguiente vuelve.
+    expect(p.flee(41.1, 11.1), isTrue);
+    expect(p.flee(64, 4), isFalse);
+  });
+
+  test('de día viene una mariposa y de noche una luciérnaga', () {
+    final engine = SceneEngine(216, 278);
+    Set<int> inks(double hour) {
+      final s = SceneState()
+        ..advance(
+          SceneParams(
+            hour: hour,
+            sky: SkyKind.clear,
+            cloud: 0,
+            windKmh: 5,
+            feelsLike: 22,
+            sunrise: 7,
+            sunset: 20,
+          ),
+          snap: true,
+        );
+      engine.render(s, 10, play: CatPlay());
+      final x = engine.details.map((d) => d.dx);
+      // Menos de la mitad que la cabeza del gato.
+      expect(x.reduce(math.max) - x.reduce(math.min), lessThan(14));
+      return {for (final d in engine.details) d.ink};
+    }
+
+    // La mariposa lleva el cuerpo y el borde oscuros; la bola, solo luz.
+    expect(inks(13), containsAll([0, 2, 3, 4]));
+    expect(inks(23), {2, 3, 4});
+    // Sin gato que juegue no viene nadie.
+    engine.render(SceneState(), 10);
+    expect(engine.details, isEmpty);
   });
 
   test('dormido se apoya en la roca, sin hueco debajo', () {
@@ -240,7 +300,13 @@ void main() {
       );
     Uint32List draw(SceneState s, double at, CatPlay play) {
       engine.render(s, at, play: play);
-      return Uint32List.fromList(engine.pixels);
+      final out = Uint32List.fromList(engine.pixels);
+      // Lo fino, en la celda en la que cae.
+      for (final d in engine.details) {
+        final x = (d.x + d.dx / 2).floor(), y = (d.y + d.dy / 2).floor();
+        out[y * 216 + x] = d.ink;
+      }
+      return out;
     }
 
     // Lo que cambia entre dos dibujos, solo alrededor del gato.

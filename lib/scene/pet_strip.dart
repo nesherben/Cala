@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../domain/landscape.dart';
 import 'cat_play.dart';
+import 'detail.dart';
 import 'dither.dart';
 import 'noise.dart';
 import 'painters/front_painter.dart';
@@ -16,7 +17,10 @@ import 'tone_buffer.dart';
 /// El gato de cerca, para el widget de la mascota. En una sola tira, de izquierda a
 /// derecha: [petFrames] imágenes en reposo y otras tantas de cada juego, en este orden:
 /// mimos, mariposa, ovillo, pez y siesta. El mismo orden que en `PetWidget.kt`.
-const petWidth = 64, petHeight = 80, petFrames = 4, petMoods = 6;
+///
+/// Va al doble de tamaño, para que quepan los detalles finos.
+const petWidth = _wide * 2, petHeight = _high * 2, petFrames = 4, petMoods = 6;
+const _wide = 64, _high = 80;
 
 /// Donde empieza el agua.
 const _shore = 58;
@@ -28,12 +32,13 @@ final _scenery = Scenery();
 Uint32List petStrip(SceneState state) {
   const across = petWidth * petFrames * petMoods;
   final out = Uint32List(across * petHeight);
-  final back = _backdrop(state), b = ToneBuffer(petWidth, petHeight);
-  final pixels = Uint32List(petWidth * petHeight);
-  final palette = ScenePalette.forState(state);
+  final back = _backdrop(state), b = ToneBuffer(_wide, _high);
+  final pixels = Uint32List(_wide * _high);
+  final palette = ScenePalette.forState(state), inks = paletteInks(palette);
   var frame = 0;
   void shoot(double seconds, CatPlay play, [_Toy? toy]) {
     b.tones.setAll(0, back.tones);
+    b.details.clear();
     paintPrecipitation(b, state, _scenery.drops, seconds);
     _seat(b, state);
     paintCat(b, state, seconds, _left, _top, _scale, play);
@@ -43,11 +48,12 @@ Uint32List petStrip(SceneState state) {
       paintLure(b, state, seconds, play);
     }
     dither(b, palette, pixels);
+    final big = withDetails(pixels, _wide, _high, b.details, inks);
     for (var y = 0; y < petHeight; y++) {
       out.setRange(
         y * across + frame * petWidth,
         y * across + (frame + 1) * petWidth,
-        pixels,
+        big,
         y * petWidth,
       );
     }
@@ -81,6 +87,8 @@ Uint32List petStrip(SceneState state) {
   // La mariposa llega, zarpazo y se escapa por encima.
   final play = cat()
     ..start(8, 28)
+    ..x = 8
+    ..y = 28
     ..move(_left - 5, _top + 12);
   shoot(0, play);
   var time = 0.0;
@@ -122,7 +130,11 @@ typedef _Shoot = void Function(double, CatPlay, [_Toy?]);
 
 /// Con la vista en [x], [y], y la pata si llega hasta allí.
 CatPlay _eye(CatPlay cat, double x, double y, {required bool paw}) {
-  cat.start(x, y);
+  // Con el juguete ya en su sitio: la pata va hacia él.
+  cat
+    ..start(x, y)
+    ..x = x
+    ..y = y;
   for (var t = 0.0; t < 3 && (paw ? cat.reach < .95 : t < .1); t += .05) {
     cat.tick(.05);
   }
@@ -151,6 +163,15 @@ void _yarnGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
       b
         ..disc(x, y, 5, 5, 0)
         ..disc(x, y, 4, 4, light);
+      // Redondo: la sombra, abajo a la derecha.
+      for (var j = -4; j < 4; j++) {
+        for (var i = -4; i < 4; i++) {
+          final u = (i + .5) / 4, v = (j + .5) / 4;
+          if (u * u + v * v > 1) continue;
+          final dark = smoothstep(-.1, 1.3, u * .6 + v * .8);
+          b.put(x + i, y + j, light * (1 - dark * .55));
+        }
+      }
       // Las vueltas de la lana, que giran al rodar.
       for (var j = -2; j <= 2; j++) {
         final turn = i.isEven ? j : -j;
@@ -196,6 +217,7 @@ void _fishGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
     final play = i < 2
         ? _eye(cat(), 9, i == 1 ? _top + 14 : _ground - 4, paw: i == 1)
         : (cat()
+            ..busy = true
             ..tap(_left + 10, _top + 14)
             ..tick(.3));
     shoot(i * .42, play, (b) {
@@ -208,7 +230,14 @@ void _fishGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
             if (edge) {
               b.rect(px - 1, py - 1, 3, 3, 0);
             } else {
-              b.put(px, py, row[c] == 'o' ? 0 : light);
+              // La panza, en sombra; y unas escamas.
+              final v = j / (rows.length - 1);
+              final scale = c > 3 && c < 8 && (c + j).isEven ? .12 : 0.0;
+              b.put(
+                px,
+                py,
+                row[c] == 'o' ? 0 : light - smoothstep(.4, 1, v) * .4 - scale,
+              );
             }
           }
         }
@@ -228,17 +257,18 @@ List<double>? _moments(SceneState s) => switch (s) {
   _ when s.heat > .5 => const [.2, .7, 1.1, 1.6],
   _ when s.freeze > .5 => const [.3, .7, 1.1, 1.5],
   _ when s.fair > .5 && s.night < .3 && s.mask < .5 && s.smog < .5 => const [
-    6.8,
-    7.7,
-    10,
-    15,
+    // Llega, se posa, zarpa arriba y se va.
+    7.3,
+    9.5,
+    11,
+    12,
   ],
   _ => null,
 };
 
 /// Cielo, un sol o una luna grandes por detrás del gato, y el mar.
 ToneBuffer _backdrop(SceneState s) {
-  final b = ToneBuffer(petWidth, petHeight);
+  final b = ToneBuffer(_wide, _high);
   final Scenery(:noise, :stars) = _scenery;
   paintSky(b, s, noise);
   paintStars(b, s, stars);
@@ -252,8 +282,8 @@ ToneBuffer _backdrop(SceneState s) {
       wisps *
       smoothstep(.56, .66, noise.soft(i * 1.6 + 40, j * 13)) *
       smoothstep(y - 12, y + 4, j.toDouble());
-  for (var j = 0; j < petHeight; j++) {
-    for (var i = 0; i < petWidth; i++) {
+  for (var j = 0; j < _high; j++) {
+    for (var i = 0; i < _wide; i++) {
       final d =
           math.sqrt(math.pow(i + .5 - x, 2) + math.pow(j + .5 - y, 2)) / r;
       if (d < 1) {
@@ -262,7 +292,7 @@ ToneBuffer _backdrop(SceneState s) {
         final disc = bright - spot - d * d * d * .08 - shred(i, j) * .3;
         // Tras las nubes no es un disco: es un claro que se funde con ellas.
         final soft = math.min(1.0, hidden) * smoothstep(.35, 1, d);
-        final around = math.min(1.0, b.tones[j * petWidth + i] + .4 * bright);
+        final around = math.min(1.0, b.tones[j * _wide + i] + .4 * bright);
         b.put(i, j, lerp(disc, around, soft));
       } else if (d < 2.1) {
         b.add(i, j, (1 - (d - 1) / 1.1) * .4 * bright - shred(i, j) * .1);
@@ -274,8 +304,8 @@ ToneBuffer _backdrop(SceneState s) {
   _far(b, s, noise);
   // La tierra coge volumen: textura, bruma al pie y luz por el lado del astro.
   for (var j = 0; j < _shore; j++) {
-    for (var i = 0; i < petWidth; i++) {
-      final p = j * petWidth + i;
+    for (var i = 0; i < _wide; i++) {
+      final p = j * _wide + i;
       if (b.tones[p] == sky[p] || b.tones[p] > .9) continue;
       final grain = (noise.soft(i * 11, j * 11) - .5) * .22;
       final haze = smoothstep(_shore - 16, _shore.toDouble(), j.toDouble());
@@ -287,9 +317,9 @@ ToneBuffer _backdrop(SceneState s) {
     }
   }
   // El agua: clara en el horizonte y con olas más grandes cuanto más cerca.
-  for (var j = _shore; j < petHeight; j++) {
-    final deep = (j - _shore) / (petHeight - _shore);
-    for (var i = 0; i < petWidth; i++) {
+  for (var j = _shore; j < _high; j++) {
+    final deep = (j - _shore) / (_high - _shore);
+    for (var i = 0; i < _wide; i++) {
       final n = noise.soft(i * lerp(3.4, 1.6, deep), j * lerp(34, 17, deep));
       final body =
           lerp(.5, .3, deep) * lerp(1, .5, s.night) +
@@ -323,10 +353,10 @@ void _seat(ToneBuffer b, SceneState s) {
 void _model(ToneBuffer b, SceneState s, Float32List before) {
   final t = b.tones, noise = _scenery.noise;
   final light = lerp(.42, .3, s.night), roof = s.land.kind == LandKind.city;
-  for (var x = 0; x < petWidth; x++) {
+  for (var x = 0; x < _wide; x++) {
     var depth = -1;
-    for (var y = _shore - 12; y < petHeight; y++) {
-      final p = y * petWidth + x;
+    for (var y = _shore - 12; y < _high; y++) {
+      final p = y * _wide + x;
       if (t[p] != 0 || before[p] == 0) {
         depth = -1;
         continue;
@@ -354,12 +384,12 @@ void _shape(ToneBuffer b, LandKind kind) {
     // La chimenea de la azotea, con su remate.
     b
       ..rect(_left - 6, _ground - 1, 45, 3, 0)
-      ..rect(_left - 3, _ground, 39, petHeight - _ground, 0)
-      ..rect(0, _ground + 8, petWidth, petHeight - _ground, 0);
+      ..rect(_left - 3, _ground, 39, _high - _ground, 0)
+      ..rect(0, _ground + 8, _wide, _high - _ground, 0);
     return;
   }
   b
-    ..disc(petWidth * .5, _ground + 21, 44, 24, 0)
+    ..disc(_wide * .5, _ground + 21, 44, 24, 0)
     ..rect(_left + 2, _ground - 3, 14 * _scale, 8, 0);
   if (const {
     LandKind.mountain,
@@ -403,7 +433,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       for (final (cx, half, up) in const [(1, 15, 17), (65, 14, 15)]) {
         for (
           var x = math.max(0, cx - half);
-          x < math.min(petWidth, cx + half);
+          x < math.min(_wide, cx + half);
           x++
         ) {
           final t = ((x - cx) / half).abs();
@@ -422,6 +452,12 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
         ..rect(58, 27, 6, 1, tone(.12, .05))
         ..rect(59, 24, 4, 3, lerp(.6, .97, s.night))
         ..rect(59, 22, 4, 2, tone(.12, .05));
+      // De día, los montantes sujetan la cúpula; de noche los borra la luz.
+      if (s.night < .5) {
+        b
+          ..rect(59, 24, 1, 3, .12)
+          ..rect(62, 24, 1, 3, .12);
+      }
     case LandKind.city:
       // Más altos cuanta más gente. (x, ancho, alto)
       final tall = .55 + size * .15;
@@ -458,7 +494,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
           : .28 + height * .16;
       final steep = kind == LandKind.north ? 1.6 : 1.0;
       for (final (px, py, slope) in [(3, 38, 1.1 * steep), (61, 27, steep)]) {
-        for (var x = 0; x < petWidth; x++) {
+        for (var x = 0; x < _wide; x++) {
           final rough = (noise.soft(x * 9, px * 7) - .5) * 5;
           final top = py + (2 - height) * 2 + (x - px).abs() * slope + rough;
           final edge = top.round();
@@ -471,7 +507,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
               x,
               y,
               // A contraluz: la nieve, más oscura que el sol, y con un filo.
-              y == edge
+              y <= edge + 1
                   ? tone(.3, .12)
                   : white
                   ? tone(lit ? .7 : .56, lit ? .5 : .32)
@@ -482,14 +518,14 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       }
       if (kind == LandKind.ice) return;
       // El bosque de la orilla.
-      for (var x = 0; x < petWidth; x++) {
+      for (var x = 0; x < _wide; x++) {
         final up = 2 + (noise.at(x * 37, 5) * 3).round() + (x % 3 == 0 ? 1 : 0);
         b.rect(x, _shore - up, 1, up, tone(.18, .06));
       }
     case LandKind.desert:
       // Dos dunas y una palmera.
       for (final (cx, up) in const [(4, 17), (62, 13)]) {
-        for (var x = 0; x < petWidth; x++) {
+        for (var x = 0; x < _wide; x++) {
           final t = ((x - cx) / 30).clamp(-1.0, 1.0);
           final rise = math.pow(math.cos(t * math.pi / 2), 1.6) * up;
           for (var y = (_shore - rise).round(); y < _shore; y++) {
@@ -498,9 +534,9 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
           }
         }
       }
-      _palm(b, 60, 52, 18, tone(.16, .05));
+      _palm(b, 56, 52, 18, tone(.16, .05));
     case LandKind.jungle || LandKind.tropic:
-      for (var x = 0; x < petWidth; x++) {
+      for (var x = 0; x < _wide; x++) {
         final away = (x - 32).abs() / 32, side = (x % 9) / 4.5 - 1;
         final top =
             _shore -
@@ -513,10 +549,10 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
         }
       }
       _palm(b, 7, 50, 15, tone(.16, .05));
-      _palm(b, 60, 50, 20, tone(.16, .05));
+      _palm(b, 56, 50, 20, tone(.16, .05));
     case LandKind.vineyard:
       // Hileras de cepas y cipreses a los lados.
-      for (var x = 0; x < petWidth; x++) {
+      for (var x = 0; x < _wide; x++) {
         final away = (x - 32).abs() / 32;
         final top = _shore - 3 - away * away * 10;
         for (var y = top.round(); y < _shore; y++) {
@@ -536,7 +572,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
         (17, 5, .46, .2),
         (10, 4, .22, .08),
       ]) {
-        for (var x = 0; x < petWidth; x++) {
+        for (var x = 0; x < _wide; x++) {
           final away = (x - 32).abs() / 32;
           final tooth = 1 - ((x + near) % near / near * 2 - 1).abs();
           final h = 3 + away * away * up + tooth * near;
@@ -548,7 +584,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       for (final (cx, half, up) in const [(3, 13, 24), (62, 10, 30)]) {
         for (
           var x = math.max(0, cx - half);
-          x < math.min(petWidth, cx + half);
+          x < math.min(_wide, cx + half);
           x++
         ) {
           final t = ((x - cx) / half).abs();
@@ -561,7 +597,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       }
     case LandKind.steppe:
       // Lomas largas y una yurta.
-      for (var x = 0; x < petWidth; x++) {
+      for (var x = 0; x < _wide; x++) {
         final away = (x - 32).abs() / 32;
         final top = _shore - 4 - away * away * 9;
         for (var y = top.round(); y < _shore; y++) {
@@ -570,17 +606,17 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       }
       for (final (x, y) in const [(6, 46), (59, 47)]) {
         b
-          ..rect(x - 6, y, 12, 5, tone(.84, .4))
+          ..rect(x - 6, y, 12, 5, tone(.5, .4))
           ..rect(x - 6, y + 1, 12, 1, tone(.3, .12))
-          ..rect(x - 5, y - 1, 10, 1, tone(.74, .34))
-          ..rect(x - 3, y - 2, 6, 1, tone(.74, .34))
-          ..rect(x - 1, y - 3, 3, 1, tone(.74, .34))
+          ..rect(x - 5, y - 1, 10, 1, tone(.4, .34))
+          ..rect(x - 3, y - 2, 6, 1, tone(.4, .34))
+          ..rect(x - 1, y - 3, 3, 1, tone(.4, .34))
           ..rect(x - 1, y + 2, 2, 3, lerp(.2, .95, s.night));
       }
     case LandKind.plateau:
       // Volcanes a los lados y el salar delante.
       for (final (cx, up) in const [(3, 23), (61, 30)]) {
-        for (var x = 0; x < petWidth; x++) {
+        for (var x = 0; x < _wide; x++) {
           final t = ((x - cx) / 27).abs();
           if (t >= 1) continue;
           final h = math.min(math.pow(1 - t, 1.4) * 1.15, 1) * up;
@@ -599,10 +635,10 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
           }
         }
       }
-      b.rect(0, _shore - 3, petWidth, 3, tone(.84, .34));
+      b.rect(0, _shore - 3, _wide, 3, tone(.84, .34));
     case LandKind.canals:
       // Casas estrechas a los lados y, en medio, los campos.
-      b.rect(0, _shore - 3, petWidth, 3, tone(.5, .16));
+      b.rect(0, _shore - 3, _wide, 3, tone(.5, .16));
       for (final (i, (x, h)) in const [
         (0, 27),
         (7, 21),
@@ -626,7 +662,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       }
     case LandKind.savanna:
       // Hierba seca y una acacia a cada lado.
-      for (var x = 0; x < petWidth; x++) {
+      for (var x = 0; x < _wide; x++) {
         final up = 4 + (noise.at(x * 37, 5) * 3).round();
         for (var y = _shore - up; y < _shore; y++) {
           b.put(x, y, noise.at(x * 6, y) > .5 ? tone(.7, .26) : tone(.52, .18));
@@ -647,7 +683,7 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
       ]) {
         for (
           var x = math.max(0, cx - half);
-          x < math.min(petWidth, cx + half);
+          x < math.min(_wide, cx + half);
           x++
         ) {
           final t = (x - cx) / half, h = math.pow(1 - t * t, .62) * up;
@@ -656,10 +692,10 @@ void _far(ToneBuffer b, SceneState s, Noise noise) {
         }
       }
       b
-        ..rect(0, _shore - 3, petWidth, 1, tone(.2, .06))
-        ..rect(0, _shore - 2, petWidth, 2, tone(.8, .3));
+        ..rect(0, _shore - 3, _wide, 1, tone(.2, .06))
+        ..rect(0, _shore - 2, _wide, 2, tone(.8, .3));
     case LandKind.country:
-      for (var x = 0; x < petWidth; x++) {
+      for (var x = 0; x < _wide; x++) {
         final away = (x - 32).abs() / 32;
         final top = _shore - 3 - away * away * 9 - math.sin(x * .16) * 1.5;
         for (var y = top.round(); y < _shore; y++) {
