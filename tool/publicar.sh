@@ -6,6 +6,8 @@
 # Antes: subir la versión en pubspec.yaml, poner las notas de Play en NOTES (tool/play.py),
 # pasar las pruebas y guardar los cambios. Las notas de GitHub van en <notas.md>.
 set -euo pipefail
+# Con esta variable puesta (la usa adb), gh no encuentra las rutas de /tmp.
+unset MSYS_NO_PATHCONV
 cd "$(dirname "$0")/.."
 
 notes=${1:?Falta el archivo con las notas de GitHub}
