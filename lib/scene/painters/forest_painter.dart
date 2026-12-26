@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../relief_map.dart';
 import '../scene_params.dart';
 import 'land_brush.dart';
@@ -10,9 +8,9 @@ class ForestPainter extends LandBrush {
   ForestPainter(super.b, super.noise);
 
   void paint() {
-    _ridge(36, 24, (.52, .28), 12, 3);
-    _ridge(20, 22, (.37, .18), 88, 4);
-    soil(Cover.grass, () => _ridge(8, 13, (.23, .1), 140, 5.5));
+    _ridge(36, 24, (.52, .28), 12, 4, mist: .04);
+    _ridge(20, 22, (.36, .18), 88, 6);
+    soil(Cover.grass, () => _ridge(7, 13, (.27, .1), 140, 8));
     soil(Cover.grass, _bank);
     // Detrás de las casas, más altos.
     for (final (i, at) in const [
@@ -27,9 +25,16 @@ class ForestPainter extends LandBrush {
     }
   }
 
-  /// Una loma con el borde de puntas de abeto. Las de lejos, más claras. Solo las dos
-  /// primeras filas de árboles se distinguen: el cuerpo es liso y se aclara hacia el pie.
-  void _ridge(double up, double swing, Shade tone, double seed, double wide) {
+  /// Una loma con el borde de puntas de abeto: arriba, dos filas de árboles oscuras; debajo,
+  /// el cuerpo liso se aclara con la bruma, y así la loma de delante se recorta contra él.
+  void _ridge(
+    double up,
+    double swing,
+    Shade tone,
+    double seed,
+    double wide, {
+    double mist = .1,
+  }) {
     for (var x = 0; x < b.width; x++) {
       final u = x / k;
       double row(double shift) {
@@ -37,30 +42,26 @@ class ForestPainter extends LandBrush {
         final tree = (at / wide).floor();
         return (1 - tooth.abs()) *
             wide *
-            (.8 + noise.at(tree * 7, seed.round()));
+            (.9 + noise.at(tree * 7, seed.round()));
       }
 
       final hill = up + noise.soft(u * .9, seed) * swing;
-      final near = up + noise.soft((u + 5) * .9, seed) * swing;
       final top = hy - (hill + row(0)) * k;
       // La segunda fila, más abajo y entre las de arriba.
       final second = hy - (hill - wide * 1.6 + row(wide / 2)) * k;
-      final fall = ((hill - near) / 5).clamp(-.6, .6);
       for (var y = top.floor(); y < hy; y++) {
-        final g = gully(x.toDouble(), y.toDouble(), seed: seed, wide: 1.4);
-        final low = y < second
-            ? .04
-            : y < second + 2 * k
-            ? -.06
-            : .02 + math.max(0, fall) * .16 - g.cut * .16;
-        final haze = smoothstep(.45, 1, (y - top) / (hy - top + 1)) * .07;
-        put(
-          x,
-          y,
-          (tone.$1 - low + haze, tone.$2 - low * .4 + haze * .4),
-          nx: y < second ? 0 : fall * .16 + g.turn,
-          ny: .03,
-        );
+        // El filo de cada copa mira a la izquierda; el otro lado, en sombra.
+        final right = (u + (y < second ? 0 : wide / 2)) % wide > wide / 2;
+        final haze = smoothstep(wide * .8, wide * 3.2, (y - second) / k) * mist;
+        final low = haze > .02
+            ? 0.0
+            : right
+            ? .06
+            : 0.0;
+        put(x, y, (
+          tone.$1 - low + haze,
+          tone.$2 - low * .4 + haze * .4,
+        ), ny: .03);
       }
     }
   }

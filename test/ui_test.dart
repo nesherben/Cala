@@ -1606,6 +1606,17 @@ void main() {
     await open(tester, w, size: const Size(360, 740));
     await tapText(tester, 'Fondo de pantalla');
     expectNoCuts(tester);
+    // El que cambia enseña un día de muestra: pasan las horas y los tiempos.
+    final seen = <String>{};
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      seen.addAll([
+        for (final e in find.textContaining(':00  ').evaluate())
+          (e.widget as Text).data!.split('  ').last,
+      ]);
+    }
+    expect(seen, containsAll(['Lluvia', 'Tormenta', 'Despejado']));
+    expectNoCuts(tester);
     final before = w.publisher.published.length;
     await tapText(tester, 'Ver y poner');
     // Las imágenes, antes que la vista previa.

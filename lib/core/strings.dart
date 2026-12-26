@@ -792,8 +792,10 @@ class Strings {
   String get wallpaper => _t('Fondo de pantalla', 'Wallpaper');
   String get wallpaperLive => _t('Que cambie solo', 'One that changes');
   String get wallpaperLiveText => _t(
-    'Cada hora, con la luz y el tiempo que haga en la ciudad que mires en Cala.',
-    'Every hour, with the light and weather of the city you view in Cala.',
+    'Cada hora, con la luz y el tiempo que haga en la ciudad que mires en Cala. '
+        'Lo que ves es un día de muestra, a cámara rápida.',
+    'Every hour, with the light and weather of the city you view in Cala. '
+        'What you see is a sample day, sped up.',
   );
   String get wallpaperPreview => _t('Ver y poner', 'Preview and set');
   String get wallpaperBusy => _t('Preparando', 'Getting ready');

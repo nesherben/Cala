@@ -28,6 +28,7 @@ import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 import '../share/share_card.dart';
 import 'wallpaper_image.dart';
+import 'wallpaper_tour.dart';
 
 /// Solo sale si el móvil deja cambiar el fondo.
 class WallpaperButton extends ConsumerWidget {
@@ -64,6 +65,9 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
 
   /// El que cambia solo o el fijo.
   bool _live = true;
+
+  /// Por dónde va el día de muestra del que cambia solo.
+  final _stop = ValueNotifier<TourStop?>(null);
   _Part _part = _Part.hour;
 
   /// Se está preguntando en qué pantalla va.
@@ -77,6 +81,12 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
 
   /// Qué ha pasado al ponerlo.
   String? _told;
+
+  @override
+  void dispose() {
+    _stop.dispose();
+    super.dispose();
+  }
 
   Future<void> _do(Future<String?> Function() work) async {
     if (_busy) return;
@@ -164,6 +174,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     }
     final live = _live && info.live;
     final dream = live ? scene.bare : _dream(scene);
+    final moving = live && !MediaQuery.disableAnimationsOf(context);
     return PopScope(
       canPop: !_whole,
       onPopInvokedWithResult: (popped, _) {
@@ -176,7 +187,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
             children: [
               Expanded(
                 child: _Stage(
-                  preview: _Preview(dream, info),
+                  preview: moving
+                      ? WallpaperTour(dream, info, stop: _stop, paused: _busy)
+                      : _Preview(dream, info),
+                  stop: moving ? _stop : null,
                   height: screen.maxHeight,
                   whole: _whole,
                   onTurn: () => setState(() => _whole = !_whole),
@@ -376,6 +390,7 @@ class _Stage extends StatelessWidget {
     required this.height,
     required this.whole,
     required this.onTurn,
+    this.stop,
     this.onReset,
   });
 
@@ -385,6 +400,9 @@ class _Stage extends StatelessWidget {
   final double height;
   final bool whole;
   final VoidCallback onTurn;
+
+  /// La hora y el tiempo que se ven, si va cambiando.
+  final ValueNotifier<TourStop?>? stop;
 
   /// Si se ha cambiado algo, para volver a la escena de la portada.
   final VoidCallback? onReset;
@@ -419,8 +437,10 @@ class _Stage extends StatelessWidget {
             ),
           ),
           if (whole)
-            const IgnorePointer(child: ExcludeSemantics(child: _Phone()))
+            IgnorePointer(child: ExcludeSemantics(child: _Phone(stop)))
           else ...[
+            if (stop case final stop?)
+              Positioned(left: 18, bottom: 10, child: _StopLabel(stop)),
             if (onReset case final reset?)
               Positioned(
                 left: 18,
@@ -461,9 +481,56 @@ class _Stage extends StatelessWidget {
   );
 }
 
+/// Qué hora y qué tiempo se ven. Cambia mucho: el lector de pantalla no lo dice.
+class _StopLabel extends StatelessWidget {
+  const _StopLabel(this.stop);
+
+  final ValueNotifier<TourStop?> stop;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: ValueListenableBuilder(
+          valueListenable: stop,
+          builder: (_, at, _) => at == null
+              ? const SizedBox()
+              : Container(
+                  color: t.back,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      PixelIcon(
+                        at.night && at.sky == SkyKind.clear
+                            ? moonBitmap
+                            : skyBitmaps[at.sky]!,
+                        color: t.text,
+                        size: 18,
+                      ),
+                      Text(
+                        '${two(at.hour)}:00  ${at.sky.label}',
+                        style: pixelText(16, t.text),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Lo que el móvil pone encima: el reloj arriba y, abajo, los iconos fijos y el buscador.
 class _Phone extends ConsumerWidget {
-  const _Phone();
+  const _Phone(this.stop);
+
+  final ValueNotifier<TourStop?>? stop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -477,11 +544,17 @@ class _Phone extends ConsumerWidget {
           top: size.height * .11,
           left: 0,
           right: 0,
-          child: Text(
-            clock(now),
-            textAlign: TextAlign.center,
-            textScaler: TextScaler.noScaling,
-            style: pixelText(64, t.text).copyWith(shadows: outline),
+          child: ListenableBuilder(
+            listenable: Listenable.merge([stop]),
+            builder: (_, _) => Text(
+              switch (stop?.value) {
+                final at? => '${two(at.hour)}:00',
+                null => clock(now),
+              },
+              textAlign: TextAlign.center,
+              textScaler: TextScaler.noScaling,
+              style: pixelText(64, t.text).copyWith(shadows: outline),
+            ),
           ),
         ),
         Positioned(

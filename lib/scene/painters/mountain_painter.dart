@@ -20,7 +20,8 @@ class MountainPainter extends LandBrush {
   void paint() {
     range();
     final high = peakHeight(b);
-    peak(b.span * .86, 92 * k, high * .74, 41);
+    // Sin nieve: blanco detrás del pueblo parecía un tejado.
+    peak(b.span * .74, 84 * k, high * .6, 41, snowy: false);
     peak(b.span * .3, 82 * k, high, 7);
     soil(Cover.grass, _forest);
     soil(Cover.grass, _meadow);
@@ -43,13 +44,14 @@ class MountainPainter extends LandBrush {
     _church(b.span * .865);
   }
 
-  /// La cordillera de atrás, casi del color del cielo.
+  /// La cordillera de atrás, casi del color del cielo. La nieve, solo por encima de una
+  /// altura: bordeando la cresta parecía un halo.
   void range() {
     for (var x = 0; x < b.width; x++) {
       final n = noise.soft(x * 1.6 / k, 12), m = noise.soft(x * 5 / k, 190);
       final h = (16 + n * 34 + m * 7) * k;
       for (var y = (hy - h).floor(); y < hy; y++) {
-        final snow = y - (hy - h) < (4 + m * 9) * k;
+        final snow = hy - y > (42 + m * 6) * k;
         final grain = (noise.soft(x * 3 / k, y * 4 / k) - .5) * .12;
         put(x, y, snow ? (.68 + grain, .4) : (.5 + grain, .27));
       }
@@ -70,7 +72,13 @@ class MountainPainter extends LandBrush {
     return math.max(0, math.max(main, arm) + rough * (1 - t.abs()));
   }
 
-  void peak(double cx, double half, double height, double seed) {
+  void peak(
+    double cx,
+    double half,
+    double height,
+    double seed, {
+    bool snowy = true,
+  }) {
     // Con más altitud, la nieve baja más.
     final line =
         const [.2, .36, .52][b.land.height] +
@@ -94,7 +102,7 @@ class MountainPainter extends LandBrush {
           y * .9 / k,
         );
         final (fx, fy) = facets(spread + seed, y.toDouble());
-        final white = up > 1 - line + (a - .5) * .5;
+        final white = snowy && up > 1 - line + (a - .5) * .5;
         final cave = (a - .5) * (white ? .16 : .36);
         final haze = smoothstep(.55, 1.1, down) * .1;
         put(

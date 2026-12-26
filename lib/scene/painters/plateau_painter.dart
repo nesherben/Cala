@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import '../scene_params.dart';
 import 'land_plan.dart';
 import 'mountain_painter.dart';
 
@@ -44,19 +43,8 @@ class PlateauPainter extends MountainPainter {
     }
   }
 
-  void _bank() {
-    for (var x = (b.span * .42).floor(); x < b.width; x++) {
-      final top = floor(x.toDouble());
-      for (var y = top.floor(); y < hy; y++) {
-        final n = noise.at((x * 5 / k).round(), (y * 8 / k).round());
-        // Ichu: matas de paja sobre la tierra.
-        final tuft = noise.soft(x * 7 / k, y * 9 / k) > .62;
-        final low = smoothstep(0, 1, (y - top) / (hy - top + 1)) * .12;
-        final tone = (tuft ? .78 : .56 + (n > .6 ? .06 : 0)) - low;
-        put(x, y, (tone, tone * .46), ny: .07);
-      }
-    }
-  }
+  /// La ladera, de tierra con matas de paja.
+  void _bank() => swell((b.span * .42).floor(), floor, (.56, .27), 30);
 
   /// Cardón, con los brazos hacia arriba.
   void _cactus(double x, double size) {

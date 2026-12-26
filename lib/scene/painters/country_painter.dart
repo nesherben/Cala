@@ -66,32 +66,32 @@ class CountryPainter extends LandBrush {
     );
   }
 
-  /// Parcelas en las lomas, cada una con sus surcos.
+  /// Parcelas en las lomas, separadas por setos que bajan la cuesta. Los surcos siguen la
+  /// loma, y cada parcela se lleva un tono con la de al lado.
   void _fields() {
-    final ripe = b.land.season;
+    final (light, dark) = switch (b.land.season) {
+      Season.winter => (.42, .32),
+      Season.spring => (.56, .42),
+      Season.summer => (.7, .52),
+      Season.autumn => (.6, .46),
+    };
     for (var x = 0; x < b.width; x++) {
       final top = pasture(b, noise, x.toDouble());
       for (var y = top.floor(); y < hy; y++) {
         final depth = (y - top) / k;
-        // Más anchas y tumbadas cuanto más cerca.
-        final u = x / k + depth * 1.4;
-        final plot = (u / 31).floor(), across = u % 31;
-        final kind = (plot * 7 + (depth > 9 ? 3 : 0)) % 4;
-        final hedge = across < 1.6 || (depth > 8.4 && depth < 9.8);
-        final furrow = switch (kind) {
-          0 => (depth * 1.0).floor().isEven,
-          1 => ((u + depth) / 2.4).floor().isEven,
-          _ => tuft(x, y),
-        };
-        final tone = switch ((ripe, kind)) {
-          (Season.winter, 0 || 1) => furrow ? .34 : .24,
-          (Season.summer, 0 || 1) => furrow ? .82 : .68,
-          (Season.autumn, 0) => furrow ? .7 : .52,
-          (Season.autumn, 1) => furrow ? .34 : .24,
-          (Season.spring, 0) => furrow ? .66 : .42,
-          _ => furrow ? .25 : .42,
-        };
-        put(x, y, hedge ? (.16, .07) : (tone, tone * .48), ny: .08);
+        // Un poco más anchas cuanto más cerca.
+        final u = (x - b.span * .2) / k / (1 + depth * .02) + depth * .35 + 200;
+        final plot = (u / 27).floor(), across = u % 27;
+        final tone = plot.isEven ? light : dark;
+        final furrow = depth % 4 < 1 && across > 3;
+        final c = depth < 1
+            ? tone + .16
+            : across < 1.8
+            ? .3
+            : furrow
+            ? tone - .12
+            : tone;
+        put(x, y, (c, c * .48), ny: .08);
       }
     }
   }

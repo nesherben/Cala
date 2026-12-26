@@ -41,20 +41,18 @@ class CanalPainter extends CountryPainter {
     }
   }
 
-  /// Franjas de flores hacia el horizonte.
+  /// Franjas de flores a lo largo del horizonte.
   void _flowers() {
     final bloom = b.land.season == Season.spring;
     for (var x = 0; x < b.span * .47; x++) {
       final up = (8.5 + noise.soft(x * .7 / k, 44) * 1.6) * k;
       for (var y = (hy - up).floor(); y < hy; y++) {
         final far = (hy - y) / up;
-        // Se juntan en un punto de fuga.
-        final u = (x / b.span - .24) * 18 / (1.25 - far) + 200;
-        final band = u.floor() % 4;
-        final tone = switch (band) {
-          0 => bloom ? .92 : .62,
-          2 => bloom ? .7 : .52,
-          _ => .25,
+        // A ras de suelo se ven tumbadas, con una acequia entre una y otra.
+        final band = (far * 4.4 + x / b.span * 3).floor();
+        final tone = switch (band % 2) {
+          0 => bloom ? .86 : .62,
+          _ => .34,
         };
         put(x, y, (tone, tone * .46), ny: .02);
       }

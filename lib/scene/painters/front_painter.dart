@@ -967,8 +967,8 @@ void _paintCat(
     );
   }
   if (play != null && _wrapped(s)) {
-    // Bufanda, con la punta al viento. De rayas y con borde: lisa, el cuello parecía un
-    // hueco por el que se veía el fondo.
+    // Bufanda, con la punta al viento. Más estrecha que el cuello y con rayas casi tan
+    // oscuras como el gato: si no, parece un hueco por el que se ve el fondo.
     final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
     final lift = (y - top).round();
     _wool(
@@ -981,10 +981,10 @@ void _paintCat(
     );
     _wool(
       b,
-      cx + 1.8 * c,
-      (top + 8.4 * c).roundToDouble() + lift,
-      9.4 * c,
-      2.8 * c,
+      cx + 2.6 * c,
+      (top + 8.7 * c).roundToDouble() + lift,
+      7.8 * c,
+      2.6 * c,
     );
   }
   if (petted) {
@@ -1066,7 +1066,8 @@ void _wool(
 ]) {
   final x0 = x.round(), y0 = y.round();
   final wide = math.max(2, w.round()), tall = math.max(2, h.round());
-  b.rect(x0 - 1, y0, wide + 2, tall, 0);
+  final edge = down ? 1 : math.max(1, (w * .16).round());
+  b.rect(x0 - edge, y0 - 1, wide + edge * 2, tall + 2, 0);
   if (down) b.rect(x0, y0, wide, tall + 1, 0);
   for (var j = 0; j < tall; j++) {
     for (var i = 0; i < wide; i++) {
@@ -1075,7 +1076,7 @@ void _wool(
       final t = down
           ? (i + .5) / wide * .6 + (j + .5) / tall * .4
           : (i + .5) / wide * .5 + (j + .5) / tall * .5;
-      b.put(x0 + i, y0 + j, (stripe ? 1.0 : .56) - .36 * smoothstep(.25, 1, t));
+      b.put(x0 + i, y0 + j, stripe ? 1 - .3 * smoothstep(.25, 1, t) : .3);
     }
   }
 }
