@@ -49,35 +49,37 @@ class _UpdateNoticeState extends ConsumerState<UpdateNotice> {
     if (s.hidden && !falling) return const SizedBox.shrink();
     final List<Widget> row;
     if (falling || going) {
+      final text = falling
+          ? tr.updateCancelled
+          : s.phase == UpdatePhase.waiting
+          ? tr.updateWaiting(s.version)
+          : tr.updateDownloading(s.version, s.progress);
+      final style = pixelText(14, t.text);
       row = [
         Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CatProgress(
-                progress: _fallingFrom ?? _reached,
-                pace: falling
-                    ? CatPace.falling
-                    : s.phase == UpdatePhase.waiting
-                    ? CatPace.sitting
-                    : CatPace.running,
-              ),
-              const SizedBox(height: 3),
-              Text(
-                falling
-                    ? tr.updateCancelled
-                    : s.phase == UpdatePhase.waiting
-                    ? tr.updateWaiting(s.version)
-                    : tr.updateDownloading(s.version, s.progress),
-                style: pixelText(14, t.text),
-              ),
-            ],
+          child: _Beside(
+            text: text,
+            style: style,
+            // Sigue en su sitio al caerse el gato, para que la barra no se mueva.
+            button: PixelButton(tr.cancel, onPressed: falling ? null : _cancel),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CatProgress(
+                  progress: _fallingFrom ?? _reached,
+                  pace: falling
+                      ? CatPace.falling
+                      : s.phase == UpdatePhase.waiting
+                      ? CatPace.sitting
+                      : CatPace.running,
+                ),
+                const SizedBox(height: 3),
+                Text(text, style: style),
+              ],
+            ),
           ),
         ),
-        const SizedBox(width: 8),
-        // Sigue en su sitio al caerse el gato, para que la barra no se mueva.
-        PixelButton(tr.cancel, onPressed: falling ? null : _cancel),
       ];
     } else {
       final (text, action, onPressed) = switch (s.phase) {
@@ -95,10 +97,16 @@ class _UpdateNoticeState extends ConsumerState<UpdateNotice> {
         _ => (null, null, null),
       };
       if (text == null) return const SizedBox.shrink();
+      final style = pixelText(16, t.text);
       row = [
-        Expanded(child: Text(text, style: pixelText(16, t.text))),
-        const SizedBox(width: 8),
-        PixelButton(action!, filled: true, onPressed: onPressed),
+        Expanded(
+          child: _Beside(
+            text: text,
+            style: style,
+            button: PixelButton(action!, filled: true, onPressed: onPressed),
+            child: Text(text, style: style),
+          ),
+        ),
         IconButton(
           onPressed: update.hide,
           tooltip: tr.notNow,
@@ -118,6 +126,45 @@ class _UpdateNoticeState extends ConsumerState<UpdateNotice> {
       child: Row(children: row),
     );
   }
+}
+
+/// El aviso con su botón al lado. Con letra grande, el texto se quedaría en una columna
+/// estrecha y partiría las palabras: entonces el botón baja a su propia fila.
+class _Beside extends StatelessWidget {
+  const _Beside({
+    required this.text,
+    required this.style,
+    required this.button,
+    required this.child,
+  });
+
+  final String text;
+  final TextStyle style;
+  final PixelButton button;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final room = box.maxWidth - 8 - button.widthIn(context);
+      if (lineWidth(context, text, style) > room * 3 ||
+          text.split(' ').any((w) => lineWidth(context, w, style) > room)) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [child, button],
+        );
+      }
+      return Row(
+        spacing: 8,
+        children: [
+          Expanded(child: child),
+          button,
+        ],
+      );
+    },
+  );
 }
 
 /// Versión instalada y búsqueda a mano, en «Fuentes y privacidad».

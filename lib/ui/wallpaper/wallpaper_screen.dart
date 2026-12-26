@@ -158,6 +158,11 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     );
   }
 
+  /// El paisaje número [i]; el del lugar cuenta como no haber cambiado nada.
+  void _pick(SceneParams scene, int i) => _change(
+    () => _land = _lands[i].kind == scene.land.kind ? null : _lands[i],
+  );
+
   /// Cambiar algo borra lo que se dijera de la anterior.
   void _change(VoidCallback change) => setState(() {
     _told = null;
@@ -174,6 +179,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     }
     final live = _live && info.live;
     final dream = live ? scene.bare : _dream(scene);
+    final at = _lands.indexWhere((l) => l.kind == dream.land.kind);
     final moving = live && !MediaQuery.disableAnimationsOf(context);
     return PopScope(
       canPop: !_whole,
@@ -189,7 +195,16 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 child: _Stage(
                   preview: moving
                       ? WallpaperTour(dream, info, stop: _stop, paused: _busy)
-                      : _Preview(dream, info),
+                      : live
+                      ? _Preview(dream, info)
+                      : _Pager(
+                          count: _lands.length,
+                          index: at,
+                          still: _busy,
+                          page: (i) => _Preview(_dream(scene, _lands[i]), info),
+                          onChanged: (i) => _pick(scene, i),
+                        ),
+                  name: live ? null : tr.landscapeName(_lands[at]),
                   stop: moving ? _stop : null,
                   height: screen.maxHeight,
                   whole: _whole,
@@ -254,6 +269,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
             if (info.live)
               PixelOptions(
                 const [true, false],
+                stretch: true,
                 chosen: live,
                 label: (v) => v ? tr.wallpaperLive : tr.wallpaperStill,
                 onChoose: (v) => _change(() {
@@ -273,13 +289,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 child: Text(s, style: pixelText(16, t.text, bold: true)),
               ),
             if (live)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: PixelButton(
-                  _busy ? tr.wallpaperBusy : tr.wallpaperPreview,
-                  filled: true,
-                  onPressed: _busy ? null : () => _do(_openLive),
-                ),
+              PixelButton(
+                _busy ? tr.wallpaperBusy : tr.wallpaperPreview,
+                filled: true,
+                onPressed: _busy ? null : () => _do(_openLive),
               )
             else if (!_asking)
               _actions(dream, info),
@@ -293,6 +306,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   List<Widget> _choices(SceneParams scene, SceneParams dream) => [
     PixelOptions(
       _Part.values,
+      stretch: true,
       chosen: _part,
       label: (p) => switch (p) {
         _Part.hour => tr.wallpaperHour,
@@ -325,7 +339,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
         height: 72,
         label: (i) => tr.landscapeName(_lands[i]),
         picture: (i) => _Thumb(_dream(scene, _lands[i])),
-        onChoose: (i) => _change(() => _land = _lands[i]),
+        onChoose: (i) => _pick(scene, i),
       ),
     },
     if (scene.feast != null)
@@ -341,47 +355,95 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   /// Inicio, bloqueo o los dos: elegir ya lo pone.
   List<Widget> _where(SceneParams dream, WallpaperInfo info) => [
     Text(tr.wallpaperWhere, style: pixelText(18, _ink, bold: true)),
-    Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final spot in WallpaperSpot.values)
-          PixelButton(
-            tr.wallpaperSpot(spot),
-            framed: true,
-            onPressed: () {
-              setState(() => _asking = false);
-              _do(() => _set(dream, info, spot));
-            },
-          ),
+    PixelRow([
+      for (final spot in WallpaperSpot.values)
         PixelButton(
-          tr.cancel,
-          onPressed: () => setState(() => _asking = false),
+          tr.wallpaperSpot(spot),
+          framed: true,
+          onPressed: () {
+            setState(() => _asking = false);
+            _do(() => _set(dream, info, spot));
+          },
         ),
-      ],
-    ),
+      PixelButton(tr.cancel, onPressed: () => setState(() => _asking = false)),
+    ]),
   ];
 
-  Widget _actions(SceneParams dream, WallpaperInfo info) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      PixelButton(
-        _busy ? tr.wallpaperBusy : tr.wallpaperSet,
-        filled: true,
-        onPressed: _busy ? null : () => _change(() => _asking = true),
-      ),
-      PixelButton(
-        tr.wallpaperShare,
-        framed: true,
-        icon: shareBitmap,
-        onPressed: _busy ? null : () => _do(() => _share(dream, info)),
-      ),
-    ],
-  );
+  Widget _actions(SceneParams dream, WallpaperInfo info) => PixelRow([
+    PixelButton(
+      _busy ? tr.wallpaperBusy : tr.wallpaperSet,
+      filled: true,
+      onPressed: _busy ? null : () => _change(() => _asking = true),
+    ),
+    PixelButton(
+      tr.wallpaperShare,
+      framed: true,
+      icon: shareBitmap,
+      onPressed: _busy ? null : () => _do(() => _share(dream, info)),
+    ),
+  ]);
 }
 
 final _lands = LandscapeChoice.values.where((l) => l.kind != null).toList();
+
+/// Los paisajes del fijo, uno al lado de otro: se pasa deslizando, y tras el último vuelve
+/// el primero.
+class _Pager extends StatefulWidget {
+  const _Pager({
+    required this.count,
+    required this.index,
+    required this.still,
+    required this.page,
+    required this.onChanged,
+  });
+
+  final int count, index;
+
+  /// Mientras se prepara la imagen no se pasa a otra.
+  final bool still;
+  final Widget Function(int) page;
+  final ValueChanged<int> onChanged;
+
+  @override
+  State<_Pager> createState() => _PagerState();
+}
+
+class _PagerState extends State<_Pager> {
+  /// Se empieza lejos del cero, para poder ir hacia los dos lados.
+  late int _page = widget.count * 1000 + widget.index;
+  late final _pages = PageController(initialPage: _page);
+
+  @override
+  void didUpdateWidget(_Pager old) {
+    super.didUpdateWidget(old);
+    // Elegido en el panel, no deslizando.
+    if (widget.index == _page % widget.count) return;
+    _page += widget.index - _page % widget.count;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _pages.jumpToPage(_page);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView.builder(
+    controller: _pages,
+    // Los de al lado, ya dibujados.
+    allowImplicitScrolling: true,
+    physics: widget.still ? const NeverScrollableScrollPhysics() : null,
+    onPageChanged: (page) {
+      if (page == _page) return;
+      _page = page;
+      widget.onChanged(page % widget.count);
+    },
+    itemBuilder: (_, i) => widget.page(i % widget.count),
+  );
+}
 
 /// El fondo a tamaño real. Con el panel abierto se sube, para que Cala no quede detrás.
 class _Stage extends StatelessWidget {
@@ -391,10 +453,14 @@ class _Stage extends StatelessWidget {
     required this.whole,
     required this.onTurn,
     this.stop,
+    this.name,
     this.onReset,
   });
 
   final Widget preview;
+
+  /// El paisaje que se ve, si se puede pasar a otro.
+  final String? name;
 
   /// El alto de la pantalla entera.
   final double height;
@@ -437,18 +503,32 @@ class _Stage extends StatelessWidget {
             ),
           ),
           if (whole)
-            IgnorePointer(child: ExcludeSemantics(child: _Phone(stop)))
+            IgnorePointer(child: ExcludeSemantics(child: _Phone(stop, name)))
           else ...[
             if (stop case final stop?)
               Positioned(left: 18, bottom: 10, child: _StopLabel(stop)),
-            if (onReset case final reset?)
+            if (name case final name?)
               Positioned(
                 left: 18,
+                right: 18,
                 bottom: 10,
-                child: PixelButton(
-                  tr.wallpaperNow,
-                  filled: true,
-                  onPressed: reset,
+                child: Wrap(
+                  alignment: onReset == null
+                      ? WrapAlignment.end
+                      : WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (onReset case final reset?)
+                      PixelButton(
+                        tr.wallpaperNow,
+                        filled: true,
+                        onPressed: reset,
+                      ),
+                    // El lector de pantalla ya lo dice en la fila de paisajes.
+                    IgnorePointer(child: ExcludeSemantics(child: _Sign(name))),
+                  ],
                 ),
               ),
             Positioned(
@@ -479,6 +559,27 @@ class _Stage extends StatelessWidget {
       );
     },
   );
+}
+
+/// Un rótulo corto sobre el dibujo.
+class _Sign extends StatelessWidget {
+  const _Sign(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
+    return Container(
+      color: t.back,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: pixelText(16, t.text),
+      ),
+    );
+  }
 }
 
 /// Qué hora y qué tiempo se ven. Cambia mucho: el lector de pantalla no lo dice.
@@ -527,13 +628,30 @@ class _StopLabel extends StatelessWidget {
 }
 
 /// Lo que el móvil pone encima: el reloj arriba y, abajo, los iconos fijos y el buscador.
-class _Phone extends ConsumerWidget {
-  const _Phone(this.stop);
+class _Phone extends ConsumerStatefulWidget {
+  const _Phone(this.stop, this.name);
 
   final ValueNotifier<TourStop?>? stop;
+  final String? name;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Phone> createState() => _PhoneState();
+}
+
+class _PhoneState extends ConsumerState<_Phone> {
+  /// El paisaje con el que se abrió: el nombre sale al pasar a otro.
+  late final _first = widget.name;
+  bool _swiped = false;
+
+  @override
+  void didUpdateWidget(_Phone old) {
+    super.didUpdateWidget(old);
+    _swiped = _swiped || widget.name != _first;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stop = widget.stop, name = widget.name;
     final t = SceneTheme.of(context), size = MediaQuery.sizeOf(context);
     final now = ref.watch(clockProvider)().toLocal();
     final outline = pixelOutline(t.back);
@@ -591,14 +709,21 @@ class _Phone extends ConsumerWidget {
         // Se va sola, para no estorbar.
         Center(
           child: TweenAnimationBuilder<double>(
+            key: ValueKey(_swiped ? name : null),
             tween: Tween(begin: 1, end: 0),
             duration: const Duration(seconds: 3),
             curve: const Interval(.8, 1),
             builder: (_, a, child) => Opacity(opacity: a, child: child),
-            child: Container(
-              color: t.back,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(tr.wallpaperPanel, style: pixelText(16, t.text)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_swiped)
+                  _Sign(name!)
+                else ...[
+                  _Sign(tr.wallpaperPanel),
+                  if (name != null) _Sign(tr.wallpaperSwipe),
+                ],
+              ],
             ),
           ),
         ),
@@ -607,7 +732,8 @@ class _Phone extends ConsumerWidget {
   }
 }
 
-/// Fila de dibujos que se desliza, con el elegido a la vista.
+/// Fila de dibujos que se desliza, con el elegido a la vista. Los nombres van en una línea:
+/// la casilla se ensancha si el suyo no cabe.
 class _Strip extends StatefulWidget {
   const _Strip({
     super.key,
@@ -631,21 +757,52 @@ class _Strip extends StatefulWidget {
 }
 
 class _StripState extends State<_Strip> {
-  late final _scroll = ScrollController(
-    initialScrollOffset: math.max(0, widget.chosen - 1) * (_wide + 8),
-  );
+  ScrollController? _scroll;
   double _scale = 1;
-  double get _wide => widget.width * _scale;
+
+  double _wide(int i) => math.max(
+    widget.width,
+    lineWidth(context, widget.label(i), pixelText(14, Colors.white)) + 18,
+  );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    // Al abrir, con el anterior al elegido a la izquierda.
+    _scroll ??= ScrollController(
+      initialScrollOffset: [
+        for (var i = 0; i < widget.chosen - 1; i++) _wide(i) + 8,
+      ].fold(0, (a, w) => a + w),
+    );
+  }
+
+  /// Si el elegido cambia desde fuera, la fila lo sigue.
+  @override
+  void didUpdateWidget(_Strip old) {
+    super.didUpdateWidget(old);
+    if (old.chosen == widget.chosen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll!.hasClients) return;
+      final at = _scroll!.position;
+      final left = [for (var i = 0; i < widget.chosen; i++) _wide(i) + 8]
+          .fold(0.0, (a, w) => a + w);
+      final right = left + _wide(widget.chosen);
+      final to = left < at.pixels
+          ? left
+          : right > at.pixels + at.viewportDimension
+          ? right - at.viewportDimension
+          : at.pixels;
+      if (to == at.pixels) return;
+      final time = motion(context);
+      if (time == Duration.zero) return at.jumpTo(to);
+      at.animateTo(to, duration: time, curve: Curves.easeOutCubic);
+    });
   }
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _scroll?.dispose();
     super.dispose();
   }
 
@@ -653,7 +810,7 @@ class _StripState extends State<_Strip> {
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
     return SizedBox(
-      height: widget.height + 44 * _scale,
+      height: widget.height + 12 + 22 * _scale,
       child: ListView.separated(
         controller: _scroll,
         scrollDirection: Axis.horizontal,
@@ -673,7 +830,7 @@ class _StripState extends State<_Strip> {
               behavior: HitTestBehavior.opaque,
               onTap: choose,
               child: Container(
-                width: _wide,
+                width: _wide(i),
                 color: on ? t.text : t.dim,
                 padding: const EdgeInsets.all(3),
                 child: Column(
@@ -691,7 +848,8 @@ class _StripState extends State<_Strip> {
                         child: Text(
                           widget.label(i),
                           textAlign: TextAlign.center,
-                          maxLines: 2,
+                          maxLines: 1,
+                          softWrap: false,
                           style: pixelText(
                             14,
                             on ? t.back : t.text,
@@ -739,6 +897,8 @@ class _HourSlider extends StatelessWidget {
           value: hour.clamp(0, 23),
           max: 23,
           divisions: 23,
+          // Sin el margen de fábrica: alineada con lo demás.
+          padding: const EdgeInsets.symmetric(vertical: 14),
           activeColor: t.text,
           inactiveColor: t.mid,
           semanticFormatterCallback: clock,

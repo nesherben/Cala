@@ -22,10 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Edificios nuevos en la ciudad, los canales, el viñedo y el desierto, con el mismo dibujo que las casas de los pueblos.\n"
-    "Torres, cúpulas y tejados más claros, de día y de noche.",
-    "en-US": "New buildings in the city, canals, vineyards and desert, drawn like the village houses.\n"
-    "Clearer towers, domes and roofs, day and night.",
+    "es-ES": "Fondo de pantalla a tu gusto: desliza el dibujo de lado a lado para cambiar de paisaje, también a pantalla completa.\n"
+    "Nombres que ya no se cortan y botones mejor alineados.",
+    "en-US": "Make your own wallpaper: swipe the picture sideways to change the scenery, in full screen too.\n"
+    "Names no longer get cut off, and buttons line up better.",
 }
 
 

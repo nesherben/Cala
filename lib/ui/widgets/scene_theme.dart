@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../scene/scene_colors.dart';
@@ -41,6 +43,51 @@ List<Shadow> pixelOutline(Color color, {double scale = 1}) => [
         Shadow(color: color, offset: Offset(x, y) * scale),
 ];
 
+/// Lo que mide [text] en una sola línea, con la letra que tenga puesta el móvil.
+double lineWidth(BuildContext context, String text, TextStyle style) {
+  final line = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = line.width.ceilToDouble();
+  line.dispose();
+  return width;
+}
+
+/// Botones en una fila que va de margen a margen. Si no caben enteros, pasan a otra línea:
+/// ninguna palabra se parte.
+class PixelRow extends StatelessWidget {
+  const PixelRow(this.buttons, {super.key, this.wrap});
+
+  final List<PixelButton> buttons;
+
+  /// Con qué se envuelve cada uno.
+  final Widget Function(int, Widget)? wrap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final wide = [for (final b in buttons) b.widthIn(context)];
+      final total = wide.fold(8.0 * (buttons.length - 1), (a, w) => a + w);
+      final spare = (box.maxWidth - total) / buttons.length;
+      final all = [for (final (i, b) in buttons.indexed) wrap?.call(i, b) ?? b];
+      if (spare < 0) return Wrap(spacing: 8, runSpacing: 4, children: all);
+      return Row(
+        spacing: 8,
+        children: [
+          for (final (i, b) in all.indexed)
+            SizedBox(width: wide[i] + spare, child: b),
+        ],
+      );
+    },
+  );
+}
+
 class PixelButton extends StatelessWidget {
   const PixelButton(
     this.label, {
@@ -63,6 +110,17 @@ class PixelButton extends StatelessWidget {
 
   /// Lo que lee TalkBack, si el texto solo no se entiende.
   final String? semanticsLabel;
+
+  /// Lo que ocupa con el texto en una línea.
+  double widthIn(BuildContext context) => math.max(
+    48,
+    lineWidth(
+          context,
+          label,
+          pixelText(17, Colors.white).copyWith(fontFamily: 'CalaPixel'),
+        ) +
+        (icon == null ? 26 : 52),
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -543,6 +543,19 @@ void expectNoCuts(WidgetTester tester) {
     find.byType(RichText),
   )) {
     expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+    // Ninguna palabra se parte entre dos líneas.
+    final text = p.text.toPlainText();
+    for (final word in RegExp(r'[^\s-]+').allMatches(text)) {
+      final boxes = p.getBoxesForSelection(
+        TextSelection(baseOffset: word.start, extentOffset: word.end),
+      );
+      // Un símbolo de otro tamaño puede ir algo más bajo; otra línea empieza más abajo.
+      expect(
+        boxes.every((b) => b.top < boxes.first.bottom - 2),
+        isTrue,
+        reason: 'partida: ${word[0]} en «$text»',
+      );
+    }
   }
 }
 
@@ -1678,6 +1691,94 @@ void main() {
     // Ancho y alto exactos, en la cabecera del PNG.
     final head = ByteData.sublistView(w.wallpaper.png!);
     expect((head.getUint32(16), head.getUint32(20)), (1080, 2400));
+  });
+
+  testWidgets(
+    'el fondo de pantalla cabe en los dos idiomas y con letra grande',
+    (tester) async {
+      addTearDown(() => tr = const Strings('es'));
+      for (final (language, scale) in const [
+        ('es', 1.0),
+        ('es', 2.0),
+        ('en', 1.0),
+        ('en', 2.0),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        final w = World(place: madrid);
+        w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+        await open(
+          tester,
+          w,
+          size: const Size(360, 740),
+          textScale: scale,
+          locales: [Locale(language)],
+        );
+        await tapText(tester, tr.wallpaper);
+        expectNoCuts(tester);
+        await tapText(tester, tr.wallpaperStill);
+        expectNoCuts(tester);
+        for (final s in [tr.wallpaperSky, tr.landscape]) {
+          await tapText(tester, s);
+          expectNoCuts(tester);
+        }
+        await tapText(tester, tr.wallpaperSet);
+        expectNoCuts(tester);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets('el fondo a tu gusto cambia de paisaje al deslizar', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Fondo de pantalla');
+    // El que cambia solo no se desliza.
+    expect(find.byType(PageView), findsNothing);
+    await tapText(tester, 'Uno a tu gusto');
+    await tapText(tester, 'Paisaje');
+    String chosen() => tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .lastWhere(
+          (s) =>
+              s.properties.selected == true &&
+              s.properties.inMutuallyExclusiveGroup == true,
+        )
+        .properties
+        .label!;
+    final names = [
+      for (final l in LandscapeChoice.values)
+        if (l.kind != null) tr.landscapeName(l),
+    ];
+    final home = names.indexOf(chosen());
+    Future<void> swipe(double dx) async {
+      await tester.fling(find.byType(PageView), Offset(dx, 0), 1000);
+      await settle(tester);
+    }
+
+    await swipe(-250);
+    expect(chosen(), names[(home + 1) % names.length]);
+    expect(find.text('Como ahora'), findsOneWidget);
+    // Hacia el otro lado, el del lugar otra vez, y sigue dando la vuelta.
+    await swipe(250);
+    expect(chosen(), names[home]);
+    expect(find.text('Como ahora'), findsNothing);
+    await swipe(250);
+    expect(chosen(), names[(home - 1) % names.length]);
+    expectNoCuts(tester);
+    // «Como ahora» lleva el dibujo a su sitio, y desde ahí se sigue.
+    await tapText(tester, 'Como ahora');
+    expect(chosen(), names[home]);
+    await swipe(-250);
+    expect(chosen(), names[(home + 1) % names.length]);
+    // También a pantalla completa, donde sale el nombre.
+    await tapText(tester, 'Pantalla completa');
+    expect(find.text('Desliza para ver otros paisajes'), findsOneWidget);
+    await swipe(-250);
+    expect(find.text(names[(home + 2) % names.length]), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('sin permiso para cambiar el fondo, no se ofrece', (

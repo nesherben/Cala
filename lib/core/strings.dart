@@ -803,6 +803,8 @@ class Strings {
   String get wallpaperWhole => _t('Pantalla completa', 'Full screen');
   String get wallpaperPanel =>
       _t('Toca para volver a los controles', 'Tap to go back to the controls');
+  String get wallpaperSwipe =>
+      _t('Desliza para ver otros paisajes', 'Swipe to see other scenery');
   String get wallpaperWhere =>
       _t('¿En qué pantalla lo pongo?', 'Which screen should it go on?');
   String wallpaperSpot(WallpaperSpot s) => switch (s) {

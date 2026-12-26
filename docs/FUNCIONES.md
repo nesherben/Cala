@@ -479,6 +479,11 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.16.4
+- Fondo de pantalla: «Despejado» se partía y «Nubes y claros» iba en dos líneas. Cada casilla mide ahora lo que pide su nombre, y los botones y la barra de la hora llegan a los dos márgenes (petición del usuario, 26-12-2026).
+- Fondo «Uno a tu gusto»: se cambia de paisaje deslizando el dibujo, también a pantalla completa. En «Que cambie solo» no, que ahí se ve la animación (petición del usuario, 26-12-2026).
+- Con letra muy grande, el aviso de versión nueva partía las palabras: el botón baja a su propia fila. Las pruebas vigilan ya las palabras partidas.
+
 ### Versión 1.16.3
 - Los edificios del desierto, el viñedo, los canales y la ciudad no seguían el diseño de las casas (petición del usuario, 26-12-2026): llevaban contorno y ventanas en rejilla. Ahora todo lo construido usa las mismas piezas: cara clara, costado en sombra, tejado oscuro y pocas ventanas.
 - La torre del desierto se montaba sobre una casa, y la bodega del viñedo parecía un bloque de pisos.
