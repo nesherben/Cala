@@ -2,7 +2,7 @@
 
 Reglas visuales para que cada cambio siga pareciendo parte de Cala. Aquí van los principios; cómo se dibuja cada cosa (piezas comunes, suelos, casas, tamaños pequeños y lo ya descartado) está en `ESPECIFICACIONES.md`, apartado 7.1 bis.
 
-Puesta al día: 26-12-2026, con la versión 1.16.2.
+Puesta al día: 26-12-2026, con la versión 1.16.3.
 
 ## Qué manda
 
@@ -19,7 +19,7 @@ Todo se dibuja así y en este orden, sea un monte, una casa o un objeto:
 
 1. **Silueta** que se reconoce en negro liso.
 2. **Dos caras:** a la izquierda, la de la luz; a la derecha, la de sombra.
-3. **Filo** claro en la cresta. Oscuro donde toca con lo de detrás, menos en las casas de los pueblos.
+3. **Filo** claro en la cresta. Oscuro donde toca con lo de detrás, menos en los edificios: ahí separa la luz.
 4. **Un detalle** por material, que siga su forma. Nada de ruido suelto.
 5. **Apoyo:** nada flota.
 
@@ -36,6 +36,7 @@ Todo se dibuja así y en este orden, sea un monte, una casa o un objeto:
 
 - **Todos al mismo nivel.** Ningún paisaje se queda con menos relieve que los demás: roca en bloques, hierba en lomas o el dibujo de su cultivo, y nunca trama lisa.
 - **Las casas forman parte de la ladera.** En los pueblos van sin contorno, con el pie tapado a trozos por el terreno. Si parece un recorte pegado, está mal.
+- **Un solo lenguaje para todo lo construido.** Una torre, una bodega o una catedral se dibujan como las casas: cara clara, costado en sombra, tejado oscuro y pocas ventanas, sin contorno.
 - **Pocas y claras.** Mejor cinco casas que se entienden que siete amontonadas.
 - **En pequeño se simplifica, no se encoge.** Los widgets llevan un dibujo propio cuando el de la app quedaría en manchas.
 

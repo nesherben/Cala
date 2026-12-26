@@ -161,7 +161,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v58';
+const _version = 'v59';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.

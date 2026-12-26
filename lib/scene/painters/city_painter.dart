@@ -79,17 +79,25 @@ class CityPainter extends LandBrush {
           (deep ? 1.0 : .62) * peak * (.42 + heart * .4 + lift * .3),
         );
         final x = at * b.span;
-        final light = deep ? .56 : .66 + r.range(-.08, .08);
-        block(
+        final light = deep ? .5 : .72 + r.range(-.04, .04);
+        final fw = prism(
           x,
           hy.toDouble(),
           w * k,
           h * k,
           (light, deep ? .24 : .3),
-          (light - .1, deep ? .2 : .25),
-          glass: light - .14,
-          // Menos luces: que se lea la silueta y no una rejilla.
-          busy: .4,
+          (deep ? .34 : .5, deep ? .17 : .2),
+        );
+        // Pocas ventanas y poco marcadas: que se lea la silueta y no una rejilla.
+        panes(
+          x,
+          hy - h * k,
+          fw,
+          h * k,
+          row: deep ? 9 : 7,
+          column: 5,
+          glass: deep ? .34 : .4,
+          busy: .55,
         );
         _roof(x, hy - h * k, w * k, r.next());
         at += (w + r.range(-1, 4)) * k / b.span;
@@ -221,41 +229,48 @@ class CityPainter extends LandBrush {
   void _landmark() {
     final x = b.span * .885, base = floor(x) + k;
     double tall(double wanted) => math.min(wanted, _room * .72) * k;
-    const pale = (.84, .52), side = (.72, .44), dark = (.24, .1);
+    const pale = (.92, .52), side = (.5, .27), dark = (.24, .1);
     switch (_land.style) {
       case LandStyle.south:
         // Catedral con cúpula y campanario.
         final h = tall(24), w = 30 * k, up = tall(56);
-        rect(x - 4 * k, base - h, w, h, pale, nx: -.15);
-        rect(x + w * .55, base - h, w * .3, h, side, nx: .24);
+        // La cúpula, antes que la pared que la sostiene.
+        dome(x + 13 * k, base - h - 4 * k, 8 * k, 11 * k, (.3, .13), .22);
+        prism(x - 4 * k, base, w, h, pale, side);
         gable(x - 4 * k, base - h, w, 4 * k, dark);
-        rect(x + 6 * k, base - h - 9 * k, 14 * k, 9 * k, pale, nx: -.15);
-        dome(x + 13 * k, base - h - 9 * k, 8 * k, 9 * k, (.42, .2), .3);
-        rect(x + 13 * k, base - h - 24 * k, 1, 6 * k, dark);
+        prism(x + 5 * k, base - h, 16 * k, 4 * k, pale, side);
+        rect(x + 13 * k, base - h - 20 * k, 1, 6 * k, dark);
         _spire(x - 8 * k, base, 8 * k, up, pale, side, 9 * k);
-        _arch(x + 2 * k, base, 5 * k, 9 * k);
+        // Rosetón y puerta, centrados en la fachada.
+        final mid = x - 4 * k + w * .32;
+        disc(mid, base - h + 7 * k, 2.6 * k, 2.6 * k, (.14, .06));
+        lampRect(mid - k, base - h + 6 * k, 2 * k, 2 * k, .4, .3);
+        _arch(mid - 2.5 * k, base, 5 * k, 9 * k);
       case LandStyle.north:
         // Torre del reloj.
         final up = tall(58), h = tall(20);
-        block(x, base, 28 * k, h * 1.0, pale, side, glass: .16);
+        final fw = prism(x, base, 28 * k, h, pale, side, rim: false);
+        panes(x, base - h, fw, h, column: 5);
         gable(x, base - h, 28 * k, 9 * k, dark);
         _spire(x - 9 * k, base, 11 * k, up, pale, side, 17 * k);
+        // La esfera, centrada en la cara clara y con su aro.
+        final cx = (x - 5.5 * k).roundToDouble();
+        final cy = (base - up + 7 * k).roundToDouble();
+        disc(cx, cy, 3.2 * k, 3.2 * k, dark);
         b.surface = (dark: .5, nx: 0, ny: 0, lamp: .2, lit: 1);
-        b.disc(x - 3.5 * k, base - up + 8 * k, 3.4 * k, 3.4 * k, .97);
-        rect(x - 3.5 * k, base - up + 5.6 * k, 1, 2.6 * k, dark);
-        rect(x - 3.5 * k, base - up + 7.8 * k, 2 * k, 1, dark);
+        b.disc(cx, cy, 2.3 * k, 2.3 * k, .97);
+        rect(cx, cy - 1.6 * k, 1, 2 * k, dark);
+        rect(cx, cy, 1.6 * k, 1, dark);
       case LandStyle.east:
         // Gran cúpula entre dos torres finas.
         final h = tall(18), w = 30 * k, up = tall(54);
         for (final i in const [-9.0, 22.0]) {
-          rect(x + i * k, base - up, 3.4 * k, up, pale, nx: -.1);
-          rect(x + (i + 2.2) * k, base - up, 1.2 * k, up, side, nx: .24);
+          prism(x + i * k, base, 3.4 * k, up, pale, side, rim: false);
           rect(x + (i - 1) * k, base - up * .8, 5.4 * k, 1.6 * k, side, ny: .1);
           dome(x + (i + 1.7) * k, base - up, 2.2 * k, 5 * k, (.42, .2), .3);
         }
-        rect(x - 7 * k, base - h, w, h, pale, nx: -.15);
-        rect(x + 14 * k, base - h, 9 * k, h, side, nx: .24);
-        dome(x + 8 * k, base - h, 11 * k, 14 * k, (.52, .26), .34);
+        dome(x + 8 * k, base - h, 11 * k, 14 * k, (.34, .15), .22);
+        prism(x - 7 * k, base, w, h, pale, side, part: .7);
         rect(x + 8 * k, base - h - 19 * k, 1, 6 * k, dark);
         for (final i in const [-4.0, 5.0, 14.0]) {
           _arch(x + i * k, base, 4.6 * k, 8 * k);
@@ -301,19 +316,12 @@ class CityPainter extends LandBrush {
         }
         rect(cx, base - up - 11 * k, 1.2, 9 * k, dark);
       case LandStyle.america:
-        // Rascacielos escalonado con aguja.
+        // Rascacielos escalonado con aguja: el cuerpo más ancho, delante.
         final up = tall(74);
-        for (final (w, part) in const [(26.0, .52), (19.0, .78), (12.0, .94)]) {
-          block(
-            x + (4 - w / 2) * k,
-            base,
-            w * k,
-            up * part,
-            (.7, .34),
-            (.56, .27),
-            glass: .4,
-            busy: .8,
-          );
+        for (final (w, part) in const [(12.0, .94), (19.0, .78), (26.0, .52)]) {
+          final left = x + (4 - w / 2) * k;
+          final fw = prism(left, base, w * k, up * part, (.8, .4), (.5, .24));
+          panes(left, base - up * part, fw, up * part, column: 4, busy: .8);
         }
         rect(
           x + 3.4 * k,
@@ -336,11 +344,9 @@ class CityPainter extends LandBrush {
     double tip,
   ) {
     final y = base - h;
-    rect(x - 1, y, w + 2, h, (.2, .07));
-    rect(x, y, w, h, front, nx: -.17);
-    rect(x + w * .68, y, w * .32, h, side, nx: .24);
+    prism(x, base, w, h, front, side, rim: false);
     if (b.land.style == LandStyle.south) {
-      _arch(x + w * .3, y + 9 * k, 3 * k, 6 * k);
+      _arch(x + k, y + 9 * k, 3 * k, 6 * k);
       rect(x - .5, y + 11 * k, w + 1, 1, (.5, .28));
     }
     for (var j = 0.0; j < tip; j++) {

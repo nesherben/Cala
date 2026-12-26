@@ -23,7 +23,7 @@ class DesertPainter extends LandBrush {
     for (final (h, always) in housesOf(b.land)) {
       if (roomy || always) house(h);
     }
-    _tower(b.span * .87);
+    _tower(b.span * .905);
   }
 
   /// Mesas de piedra a lo lejos, casi del color del cielo.
@@ -101,35 +101,34 @@ class DesertPainter extends LandBrush {
     }
   }
 
-  /// La torre de adobe, más estrecha arriba y con almenas.
+  /// La torre de adobe: tres cuerpos, cada uno más estrecho que el de abajo, y almenas.
   void _tower(double x) {
-    final base = floor(x) + 3 * k, up = math.min(40 * k, hy * .5);
-    for (var j = 0.0; j < up; j++) {
-      final half = (5.5 + j / up * 2.4) * k;
-      for (var i = -half; i <= half; i++) {
-        final edge = i.abs() > half - 1;
-        put(
-          x + i,
-          base - up + j,
-          edge ? (.22, .09) : (i > half * .3 ? (.44, .22) : (.7, .38)),
-          nx: i > half * .3 ? .1 : -.12,
-          ny: .03,
-        );
+    const front = (.92, .46), side = (.46, .2);
+    final base = (floor(x) + 3 * k).roundToDouble();
+    final up = math.min(38 * k, hy * .5), left = (x - 7 * k).roundToDouble();
+    var y = base, fw = 0.0, w = 0.0;
+    for (final (i, part) in const [.4, .34, .26].indexed) {
+      w = ((14 - i * 2) * k).roundToDouble();
+      final h = (up * part).roundToDouble(), at = left + (i * k).round();
+      fw = prism(at, y, w, h, front, side);
+      y -= h;
+      // Los cabos de las vigas y una ventana en cada cuerpo.
+      if (k >= .6) {
+        for (var q = 1.0; q < fw - 1; q += 2 * math.max(1, k)) {
+          rect(at + q, y + 2 * k, 1, 1, (.4, .15));
+        }
+      }
+      if (i > 0) {
+        final ww = math.max(1.0, (2 * k).roundToDouble());
+        final wx = at + ((fw - ww) / 2).round(), wy = (y + 5 * k).round();
+        lampRect(wx, wy, ww, (3 * k).round(), .05, kindle(at, y));
       }
     }
-    for (final i in const [-5.5, -1.5, 2.5]) {
-      rect(x + i * k, base - up - 3 * k, 3 * k, 3 * k, (.62, .34), nx: -.17);
+    final at = left + (2 * k).round(), tooth = math.max(1.0, (2 * k).round());
+    for (var q = 0.0; q < w; q += tooth * 2) {
+      rect(at + q, y - tooth, tooth, tooth, q < fw ? front : side);
     }
-    for (final (i, j) in const [(-3.0, 7.0), (1.0, 7.0), (-1.0, 17.0)]) {
-      lampRect(
-        x + i * k,
-        base - up + j * k,
-        2 * k,
-        3.4 * k,
-        .14,
-        kindle(x + i, j),
-      );
-    }
-    rect(x - 2 * k, base - 6 * k, 4 * k, 6 * k, (.16, .07));
+    door(left + 3 * k, base);
+    settle(left, (14 * k).roundToDouble(), base, green: false);
   }
 }

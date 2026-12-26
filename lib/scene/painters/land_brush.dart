@@ -376,42 +376,68 @@ class LandBrush {
     }
   }
 
-  /// Bloque con sus ventanas en filas. Alguna no se enciende nunca.
-  void block(
+  /// Un cuerpo de edificio, como las casas: la cara de la izquierda a la luz, el costado en
+  /// sombra y el canto de arriba claro. Sin contorno: del vecino lo separa la luz. Devuelve
+  /// el ancho de la cara clara.
+  double prism(
     double x,
     double base,
     double w,
     double h,
     Shade front,
     Shade side, {
-    double top = 3,
-    double row = 4.2,
-    double column = 3.2,
-    double glass = .3,
-    double busy = .7,
+    double part = .64,
+    bool rim = true,
   }) {
-    final y = base - h, sideW = w * .28;
-    rect(x - 1, y, w + 2, h, (.2, .07));
-    rect(x, y, w, h, front, nx: -.17, ny: .03);
-    rect(x + w - sideW, y, sideW, h, side, nx: .24, ny: .03);
-    // En los formatos pequeños, las que quepan sin emborronarse.
-    final dx = math.max(2.0, column * k), dy = math.max(2.0, row * k);
-    final gw = math.max(1.0, 1.5 * k), gh = math.max(1.0, 2.2 * k);
-    for (var j = y + math.max(1.0, top * k); j < base - gh - 1; j += dy) {
-      for (var i = x + gw * .7; i < x + w - gw * .6; i += dx) {
-        final n = noise.at((i / k * 31).round(), (j / k * 17).round());
+    final left = x.roundToDouble(), foot = base.roundToDouble();
+    final wide = math.max(2.0, w.roundToDouble()),
+        y = (base - h).roundToDouble();
+    final fw = math.max(1.0, (wide * part).roundToDouble()), sw = wide - fw;
+    _face(left, y, fw, foot - y, front, nx: -.05);
+    _face(left + fw, y, sw, foot - y, side, nx: .03);
+    if (rim) {
+      rect(left, y, fw, 1, (front.$1 * 1.08, front.$2 * 1.08), ny: .05);
+      rect(left + fw, y, sw, 1, (side.$1 * 1.15, side.$2 * 1.15), ny: .05);
+    }
+    return fw;
+  }
+
+  /// Filas de ventanas centradas en una cara. [busy] es cuántas se encienden de noche y
+  /// [clear], lo que se deja libre abajo para la puerta.
+  void panes(
+    double x,
+    double y,
+    double w,
+    double h, {
+    double row = 6,
+    double column = 4,
+    double glass = .05,
+    double busy = .7,
+    double clear = 6,
+  }) {
+    final left = x.roundToDouble(), top = y.roundToDouble();
+    final pw = math.max(1.0, (2 * k).roundToDouble());
+    final ph = math.max(1.0, (3 * k).roundToDouble());
+    final dx = math.max(pw + 1, (column * k).roundToDouble());
+    final dy = math.max(ph + 1, (row * k).roundToDouble());
+    final count = ((w - 2 - pw) / dx).floor() + 1;
+    if (count < 1) return;
+    final from = left + ((w - (count - 1) * dx - pw) / 2).floor();
+    final first = top + math.max(2.0, (2.4 * k).roundToDouble());
+    for (var j = first; j + ph <= top + h - clear * k; j += dy) {
+      for (var c = 0; c < count; c++) {
+        final i = from + c * dx;
         final luck = noise.at((i / k * 13 + 90).round(), (j / k * 41).round());
-        lampRect(
-          i,
-          j,
-          gw,
-          gh,
-          glass,
-          luck > busy ? 1 : ((n - .2) / .6).clamp(.05, .95),
-          on: .97,
-        );
+        lampRect(i, j, pw, ph, glass, luck > busy ? 1 : kindle(i, j));
       }
     }
+  }
+
+  /// Puerta de las casas.
+  void door(double x, double base) {
+    final h = (4.6 * k).roundToDouble();
+    final w = math.max(1.0, (2.2 * k).roundToDouble());
+    rect(x.roundToDouble(), base.roundToDouble() - h, w, h, (.05, .03));
   }
 
   void chimney(double x, double y, double w) => rect(
@@ -503,8 +529,9 @@ class LandBrush {
   }
 
   /// Casa a dos aguas: a la izquierda, la pared larga a la luz bajo el faldón entero del
-  /// tejado; a la derecha, el hastial en sombra. Sin contorno: la separa la luz.
-  void _gabled(
+  /// tejado; a la derecha, el hastial en sombra. Sin contorno: la separa la luz. Con
+  /// [floors], de varios pisos, con esa separación.
+  void gabled(
     Plot at, {
     Shade front = wall,
     Shade side = wallSide,
@@ -514,10 +541,11 @@ class LandBrush {
     Shade? trim,
     Shade? footing,
     bool straw = false,
+    double floors = 0,
   }) {
-    final (x, y, w, h, base) = at;
-    // Impar, para que el pico acabe en un punto.
-    final gw = (w * .2).round() * 2 + 1.0, lw = w - gw;
+    final (x, y, w, _, base) = at;
+    // Impar, para que el pico acabe en un punto. En las de pisos, más estrecho.
+    final gw = (w * (floors > 0 ? .17 : .2)).round() * 2 + 1.0, lw = w - gw;
     final mid = (gw - 1) / 2, up = (mid + 1) * steep;
     final foot = base - stilts * k, tall = foot - y;
     if (stilts > 0) {
@@ -554,6 +582,10 @@ class LandBrush {
     final dw = math.max(1.0, (2.2 * k).roundToDouble());
     final dh = (4.6 * k).roundToDouble();
     rect(x + (1.6 * k).round(), foot - dh, dw, dh, (.05, .03));
+    if (floors > 0) {
+      panes(x, y, lw, tall, row: floors);
+      return panes(x + lw, y, gw, tall, row: floors);
+    }
     // En las estrechas, solo la puerta.
     if (lw >= 8 * k) _pane(x + lw - 3.6 * k, y + 2.4 * k, trim);
     if (gw >= 5) _pane(x + lw + mid - .6 * k, y + 1.4 * k, trim);
@@ -667,35 +699,28 @@ class LandBrush {
     lampRect(cx - 1.4 * k, base - 4.6 * k, 3 * k, 4.6 * k, .16, kindle(x, y));
   }
 
-  /// Casa de canal: fachada estrecha, ventanas en filas y frontón escalonado.
-  void _canalHouse(
-    double x,
-    double y,
-    double w,
-    double h,
-    double base,
-    double at,
-  ) {
-    final tone = at * 1000 % 3 < 1 ? (.52, .24) : (.78, .4);
-    block(
-      x,
-      base,
-      w,
-      h,
-      tone,
-      (tone.$1 - .25, tone.$2 * .55),
-      row: 5,
-      column: 3.4,
-      glass: .14,
-      busy: .55,
-    );
-    // Escalones, con el remate blanco.
-    for (var i = 0; i < 3; i++) {
-      final step = w * (.78 - i * .26), top = y - (i + 1) * 2.2 * k;
-      rect(x + (w - step) / 2, top, step, 2.4 * k, tone, nx: -.12);
-      rect(x + (w - step) / 2, top, step, 1, (.9, .54), ny: .1);
+  /// Casa de canal: fachada estrecha con frontón escalonado y, detrás, el costado en sombra
+  /// bajo su tejado.
+  void _canalHouse(Plot at, Shade front, Shade side) {
+    final (x, y, w, h, base) = at;
+    final fw = (w * .68).roundToDouble();
+    final up = (2 * k).roundToDouble().clamp(1.0, 9.0);
+    // El tejado, que asoma por detrás del frontón.
+    for (var j = 0.0; j < up * 2; j++) {
+      final to = x + w - 1 - (j / 2).floor();
+      rect(x + fw / 2, y - 1 - j, to - x - fw / 2 + 1, 1, (.25, .1), ny: .04);
     }
-    rect(x + w * .36, base - 4.6 * k, 2.6 * k, 4.6 * k, (.14, .06));
+    prism(x, base, w, h, front, side, part: fw / w, rim: false);
+    rect(x + fw, y, w - fw, 1, (side.$1 * .6, side.$2 * .6));
+    // Escalones, cada uno con el remate a la luz.
+    for (var i = 0; i < 3; i++) {
+      final step = fw - (i + 1) * 2 * math.max(1, k.round()), top = y - i * up;
+      if (step < 1) break;
+      rect(x + (fw - step) / 2, top - up, step, up, front, nx: -.05);
+      rect(x + (fw - step) / 2, top - up, step, 1, wall, ny: .05);
+    }
+    panes(x, y - k, fw, h + k, row: 5, column: 3);
+    door(x + (fw / 2 - 1.1 * k).round(), base);
   }
 
   /// Árbol de tronco alto y copa ancha y llana: ceiba o acacia.
@@ -792,16 +817,20 @@ class LandBrush {
         _flat(place);
         return rest();
       case 1:
-        _gabled(place);
+        gabled(place);
         return rest();
       case 2:
-        _gabled(place, front: (.86, .42), side: (.68, .25), footing: wall);
+        gabled(place, front: (.86, .42), side: (.68, .25), footing: wall);
         return rest();
       case 5:
-        _flat(place, front: (.92, .46), side: (.66, .25), beams: true);
+        // Sobre la arena clara, el costado más oscuro: si no, se funde.
+        final side = b.land.kind == LandKind.desert
+            ? const (.46, .2)
+            : const (.66, .25);
+        _flat(place, front: (.92, .46), side: side, beams: true);
         return rest();
       case 6:
-        return _gabled(
+        return gabled(
           place,
           front: (.88, .42),
           side: (.66, .24),
@@ -809,7 +838,7 @@ class LandBrush {
           straw: true,
         );
       case 7:
-        _gabled(
+        gabled(
           place,
           front: (.92, .48),
           side: (.7, .27),
@@ -824,25 +853,24 @@ class LandBrush {
         yurt(x, y, w, h);
         return rest();
       case 10:
-        return _canalHouse(x, y, w, h, base, at);
+        final pale = (at * 1000).round() % 4 > 1;
+        return _canalHouse(place, pale ? wall : const (.8, .42), const (
+          .46,
+          .22,
+        ));
     }
-    final pale = at * 100 % 3 < 1.5;
-    block(
-      x,
-      base,
-      w,
-      h,
-      pale ? wall : (.66, .4),
-      pale ? (.66, .38) : (.48, .28),
-      glass: .14,
-    );
+    // En la ciudad, las altas de color y las de tejado encaladas, que van delante.
+    const side = (.46, .22);
     if (kind == 4) {
-      rect(x - k * .6, y - 1.2 * k, w + 1.2 * k, 1.6 * k, wall, ny: .14);
-      chimney(x, y - k, w);
+      const front = (.76, .4);
+      chimney(x, y, w);
+      final fw = prism(x, base, w, h, front, side);
+      panes(x, y, fw, h);
+      panes(x + fw, y, w - fw, h);
+      door(x + (1.6 * k).round(), base);
     } else {
-      gable(x, y, w, (b.land.style == LandStyle.north ? 9 : 5) * k, (.25, .1));
+      gabled(place, side: side, floors: 6);
     }
-    rect(x - .5, base, w + 1, 1.5 * k, (.26, .1));
   }
 
   /// La casa en los formatos pequeños: tejado, dos caras y un hueco. Más no cabe.

@@ -123,12 +123,12 @@ const villageHouses = <House>[
 
 /// Las del muelle de la ciudad: de vecinos, más altas y seguidas.
 const _townHouses = <House>[
-  ((.55, -2, 13, 22, 4), false),
+  ((.54, -2, 13, 24, 4), false),
   ((.512, 1, 12, 15, 3), true),
-  ((.585, 1, 13, 18, 3), false),
-  ((.7, -2, 14, 25, 4), false),
+  ((.574, 1, 13, 18, 3), false),
+  ((.692, -2, 14, 27, 4), false),
   ((.662, 1, 13, 16, 3), true),
-  ((.74, 1, 13, 19, 3), false),
+  ((.727, 1, 13, 19, 3), false),
   ((.795, 1, 13, 21, 4), true),
 ];
 

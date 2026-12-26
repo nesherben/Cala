@@ -29,7 +29,7 @@ class VineyardPainter extends LandBrush {
     for (final (h, always) in housesOf(b.land)) {
       if (roomy || always) house(h);
     }
-    _manor(b.span * .85);
+    _manor(b.span * .872);
   }
 
   void _hills(double up, double swing, Shade tone, double seed) {
@@ -104,13 +104,13 @@ class VineyardPainter extends LandBrush {
     }
   }
 
-  /// La casa grande, con su torre.
-  void _manor(double x) {
-    final base = floor(x) + 4 * k;
-    block(x, base, 19 * k, 12 * k, (.72, .42), (.6, .34), glass: .14);
-    gable(x, base - 12 * k, 19 * k, 4.5 * k, (.27, .11));
-    block(x + 3 * k, base, 9 * k, 23 * k, wall, (.74, .46), glass: .14);
-    gable(x + 3 * k, base - 23 * k, 9 * k, 4 * k, (.27, .11), eaves: 1.2);
-    rect(x + 14 * k, base - 5.5 * k, 3 * k, 5.5 * k, (.16, .07));
+  /// La casa grande, con su torre: las mismas paredes y tejados que las demás.
+  void _manor(double at) {
+    double r(double v) => (v * k).roundToDouble();
+    final x = at.roundToDouble(), base = (floor(at) + 4 * k).roundToDouble();
+    final tw = r(12), th = r(23), h = r(10);
+    gabled((x, base - th, tw, th, base), floors: 8);
+    gabled((x + tw - r(1), base - h, r(16), h, base), front: (.86, .42));
+    settle(x, tw + r(15), base);
   }
 }

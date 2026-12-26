@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 26-12-2026, con la versión 1.16.2
+- **Puesta al día:** 26-12-2026, con la versión 1.16.3
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -414,7 +414,7 @@ Salen del vídeo de referencia (apartado de cabecera). Un cambio que rompa una n
 |---|---|---|
 | 1. Silueta | Se reconoce solo por el contorno, con cumbre, hombros o pico propios | En negro liso se sigue sabiendo qué es |
 | 2. Dos caras | Una a la luz (izquierda) y otra en sombra (derecha), a un tono entero de distancia (0,2 o más). Dentro de una textura, como los bloques de roca, basta con 0,15 | El corte se ve también al mediodía y al atardecer |
-| 3. Filo | Un píxel claro en la cresta o cumbrera. Donde toca con lo de detrás, uno oscuro; en las casas de los pueblos no, que ahí separa la luz | No se funde con el cielo ni con el vecino |
+| 3. Filo | Un píxel claro en la cresta o cumbrera. Donde toca con lo de detrás, uno oscuro; en los edificios no, que ahí separa la luz | No se funde con el cielo ni con el vecino |
 | 4. Un detalle | Uno por material, y siguiendo su forma: barrancos que se abren hacia abajo, repisas en la roca, ondas que siguen la duna, hileras de viña, vetas del hielo | Nada de ruido suelto por píxel |
 | 5. Apoyo | Lo grande acaba en bruma o en un pie más oscuro; lo pequeño, con una sombra debajo | Nada flota |
 
@@ -428,10 +428,11 @@ Están en `land_brush.dart`. Un paisaje nuevo empieza por ellas, y no se hace ot
 | `swell` | Lomas. Con `folds: true`, cubiertas de lomas más pequeñas (`knolls`): la ladera de las casas |
 | `crag` | Pared de roca en bloques: repisa a la luz, cara clara, cara en sombra y grieta |
 | `gully` | Barrancos y vaguadas |
-| `_gabled`, `_flat` | Casa a dos aguas y casa de azotea |
+| `gabled`, `_flat` | Casa a dos aguas, de uno o varios pisos, y casa de azotea |
 | `_tinyHouse` | La casa de los formatos pequeños |
 | `settle` | Asienta en el terreno lo que se apoya en él |
-| `block`, `gable` | Edificios altos y sus tejados: ciudad, canales y bodegas |
+| `prism`, `panes`, `door` | Todo lo demás que se construye: cuerpo a dos caras, filas de ventanas y puerta |
+| `gable` | Tejado ancho a dos aguas, visto de lado |
 
 #### Suelos
 
@@ -451,7 +452,10 @@ Las casas forman parte de la ladera; no son un recorte puesto encima.
 - **Asentadas** (`settle`): el terreno les tapa el pie a trozos, echan sombra a la derecha y les crece alguna mata en las esquinas, salvo en el desierto y en el hielo. Los palafitos van sobre pilotes, sin asentar.
 - **Pocas:** cinco como mucho por pueblo. Por bancal, una delante y, como mucho, otra más pequeña detrás.
 - **Con sentido:** en la montaña, el campo y el viñedo no hay azoteas.
-- La ciudad y los canales van aparte: fachadas altas y seguidas, con contorno, porque se tapan unas a otras.
+- **Los edificios grandes, igual que las casas:** ciudad, canales, bodega y torre del desierto. Sin contorno, cara clara a la izquierda, costado en sombra y las mismas ventanas y puertas. Entre dos seguidos, el costado oscuro de uno separa la cara clara del otro.
+- **El costado no puede tener el tono de lo que hay detrás:** contra el cielo o la arena clara, hacia 0,46.
+- **Ciudad:** delante, las encaladas con tejado; detrás, las altas de color; al fondo, torres casi del tono del cielo y con pocas ventanas. Las cúpulas son del tono de los tejados.
+- **Canales:** frontón escalonado con el remate claro y el tejado asomando por detrás. Se alternan encaladas y de color.
 
 #### Cala y sus cosas
 
@@ -486,8 +490,9 @@ Para no volver a ello sin que lo pida el usuario:
 
 | Qué | Por qué no |
 |---|---|
-| Casas con contorno negro, o más grandes para que se vean | Parecían un pegote con bordes duros |
+| Casas o edificios con contorno negro, o más grandes para que se vean | Parecían un pegote con bordes duros |
 | Casas tan fundidas con el terreno que pierden la forma | No se reconocían |
+| Fachadas con ventanas en rejilla apretada | No se leía el edificio y no iba con las casas |
 | Laderas en surcos paralelos | Parecían rayas de cebra |
 | Ruido por píxel en suelos y roca | Se ve borroso |
 | Gorro de Navidad en cono con ala, o en puntos finos | Parecía un tejado, y no encajaba con el gato |

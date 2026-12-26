@@ -22,14 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Casas nuevas en todos los pueblos, asentadas en el terreno.\n"
-    "Roca, prados y laderas con más relieve.\n"
-    "Casas más claras en los widgets pequeños.\n"
-    "La bufanda de Cala ya no se rompe al levantar la zarpa.",
-    "en-US": "New houses in every village, settled into the land.\n"
-    "Rock, meadows and hillsides with more relief.\n"
-    "Clearer houses in the small widgets.\n"
-    "Cala's scarf no longer breaks when the cat lifts a paw.",
+    "es-ES": "Edificios nuevos en la ciudad, los canales, el viñedo y el desierto, con el mismo dibujo que las casas de los pueblos.\n"
+    "Torres, cúpulas y tejados más claros, de día y de noche.",
+    "en-US": "New buildings in the city, canals, vineyards and desert, drawn like the village houses.\n"
+    "Clearer towers, domes and roofs, day and night.",
 }
 
 

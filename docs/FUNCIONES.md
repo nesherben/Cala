@@ -479,6 +479,12 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.16.3
+- Los edificios del desierto, el viñedo, los canales y la ciudad no seguían el diseño de las casas (petición del usuario, 26-12-2026): llevaban contorno y ventanas en rejilla. Ahora todo lo construido usa las mismas piezas: cara clara, costado en sombra, tejado oscuro y pocas ventanas.
+- La torre del desierto se montaba sobre una casa, y la bodega del viñedo parecía un bloque de pisos.
+- En la ciudad, el reloj, las cúpulas y el rascacielos escalonado, dibujados de nuevo.
+- Los mismos edificios en la esfera del reloj (1.4.3).
+
 ### Versión 1.16.2
 - Con nieve, una parcela del campo se quedaba sin cubrir y la primera fila de abetos del bosque salía a rayas. Se vio al rehacer las capturas de la ficha.
 - Al levantar la zarpa, la pata tapaba un trozo de la bufanda de Cala: ahora sale por debajo.
