@@ -52,7 +52,7 @@ class WeatherPanel extends ConsumerWidget {
           constraints: const BoxConstraints(minHeight: 48),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               // En «Ahora», la hora real; si no, la elegida.
               if (view.isNow)
@@ -231,7 +231,7 @@ class _Facts extends StatelessWidget {
                       Text(name, style: pixelText(14, t.soft)),
                       Wrap(
                         spacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.end,
                         children: [
                           Swap('$value', child: MeasureText(value, size: 19)),
                           if (name == tr.wind &&
@@ -593,7 +593,7 @@ class PanelFooter extends ConsumerWidget {
         // letra muy grande, debajo.
         const Wrap(
           alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.end,
           spacing: 12,
           children: [MadeBy(), CoffeeForCala()],
         ),

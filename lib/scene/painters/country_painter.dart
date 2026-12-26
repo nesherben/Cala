@@ -66,34 +66,22 @@ class CountryPainter extends LandBrush {
     );
   }
 
-  /// Parcelas en las lomas, separadas por setos que bajan la cuesta. Los surcos siguen la
-  /// loma, y cada parcela se lleva un tono con la de al lado.
+  /// Los cultivos de la izquierda, en lomas como la ladera del pueblo; el tono, según la
+  /// estación. Con parcelas de lindes rectas, el campo y su reflejo parecían una piedra.
   void _fields() {
-    final (light, dark) = switch (b.land.season) {
-      Season.winter => (.42, .36),
-      Season.spring => (.56, .42),
-      Season.summer => (.7, .52),
-      Season.autumn => (.6, .46),
+    final light = switch (b.land.season) {
+      Season.winter => .42,
+      Season.spring => .54,
+      Season.summer => .66,
+      Season.autumn => .56,
     };
-    for (var x = 0; x < b.width; x++) {
-      final top = pasture(b, noise, x.toDouble());
-      for (var y = top.floor(); y < hy; y++) {
-        final depth = (y - top) / k;
-        // Un poco más anchas cuanto más cerca.
-        final u = (x - b.span * .2) / k / (1 + depth * .02) + depth * .35 + 200;
-        final plot = (u / 27).floor(), across = u % 27;
-        final tone = plot.isEven ? light : dark;
-        final furrow = depth % 4 < 1 && across > 3;
-        final c = depth < 1
-            ? tone + .16
-            : across < 1.8
-            ? .29
-            : furrow
-            ? tone - .07
-            : tone;
-        put(x, y, (c, c * .48), ny: .08);
-      }
-    }
+    swell(
+      0,
+      (x) => pasture(b, noise, x),
+      (light, light * .48),
+      44,
+      folds: true,
+    );
   }
 
   /// La ladera del pueblo, de hierba.

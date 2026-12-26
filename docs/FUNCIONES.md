@@ -128,7 +128,8 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Sin nada que pedir, el juego depende de dónde se toque: cabeza, mimos; aire a los lados, mariposa; cuerpo, ovillo; suelo, pez. Con siete toques seguidos se echa una siesta. La franja de arriba abre la aplicación.
 - Su día: saluda con la zarpa por la mañana, sestea de 14 a 16, mira a los lados y duerme de noche. La lluvia, la tormenta, el calor y el frío mandan sobre eso.
 - Cada acción son doce imágenes seguidas que empiezan y acaban sentado: ni saltos ni cortes (`lib/scene/pet_strip.dart`). Hay una lámina por hora para 48 horas; después se repite la de la misma hora.
-- **Después:** cariño que se acumula y objetos (cojín, collar, caja).
+- **Regalos** (1.17.1, petición del usuario del 26-12-2026: acabarlo). Cada cosa que pide y se le da suma cariño, que nunca baja. Con 3, 10 y 25 sale un bocadillo con un paquete; al tocarlo se abre y Cala estrena, para siempre, un collar con medalla, un cojín y una caja de cartón donde duerme. Los tres primeros deseos ya dan el collar.
+- El regalo se ve en cuanto se redibuja la lámina: unos segundos, con red. Jugar sin que lo pida no suma. En tormenta no hay cojín, porque se esconde tras la roca; con bufanda, el collar queda debajo.
 
 ### ☑ E2. Todo cambia poco a poco
 - Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se desvanecen y las ventanas se encienden una a una.
@@ -162,8 +163,8 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
 - Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y el paisaje según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
 - **Reparto (rediseño del 26-12-2026, a petición del usuario):** el paisaje ocupa la parte de arriba, sin letras encima; la hora y los datos van debajo, sobre el color del suelo.
-- **Paisaje:** en los ajustes de la esfera se elige uno de los diecisiete de la app, con vista en directo, o se guardan varias copias con distinto paisaje. No puede seguir al lugar: el formato no da la ubicación.
-- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va debajo del grado; la mínima y máxima no la repiten. También se eligen la unidad (la del reloj, °C o °F) y si se ven la mínima y la máxima. El idioma es el del reloj.
+- **Paisaje:** en los ajustes de la esfera se elige entre cinco, los más distintos entre sí (cala, ciudad, montaña, sabana y hielo), con vista en directo, o se guardan varias copias con distinto paisaje. Hasta la 1.4.3 eran diecisiete; se redujeron para simplificarla (petición del usuario, 26-12-2026). No puede seguir al lugar: el formato no da la ubicación.
+- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va debajo del grado; la mínima y máxima no la repiten. También se elige la unidad (la del reloj, °C o °F). La mínima y máxima se ven siempre: su ajuste se quitó en la 1.4.4 para simplificarla. El idioma es el del reloj.
 - El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y «--°». Con datos viejos siguen saliendo, más apagados; con un cielo desconocido, nubes y claros.
 - Al mirar el reloj se mueven unos 8 segundos el mar, el velero, la cola del gato, la lluvia y la nieve; luego se queda quieta, para no gastar batería. Son recortes: animar la pantalla entera pasaría de los 100 MB que admite Google Play.
 - En reposo: fondo negro con la hora, la fecha y los grados bajo el perfil del paisaje elegido en una línea tenue, con el gato y las luces encendidas (petición del usuario, 24-12-2026). Enciende menos del 15 % de la pantalla que admite Google (un 12 % con la ciudad y cerca del 15 % en el peor caso, medido en el emulador).
@@ -482,6 +483,16 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.17.1
+- Regalos para la mascota del inicio: collar, cojín y caja (E8).
+- Cala, en su widget, con la silueta de la app en píxeles enteros y los ojos abiertos también de día. La roca, con la luz fundida hacia abajo (petición del usuario, 26-12-2026).
+- Widgets pequeños rehechos: Cala ya no parece flotar, y el paisaje va en tonos lisos con la trama solo en los cambios (petición del usuario, 26-12-2026).
+- En la ciudad ya no asoma el mar entre Cala y la chimenea (petición del usuario, 26-12-2026).
+- Paisajes repasados (petición del usuario, 26-12-2026): los cultivos del campo van en lomas, sin el parche que parecía una piedra; la mesa de la selva se recorta entera contra el cielo; la loma lejana del bosque es lisa, y la nieve de los montes del fondo se distingue del cielo.
+- La taza del café, con volumen: la luz pasa a la sombra en trama fina. El plato se apoya en la línea del texto (petición del usuario, 26-12-2026).
+- De noche, en los widgets y en la esfera, la silueta de la ciudad se distingue del cielo.
+- Esfera 1.4.4, más sencilla (petición del usuario, 26-12-2026): cinco paisajes, retocados como los de la app, y dos ajustes, paisaje y unidad. La mínima y máxima se ven siempre.
 
 ### Versión 1.17.0
 - Cala vive en el inicio: su widget es una mascota que pide comer, jugar o mimos, con rutina propia y movimientos seguidos en vez de cuatro imágenes sueltas (E8).

@@ -78,6 +78,7 @@ class WidgetPublisher {
           landscapeOf(forecast, landscape, forecast.fetchedAt),
           widgetSizes(folder).toString(),
           wallSize(folder),
+          petGifts(folder),
         );
         // La carpeta se borra si nadie la usa, y puede volver a hacer falta.
         if (key == _done[name] && folder.existsSync()) return;
@@ -150,6 +151,19 @@ SceneSize? wallSize(Directory folder) {
   }
 }
 
+/// Los regalos que tiene ya la mascota del inicio, que anota `PetWishes.kt`. Son los mismos
+/// en todas las ciudades.
+int petGifts(Directory folder) {
+  try {
+    final n = jsonDecode(
+      File('${folder.parent.path}/pet_gifts.json').readAsStringSync(),
+    );
+    return (n as int).clamp(0, PetGift.values.length);
+  } catch (_) {
+    return 0;
+  }
+}
+
 /// Horas con fondo de pantalla: después de dos días se repiten.
 const _wallHours = 48;
 
@@ -161,7 +175,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v60';
+const _version = 'v68';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -186,11 +200,12 @@ void renderWidgetFiles(
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
   final exact = widgetSizes(folder), wall = wallSize(folder);
+  final gifts = petGifts(folder);
   // Si el índice actual ya es de esta previsión, no hay nada que hacer.
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
       '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
-      '${units.temperature.name}_${festive ? 1 : 0}_'
+      '${units.temperature.name}_${festive ? 1 : 0}_${gifts}_'
       '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
       '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
@@ -269,7 +284,12 @@ void renderWidgetFiles(
       final pet = hours.length < _petHours ? '${stamp}_${time}_pet.png' : null;
       if (pet != null) {
         File('${folder.path}/$pet').writeAsBytesSync(
-          encodeIndexedPng(petStrip(state), petSheet.$1, petSheet.$2, colors),
+          encodeIndexedPng(
+            petStrip(state, gifts: gifts),
+            petSheet.$1,
+            petSheet.$2,
+            colors,
+          ),
         );
         used.add(pet);
       }

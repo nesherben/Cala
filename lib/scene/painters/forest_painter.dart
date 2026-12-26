@@ -8,7 +8,8 @@ class ForestPainter extends LandBrush {
   ForestPainter(super.b, super.noise);
 
   void paint() {
-    _ridge(36, 24, (.52, .28), 12, 4, mist: .04);
+    // La lejana, lisa: con medias tintas quedaban puntos sueltos sobre el cielo.
+    _ridge(36, 24, (.5, .27), 12, 5, mist: 0, shade: 0);
     _ridge(20, 22, (.36, .18), 88, 6);
     soil(Cover.grass, () => _ridge(7, 13, (.27, .1), 140, 8, mist: 0));
     soil(Cover.grass, _bank);
@@ -34,6 +35,7 @@ class ForestPainter extends LandBrush {
     double seed,
     double wide, {
     double mist = .1,
+    double shade = .06,
   }) {
     for (var x = 0; x < b.width; x++) {
       final u = x / k;
@@ -56,12 +58,12 @@ class ForestPainter extends LandBrush {
         final low = haze > .02
             ? 0.0
             : right
-            ? .06
+            ? shade
             : 0.0;
         put(x, y, (
           tone.$1 - low + haze,
           tone.$2 - low * .4 + haze * .4,
-        ), ny: .03);
+        ), ny: shade / 2);
       }
     }
   }

@@ -29,6 +29,12 @@ class CatPlay {
   double nod = 0, lean = 0, climb = 12;
   int? gaze;
   bool flick = false, drowsy = false;
+
+  /// Lleva puesto el collar que le regalaron en el widget.
+  bool collar = false;
+
+  /// De cerca, en su widget: con dibujo propio y con los ojos abiertos; [blink], cerrados.
+  bool near = false, blink = false;
   double? _paw;
 
   /// Lleva la pata, estirada [v] de 0 a 1, hacia el punto [px], [py].

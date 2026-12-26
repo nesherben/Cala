@@ -2,6 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cala/scene/pet_strip.dart';
+import 'package:cala/scene/scene_engine.dart';
+import 'package:cala/domain/landscape.dart';
+import 'package:cala/domain/feast.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/widget_publisher.dart';
@@ -73,6 +77,40 @@ void main() {
       (n, f) => n + f.lengthSync(),
     );
     expect(total, lessThan(4 * 1024 * 1024));
+  });
+
+  test('la mascota estrena lo que le regalan', () {
+    final root = Directory.systemTemp.createTempSync('cala');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final folder = Directory('${root.path}/widget')..createSync();
+    final gifts = File('${root.path}/pet_gifts.json');
+    expect(petGifts(folder), 0);
+    gifts.writeAsStringSync('2');
+    expect(petGifts(folder), 2);
+    gifts.writeAsStringSync('99');
+    expect(petGifts(folder), PetGift.values.length);
+    gifts.writeAsStringSync('nada');
+    expect(petGifts(folder), 0);
+
+    // Cada regalo se ve, y ninguno quita lo anterior.
+    final s = SceneState()
+      ..advance(
+        const SceneParams(
+          hour: 12,
+          sky: SkyKind.cloudy,
+          cloud: 90,
+          windKmh: 5,
+          sunrise: 7,
+          sunset: 19,
+        ),
+        snap: true,
+      );
+    final sheets = [
+      for (var i = 0; i <= PetGift.values.length; i++) petStrip(s, gifts: i),
+    ];
+    for (var i = 1; i < sheets.length; i++) {
+      expect(sheets[i], isNot(orderedEquals(sheets[i - 1])), reason: '$i');
+    }
   });
 
   testWidgets('con el fondo puesto, dos días de imágenes a su medida', (
@@ -215,6 +253,38 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: reason,
         );
+      }
+    }
+  });
+
+  test('hay imagen en cualquier medida de widget, a cualquier hora', () {
+    for (final (w, h) in const [
+      (30, 20),
+      (245, 22),
+      (92, 52),
+      (60, 300),
+      (600, 20),
+    ]) {
+      final engine = SceneEngine(w, h);
+      for (final kind in LandKind.values) {
+        for (final hour in const [13.0, 23.0]) {
+          final s = SceneState()
+            ..advance(
+              SceneParams(
+                hour: hour,
+                sky: SkyKind.snow,
+                cloud: 90,
+                windKmh: 30,
+                sunrise: 7,
+                sunset: 20,
+                moonPhase: .45,
+                land: Landscape(kind),
+                feast: Feast.christmas,
+              ),
+              snap: true,
+            );
+          expect(() => engine.render(s, 4), returnsNormally, reason: '$w×$h');
+        }
       }
     }
   });

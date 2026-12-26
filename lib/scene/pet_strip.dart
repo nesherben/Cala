@@ -26,7 +26,11 @@ enum PetMood {
   wantsFish,
   wantsYarn,
   wantsLove,
+  gift,
 }
+
+/// Lo que se le ha regalado, por orden: collar, cojín y caja.
+enum PetGift { collar, cushion, box }
 
 /// El gato de cerca, para el widget de la mascota: una fila por [PetMood] y, en cada una,
 /// [petFrames] imágenes seguidas que empiezan y acaban en la misma postura.
@@ -55,30 +59,43 @@ bool _dozing(SceneState s) =>
     s.heat < .5 &&
     (s.night > .5 || s.hour >= 14 && s.hour < 16);
 
-Uint32List petStrip(SceneState state) {
+/// [gifts]: cuántos regalos de [PetGift] tiene ya.
+Uint32List petStrip(SceneState state, {int gifts = 0}) {
   final (across, tall) = petSheet;
   final out = Uint32List(across * tall);
   final back = _backdrop(state), b = ToneBuffer(_wide, _high);
+  settle(back);
+  // El cero exacto es de la roca: así se sabe dónde empieza.
+  for (var p = 0; p < back.tones.length; p++) {
+    if (back.tones[p] == 0) back.tones[p] = 1e-4;
+  }
   final pixels = Uint32List(_wide * _high);
   final palette = ScenePalette.forState(state), inks = paletteInks(palette);
   // El asiento no cambia en toda la hora: se dibuja una vez.
   final seat = ToneBuffer(_wide, _high)..tones.setAll(0, back.tones);
   _seat(seat, state);
+  // En la tormenta se esconde tras la roca: sin cojín.
+  if (gifts > PetGift.cushion.index && state.storm < .5) _cushion(seat, state);
   for (final mood in PetMood.values) {
     for (var i = 0; i < petFrames; i++) {
       final (seconds, cat, toy) = _pose(state, mood, i);
+      cat.collar = gifts > PetGift.collar.index;
       b.tones.setAll(0, back.tones);
       b.details.clear();
       paintPrecipitation(b, state, _scenery.drops, seconds);
       for (var p = 0; p < b.tones.length; p++) {
         if (seat.tones[p] != back.tones[p]) b.tones[p] = seat.tones[p];
       }
-      paintCat(b, state, seconds, _left, _top, _scale, cat);
+      // En la caja duerme más alto, con la cabeza asomada.
+      final boxed = cat.drowsy && gifts > PetGift.box.index;
+      if (boxed) cat.collar = false;
+      paintCat(b, state, seconds, _left, _top - (boxed ? 5 : 0), _scale, cat);
       if (toy != null) {
         toy(b);
       } else if (cat.visible) {
         paintLure(b, state, seconds, cat);
       }
+      if (boxed) _box(b, state);
       dither(b, palette, pixels);
       final big = withDetails(pixels, _wide, _high, b.details, inks);
       for (var y = 0; y < petHeight; y++) {
@@ -100,6 +117,8 @@ _Pose _pose(SceneState s, PetMood mood, int i) {
     ..top = _top
     ..scale = _scale
     ..climb = 5
+    ..near = true
+    ..blink = i == 8
     // La cola da una vuelta entera: la última imagen enlaza con la primera.
     ..sway = i / petFrames;
   if (mood == PetMood.nap || mood == PetMood.rest && _dozing(s)) {
@@ -117,7 +136,8 @@ _Pose _pose(SceneState s, PetMood mood, int i) {
     PetMood.fish => _fish(s, cat, i),
     PetMood.wantsFish ||
     PetMood.wantsYarn ||
-    PetMood.wantsLove => _wish(s, cat, mood, i),
+    PetMood.wantsLove ||
+    PetMood.gift => _wish(s, cat, mood, i),
     _ => _rest(s, cat, i),
   };
 }
@@ -269,7 +289,8 @@ _Pose _fish(SceneState s, CatPlay cat, int i) {
 
 /// Pide algo: mira lo que le falta, da unos golpecitos y encima le sale el bocadillo.
 _Pose _wish(SceneState s, CatPlay cat, PetMood mood, int i) {
-  final love = mood == PetMood.wantsLove;
+  // Sin nada en el suelo: mimos, o un regalo por abrir.
+  final love = mood == PetMood.wantsLove || mood == PetMood.gift;
   const pat = <double>[0, 0, 0, 0, .3, .55, .3, .55, .3, 0, 0, 0];
   cat
     ..busy = !love
@@ -290,6 +311,7 @@ _Pose _wish(SceneState s, CatPlay cat, PetMood mood, int i) {
       _bubble(b, switch (mood) {
         PetMood.wantsFish => _fishSign,
         PetMood.wantsYarn => _yarnSign,
+        PetMood.gift => _giftSign,
         _ => _heartSign,
       }, i % petFrames < 6 ? 0 : 1);
     },
@@ -323,6 +345,62 @@ const _heartSign = [
   '....###....',
   '.....#.....',
 ];
+
+const _giftSign = [
+  '..##...##..',
+  '...##.##...',
+  '.####.####.',
+  '.####.####.',
+  '...........',
+  '.####.####.',
+  '.####.####.',
+];
+
+/// Cojín mullido bajo Cala, con un ribete.
+void _cushion(ToneBuffer b, SceneState s) {
+  const x = 33.0, y = _ground + 2.5, wide = 20.0, tall = 4.5;
+  final light = lerp(.92, .76, s.night);
+  bool inside(double u, double v) => u * u * u * u + v * v < 1;
+  for (final edge in const [true, false]) {
+    for (var j = -tall.ceil(); j <= tall; j++) {
+      for (var i = -wide.ceil(); i <= wide; i++) {
+        final u = i / wide, v = j / tall;
+        if (!inside(u, v)) continue;
+        if (edge) {
+          b.rect(x + i - 1, y + j - 1, 3, 3, 0);
+          continue;
+        }
+        // Se funde de un lado al otro; bajo el ribete, un tono menos.
+        final dark = smoothstep(-1.1, 1.3, u * .9 + v * .5);
+        b.put(x + i, y + j, light * (1 - dark * .75) * (j == 1 ? .6 : 1));
+      }
+    }
+  }
+}
+
+/// La caja de cartón donde duerme: delante de él, con las solapas abiertas.
+void _box(ToneBuffer b, SceneState s) {
+  const x = 14, y = 62, wide = 38, tall = 11;
+  final light = lerp(.84, .66, s.night);
+  b.rect(x - 1, y - 1, wide + 2, tall + 2, 0);
+  for (var j = 0; j < tall; j++) {
+    for (var i = 0; i < wide; i++) {
+      final dark = smoothstep(-.1, 1.2, i / wide * .8 + j / tall * .35);
+      // La cinta de embalar, en medio, y el canto, claro.
+      final tape = i > 16 && i < 21 && j < 5;
+      final tone = light * (1 - dark * .65);
+      b.put(x + i, y + j, j == 0 ? tone + .15 : tone * (tape ? .6 : 1));
+    }
+  }
+  // Las solapas, hacia fuera: una a la luz y otra en sombra.
+  for (var i = 0; i < 6; i++) {
+    b
+      ..rect(x - 1 - i, y - 1 + i ~/ 2, 1, 4, 0)
+      ..rect(x - 1 - i, y + i ~/ 2, 1, 2, light)
+      ..rect(x + wide + i, y - 1 + i ~/ 2, 1, 4, 0)
+      ..rect(x + wide + i, y + i ~/ 2, 1, 2, light * .45);
+  }
+}
 
 /// Bocadillo claro con el dibujo en oscuro, a la izquierda de la cabeza.
 void _bubble(ToneBuffer b, List<String> sign, int down) {
@@ -541,15 +619,24 @@ void _model(ToneBuffer b, SceneState s, Float32List before) {
       depth++;
       // Por el centro le llega más luz.
       final near = 1 - smoothstep(8, 34, (x - 34).abs().toDouble());
+      // Al pie de Cala, su sombra.
+      final under = 1 - smoothstep(9, 17, (x - 33).abs().toDouble());
       if (depth == 0) {
-        t[p] = light * (.45 + near * .55);
-      } else if (y > _ground - 4) {
-        final n = roof
-            ? ((y - _ground).floor() % 3 == 0 || (x + y ~/ 3 * 3) % 6 == 0
-                  ? .2
+        t[p] = light * (.6 + near * .5);
+      } else if (y >= _ground - 3) {
+        // La luz cae desde arriba y se funde hacia abajo y a los lados.
+        final fall = 1 - smoothstep(0, 13, depth.toDouble());
+        final grain = roof
+            ? ((y - _ground).floor() % 4 == 0 ||
+                      (x + (y - _ground).floor() ~/ 4 * 4) % 8 == 0
+                  ? -.12
                   : 0.0)
-            : smoothstep(.48, .74, noise.soft(x * 7, y * 13)) * .36;
-        t[p] = n * (1 - depth / 16).clamp(0.0, 1.0) * lerp(1, .7, s.night);
+            : (noise.soft(x * 5, y * 11) - .5) * .3;
+        final shade = under * (1 - smoothstep(1, 6, y - _ground)) * .5;
+        t[p] = math.max(
+          0,
+          light * fall * (.5 + near * .5) * (1 - shade) + grain * fall,
+        );
       }
     }
   }

@@ -122,6 +122,8 @@ Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascari
 
 Pon su widget y tendrás una mascota. De vez en cuando sale un bocadillo con lo que quiere: un pez, el ovillo o mimos. Tócalo y se lo das. Si no pide nada, juega a una cosa distinta según le toques la cabeza, el cuerpo, el aire o el suelo.
 
+Cuanto más le das lo que pide, más cariño te coge, y con el tiempo llegan regalos: un collar con medalla, un cojín y una caja de cartón, que es donde mejor duerme.
+
 Saluda por la mañana, sestea después de comer y duerme de noche. Si estás liado, no pasa nada: ni enferma, ni se enfada, ni te manda avisos.
 
 ### Adornos de fiesta
@@ -138,7 +140,7 @@ Siempre el faro y el gato, con los colores de la hora y del tiempo.
 
 ### También en el reloj
 
-Una esfera para Wear OS 5 o posterior, con el tiempo y las fases de la luna. Se elige entre los diecisiete paisajes de la app: mantén pulsada la esfera y toca el lápiz. En reposo queda el perfil del paisaje en una línea, con las luces encendidas y el gato. Funciona sin el móvil.
+Una esfera para Wear OS 5 o posterior, con el tiempo y las fases de la luna. Muestra la hora, la fecha, el cielo, los grados y la mínima y máxima. Se elige entre cinco paisajes, cala, ciudad, montaña, sabana y hielo: mantén pulsada la esfera y toca el lápiz. En reposo queda el perfil del paisaje en una línea, con las luces encendidas y el gato. Funciona sin el móvil.
 
 ![La esfera con la cala al sol, la sabana al atardecer, la montaña con lluvia, la ciudad de noche y en reposo](docs/imagenes/reloj.png)
 
@@ -189,7 +191,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Up to five cities**, with the latest forecast available offline.
 - **An app icon that changes colour** with the time of day and the weather.
-- **A watch face** for Wear OS 5 or later. Pick any of the seventeen landscapes in the app: press and hold the face, then tap the pencil. At rest it keeps the outline of the landscape, with its lights on and the cat. It works without the phone.
+- **A watch face** for Wear OS 5 or later. It shows the time, the date, the sky, the temperature and the day's low and high. Pick one of five landscapes, cove, city, mountains, savanna or ice: press and hold the face, then tap the pencil. At rest it keeps the outline of the landscape, with its lights on and the cat. It works without the phone.
 - **In English and Spanish.** No ads, no accounts, no usage statistics.
 
 <details>
@@ -234,7 +236,7 @@ To set another city, touch and hold the widget and tap its settings button.
 
 ![Cala's widget: it asks for a fish, eats it, plays with yarn and gets strokes](docs/imagenes/widgets/mascota.gif)
 
-**Cala lives on your home screen.** Now and then a speech bubble shows what it wants: a fish, the ball of yarn or some strokes. Tap it and it gets it. When it wants nothing, it plays a different game depending on whether you tap its head, its body, the air or the ground. It waves in the morning, naps after lunch and sleeps at night. If you are busy, no harm done: it never gets ill, sulks or sends you notifications.
+**Cala lives on your home screen.** Now and then a speech bubble shows what it wants: a fish, the ball of yarn or some strokes. Tap it and it gets it. When it wants nothing, it plays a different game depending on whether you tap its head, its body, the air or the ground. The more you give it what it asks for, the fonder it grows, and presents arrive over time: a collar with a tag, a cushion and a cardboard box, its favourite place to sleep. It waves in the morning, naps after lunch and sleeps at night. If you are busy, no harm done: it never gets ill, sulks or sends you notifications.
 
 **To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
 

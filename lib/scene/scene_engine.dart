@@ -136,6 +136,7 @@ class _Stage {
     paintParasol(b, state);
     paintBoat(b, state, seconds, _glow);
     paintFog(b, state, noise);
+    if (b.unit < .6) settle(b, 1 - state.night);
     if (falling) paintPrecipitation(b, state, drops, seconds);
     paintForeground(b, state, noise, seconds, play);
     paintFeastFront(b, state, noise, seconds);

@@ -38,7 +38,7 @@ class PetWidget : CalaWidget() {
             // Lo que pedía el widget al tocarlo: a otras horas, con otra ciudad, puede no pedir.
             val wish = if (intent.getBooleanExtra(EXTRA_ASKED, false)) wishes.now() else null
             val mood = if (nap) NAP else wish?.game ?: touched
-            if (!nap) wishes.give(mood)
+            if (!nap) wishes.give(mood, wish)
             // Con muchos toques seguidos solo cuenta el último.
             if (turn == taps) draw(app, mood)
             // Hasta que esto acaba, Android no entrega el toque siguiente.

@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 26-12-2026, con la versión 1.17.0
+- **Puesta al día:** 26-12-2026, con la versión 1.17.1
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -128,7 +128,7 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Fondo de pantalla | Dos clases, si el móvil lo permite. **Que cambie solo:** fondo animado de Android que enseña cada hora la escena de la ciudad de la app, con su luz, su tiempo y su paisaje. No se mueve ni gasta con la pantalla apagada; usa las imágenes que se preparan con las de los widgets (48 horas; después se repite la misma hora) y, puesto, la previsión se pide también con la app cerrada, como con un widget. Su vista previa enseña un día de muestra a cámara rápida: empieza en la escena de ahora, la luz recorre las 24 horas en 24 segundos y el tiempo cambia cada tres: de madrugada, despejado y niebla (o nieve, si hace menos de 10 °C); de día, claros, cubierto, lluvia y tormenta; al ocaso, despejado, y de noche, claros, con un rótulo de la hora y el tiempo que se ven; con «Quitar animaciones» se queda en la de ahora. **Uno a tu gusto:** se elige hora, tiempo, paisaje y, si hay fiesta, sus adornos, en tres pestañas (hora, tiempo y paisaje, con dibujos que se deslizan; cada nombre va en una sola línea y las casillas de una fila son todas iguales, a la medida del nombre más largo); empieza como la portada y «Como ahora» vuelve a ella. Al deslizar el dibujo de lado a lado se pasa de un paisaje a otro, también a pantalla completa, y tras el último vuelve el primero; un rótulo dice cuál es. El que cambia solo no se desliza: enseña su día de muestra. Al ponerlo se pregunta dónde: inicio, bloqueo o los dos. También se guarda o envía. **La pantalla:** la vista previa la ocupa entera, a tamaño real, con los controles en un panel abajo; el dibujo se sube para que el panel no tape a Cala. «Pantalla completa», o tocar el dibujo, esconde el panel y enseña un reloj y unos iconos de muestra; tocar otra vez, o atrás, lo devuelve. **Composición de ambos:** arriba, cielo para el reloj; Cala, siempre por encima de la fila de iconos fijos; y debajo, el 23 % de la pantalla, suelo oscuro con vetas y matas. Sin grados ni textos |
 | Añadir widget | «Widgets» en el pie, solo si la pantalla de inicio lo admite: los cuatro con su dibujo y «Añadir». Android pide la confirmación. Si no se puede, explica cómo ponerlo a mano | F16 |
 | Icono | Cambia de color con la hora y el tiempo, nunca con la app a la vista. Píxeles nítidos: sin suavizar en el móvil y todos del mismo tamaño en la tienda | F5 |
-| Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj. **Reparto:** el paisaje arriba, entero y sin letras encima, con el velero y el gato en la orilla; debajo, sobre el suelo liso, la hora grande y centrada y, en una fila, el icono del cielo con los grados y, a su derecha, la fecha y la mínima y máxima. **Ajustes, en este orden:** paisaje (los diecisiete de la app, con los mismos nombres; de entrada, la cala), unidad y mínima y máxima. Se puede tener varias copias, cada una con su paisaje. **En reposo:** fondo negro, el perfil del paisaje elegido y los mismos datos en el mismo sitio. No sigue al lugar: el formato de esferas no da la ubicación | F3 |
+| Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj. **Reparto:** el paisaje arriba, entero y sin letras encima, con el velero y el gato en la orilla; debajo, sobre el suelo liso, la hora grande y centrada y, en una fila, el icono del cielo con los grados y, a su derecha, la fecha y la mínima y máxima. **Ajustes, en este orden:** paisaje (cinco, los más distintos entre sí: cala, ciudad, montaña, sabana y hielo; de entrada, la cala) y unidad. **No se añade nada más** (petición del usuario, 26-12-2026): fecha, hora en 12 o 24 h según el reloj, cielo, grados y mínima y máxima, siempre a la vista. Se puede tener varias copias, cada una con su paisaje. **En reposo:** fondo negro, el perfil del paisaje elegido y los mismos datos en el mismo sitio. No sigue al lugar: el formato de esferas no da la ubicación | F3 |
 | Actualizador | Solo en la variante `github`. Comprueba la huella SHA-256 y pide permiso antes de descargar. «Cancelar» borra lo bajado; sin red, espera y sigue. En móviles arm64 baja el archivo ligero, `Cala-<versión>-arm64.apk`, si está publicado; si no, el completo | F8 |
 | Modo de pruebas | `@TEST` en «Buscar». No toca las ciudades guardadas. La versión de Play no lo lleva | F7 |
 
@@ -398,6 +398,7 @@ El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del 
 - **Suelos nítidos:** nada de ruido por píxel, que con la trama se ve borroso, ni trama lisa sin forma. Cómo se hace cada suelo, en 7.1 bis.
 - **Desde el 23-12-2026** el dibujo no copia al prototipo: tiene más resolución y más detalle (E1 de `FUNCIONES.md`). Se conservan la trama, las paletas y el orden de las capas.
 - Resolución: unos 225 píxeles de ancho. Tamaño de píxel: `max(1, round(anchoDp / 225 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
+- La sombra se funde (petición del usuario, 26-12-2026). En lo redondo (tazas, cojines, ovillos, cuencos) la luz pasa a la sombra en trama a lo ancho de toda la forma, pasando por los tonos intermedios: ni dos bloques cortados, ni una franja estrecha de puntos. El corte seco es solo para las aristas de verdad: una caja, una casa, una roca.
 - Detalles finos (25-12-2026): lo pequeño, como la mariposa y la luciérnaga, va en una capa encima con puntos de media celda (`lib/scene/detail.dart`), en los mismos cinco colores y también en píxeles enteros. Sale en la app, al compartir, en los fondos y en el widget del gato. El paisaje sigue en celdas enteras.
 - Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.
 - Horizonte al 60 % del alto. Las formas se escalan con `ToneBuffer.unit`, así que la escena sale entera en cualquier formato.
@@ -466,12 +467,16 @@ Las casas forman parte de la ladera; no son un recorte puesto encima.
 - **Muñeco de nieve:** nace con su forma, a dos tercios de su tamaño, y asoma de la roca. Más pequeño no se reconoce.
 - **Mariposa y luciérnaga:** en puntos de media celda, porque a tamaño de celda serían como la cabeza del gato. Se van cuando el gato se mueve o levanta la zarpa.
 
+**El borde contra el cielo se ve entero** (26-12-2026). Lo lejano va liso y a medio tono (0,5); la nieve, a 0,9. Con el mismo tono que el cielo, la forma se deshace en puntos. Y nada de lindes rectas que lleguen al agua: con su reflejo cierran una figura rara.
+
 #### Formatos pequeños
 
 Con una escala (`ToneBuffer.unit`) por debajo de 0,6, como en los widgets pequeños, no se encoge el dibujo: se simplifica.
 
 - Casas: tejado, dos caras y un hueco (`_tinyHouse`), sin matas ni sombra. En la cala, una por bancal.
 - Roca: bloques casi el doble de grandes.
+- Cala: dibujo propio de 14×15 celdas (`_tinyCat`), con las patas metidas en la roca y la cola unida al cuerpo; encogido, parecía flotar. De noche, un filo de luna y los dos ojos.
+- Trama solo en mitad de cada cambio de tono (`settle`): el resto queda liso. De noche no se aplica, porque los tonos están muy juntos y los edificios se fundían con el cielo; y las torres de la ciudad van entonces más oscuras que él. También en el fondo del widget de Cala, para que todos tengan el mismo acabado.
 - En lo pequeño, tonos cercanos a los puros (0,25, 0,5, 0,75 y 1): la trama se come una pared de siete píxeles.
 
 #### Reglas para todo

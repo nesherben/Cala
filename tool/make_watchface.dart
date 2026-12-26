@@ -25,17 +25,17 @@ const cells = 150, dot = 3, side = cells * dot;
 /// Filas del paisaje. Debajo va el panel, liso, con la hora y los datos.
 const rows = 92;
 
-/// Los paisajes que se eligen al mantener pulsada la esfera. Solo cuenta la memoria del
-/// elegido: el límite de Google Play es para cada opción, no para todas juntas.
-Landscape _landscape(LandKind kind) => switch (kind) {
-  LandKind.cove => Landscape.cove,
-  LandKind.city => Landscape(kind, coast: true, size: 2),
-  LandKind.mountain => Landscape(kind, height: 2, style: LandStyle.north),
-  LandKind.north ||
-  LandKind.atlantic => Landscape(kind, coast: true, style: LandStyle.north),
-  LandKind.forest || LandKind.canals => Landscape(kind, style: LandStyle.north),
-  LandKind.rice => Landscape(kind, style: LandStyle.asia),
-  _ => Landscape(kind, coast: true),
+/// Los paisajes que se eligen al mantener pulsada la esfera: los más distintos entre sí.
+const landscapes = {
+  LandKind.cove: Landscape.cove,
+  LandKind.city: Landscape(LandKind.city, coast: true, size: 2),
+  LandKind.mountain: Landscape(
+    LandKind.mountain,
+    height: 2,
+    style: LandStyle.north,
+  ),
+  LandKind.savanna: Landscape(LandKind.savanna, coast: true),
+  LandKind.ice: Landscape(LandKind.ice, coast: true),
 };
 
 /// Momentos del día, con el amanecer a las 7 y el anochecer a las 19.
@@ -92,7 +92,7 @@ void main() {
     }
   }
   final engine = SceneEngine(cells, rows, round: true);
-  for (final kind in LandKind.values) {
+  for (final kind in landscapes.keys) {
     for (final sky in SkyKind.values) {
       for (final MapEntry(key: phase, value: hour) in phases.entries) {
         final moons = phase == 'night' && _moonSkies.contains(sky);
@@ -108,7 +108,7 @@ void main() {
                 sunrise: 7,
                 sunset: 19,
                 moonPhase: moon / 8,
-                land: _landscape(kind),
+                land: landscapes[kind]!,
               ),
               snap: true,
             );
@@ -206,7 +206,7 @@ void _saveThumb(LandKind kind, Uint32List pixels, SceneColors colors) {
 /// Con la pantalla en reposo: fondo negro, el perfil del paisaje en una línea tenue y
 /// sus luces. Google pide que no se encienda más del 15 % de la pantalla.
 void _saveAmbient(SceneEngine engine, LandKind kind) {
-  final place = _landscape(kind);
+  final place = landscapes[kind]!;
   Uint32List scene(double hour, SkyKind sky, double cloud) {
     final state = SceneState()
       ..advance(
@@ -295,12 +295,7 @@ void _saveAmbient(SceneEngine engine, LandKind kind) {
       fine[p] = _rgba(_black);
     }
   }
-  _savePng(
-    'ambient_${kind.name}',
-    fine,
-    side,
-    rows * dot,
-  );
+  _savePng('ambient_${kind.name}', fine, side, rows * dot);
 }
 
 const _black = 0xFF000000;
@@ -525,7 +520,7 @@ String _skyScenes(LandKind land, SkyKind sky) => _choose(
 /// Lo del paisaje elegido.
 String _byLand(String Function(LandKind) body) => [
   '<ListConfiguration id="land">',
-  for (final land in LandKind.values)
+  for (final land in landscapes.keys)
     '<ListOption id="${land.name}">${body(land)}</ListOption>',
   '</ListConfiguration>',
 ].join('\n');
@@ -590,7 +585,7 @@ String _icon(String name) =>
     '<PartImage x="${_col(26)}" y="${(_dataTop - 1) * dot}" width="60" height="60">'
     '<Image resource="sky_$name"/></PartImage>';
 
-/// Icono, grados y, debajo de la fecha, mínima y máxima, en la unidad del reloj. Si la última actualización ha fallado se siguen viendo, más apagados.
+/// Icono, grados y, debajo de la fecha, mínima y máxima, en la unidad elegida. Si la última actualización ha fallado se siguen viendo, más apagados.
 String _weather() => [
   '<Group name="weather" x="0" y="0" width="$side" height="$side">',
   '<Transform target="alpha" value="[WEATHER.IS_ERROR] ? 160 : 255"/>',
@@ -604,17 +599,13 @@ String _weather() => [
       '<Template>%d$letter${_parameter('TEMPERATURE', unit)}</Template>',
     ),
   ),
-  _choose(
-    {'range': '[CONFIGURATION.range] == "TRUE"'},
-    (_) => _byUnit(
-      // Sin letra: la lleva el número de al lado.
-      (unit, _) => _line(
-        _dataTop + 9,
-        '%d°/%d°${_parameter('DAY_TEMPERATURE_LOW', unit)}'
-        '${_parameter('DAY_TEMPERATURE_HIGH', unit)}',
-      ),
+  _byUnit(
+    // Sin letra: la lleva el número de al lado.
+    (unit, _) => _line(
+      _dataTop + 9,
+      '%d°/%d°${_parameter('DAY_TEMPERATURE_LOW', unit)}'
+      '${_parameter('DAY_TEMPERATURE_HIGH', unit)}',
     ),
-    '',
   ),
   '</Group>',
 ].join('\n');
@@ -643,14 +634,13 @@ ${_bitmapFont('small', '0123456789-°CF', _small)}
 </BitmapFonts>
 <UserConfigurations>
 <ListConfiguration id="land" displayName="land" defaultValue="cove">
-${[for (final land in LandKind.values) '<ListOption id="${land.name}" displayName="land_${land.name}" icon="land_${land.name}"/>'].join('\n')}
+${[for (final land in landscapes.keys) '<ListOption id="${land.name}" displayName="land_${land.name}" icon="land_${land.name}"/>'].join('\n')}
 </ListConfiguration>
 <ListConfiguration id="units" displayName="units" defaultValue="auto">
 <ListOption id="auto" displayName="units_auto"/>
 <ListOption id="celsius" displayName="units_celsius"/>
 <ListOption id="fahrenheit" displayName="units_fahrenheit"/>
 </ListConfiguration>
-<BooleanConfiguration id="range" displayName="range" defaultValue="TRUE"/>
 </UserConfigurations>
 <Scene backgroundColor="#ff000000">
 <Group name="scene" x="0" y="0" width="$side" height="$side">
@@ -663,7 +653,7 @@ ${_choose(_wetTests, (name) => _falling(SkyKind.values.byName(name)), '')}
 ${_byLand((land) => '<PartImage x="0" y="0" width="$side" height="${rows * dot}"><Image resource="ambient_${land.name}"/></PartImage>')}
 </Group>
 ${_choose({'weather': '[WEATHER.IS_AVAILABLE]'}, (_) => _weather(), _degrees('--°'))}
-${_choose({'both': '[WEATHER.IS_AVAILABLE] && [CONFIGURATION.range] == "TRUE"'}, (_) => _line(_dataTop - 1, _date), _line(_dataTop + 4, _date))}
+${_choose({'known': '[WEATHER.IS_AVAILABLE]'}, (_) => _line(_dataTop - 1, _date), _line(_dataTop + 4, _date))}
 <DigitalClock x="0" y="0" width="$side" height="$side">
 <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="${_timeTop * dot}" width="$side" height="$big">
 <BitmapFont family="big" size="$big"/>

@@ -6,18 +6,18 @@ Es una aplicación aparte de la del móvil: `io.github.nesherben.cala.watchface`
 
 **Nombre (30 máx.):** Cala: esfera de píxeles
 
-**Descripción breve (80 máx.):** Diecisiete paisajes en píxeles que cambian con la hora, el cielo y la luna.
+**Descripción breve (80 máx.):** Cinco paisajes en píxeles que cambian con la hora, el cielo y la luna.
 
 **Descripción completa:**
 
-Mira la hora en un paisaje dibujado píxel a píxel, siempre con un gato en la orilla. Elige el tuyo: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, atlántico, estepa, altiplano o canales.
+Mira la hora en un paisaje dibujado píxel a píxel, siempre con un gato en la orilla. Elige el tuyo: cala, ciudad, montaña, sabana o hielo.
 
 El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, nieva o cae la noche.
 
 - Hora en formato de 12 o 24 horas, según tu reloj.
 - Fecha, en el idioma del reloj.
 - Icono del tiempo, temperatura actual, mínima y máxima.
-- Ajustes: el paisaje, °C, °F o la unidad del reloj, y con o sin mínima y máxima.
+- Ajustes: el paisaje, °C, °F o la unidad del reloj.
 - Siete cielos: despejado, nubes y claros, cubierto, niebla, lluvia, nieve y tormenta.
 - Siete momentos del día, del alba a la noche.
 - La luna, en su fase, en las noches despejadas o con claros.
@@ -31,18 +31,18 @@ Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene,
 
 **Nombre (30 máx.):** Cala: pixel watch face
 
-**Descripción breve (80 máx.):** Seventeen pixel landscapes that change with the time, the sky and the moon.
+**Descripción breve (80 máx.):** Five pixel landscapes that change with the time, the sky and the moon.
 
 **Descripción completa:**
 
-Check the time in a landscape drawn pixel by pixel, always with a cat on the shore. Pick yours: cove, city, mountains, countryside, desert, rainforest, far north, tropics, savanna, rice fields, polar ice, vineyard, forest, Atlantic, steppe, high plateau or canals.
+Check the time in a landscape drawn pixel by pixel, always with a cat on the shore. Pick yours: cove, city, mountains, savanna or polar ice.
 
 The landscape follows the weather on your watch: the sun rises, clouds gather, rain or snow falls, and night comes in.
 
 - 12 or 24-hour time, following your watch.
 - Date, in your watch's language.
 - Weather icon, current temperature, low and high.
-- Settings: the landscape, °C, °F or your watch's unit, with or without low and high.
+- Settings: the landscape, °C, °F or your watch's unit.
 - Seven skies: clear, partly cloudy, overcast, fog, rain, snow and thunderstorm.
 - Seven times of day, from dawn to night.
 - The moon, in its phase, on clear or partly cloudy nights.

@@ -1,12 +1,13 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:cala/domain/landscape.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/scenery.dart';
 import 'package:cala/scene/painters/land_painter.dart';
 import 'package:cala/scene/tone_buffer.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../tool/make_watchface.dart' show landscapes;
 
 void main() {
   const res = 'watchface/src/main/res';
@@ -37,7 +38,7 @@ void main() {
     } else {
       expect(used.where((n) => !scene(n)).toSet(), files);
     }
-    for (final land in LandKind.values) {
+    for (final land in landscapes.keys) {
       expect(used, contains('land_${land.name}'));
       expect(used, contains('ambient_${land.name}'));
       for (final sky in SkyKind.values) {
@@ -49,7 +50,7 @@ void main() {
   test('los paisajes de la esfera tienen nombre en los dos idiomas', () {
     for (final values in ['values', 'values-es']) {
       final names = File('$res/$values/strings.xml').readAsStringSync();
-      for (final land in LandKind.values) {
+      for (final land in landscapes.keys) {
         expect(names, contains('name="land_${land.name}"'));
       }
     }

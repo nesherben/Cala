@@ -2,7 +2,7 @@
 
 Reglas visuales para que cada cambio siga pareciendo parte de Cala. Aquí van los principios; cómo se dibuja cada cosa (piezas comunes, suelos, casas, tamaños pequeños y lo ya descartado) está en `ESPECIFICACIONES.md`, apartado 7.1 bis.
 
-Puesta al día: 26-12-2026, con la versión 1.16.3.
+Puesta al día: 26-12-2026, con la versión 1.17.1.
 
 ## Qué manda
 
@@ -28,6 +28,7 @@ Todo se dibuja así y en este orden, sea un monte, una casa o un objeto:
 - **Pixel art, no ilustración suavizada.** Cada forma se compone en la cuadrícula; los píxeles son cuadrados, iguales y nítidos. No interpolar, difuminar ni estirar por separado en horizontal y vertical.
 - **Módulo constante.** Un píxel lógico se representa como un bloque cuadrado de 5×5 en el arte de referencia. En otros tamaños se conserva la misma cuadrícula y la proporción 1:1. Los puntos que determinan bloques visibles, sus anclajes y sus dimensiones son enteros: nunca colocar un píxel a media celda.
 - **Siluetas sencillas.** Los adornos se reconocen por su contorno y unos pocos bloques de color, no por volumen realista, curvas suaves o muchos brillos. Sencillo no es plano: los objetos llevan luz y sombra en trama. Reducir el detalle antes de reducir la legibilidad.
+- **La sombra se funde.** En lo redondo (tazas, cojines, ovillos, cuencos) la luz pasa a la sombra en trama a lo ancho de toda la forma, pasando por los tonos intermedios: ni dos bloques cortados, ni una franja estrecha de puntos. El corte seco es solo para las aristas de verdad: una caja, una casa, una roca.
 - **Paleta compartida.** La escena usa sus cinco tonos y la luz del sol o de la luna. No se introducen colores aislados (la única excepción son las motas verdes del polen) ni sombras que contradigan esa luz.
 - **Composición estable.** Cala, los paisajes y los adornos conservan sus posiciones relativas. Un detalle nuevo no debe tapar la cara, los objetos del tiempo ni elementos importantes de la escena.
 - **Movimiento sin saltos.** Los adornos respetan el estado de la escena y sus transiciones; no aparecen ni desaparecen de golpe al cambiar la hora o el tiempo.
@@ -42,7 +43,10 @@ Todo se dibuja así y en este orden, sea un monte, una casa o un objeto:
 
 ## Accesorios de Cala
 
-- Cala es una silueta lisa y oscura, con un filo de luz y ojos de un solo bloque. La trama es para lo que lleva, no para ella.
+- Cala es una silueta lisa y oscura, con un filo de luz y ojos de un solo bloque. La trama es para lo que lleva, no para ella. Solo en la taza del café va clara, y ahí sí lleva sombra (petición del usuario, 26-12-2026).
+- Cala es siempre el mismo gato: la silueta de la app manda. La de su widget (una vez y media mayor) y la de los widgets pequeños (14×15) la copian en celdas enteras, sin estirarla ni encogerla. Nada de mejillas redondas, ojos grandes ni contornos de luz: se probó y quedaba demasiado realista (petición del usuario, 26-12-2026).
+- En su widget, los ojos de la app se le ven también de día.
+- Lo que lleva al cuello va rodeado de gato por todas partes; si toca el borde, parece un hueco.
 - El accesorio se dibuja en la cuadrícula base de `ToneBuffer`, como el resto del gato. `details` es para elementos que deliberadamente necesitan un nivel más fino, como la mariposa y la luciérnaga; no para dar bordes suaves a una pieza normal. En los motivos nuevos y sus retoques no se usan puntos a media celda: todos los anclajes y bloques visibles caen en enteros.
 - Tiene que leerse pequeño, sencillo y de un vistazo, dejando visible la expresión del gato.
 - El gorro de Navidad es la referencia de escala: dibujo de 13×7 celdas, ribete y pompón en bloques claros, cuerpo simple y calado hasta la frente. No se modela como tela real.

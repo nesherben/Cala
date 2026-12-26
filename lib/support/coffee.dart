@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -17,6 +18,7 @@ class CoffeeForCala extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
+    final style = pixelText(14, t.soft);
     void open() => openLink(coffeeUrl);
     return Semantics(
       link: true,
@@ -30,17 +32,39 @@ class CoffeeForCala extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
             spacing: 8,
             children: [
-              const CoffeeCup(),
+              // El plato se apoya en la última línea del texto.
+              Padding(
+                padding: EdgeInsets.only(bottom: _belowLine(context, style)),
+                child: const CoffeeCup(),
+              ),
               // En dos líneas, a la altura de la versión y la firma, que van enfrente.
-              Text(tr.coffee, style: pixelText(14, t.soft)),
+              Text(tr.coffee, style: style),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Lo que queda de una línea de texto por debajo de donde se apoyan las letras.
+double _belowLine(BuildContext context, TextStyle style) {
+  final line = TextPainter(
+    text: TextSpan(
+      text: 'C',
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final below =
+      line.height -
+      line.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+  line.dispose();
+  return below;
 }
 
 class CoffeeCup extends StatefulWidget {
@@ -78,21 +102,29 @@ class _CoffeeCupState extends State<CoffeeCup> {
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: const Size(coffeeWide * _dot, coffeeHigh * _dot),
-      painter: _CupPainter(_frame, SceneTheme.of(context)),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final dot = _dotOf(context);
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size(coffeeWide * dot, coffeeHigh * dot),
+        painter: _CupPainter(_frame, SceneTheme.of(context), dot),
+      ),
+    );
+  }
 }
 
-const _dot = 2.0;
+/// Lado de cada medio punto, en píxeles enteros del móvil: así la trama sale pareja.
+double _dotOf(BuildContext context) {
+  final ratio = MediaQuery.devicePixelRatioOf(context);
+  return math.max(1, ratio.round()) / ratio;
+}
 
 class _CupPainter extends CustomPainter {
-  _CupPainter(this.frame, this.tones) : super(repaint: frame);
+  _CupPainter(this.frame, this.tones, this.dot) : super(repaint: frame);
 
   final ValueNotifier<int> frame;
   final Tones tones;
+  final double dot;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -103,11 +135,12 @@ class _CupPainter extends CustomPainter {
           '#' => tones.text,
           'c' => tones.soft,
           's' || 'd' => tones.mid,
+          'k' => tones.dim,
           _ => null,
         };
         if (color == null) continue;
         canvas.drawRect(
-          Rect.fromLTWH(i * _dot, j * _dot, _dot, _dot),
+          Rect.fromLTWH(i * dot, j * dot, dot, dot),
           paint..color = color,
         );
       }
@@ -115,5 +148,5 @@ class _CupPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CupPainter old) => old.tones != tones;
+  bool shouldRepaint(_CupPainter old) => old.tones != tones || old.dot != dot;
 }

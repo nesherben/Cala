@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'detail.dart';
 import 'palettes.dart';
+import 'scene_params.dart';
 import 'tone_buffer.dart';
 
 const _bayer = [
@@ -33,5 +34,18 @@ void dither(ToneBuffer b, ScenePalette palette, Uint32List out) {
       if (v - i > _threshold[row + (x & 7)]) i++;
       out[p] = colors[i > 4 ? 4 : i];
     }
+  }
+}
+
+/// Acabado de los widgets, el mismo en todos: la trama, solo en mitad de cada cambio de
+/// tono. En todo lo demás se comía las casas y el agua era puntillo. [amount] baja a 0 de
+/// noche: los tonos están tan juntos que los edificios se fundían con el cielo.
+void settle(ToneBuffer b, [double amount = 1]) {
+  if (amount <= 0) return;
+  final t = b.tones;
+  for (var p = 0; p < t.length; p++) {
+    final v = t[p].clamp(0.0, 1.0) * 4, low = v.floorToDouble();
+    final flat = low + smoothstep(.15, .85, v - low);
+    t[p] = (v + (flat - v) * amount) / 4;
   }
 }

@@ -53,7 +53,7 @@ class MountainPainter extends LandBrush {
       for (var y = (hy - h).floor(); y < hy; y++) {
         final snow = hy - y > (42 + m * 6) * k;
         final grain = (noise.soft(x * 3 / k, y * 4 / k) - .5) * .12;
-        put(x, y, snow ? (.68 + grain, .4) : (.5 + grain, .27));
+        put(x, y, snow ? (.9 + grain, .5) : (.5 + grain, .27));
       }
     }
   }

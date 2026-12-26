@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import '../cat_play.dart';
 import '../dither.dart';
@@ -75,6 +76,158 @@ const _catAsleep = [
 final _catBack = [
   for (final row in _catAsleep.take(5)) '........${row.substring(8)}',
 ];
+
+/// Cala de cerca, para su widget: la misma silueta que en la app ([_cat]), una vez y
+/// media mayor y en celdas enteras. Si cambia una, cambia la otra.
+const _nearHead = [
+  '..#.............#.',
+  '..##...........##.',
+  '..###.........###.',
+  '..####.......####.',
+  '..###############.',
+  '..###############.',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '..###############.',
+  '..###############.',
+];
+
+/// De cerca, con una oreja agachada.
+const _nearTwitch = [
+  '..#...............',
+  '..##..............',
+  '..###.............',
+  '..####......#####.',
+  '..###############.',
+  '..###############.',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '..###############.',
+  '..###############.',
+];
+
+/// De cerca, con las orejas gachas.
+const _nearWet = [
+  '..................',
+  '..................',
+  '..................',
+  '.###...........###',
+  '.######.....######',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '.#################',
+  '..###############.',
+  '..###############.',
+];
+
+/// De cerca, el cuerpo.
+const _nearBody = [
+  '....###########............',
+  '....###########............',
+  '....############...........',
+  '....##############.........',
+  '...###############.........',
+  '...################........',
+  '...##################......',
+  '...##################......',
+  '...###################.....',
+  '...#####################...',
+  '...#####################...',
+  '...#####################...',
+  '...#####################...',
+  '...#######################.',
+  '...#######################.',
+  '...#######################.',
+  '...#######################.',
+  '...#######################.',
+  '...#####.#################.',
+  '...#####.################..',
+];
+
+/// De cerca, hecho un ovillo.
+const _nearAsleep = [
+  '.................######.......',
+  '...............##########.....',
+  '.............##############...',
+  '..#.......#.################..',
+  '..##.....##.#################.',
+  '..###...###.#################.',
+  '.############################.',
+  '##############################',
+  '##############################',
+  '##############################',
+  '##############################',
+  '##############################',
+  '##############################',
+  '.#############################',
+  '...##########################.',
+];
+
+/// De cerca, el lomo, para respirar.
+const _nearBack = [
+  '.................######.......',
+  '...............##########.....',
+  '.............##############...',
+  '............################..',
+  '............#################.',
+  '............#################.',
+  '............#################.',
+];
+
+/// En los widgets pequeños: encogido, el dibujo grande era un bulto con la cola suelta.
+const _tinyCat = [
+  '.#....#.......',
+  '.##..##.......',
+  '.######.......',
+  '########......',
+  '########......',
+  '########......',
+  '.######....##.',
+  '..####......##',
+  '.######.....##',
+  '.#######....##',
+  '.########..##.',
+  '.############.',
+  '.###########..',
+  '.##########...',
+  '.##########...',
+];
+
+/// Cala en pequeño, con las patas metidas en la roca que empieza en [ground].
+void _paintTinyCat(ToneBuffer b, SceneState s, double cx, double ground) {
+  final x = cx.roundToDouble();
+  // En una tira muy baja se hunde en la roca antes que perder las orejas.
+  final y = math.max(2.0, ground.roundToDouble() - _tinyCat.length + 1);
+  b.bitmap(_tinyCat, x, y, 0);
+  if (s.night > .4) {
+    // De noche, un filo de luna para que no se pierda en lo oscuro, y los ojos.
+    for (var i = 0; i < _tinyCat.first.length; i++) {
+      final j = _tinyCat.indexWhere((row) => row[i] == '#');
+      if (j >= 0) b.put(x + i, y + j, .5);
+    }
+    b
+      ..rect(x + 2, y + 4, 1, 1, 1)
+      ..rect(x + 5, y + 4, 1, 1, 1);
+  }
+  if (!_santa(s)) return _paintHat(b, s, x - .6, y, .66, 0);
+  // El de Navidad, en tonos lisos: ribete y pompón claros.
+  b
+    ..bitmap(const ['..###..', '.#####.', '.######', '#######'], x, y - 2, .25)
+    ..rect(x, y + 2, 8, 1, 1)
+    ..rect(x + 6, y - 2, 2, 2, 1);
+}
 
 /// Ojo cerrado de gusto, corazón y zeta. Siempre a su tamaño.
 const _happy = ['.#.', '#.#'];
@@ -229,12 +382,17 @@ void _paintSeat(
       13 * k,
       0,
     )
-    // Que no asome el mar entre el gato y la roca.
-    ..rect(cx + 2 * k, cy - 5 * k, 20 * k, 4 * k, 0);
+    // Que no asome el mar entre el gato y la roca, ni bajo las ancas en la chimenea.
+    ..rect(cx + 2 * k, cy - 5 * k, 20 * k, 7 * k, 0)
+    ..rect(cx + 6 * k, cy - 6 * k, 6 * k, 2 * k, 0);
   final c = k * 1.3, y = cy - 25 * c;
   // La roca y la hierba, un pelo por encima de cero: así se sabe qué es gato.
   for (var p = 0; p < b.tones.length; p++) {
     if (b.tones[p] == 0) b.tones[p] = _ground;
+  }
+  if (play == null && k < .6) {
+    // La loma sube hasta sus patas: entre las dos no puede asomar el agua.
+    return _paintTinyCat(b, s, cx, cy - 3 * k);
   }
   paintCat(b, s, seconds, cx, y, c, play);
   _rimLight(b, s, cx, y, c);
@@ -723,7 +881,15 @@ void _paintLying(
   double y,
   double c, {
   required bool breath,
+  bool near = false,
 }) {
+  if (near) {
+    if (breath) b.bitmap(_nearBack, cx, y - 1, 0);
+    b
+      ..bitmap(_nearAsleep, cx, y, 0)
+      ..disc(cx + 10.5 * c, y + 10.5 * c, 11 * c, 3.5 * c, 0);
+    return;
+  }
   if (breath) b.bitmap(_catBack, cx, y - 1, 0, k: c);
   b
     ..bitmap(_catAsleep, cx, y, 0, k: c)
@@ -830,7 +996,8 @@ void _paintCat(
     ?..left = cx
     ..top = top
     ..scale = c;
-  final light = lerp(.8, 1, s.night), wet = s.rain > .4;
+  final light = (play?.near ?? false) ? 1.0 : lerp(.8, 1, s.night);
+  final wet = s.rain > .4;
   final shelter = play == null
       ? 0.0
       : smoothstep(.3, .7, s.rain) * (1 - smoothstep(.1, .6, s.storm));
@@ -848,12 +1015,22 @@ void _paintCat(
   }
   if (asleep && lie == 1) {
     final y = top + _lying * c;
-    _paintLying(b, cx, y, c, breath: seconds % 3.4 > 1.7);
-    b
-      ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
-      ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
+    _paintLying(b, cx, y, c, breath: seconds % 3.4 > 1.7, near: play.near);
+    if (play.near) {
+      b
+        ..rect(cx + 2, y + 9, 3, 1, light)
+        ..rect(cx + 8, y + 9, 3, 1, light);
+    } else {
+      b
+        ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
+        ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
+    }
     // También duerme con el gorro y la bufanda.
-    if (_wrapped(s)) _wool(b, cx + 8 * c, y + 4 * c, 2.6 * c, 5.4 * c, true);
+    if (_wrapped(s)) {
+      _wool(b, cx + 8 * c, y + 4 * c, 2.6 * c, 5.4 * c, true);
+    } else if (play.collar) {
+      _paintBell(b, cx + 10, y + 14);
+    }
     _paintHat(b, s, cx - 2.5 * c, y + 1.6 * c, c, shelter);
     for (var i = 0; i < 2; i++) {
       final t = (seconds / 3.4 + i / 2) % 1;
@@ -872,14 +1049,23 @@ void _paintCat(
   }
   final y = top - (play?.lift ?? 0) * c;
   if (flop && lie == 1) {
-    _paintFlop(b, seconds, cx, top, c, light, still: play.still);
+    _paintFlop(
+      b,
+      seconds,
+      cx,
+      top,
+      c,
+      light,
+      still: play.still,
+      near: play.near,
+    );
     return;
   }
   // En la tormenta el susto va con el rayo, que cae cada siete segundos.
   final scared = free && s.storm > .5;
   final bolt = play?.still ?? false ? 3.0 : seconds % 7;
   if (scared && bolt < _hop.$2 || scared && bolt >= _hop.$2 && bolt < _out) {
-    _paintScared(b, s, bolt, cx, top, c);
+    _paintScared(b, s, bolt, cx, top, c, near: play.near);
     return;
   }
   // El paraguas, que la racha vuelve del revés.
@@ -891,7 +1077,7 @@ void _paintCat(
       !play.busy &&
       s.snow > .4 &&
       s.freeze > .2) {
-    _paintSnowman(b, s, cx - 7 * c, top + 22 * c, c);
+    _paintSnowman(b, s, cx - 7 * c, top + 22 * c, c, near: play.near);
   }
   // La mariposa, o la luciérnaga, que se le posa en la cabeza.
   final visit = free && !play.still && _calling(s) ? seconds % 30 : 0.0;
@@ -942,17 +1128,41 @@ void _paintCat(
   final eyes = play != null && s.mask > .5 ? 3.8 : 5;
   // Al saltar se estira: las patas de atrás no dejan la roca.
   if (y < top) b.bitmap(_cat.sublist(9), cx, top + (9 * c).round(), 0, k: c);
-  b
-    ..bitmap(
-      _cat.sublist(9),
-      cx - jolt - shiver * .6,
+  final near = play?.near ?? false;
+  if (near) {
+    b.bitmap(
+      _nearBody,
+      (cx - jolt - shiver * .6).roundToDouble(),
       y + (9 * c).round(),
       0,
-      k: c,
-    )
-    ..bitmap(head, hx, hy, 0, k: c);
+    );
+    b.bitmap(
+      identical(head, _catWet)
+          ? _nearWet
+          : identical(head, _catTwitch)
+          ? _nearTwitch
+          : _nearHead,
+      hx,
+      hy,
+      0,
+    );
+  } else {
+    b
+      ..bitmap(
+        _cat.sublist(9),
+        cx - jolt - shiver * .6,
+        y + (9 * c).round(),
+        0,
+        k: c,
+      )
+      ..bitmap(head, hx, hy, 0, k: c);
+  }
   // El cuello, si la cabeza se separa del cuerpo.
   if (nod < 0) b.rect(cx + 3 * c, y + 7 * c, 7 * c, 3 * c, 0);
+  // El collar; con la cabeza en el cuenco no se le ve.
+  if ((play?.collar ?? false) && nod < 2 && !_wrapped(s)) {
+    _paintCollar(b, cx + 5, y + 16);
+  }
   // La cola se mece, con la punta más suelta y con retraso. Con mimos, más.
   final sway = play?.sway;
   final swing = sway != null
@@ -972,8 +1182,8 @@ void _paintCat(
   }
   if (petted) {
     final t = play!.petting;
-    for (final eye in const [3, 7]) {
-      b.bitmap(_happy, hx + eye * c, hy + eyes * c, light);
+    for (final eye in near ? const [5, 11] : const [3, 7]) {
+      b.bitmap(_happy, hx + eye * (near ? 1 : c), hy + eyes * c, light);
     }
     _sticker(
       b,
@@ -996,6 +1206,13 @@ void _paintCat(
     // Con los ojos apretados.
     for (final eye in const [3, 7]) {
       b.bitmap(_happy, hx + eye * c, hy + (eyes - .5) * c, light);
+    }
+  } else if (near) {
+    // Los mismos ojos que en la app, pero también de día: es una mascota.
+    final shut = play!.blink;
+    for (final eye in const [5, 12]) {
+      final low = hy + (eyes * c).round();
+      b.rect(hx + eye, low + (shut ? 1 : 0), 2, shut ? 1 : 2, light);
     }
   } else if (s.night > .4 && seconds % 4.7 < 4.5) {
     // De noche se le ven los ojos, y parpadea.
@@ -1054,6 +1271,25 @@ void _paintCat(
       2.6 * c,
     );
   }
+}
+
+/// El collar: una cinta que se curva sobre el pecho, rodeada de gato por todas partes para
+/// que no parezca un hueco del cuello, y una medalla redonda colgando.
+void _paintCollar(ToneBuffer b, double x, double y) {
+  b
+    ..rect(x, y, 1, 1, .75)
+    ..rect(x + 1, y + 1, 7, 1, .75)
+    ..rect(x + 8, y, 1, 1, .5);
+  _paintBell(b, x + 3, y + 2);
+}
+
+/// Medalla de cuatro por cuatro: clara, con la sombra abajo a la derecha.
+void _paintBell(ToneBuffer b, double x, double y) {
+  b
+    ..rect(x + 1, y, 2, 4, 1)
+    ..rect(x, y + 1, 4, 2, 1)
+    ..rect(x + 3, y + 2, 1, 1, .5)
+    ..rect(x + 2, y + 3, 1, 1, .5);
 }
 
 /// Si hace para llevar bufanda.
@@ -1280,8 +1516,9 @@ void _paintScared(
   double age,
   double cx,
   double top,
-  double c,
-) {
+  double c, {
+  bool near = false,
+}) {
   final up = age < _hop.$1 ? math.sin(age / _hop.$1 * math.pi) * 5 : 0.0;
   // Baja deprisa y sube despacio. La roca es de su color: basta con hundirlo.
   final down =
@@ -1291,8 +1528,15 @@ void _paintScared(
   final y = top + ((down - up) * c).round();
   // Al saltar se estira: las patas de atrás no dejan la roca.
   if (up > 0) b.bitmap(_cat.sublist(9), cx, top + (9 * c).round(), 0, k: c);
-  b.bitmap(_catHead, cx, y, 0, k: c);
-  if (down < 13) {
+  near ? b.bitmap(_nearHead, cx, y, 0) : b.bitmap(_catHead, cx, y, 0, k: c);
+  if (down < 13 && near) {
+    b.bitmap(
+      _nearBody.sublist(0, math.max(1, 20 - (down * c).floor())),
+      cx,
+      y + (9 * c).round(),
+      0,
+    );
+  } else if (down < 13) {
     b.bitmap(
       _cat.sublist(9, math.max(10, 22 - down.floor())),
       cx,
@@ -1316,6 +1560,12 @@ void _paintScared(
   }
   if (age % 1.9 < .12) return;
   final eye = lerp(.95, 1, s.night);
+  if (near) {
+    b
+      ..rect(cx + 5, y + 8, 2, 2, eye)
+      ..rect(cx + 12, y + 8, 2, 2, eye);
+    return;
+  }
   b
     ..rect(cx + 3.4 * c, y + 5 * c, 1.6 * c, 1.6 * c, eye)
     ..rect(cx + 7.8 * c, y + 5 * c, 1.6 * c, 1.6 * c, eye);
@@ -1459,12 +1709,19 @@ void _paintFlop(
   double c,
   double light, {
   required bool still,
+  bool near = false,
 }) {
   final y = top + _lying * c;
-  _paintLying(b, cx, y, c, breath: seconds % 2.2 > 1.1);
-  b
-    ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
-    ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
+  _paintLying(b, cx, y, c, breath: seconds % 2.2 > 1.1, near: near);
+  if (near) {
+    b
+      ..rect(cx + 2, y + 9, 3, 1, light)
+      ..rect(cx + 8, y + 9, 3, 1, light);
+  } else {
+    b
+      ..rect(cx + c, y + 6 * c, 2 * c, 1, light)
+      ..rect(cx + 5 * c, y + 6 * c, 2 * c, 1, light);
+  }
   final wave = still ? 0.0 : math.sin(seconds * 5) * 3;
   for (var j = 0.0; j <= 1; j += .06) {
     b.rect(
@@ -1513,7 +1770,14 @@ void _paintFan(
 
 /// Muñeco de nieve: dos bolas y dos ojos. Crece con las horas y se deshace hacia la
 /// medianoche.
-void _paintSnowman(ToneBuffer b, SceneState s, double x, double y, double c) {
+void _paintSnowman(
+  ToneBuffer b,
+  SceneState s,
+  double x,
+  double y,
+  double c, {
+  bool near = false,
+}) {
   final grow =
       smoothstep(-6, 19, s.hour) *
       (1 - smoothstep(22, 23.8, s.hour)) *
@@ -1526,13 +1790,21 @@ void _paintSnowman(ToneBuffer b, SceneState s, double x, double y, double c) {
   final face = y + sunk - r * 1.7 - h * .7, belly = y + sunk - r * .8;
   final glow = orbGlow(b, s);
   final side = glow == null ? 0.0 : sideLight(b, glow.x, 1, x);
+  final under = near ? Float32List.fromList(b.tones) : null;
   b
     ..disc(x, belly, r + 1, r + 1, 0)
     ..disc(x, face, h + 1, h + 1, 0);
   _snowball(b, s, x, belly, r, side);
   _snowball(b, s, x, face, h, side);
   // Que se asiente en la roca.
-  b.rect(x - r - 2, y + r * .1, r * 2 + 4, r + 2 + sunk, 0);
+  final foot = y + r * .1;
+  if (under == null) {
+    b.rect(x - r - 2, foot, r * 2 + 4, r + 2 + sunk, 0);
+  } else {
+    // De cerca la roca tiene dibujo: vuelve a su sitio por delante de la bola.
+    final from = foot.round() * b.width;
+    b.tones.setRange(from, b.tones.length, under, from);
+  }
   if (face > y - h * .2) return;
   final eye = math.max(1, (c * size).round());
   b

@@ -65,6 +65,8 @@ class CityPainter extends LandBrush {
   void _towers() {
     final r = SceneRandom(2718);
     final small = k < .75;
+    // De noche, en los más pequeños, oscuras: con el tono del cielo solo quedaban las ventanas.
+    final dim = k < .6 ? .4 : 1.0;
     final peak = const [30.0, 44.0, 66.0, 88.0][_land.size];
     for (final deep in const [true, false]) {
       for (var at = deep ? .44 : .5; at < 1.0;) {
@@ -85,8 +87,8 @@ class CityPainter extends LandBrush {
           hy.toDouble(),
           w * k,
           h * k,
-          (light, deep ? .24 : .3),
-          (deep ? .34 : .5, deep ? .17 : .2),
+          (light, (deep ? .24 : .3) * dim),
+          (deep ? .34 : .5, (deep ? .17 : .2) * dim),
         );
         // Pocas ventanas y poco marcadas: que se lea la silueta y no una rejilla.
         panes(

@@ -66,15 +66,15 @@ class JunglePainter extends LandBrush {
         final a = noise.soft(x * 4.4 / k, y * .7 / k);
         final c = noise.soft((x + 1.4 * k) * 4.4 / k, y * .7 / k);
         // Arriba, selva; debajo, la pared con sus canales.
-        final green = down < 4 + a * 5;
+        final green = down < 5 + a * 4;
         final haze = smoothstep(up / k * .5, up / k, down) * .1;
         put(
           x,
           y,
           green
-              ? (.34, .16)
-              : (.56 + (a - .5) * .3 + haze, .3 + (a - .5) * .16),
-          nx: (a - c) * 2 + (x - (from + to) / 2) / (to - from) * .3,
+              ? (.24, .11)
+              : (.44 + (a - .5) * .3 + haze, .24 + (a - .5) * .16),
+          nx: (a - c) * 2 + (x - (from + to) / 2) / (to - from) * .16,
           ny: green ? .1 : 0,
         );
       }

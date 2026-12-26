@@ -212,7 +212,7 @@ void paintBoat(ToneBuffer b, SceneState s, double seconds, Glow? glow) {
   final at = switch (b.width / b.height) {
     _ when b.round => .2,
     > 2.6 => .56,
-    > 1.5 => .4,
+    > 1.5 => b.width < 120 ? .33 : .4,
     _ => .2,
   };
   final x = b.width * (at + math.sin(seconds * .05) * .06);

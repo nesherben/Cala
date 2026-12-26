@@ -26,7 +26,7 @@ Sin `android/key.properties` se detiene y lo dice. Sin `MET_CONTACT` la app func
 5. Antes de publicar un cambio en el actualizador, probarlo entero en el emulador: compilar con `--build-name` y `--build-number` más bajos que lo publicado, pulsar «Actualizar» y llegar hasta «Aplicación instalada». Las pruebas no cubren la parte nativa; así se escaparon los dos fallos de la 1.4.0.
 
 ## Esfera del reloj
-- **Antes de compilar, `dart run tool/make_watchface.dart`:** las imágenes `scene_*.png` (más de 5.000) no se guardan en git. El resto de recursos, sí.
+- **Antes de compilar, `dart run tool/make_watchface.dart`:** las imágenes `scene_*.png` (más de 1.500) no se guardan en git. El resto de recursos, sí.
 - Compilar, desde `watchface/`: `../android/gradlew -p . assembleRelease` (APK) o `bundleRelease` (Play). Con `-Pgithub` firma con la clave de pruebas, la misma de las versiones de GitHub, para que se actualicen encima; sin ella, con la de subida a Play. Necesita `watchface/local.properties` con la ruta del SDK (`sdk.dir=...`).
 - En Play es **otra aplicación**, con su propia ficha (`docs/tienda/reloj/ficha.md`) y su identificador: `io.github.nesherben.cala.watchface`. Usa la misma clave de subida.
 - Instalar en un reloj con depuración por wifi: `adb install watchface-release.apk`, y elegir «Cala» entre las esferas.
