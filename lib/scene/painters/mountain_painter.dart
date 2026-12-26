@@ -145,39 +145,24 @@ class MountainPainter extends LandBrush {
     }
   }
 
-  /// El prado, con alguna mata suelta.
+  /// El prado, en lomas y con alguna mata suelta.
   void _meadow() {
     final base = switch (b.land.season) {
-      Season.spring => .5,
-      Season.summer => .44,
-      Season.autumn => .56,
-      Season.winter => .38,
+      Season.spring => .54,
+      Season.summer => .52,
+      Season.autumn => .6,
+      Season.winter => .48,
     };
-    for (var x = (b.span * .45).floor(); x < b.width; x++) {
-      final top = floor(x.toDouble());
-      final near = floor(x + 2 * k) - top;
-      for (var y = top.floor(); y < hy; y++) {
-        final tone = turf(x, y, top, base);
-        put(
-          x,
-          y,
-          (tone, tone * .5),
-          nx: (near / k).clamp(-.3, .3) * .5,
-          ny: .08,
-        );
-      }
-    }
+    swell((b.span * .45).floor(), floor, (base, base * .5), 30, folds: true);
   }
 
   /// Ermita de aguja fina.
   void _church(double x) {
     final base = floor(x) + 3 * k, w = 15 * k, h = 9 * k, up = 22 * k;
-    rect(x - 1, base - h, w + 2, h, (.2, .07));
     rect(x, base - h, w, h, wall, nx: -.17, ny: .03);
     gable(x, base - h, w, 6 * k, (.2, .09), steep: .26);
     window(x + 9 * k, base - 7 * k);
     final tx = x - 5 * k;
-    rect(tx - 1, base - up, 7 * k + 2, up, (.2, .07));
     rect(tx, base - up, 7 * k, up, wall, nx: -.17);
     rect(tx + 4.8 * k, base - up, 2.2 * k, up, (.76, .48), nx: .24);
     lampRect(tx + 2 * k, base - up + 3 * k, 2.4 * k, 4 * k, .14, .4);
@@ -191,6 +176,7 @@ class MountainPainter extends LandBrush {
       }
     }
     rect(tx + 2 * k, base - 5 * k, 3 * k, 5 * k, (.14, .06));
+    if (k >= .6) settle(tx, w + 5 * k, base);
   }
 }
 
@@ -230,20 +216,12 @@ class NorthPainter extends MountainPainter {
     for (var x = (b.span * .45).floor(); x < b.width; x++) {
       final top = floor(x.toDouble());
       for (var y = top.floor(); y < hy; y++) {
-        final (fx, fy) = facets(x.toDouble(), y.toDouble());
         final n = noise.soft(x * 4 / k, y * 6 / k + 60);
-        final cover = y - top < (4 + n * 6) * k;
-        put(
-          x,
-          y,
-          !cover
-              ? (.36 + (n - .5) * .3, .19)
-              : white
-              ? (.88, .56)
-              : (.44 + (n - .5) * .2, .2),
-          nx: cover ? 0 : fx * 1.6,
-          ny: cover ? .1 : fy,
-        );
+        if (y - top < (3 + n * 5) * k) {
+          put(x, y, white ? (.88, .56) : (.5, .23), ny: .1);
+        } else {
+          crag(x, y, top);
+        }
       }
     }
   }

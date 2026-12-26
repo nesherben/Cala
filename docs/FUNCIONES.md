@@ -479,6 +479,15 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.16.2
+- Con nieve, una parcela del campo se quedaba sin cubrir y la primera fila de abetos del bosque salía a rayas. Se vio al rehacer las capturas de la ficha.
+- Al levantar la zarpa, la pata tapaba un trozo de la bufanda de Cala: ahora sale por debajo.
+- El suelo de las casas no tenía textura definida (petición del usuario, 26-12-2026): la roca de la cala y del norte va en bloques con repisas, y los prados de la montaña, el campo, el bosque, la costa atlántica, el altiplano y la estepa, en lomas con cresta y sombra.
+- Casas nuevas en todos los pueblos, porque no gustaban (petición del usuario, 26-12-2026): menos, sin contorno y asentadas en el terreno, que les tapa el pie, con el tejado entero a la vista. Los pueblos de montaña ya no llevan azoteas.
+- En los widgets pequeños las casas llevan un dibujo propio más simple, y la roca, bloques mayores: con el detalle de la app quedaban en manchas.
+- Las mismas casas y terrenos en la esfera del reloj (1.4.2).
+- El muñeco de nieve no se reconocía al empezar a crecer: ahora nace ya con su forma y asoma de la roca.
+
 ### Versión 1.16.1
 - El fondo que cambia solo enseña antes un día de muestra a cámara rápida (F24).
 - Terrenos que no se entendían, a petición del usuario (26-12-2026): parcelas del campo, abetos y bruma del bosque, cordillera lejana de la estepa, el altiplano, el norte y la montaña, ladera del altiplano, franjas de los canales y el pico de detrás de la iglesia, que parecía su tejado.

@@ -70,7 +70,7 @@ class CountryPainter extends LandBrush {
   /// loma, y cada parcela se lleva un tono con la de al lado.
   void _fields() {
     final (light, dark) = switch (b.land.season) {
-      Season.winter => (.42, .32),
+      Season.winter => (.42, .36),
       Season.spring => (.56, .42),
       Season.summer => (.7, .52),
       Season.autumn => (.6, .46),
@@ -87,9 +87,9 @@ class CountryPainter extends LandBrush {
         final c = depth < 1
             ? tone + .16
             : across < 1.8
-            ? .3
+            ? .29
             : furrow
-            ? tone - .12
+            ? tone - .07
             : tone;
         put(x, y, (c, c * .48), ny: .08);
       }
@@ -97,7 +97,8 @@ class CountryPainter extends LandBrush {
   }
 
   /// La ladera del pueblo, de hierba.
-  void _bank() => swell((b.span * .42).floor(), floor, (.46, .23), 30);
+  void _bank() =>
+      swell((b.span * .42).floor(), floor, (.5, .24), 30, folds: true);
 
   void poplar(double x, double size) {
     final base = pasture(b, noise, x) + 13 * k;

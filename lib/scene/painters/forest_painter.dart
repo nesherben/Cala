@@ -10,7 +10,7 @@ class ForestPainter extends LandBrush {
   void paint() {
     _ridge(36, 24, (.52, .28), 12, 4, mist: .04);
     _ridge(20, 22, (.36, .18), 88, 6);
-    soil(Cover.grass, () => _ridge(7, 13, (.27, .1), 140, 8));
+    soil(Cover.grass, () => _ridge(7, 13, (.27, .1), 140, 8, mist: 0));
     soil(Cover.grass, _bank);
     // Detrás de las casas, más altos.
     for (final (i, at) in const [
@@ -66,5 +66,6 @@ class ForestPainter extends LandBrush {
     }
   }
 
-  void _bank() => swell((b.span * .43).floor(), floor, (.48, .24), 30);
+  void _bank() =>
+      swell((b.span * .43).floor(), floor, (.5, .24), 30, folds: true);
 }

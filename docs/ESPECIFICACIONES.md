@@ -416,7 +416,11 @@ Salen del vídeo de referencia (apartado de cabecera). Un cambio que rompa una n
 | 4. Un detalle | Uno por material, y siguiendo su forma: barrancos que se abren hacia abajo, ondas que siguen la duna, hileras de tejas, vetas del hielo | Nada de ruido suelto por píxel |
 | 5. Apoyo | Lo grande acaba en bruma o en un pie más oscuro; lo pequeño, con una sombra debajo | Nada flota |
 
-Las piezas comunes están en `land_brush.dart`, y un paisaje nuevo empieza por ellas: `cone` (volcanes), `swell` (lomas), `gully` (barrancos), `_gabled` (casas a dos aguas, con el pico a 45°) y `_flat` (casas de azotea). En lo pequeño, tonos puros (0,25, 0,5, 0,75 y 1): la trama se come una pared de siete píxeles.
+Las piezas comunes están en `land_brush.dart`, y un paisaje nuevo empieza por ellas: `cone` (volcanes), `swell` (lomas), `gully` (barrancos), `knolls` (lomas solapadas en la ladera de las casas, con `swell(folds: true)`), `crag` (pared de roca en bloques), `_gabled` (casas a dos aguas: la pared larga a la luz bajo el faldón entero, y a la derecha el hastial en sombra) y `_flat` (casas de azotea). En lo pequeño, tonos puros (0,25, 0,5, 0,75 y 1): la trama se come una pared de siete píxeles.
+
+**Las casas forman parte de la ladera.** Sin contorno: la forma sale de una pared a la luz, otra en sombra y un tejado liso y más oscuro que las dos. El pie no acaba en raya: lo tapan a trozos el propio terreno y alguna mata, y echa sombra a la derecha (`settle`). Por bancal, una delante y, como mucho, otra detrás. En los formatos pequeños (widgets de menos de 0,6 de escala) hay una versión propia, `_tinyHouse`: tejado, dos caras y un hueco, sin hierba ni sombra.
+
+**El suelo de las casas también lleva los cinco pasos.** Ninguna ladera se queda en trama lisa o en ruido: roca en bloques, hierba en lomas o el dibujo de su cultivo (hileras, terrazas, ondas).
 
 Además:
 

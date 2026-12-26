@@ -121,6 +121,27 @@ class ReliefMap extends ToneBuffer {
     _lit[p] = s.lit;
   }
 
+  /// Repite en ([x], [y]) lo que hay en ([x], [from]): el terreno que tapa el pie de algo.
+  void bury(int x, int y, int from) {
+    if (x < 0 || x >= width || y < 0 || from >= horizon) return;
+    final p = y * width + x, q = from * width + x;
+    if (tones[q] < 0) return;
+    tones[p] = tones[q];
+    _dark[p] = _dark[q];
+    _nx[p] = _nx[q];
+    _ny[p] = _ny[q];
+    _lamp[p] = _lit[p] = 0;
+  }
+
+  /// Oscurece lo que ya hay en ([x], [y]).
+  void dim(int x, int y, double amount) {
+    if (x < 0 || x >= width || y < 0 || y >= horizon) return;
+    final p = y * width + x;
+    if (tones[p] < 0) return;
+    tones[p] *= 1 - amount;
+    _dark[p] *= 1 - amount;
+  }
+
   /// Deja en [out] los tonos con esa luz, y negativo donde no hay nada.
   void shade(Light light, Float32List out) {
     final Light(:night, :lamps) = light;

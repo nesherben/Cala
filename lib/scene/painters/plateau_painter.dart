@@ -44,7 +44,8 @@ class PlateauPainter extends MountainPainter {
   }
 
   /// La ladera, de tierra con matas de paja.
-  void _bank() => swell((b.span * .42).floor(), floor, (.56, .27), 30);
+  void _bank() =>
+      swell((b.span * .42).floor(), floor, (.58, .27), 30, folds: true);
 
   /// Cardón, con los brazos hacia arriba.
   void _cactus(double x, double size) {

@@ -966,27 +966,6 @@ void _paintCat(
       0,
     );
   }
-  if (play != null && _wrapped(s)) {
-    // Bufanda, con la punta al viento. Más estrecha que el cuello y con rayas casi tan
-    // oscuras como el gato: si no, parece un hueco por el que se ve el fondo.
-    final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
-    final lift = (y - top).round();
-    _wool(
-      b,
-      cx + (7.6 + flap * .6) * c,
-      (top + 11 * c).roundToDouble() + lift,
-      2.6 * c,
-      5 * c,
-      true,
-    );
-    _wool(
-      b,
-      cx + 2.6 * c,
-      (top + 8.7 * c).roundToDouble() + lift,
-      7.8 * c,
-      2.6 * c,
-    );
-  }
   if (petted) {
     final t = play!.petting;
     for (final eye in const [3, 7]) {
@@ -1049,6 +1028,27 @@ void _paintCat(
         0,
       );
     }
+  }
+  if (play != null && _wrapped(s)) {
+    // Por encima de la pata: si no, al levantarla le borraba un trozo. Bufanda, con la punta al viento. Más estrecha que el cuello y con rayas casi tan
+    // oscuras como el gato: si no, parece un hueco por el que se ve el fondo.
+    final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
+    final lift = (y - top).round();
+    _wool(
+      b,
+      cx + (7.6 + flap * .6) * c,
+      (top + 11 * c).roundToDouble() + lift,
+      2.6 * c,
+      5 * c,
+      true,
+    );
+    _wool(
+      b,
+      cx + 2.6 * c,
+      (top + 8.7 * c).roundToDouble() + lift,
+      7.8 * c,
+      2.6 * c,
+    );
   }
 }
 
@@ -1515,8 +1515,11 @@ void _paintSnowman(ToneBuffer b, SceneState s, double x, double y, double c) {
       (1 - smoothstep(22, 23.8, s.hour)) *
       smoothstep(.4, .9, s.snow);
   if (grow < .15) return;
-  final r = 4.6 * c * grow, h = 3.2 * c * grow;
-  final face = y - r * 1.7 - h * .7, belly = y - r * .8;
+  // Más pequeño no se reconoce: asoma de la roca o se hunde en ella.
+  final size = math.max(.66, grow);
+  final r = 4.6 * c * size, h = 3.2 * c * size;
+  final sunk = (1 - math.min(1, grow / size)) * (r * 1.7 + h * 1.7);
+  final face = y + sunk - r * 1.7 - h * .7, belly = y + sunk - r * .8;
   final glow = orbGlow(b, s);
   final side = glow == null ? 0.0 : sideLight(b, glow.x, 1, x);
   b
@@ -1525,8 +1528,9 @@ void _paintSnowman(ToneBuffer b, SceneState s, double x, double y, double c) {
   _snowball(b, s, x, belly, r, side);
   _snowball(b, s, x, face, h, side);
   // Que se asiente en la roca.
-  b.rect(x - r - 2, y + r * .1, r * 2 + 4, r + 2, 0);
-  final eye = math.max(1, (c * grow).round());
+  b.rect(x - r - 2, y + r * .1, r * 2 + 4, r + 2 + sunk, 0);
+  if (face > y - h * .2) return;
+  final eye = math.max(1, (c * size).round());
   b
     ..rect((x - h * .4).round() - eye ~/ 2, face - h * .2, eye, eye, 0)
     ..rect((x + h * .4).round() - eye ~/ 2, face - h * .2, eye, eye, 0);

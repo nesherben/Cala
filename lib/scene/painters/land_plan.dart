@@ -112,15 +112,13 @@ double ground(ToneBuffer b, Noise noise, double x) =>
 typedef House = ((double, double, double, double, int), bool);
 
 /// Las casas de la cala: sitio, bajada, ancho, alto y forma, y si salen también en los formatos
-/// pequeños. La de atrás de cada bancal asoma por encima, entre las otras dos.
+/// pequeños. En cada bancal, una grande delante y otra más pequeña detrás, a su derecha.
 const villageHouses = <House>[
-  ((.545, -3, 12, 12, 0), false),
-  ((.512, 4, 13, 10, 1), true),
-  ((.578, 4, 12, 9, 1), false),
-  ((.672, -3, 12, 12, 1), false),
-  ((.637, 4, 14, 10, 0), true),
-  ((.7, 4, 12, 9, 1), false),
-  ((.814, 4, 12, 10, 0), true),
+  ((.572, -4, 12, 8, 0), false),
+  ((.51, 3, 17, 9, 1), true),
+  ((.692, -4, 13, 8, 1), false),
+  ((.636, 3, 16, 9, 0), true),
+  ((.812, 3, 14, 9, 0), true),
 ];
 
 /// Las del muelle de la ciudad: de vecinos, más altas y seguidas.
@@ -149,15 +147,15 @@ const _canalHouses = <House>[
 List<House> housesOf(Landscape land) => switch (land.kind) {
   LandKind.cove => villageHouses,
   LandKind.city => _townHouses,
-  LandKind.mountain => _someOf(land, (i) => i % 3 == 1 ? 0 : 2),
-  LandKind.country => _someOf(land, (i) => i.isEven ? 1 : 0),
+  LandKind.mountain => _someOf(land, (i) => i == 2 ? 1 : 2),
+  LandKind.country => _someOf(land, (_) => 1),
   LandKind.desert => _someOf(land, (_) => 5),
   LandKind.jungle => _someOf(land, (_) => 6),
   LandKind.north => _someOf(land, (_) => 7),
   LandKind.tropic => _someOf(land, (_) => 6),
   LandKind.savanna => _someOf(land, (_) => 8),
   LandKind.rice => _someOf(land, (i) => i.isEven ? 6 : 1),
-  LandKind.vineyard => _someOf(land, (i) => i.isEven ? 1 : 0),
+  LandKind.vineyard => _someOf(land, (_) => 1),
   LandKind.forest => _someOf(land, (_) => 7),
   LandKind.atlantic => _someOf(land, (_) => 1),
   LandKind.steppe => _someOf(land, (_) => 9),
@@ -168,8 +166,8 @@ List<House> housesOf(Landscape land) => switch (land.kind) {
 };
 
 List<House> _someOf(Landscape land, int Function(int) shape) {
-  const first = [1, 4, 6, 0, 3, 2, 5];
-  final count = const [4, 5, 7, 7][land.size];
+  const first = [1, 3, 4, 0, 2];
+  final count = const [3, 4, 5, 5][land.size];
   final stay = first.take(count).toSet();
   return [
     for (final (i, ((at, drop, w, h, _), always)) in villageHouses.indexed)
@@ -188,7 +186,7 @@ int gableSteep(int kind) => kind == 7 ? 2 : 1;
 (double, double) chimneyOf((double, double, double, double, int) house) {
   final (_, _, w, h, kind) = house;
   return kind == 2 || kind == 7
-      ? (w * .72, h + 5 * gableSteep(kind) + 1)
+      ? (w * .38, h + 4 * gableSteep(kind) + 3)
       : (w * .34 - 1.2, h + 5);
 }
 

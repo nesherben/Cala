@@ -22,12 +22,14 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "El fondo que cambia solo enseña antes un día de muestra a cámara rápida.\n"
-    "Terrenos más claros en campo, bosque, estepa, altiplano, canales, montaña y norte.\n"
-    "La bufanda de Cala ya no deja un hueco en el cuello.",
-    "en-US": "The changing wallpaper now previews a sample day, sped up.\n"
-    "Clearer terrain in countryside, forest, steppe, high plateau, canals, mountains and far north.\n"
-    "Cala's scarf no longer leaves a gap at the neck.",
+    "es-ES": "Casas nuevas en todos los pueblos, asentadas en el terreno.\n"
+    "Roca, prados y laderas con más relieve.\n"
+    "Casas más claras en los widgets pequeños.\n"
+    "La bufanda de Cala ya no se rompe al levantar la zarpa.",
+    "en-US": "New houses in every village, settled into the land.\n"
+    "Rock, meadows and hillsides with more relief.\n"
+    "Clearer houses in the small widgets.\n"
+    "Cala's scarf no longer breaks when the cat lifts a paw.",
 }
 
 

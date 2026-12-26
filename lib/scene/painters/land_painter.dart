@@ -211,7 +211,7 @@ class _Cove extends LandBrush {
     return math.max(0, math.max(main.toDouble(), second) + rough);
   }
 
-  /// El acantilado: matorral arriba, estratos y grietas, rocas en la orilla.
+  /// El acantilado: matorral arriba y la pared de roca debajo, en bloques.
   void headland() {
     for (var x = (b.span * .46).floor(); x < b.width; x++) {
       final h = cliffHeight(b, noise, x.toDouble());
@@ -232,29 +232,8 @@ class _Cove extends LandBrush {
           );
           continue;
         }
-        // Grietas verticales torcidas y capas casi horizontales.
-        final bend = noise.soft(x * .8 / k, y * 1.2 / k) * 9;
-        double crack(double x) =>
-            noise.soft(x * 3.2 / k + bend, y * .9 / k + 40);
-        double strata(double y) => noise.soft(x * .5 / k, y * 6 / k + 200);
-        final a = crack(x.toDouble()), c = crack(x + 1.2 * k);
-        final layer = strata(y.toDouble());
-        final (fx, fy) = facets(x + bend, y.toDouble());
-        // Tranquila, para que manden las casas, y más oscura hacia el agua.
-        final low = smoothstep(0, 1, depth / (h + 1));
-        final cave =
-            (a - .5) * .3 +
-            (layer - .5) * .22 -
-            (layer < .3 ? .1 : 0) -
-            low * .1;
-        put(
-          x,
-          y,
-          ((.42 + cave).clamp(.06, .8), (.27 + cave * .7).clamp(.04, .5)),
-          nx: (a - c) * 2.2 + fx * .35,
-          // Las repisas de los estratos reciben la luz de arriba.
-          ny: .03 + (strata(y + 1.2 * k) - layer) * .5 + fy * .25,
-        );
+        // Más oscura hacia el agua.
+        crag(x, y, top, low: smoothstep(.4, 1, depth / (h + 1)) * .08);
       }
     }
     // Pinos entre las rocas de la derecha.
@@ -269,7 +248,7 @@ class _Cove extends LandBrush {
     }
   }
 
-  /// Dos casas o la ermita en cada bancal, enteras y con aire entre ellas.
+  /// Una o dos casas, o la ermita, en cada bancal.
   void village() {
     cypress(b.span * .5, 13 * k);
     cypress(b.span * .624, 17 * k);

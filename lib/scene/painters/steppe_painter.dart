@@ -48,7 +48,7 @@ class SteppePainter extends MountainPainter {
 
   void _bank() {
     final c = math.min(.8, .7 + _dry);
-    swell((b.span * .42).floor(), floor, (c, c * .46), 30);
+    swell((b.span * .42).floor(), floor, (c, c * .46), 30, folds: true);
   }
 
   /// La yurta grande.

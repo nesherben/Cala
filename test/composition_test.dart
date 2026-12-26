@@ -147,7 +147,7 @@ void main() {
 
     final morning = land(8), evening = land(18);
     // El tono exacto del cristal de las ventanas, tal como cabe en 32 bits.
-    final glass = Float32List.fromList([.12]).first;
+    final glass = Float32List.fromList([.05]).first;
     expect(morning.where((t) => t == glass).length, greaterThan(60));
     for (final other in [land(13), evening]) {
       for (var i = 0; i < other.length; i++) {
