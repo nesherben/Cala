@@ -2,7 +2,7 @@ name: cala
 description: "El tiempo en píxeles"
 publish_to: 'none'
 
-version: 1.15.1+34
+version: 1.15.2+35
 
 environment:
   sdk: ^3.13.2

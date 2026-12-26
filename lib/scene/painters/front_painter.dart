@@ -812,7 +812,7 @@ void _paintVisit(
   // Entra y sale por arriba, fuera de la imagen.
   final high = 22 + math.sin(seconds * 7) * 4 + 150 * far * far;
   // Con gorro se posa en lo alto.
-  final perch = _santa(s) ? 10.4 : .4;
+  final perch = _santa(s) ? 5.0 : .4;
   final by = top - (perch + far * high) * c;
   _visitor(b, s, seconds, bx, by, flaps: still ? 1.5 : 7);
 }
@@ -1085,7 +1085,6 @@ bool _santa(SceneState s) => s.dress >= .5 && s.has(Decor.santaHat);
 /// El gorro del día y lo que sube sobre la cabeza.
 (List<String>, double)? _hatOf(SceneState s) => switch (s) {
   _ when s.dress < .5 => null,
-  _ when s.has(Decor.santaHat) => (_santaHat, 3.0),
   _ when s.has(Decor.partyHat) => (_partyHat, 4.0),
   _ when s.has(Decor.crown) => (_crown, 1.0),
   _ => null,
@@ -1101,6 +1100,7 @@ void _paintHat(
   double shelter,
 ) {
   if (shelter > .02) return;
+  if (_santa(s)) return _paintSantaHat(b, s, hx, hy, c);
   final hat = _hatOf(s);
   if (hat == null) return;
   final (rows, up) = hat;
@@ -1131,9 +1131,7 @@ void _paintHat(
         // Con volumen: más claro hacia la luz y arriba.
         final u = width <= 1 ? 0.0 : i / (width - 1) * 2 - 1,
             v = height <= 1 ? 0.0 : j / (height - 1);
-        final shade = s.has(Decor.santaHat)
-            ? 0.0
-            : relight(sun, hx, hy, u * .45, .2 - v * .45, b.span);
+        final shade = relight(sun, hx, hy, u * .45, .2 - v * .45, b.span);
         final tone = code == 35
             ? math.max(.82, .96 + shade)
             : lerp(.3, .52, s.night) + shade;
@@ -1143,17 +1141,58 @@ void _paintHat(
   }
 }
 
-/// Lo claro con `#`, lo que está a media luz con `o`.
+/// Gorro de Navidad, en las columnas de la cabeza: ribete y pompón claros y tela a media
+/// luz, vencida hacia un lado. Pequeño y sencillo, a petición del usuario (26-12-2026).
 const _santaHat = [
-  '.......#.....',
-  '......ooo....',
-  '.....ooooo...',
-  '....ooooooo..',
-  '...ooooooooo.',
-  '..oooooooooo.',
-  '.###########.',
-  '#############',
+  '....oooo.....',
+  '...ooooooo##.',
+  '...ooooooo##.',
+  '...oooooo....',
+  '...ooooooo...',
+  '..#########..',
+  '..#########..',
 ];
+
+/// El gorro de Navidad, calado hasta la frente. Celda a celda con la cabeza, para que encaje
+/// a cualquier tamaño.
+void _paintSantaHat(
+  ToneBuffer b,
+  SceneState s,
+  double hx,
+  double hy,
+  double c,
+) {
+  final light = lerp(1, .85, s.night);
+  final width = (_santaHat.first.length * c).round();
+  final height = (_santaHat.length * c).round(), y0 = (hy - 3 * c).round();
+  // La cabeza, ampliada, cae en celdas enteras: el ribete le deja una a cada lado.
+  final left = c.ceil() + 1, right = (12 * c).ceil() - 2;
+  int cell(int i, int j) {
+    if (i < 0 || j < 0 || i >= width || j >= height) return 46;
+    final row = math.min(_santaHat.length - 1, j ~/ c);
+    if (row > 4) return i >= left && i <= right ? 35 : 46;
+    return _santaHat[row].codeUnitAt(
+      math.min(_santaHat.first.length - 1, i ~/ c),
+    );
+  }
+
+  for (var j = -1; j <= height; j++) {
+    for (var i = -1; i <= width; i++) {
+      final code = cell(i, j);
+      if (code != 46) {
+        // La tela, clara a un lado y oscura al otro, en trama.
+        final cloth = lerp(.66, .34, i / c / 9) * light;
+        b.put(hx + i, y0 + j, code == 35 ? 1 : cloth);
+      } else if (cell(i - 1, j) != 46 ||
+          cell(i + 1, j) != 46 ||
+          cell(i, j - 1) != 46 ||
+          cell(i, j + 1) != 46) {
+        b.put(hx + i, y0 + j, 0);
+      }
+    }
+  }
+}
+
 const _partyHat = [
   '...#...',
   '...o...',

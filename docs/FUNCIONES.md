@@ -475,9 +475,13 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.15.2
+
+- Gorro de Navidad, a petición del usuario (26-12-2026): más pequeño, calado hasta la frente y sencillo, en celdas de la escena, sin puntos finos. En la 1.15.1 era un cono con ala y parecía un tejado.
+
 ### Versión 1.15.1
 - El widget del gato salía roto al actualizar desde la 1.14.1 o anterior, hasta abrir la app: leía la tira de imágenes vieja como si fuera la nueva. Ahora entiende las dos y, al actualizar, las imágenes se rehacen solas.
-- La mariposa era tan grande como la cabeza de Cala: ahora mide la mitad, con puntos más finos y alas con luz y sombra. De noche viene una luciérnaga, una bola de luz. El corazón, el ovillo y el pez del widget también tienen volumen, y la bufanda lleva rayas y borde: con nieve parecía que la cabeza flotaba. El gorro de Navidad tapaba media cabeza y su pompón parecía un ojo: ahora es ancho como la cabeza, va centrado y guarda las orejas dentro.
+- La mariposa era tan grande como la cabeza de Cala: ahora mide la mitad, con puntos más finos y alas con luz y sombra. De noche viene una luciérnaga, una bola de luz. El corazón, el ovillo y el pez del widget también tienen volumen, y la bufanda lleva rayas y borde: con nieve parecía que la cabeza flotaba. El gorro de Navidad tapaba media cabeza y su pompón parecía un ojo: ahora es pequeño y sencillo, va calado hasta la frente, centrado, y usa los mismos píxeles que la escena.
 - Animaciones sin tirones: Cala se tumba y se levanta poco a poco, la mariposa llega y se va volando en vez de aparecer y desaparecer (se va cuando Cala levanta la zarpa o se mueve), y el mar se mueve a un ritmo regular.
 - El calendario enseña siempre el número de cada día: faltaba en el widget del diario con su tamaño normal y en la imagen del mes que se comparte.
 - Segundo repaso, con las 226 escenas frente a la 1.15.0: la aurora pasa por detrás de la luna, la nieve de la cala no tapa puertas ni ventanas, la estepa nevada conserva sus lomas, los árboles altos tienen el tronco oscuro y la cuerda de los farolillos se ve de noche. En el widget, la zarpa va hacia el ovillo y el pez, y las palmeras no salen cortadas.

@@ -22,12 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Arreglado el widget del gato, que podía salir roto al actualizar. La mariposa es más "
-    "pequeña y detallada, y de noche viene una luciérnaga. Animaciones más suaves del gato, la "
-    "mariposa y el mar. Gorro de Navidad más pequeño, sencillo y dibujado en píxeles enteros.",
-    "en-US": "Fixed the cat widget, which could look broken after an update. The butterfly is "
-    "smaller and more detailed, and at night a firefly comes instead. Smoother animations for the "
-    "cat, the butterfly and the sea. A smaller, simpler Christmas hat with crisp, whole-cell pixels.",
+    "es-ES": "El gorro de Navidad de Cala es más pequeño, va mejor puesto y usa los mismos píxeles "
+    "que el resto del dibujo.",
+    "en-US": "Cala's Christmas hat is smaller, fits better and uses the same pixels as the rest of "
+    "the scene.",
 }
 
 
