@@ -27,8 +27,8 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
   <img src="docs/tienda/captura_4.png" width="13%" alt="Nieve en Hakuba">
   <img src="docs/tienda/captura_1.png" width="13%" alt="Anochecer en Altea">
   <img src="docs/tienda/captura_3.png" width="13%" alt="Noche de luna en Valencia">
-  <img src="docs/tienda/captura_6.png" width="13%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
-  <img src="docs/tienda/captura_8.png" width="13%" alt="Diario: un color por cada día del mes, según cómo has estado">
+  <img src="docs/imagenes/aire_delhi.png" width="13%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
+  <img src="docs/tienda/captura_7.png" width="13%" alt="Diario: un color por cada día del mes, según cómo has estado">
 </p>
 
 - **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
