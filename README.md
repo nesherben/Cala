@@ -22,10 +22,10 @@
 Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche. Cuando dejas de tocar, vuelve sola a la hora actual. También puedes mirar los siete días anteriores.
 
 <p align="center">
-  <img src="docs/tienda/captura_5.png" width="13%" alt="Amanecer despejado en Valencia">
-  <img src="docs/tienda/captura_2.png" width="13%" alt="Lluvia en Oslo">
-  <img src="docs/tienda/captura_4.png" width="13%" alt="Nieve en Sapporo">
-  <img src="docs/tienda/captura_1.png" width="13%" alt="Anochecer en Valencia">
+  <img src="docs/tienda/captura_5.png" width="13%" alt="Amanecer despejado en Zermatt">
+  <img src="docs/tienda/captura_2.png" width="13%" alt="Lluvia en Ålesund">
+  <img src="docs/tienda/captura_4.png" width="13%" alt="Nieve en Hakuba">
+  <img src="docs/tienda/captura_1.png" width="13%" alt="Anochecer en Altea">
   <img src="docs/tienda/captura_3.png" width="13%" alt="Noche de luna en Valencia">
   <img src="docs/tienda/captura_6.png" width="13%" alt="Aire muy malo en Delhi: el cielo se oscurece y el gato lleva mascarilla">
   <img src="docs/tienda/captura_8.png" width="13%" alt="Diario: un color por cada día del mes, según cómo has estado">
@@ -41,7 +41,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
 - **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella. Cada uno puede quedarse en una ciudad distinta.
 - **Los widgets se actualizan solos**, aunque no abras la app.
-- **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, u otro a tu gusto: eliges la hora, el tiempo y el paisaje. Cala queda siempre por encima de tus iconos.
+- **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, u otro a tu gusto: eliges la hora, el tiempo y el paisaje, y lo ves a pantalla completa antes de ponerlo. Cala queda siempre por encima de tus iconos.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
 - **El tiempo en una notificación**, si la enciendes: los grados en la barra de estado y la escena al desplegarla, sin sonido.
 - **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil.
@@ -157,7 +157,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
 - **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape. Each one can stay on a different city.
 - **Widgets update on their own**, even if you do not open the app.
-- **Wallpaper:** one that changes every hour with the light and weather of your city, or your own: pick the hour, the weather and the landscape. Cala always sits above your icons.
+- **Wallpaper:** one that changes every hour with the light and weather of your city, or your own: pick the hour, the weather and the landscape, and see it full screen before setting it. Cala always sits above your icons.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
 - **The weather in a notification**, if you turn it on: the temperature in the status bar and the scene when you expand it, with no sound.
 - **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones.

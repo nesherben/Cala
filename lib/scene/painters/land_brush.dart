@@ -3,13 +3,17 @@ import 'dart:math' as math;
 import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../relief_map.dart';
+import '../scene_params.dart';
 import 'land_plan.dart';
 
 /// Tono de día y de noche.
 typedef Shade = (double, double);
 
-/// Pared encalada.
-const wall = (.86, .54);
+/// Pared encalada, y la misma por el costado en sombra.
+const wall = (.96, .56), wallSide = (.76, .3);
+
+/// Sitio de una casa: esquina, ancho, alto y suelo.
+typedef Plot = (double, double, double, double, double);
 
 /// Lo que comparten todos los paisajes: roca, árboles y casas, con su relieve.
 class LandBrush {
@@ -47,6 +51,92 @@ class LandBrush {
     double at(double x, double y) => noise.soft(x * 8 / k + 300, y * 5 / k);
     final here = at(x, y);
     return (here - at(x + 1.3 * k, y), at(x, y + 1.3 * k) - here);
+  }
+
+  /// Barrancos que bajan de la cresta: [cut], lo hondo que está el punto, y [turn], hacia
+  /// qué lado mira. [x] se cierra hacia arriba para que se abran en abanico.
+  ({double cut, double turn}) gully(
+    double x,
+    double y, {
+    double seed = 0,
+    double wide = 3.4,
+    double long = .9,
+  }) {
+    double at(double x) => noise.soft(x * wide / k + 90 + seed, y * long / k);
+    final here = at(x);
+    return (cut: here - .5, turn: here - at(x + 1.4 * k));
+  }
+
+  /// Volcán: laderas con barrancos en abanico, nieve por encima de [snow] y bruma al pie.
+  void cone(
+    double cx,
+    double half,
+    double height,
+    Shade rock, {
+    double blunt = 1.12,
+    double power = 1.45,
+    double crater = 0,
+    double snow = .7,
+  }) {
+    final from = math.max(0, (cx - half).floor());
+    for (var x = from; x < math.min(b.width, cx + half); x++) {
+      final t = (x - cx) / half;
+      final rough = noise.soft(x * 5 / k, cx) - .5;
+      final slope = math.pow(math.max(0, 1 - t.abs()), power) * blunt;
+      final rim = 1 - smoothstep(.04, .13, t.abs());
+      final h =
+          math.min(slope, 1) * height * (1 + rough * .12) - rim * crater * k;
+      for (var y = (hy - h).floor(); y < hy; y++) {
+        final up = (hy - y) / height, down = 1 - up;
+        final g = gully((x - cx) / (1 + down * 1.5), y.toDouble(), seed: cx);
+        final white = up > snow + g.cut * .55;
+        final haze = smoothstep(.55, 1, down) * .12;
+        // El costado de la derecha, un tono por debajo.
+        final shade = smoothstep(-.1, .16, t + g.cut * .3) * .1;
+        put(
+          x,
+          y,
+          white
+              ? (.92 - shade * 1.6 + g.cut * .12, .58 - shade)
+              : (
+                  rock.$1 - shade + haze + g.cut * .34,
+                  rock.$2 - shade * .5 + haze * .5 + g.cut * .18,
+                ),
+          nx: t * .16 + g.turn * (white ? 1.2 : 2.2),
+          ny: .06,
+        );
+      }
+    }
+  }
+
+  /// Una loma: la cresta a la luz, el lado que baja a la derecha en sombra y vaguadas anchas.
+  /// [top] da la altura de cada columna.
+  void swell(int from, double Function(double x) top, Shade tone, double seed) {
+    for (var x = from; x < b.width; x++) {
+      final y0 = top(x.toDouble());
+      final fall = ((top(x + 5.0 * k) - y0) / (5 * k)).clamp(-.6, .6);
+      for (var y = y0.floor(); y < hy; y++) {
+        final down = (y - y0) / k;
+        final g = gully(
+          x - down * .7 * k,
+          y.toDouble(),
+          seed: seed,
+          wide: 1.1,
+          long: .8,
+        );
+        final deep = smoothstep(1, 9, down);
+        final shade = smoothstep(-.05, .3, fall) * .09 - g.cut * .4 * deep;
+        final foot = smoothstep(.6, 1, (y - y0) / (hy - y0 + 1)) * .07;
+        final c = down * k < 1 ? .2 : -shade - foot - (tuft(x, y) ? .13 : 0);
+        put(
+          x,
+          y,
+          (math.min(.94, tone.$1 + c), tone.$2 + c * .5),
+          nx: fall * .22 + g.turn * 2.4 * deep,
+          ny: .07,
+        );
+      }
+    }
   }
 
   double floor(double x) => hy - cliffHeight(b, noise, x);
@@ -273,8 +363,10 @@ class LandBrush {
         put(
           x + i,
           y - rh + j,
-          j < 1 ? (tiles.$1 * 2, tiles.$2 * 2.4) : tiles,
-          nx: i > w * .7 ? .2 : -.13,
+          j < 1
+              ? (tiles.$1 * 2, tiles.$2 * 2.4)
+              : _tiled(tiles, j, side: i > w * .7),
+          nx: i > w * .7 ? .12 : -.13,
           ny: .1,
         );
       }
@@ -282,88 +374,139 @@ class LandBrush {
     rect(x - eaves * k, y, w + eaves * 2 * k, 1, (.16, .06));
   }
 
-  /// Casa de madera: planta baja de piedra, balcón y tejado ancho.
-  void _chalet(double x, double y, double w, double h, double base) {
-    const wood = (.36, .18);
-    rect(x - 1, y, w + 2, h, (.12, .05));
-    rect(x, y, w, h, wood, nx: -.17, ny: .03);
-    rect(x + w * .7, y, w * .3, h, (.3, .15), nx: .24, ny: .03);
-    rect(x, base - h * .4, w, h * .4, (.78, .46), nx: -.12, ny: .03);
-    rect(x - k, base - h * .45, w + 2 * k, 1, (.62, .34));
-    chimney(x, y - 1.5 * k, w);
-    gable(x, y, w, 6 * k, (.2, .09), steep: .42, eaves: 2.6);
-    window(x + w * .5, y + 1.5 * k);
-    rect(x + k, base - 4 * k, 2.4 * k, 4 * k, (.16, .07));
+  /// Una hilera de tejas de cada dos, más oscura; el faldón del costado, en sombra.
+  Shade _tiled(Shade c, double j, {bool side = false}) {
+    final dim = (j / math.max(1, k)).floor().isOdd ? .55 : (side ? .8 : 1.0);
+    return (c.$1 * dim, c.$2 * dim);
   }
 
-  /// Casa de adobe: un cubo liso con azotea y las vigas asomando.
-  void _adobe(double x, double y, double w, double h, double base) {
-    rect(x - 1, y, w + 2, h, (.2, .07));
-    rect(x, y, w, h, (.6, .33), nx: -.17, ny: .03);
-    rect(x + w * .7, y, w * .3, h, (.5, .28), nx: .24, ny: .03);
-    rect(x - k * .6, y - 1.2 * k, w + 1.2 * k, 1.6 * k, (.66, .36), ny: .14);
-    if (k >= .6) {
-      for (var i = 2.0; i < w / k - 2; i += 3) {
-        rect(x + i * k, y + 1.6 * k, 1, 1, (.2, .1));
+  /// Casa a dos aguas: la fachada, con su pico y su puerta, mira a la luz; el costado, con
+  /// la ventana, queda en sombra bajo el alero, y el tejado baja sobre él por hileras.
+  void _gabled(
+    Plot at, {
+    Shade front = wall,
+    Shade side = wallSide,
+    Shade tiles = (.26, .12),
+    int steep = 1,
+    double stilts = 0,
+    Shade? trim,
+    Shade? footing,
+    bool straw = false,
+  }) {
+    final (x, y, w, h, base) = at;
+    // Impar, para que el pico acabe en un punto y suba escalón a escalón.
+    final fw = (w / 4).round() * 2 + 1.0, sw = w - fw, half = fw / 2;
+    final up = (fw + 1) / 2 * steep;
+    final foot = base - stilts * k, tall = foot - y;
+    if (stilts > 0) {
+      for (final i in const [.04, .44, .92]) {
+        rect(x + w * i, foot, 1, base - foot + 2 * k, (.12, .05));
+      }
+      rect(x - k, foot, w + 2 * k, 1, (.66, .34));
+    }
+    // El filo oscuro la separa de lo que tiene detrás.
+    rect(x - 1, y, 1, tall, (.2, .07));
+    rect(x + fw, y, sw, tall, side, nx: .04);
+    rect(x + w, y, 1, tall, (.2, .07));
+    for (var j = 0.0; j < up; j++) {
+      final reach = (j / steep).floorToDouble();
+      rect(
+        x + half - .5 - reach,
+        y - up + j,
+        reach * 2 + 1,
+        1,
+        front,
+        nx: -.06,
+      );
+    }
+    rect(x, y, fw, tall, front, nx: -.06, ny: .03);
+    if (footing case final c?) {
+      final high = tall * .4;
+      rect(x, foot - high, fw, high, c, nx: -.12);
+      rect(x + fw, foot - high, sw, high, (c.$1 * .72, c.$2 * .6), nx: .1);
+      rect(x - k, foot - high - 1, w + 2 * k, 1, (.2, .09));
+    }
+    if (trim case final c?) rect(x, y, 1, tall, c);
+    // La sombra del alero.
+    rect(x + fw, y + 1, sw, 1, (.16, .06));
+    for (var j = -1.0; j <= up; j++) {
+      final step = (j / steep).floorToDouble();
+      final left = x + half + .5 + step;
+      final ragged = straw && j == up;
+      for (var i = left; i <= left + sw + (j < 0 ? 1 : 0); i++) {
+        if (ragged && (i / math.max(1, k)).floor().isOdd) continue;
+        put(
+          i,
+          y - up + j,
+          // La cumbrera, a la luz.
+          j < 0 ? (tiles.$1 * 2, tiles.$2 * 2.2) : _tiled(tiles, j),
+          nx: .03,
+          ny: .02,
+        );
+      }
+      // El canto del tejado, por encima de la fachada.
+      final edge = (tiles.$1 * .5, tiles.$2 * .5);
+      put(x + half - 1.5 - step, y - up + j, edge);
+      put(x + half + .5 + step, y - up + j, edge);
+    }
+    final dw = math.max(1.0, (2.2 * k).roundToDouble());
+    rect(x + ((fw - dw) / 2).ceil(), foot - 4.6 * k, dw, 4.6 * k, (.16, .07));
+    if (trim case final c? when k >= .75) {
+      rect(x + fw + sw * .5 - 2.4 * k, y + 2.4 * k, 4.8 * k, 5 * k, c);
+    }
+    window(x + fw + (sw - 3 * k) / 2, y + (footing == null ? 3 : 2) * k);
+  }
+
+  /// Casa de azotea: dos cubos, el de arriba más pequeño, con el pretil a la luz.
+  void _flat(
+    Plot at, {
+    Shade front = wall,
+    Shade side = wallSide,
+    bool beams = false,
+  }) {
+    final (x, y, w, h, base) = at;
+    final fw = (w * .56).roundToDouble();
+    void cube(double x, double y, double w, double fw, double h) {
+      rect(x - 1, y, w + 2, h, (.2, .07));
+      rect(x, y, fw, h, front, nx: -.06, ny: .03);
+      rect(x + fw, y, w - fw, h, side, nx: .04);
+      // Pretil, y debajo su sombra.
+      rect(x, y + 1, w, 1, (.42, .18));
+      rect(x - .5, y - k * .6, w + 1, math.max(1, 1.4 * k), front, ny: .12);
+    }
+
+    final up = 4 * k, room = (w * .5).roundToDouble();
+    cube(x + w - room - 1, y - up, room, (room * .5).roundToDouble(), up);
+    cube(x, y, w, fw, h);
+    if (beams && k >= .6) {
+      for (var i = 1.0; i < fw - 1; i += 2 * math.max(1, k)) {
+        rect(x + i, y + 2.4 * k, 1, 1, (.2, .1));
       }
     }
-    window(x + w * .56, y + 4 * k);
-    rect(x + k, base - 5.4 * k, 2.6 * k, 5.4 * k, (.18, .08));
-  }
-
-  /// Cabaña sobre pilotes, con tejado de palma.
-  void _hut(double x, double y, double w, double h, double base) {
-    final up = 4 * k;
-    for (final i in const [.08, .48, .88]) {
-      rect(x + w * i, base - up, 1, up + 2 * k, (.12, .05));
-    }
-    final top = y - up * .4, body = base - up - top;
-    rect(x - 1, top, w + 2, body, (.14, .06));
-    rect(x, top, w, body, (.56, .3), nx: -.17, ny: .03);
-    rect(x + w * .7, top, w * .3, body, (.46, .25), nx: .24, ny: .03);
-    rect(x - k, base - up, w + 2 * k, 1, (.66, .34));
-    gable(x, top, w, 7 * k, (.34, .15), steep: .34, eaves: 2.6);
-    window(x + w * .52, top + 1.5 * k);
-  }
-
-  /// Casa de madera del norte: pintada, con marcos blancos y tejado muy empinado.
-  void _cabin(double x, double y, double w, double h, double base, double at) {
-    final paint = at * 100 % 3 < 1.5 ? (.48, .27) : (.62, .36);
-    rect(x - 1, y, w + 2, h, (.14, .05));
-    rect(x, y, w, h, paint, nx: -.17, ny: .03);
-    rect(
-      x + w * .7,
-      y,
-      w * .3,
-      h,
-      (paint.$1 * .85, paint.$2 * .85),
-      nx: .24,
-      ny: .03,
-    );
-    rect(x, y, 1, h, (.86, .5));
-    chimney(x, y - 2 * k, w);
-    gable(x, y, w, 8 * k, (.2, .09), steep: .4);
-    rect(x + w * .5, y + 2 * k, 4.6 * k, 5 * k, (.86, .5));
-    window(x + w * .5 + .8 * k, y + 2.5 * k);
-    rect(x + k, base - 5 * k, 2.6 * k, 5 * k, (.86, .46));
+    final dw = math.max(1.0, (2.4 * k).roundToDouble());
+    rect(x + k, base - 5 * k, dw, 5 * k, (.18, .08));
+    window(x + fw - 3 * k + (w - fw - 3 * k) / 2 + 2 * k, y + 3.4 * k);
   }
 
   /// Choza redonda, con tejado de paja en punta.
   void _roundHut(double x, double y, double w, double h, double base) {
     final cx = x + w / 2, top = y + 2 * k;
     for (var i = -w * .4; i <= w * .4; i++) {
-      rect(cx + i, top, 1, base - top, (.62, .34), nx: i / w * .5);
+      final clay = i > w * .1 ? (.5, .22) : (.8, .4);
+      rect(cx + i, top, 1, base - top, clay, nx: i / w * .3);
     }
     for (var j = 0.0; j < 9 * k; j++) {
       final half = 1 + j / 9 * w * .62 / k;
       for (var i = -half; i <= half; i++) {
-        final straw = noise.at((i * 5 / k).round(), (j / k).round()) > .6;
+        // La paja, a la luz por un lado y en sombra por el otro, con el borde oscuro.
+        final layer = j > 8 * k - 1;
+        final dim = i > half * .1 ? .55 : 1.0;
         put(
           cx + i,
           top - 8 * k + j,
-          straw ? (.44, .2) : (.3, .13),
-          nx: i / half * .2,
-          ny: .08,
+          layer ? (.12, .05) : (.4 * dim, .2 * dim),
+          nx: i / half * .08,
+          ny: .03,
         );
       }
     }
@@ -381,15 +524,25 @@ class LandBrush {
         put(
           cx + i,
           y + j,
-          seam ? (.6, .34) : (.9, .56),
-          nx: i / wide * .24,
+          i > wide * .2
+              ? (seam ? (.5, .22) : (.72, .34))
+              : (seam ? (.7, .4) : (.96, .6)),
+          nx: i / wide * .08,
           ny: .1,
         );
       }
     }
     for (var i = -half; i <= half; i++) {
-      final nx = i / half * .3;
-      rect(cx + i, base - walls, 1, walls, (.84, .52), nx: nx);
+      final nx = i / half * .1;
+      final side = i > half * .2;
+      rect(
+        cx + i,
+        base - walls,
+        1,
+        walls,
+        side ? (.56, .26) : (.86, .52),
+        nx: nx,
+      );
       final band = (i / k).floor() % 3 == 0;
       rect(
         cx + i,
@@ -412,14 +565,14 @@ class LandBrush {
     double base,
     double at,
   ) {
-    final tone = at * 1000 % 3 < 1 ? (.36, .19) : (.6, .35);
+    final tone = at * 1000 % 3 < 1 ? (.52, .24) : (.78, .4);
     block(
       x,
       base,
       w,
       h,
       tone,
-      (tone.$1 * .84, tone.$2 * .84),
+      (tone.$1 - .25, tone.$2 * .55),
       row: 5,
       column: 3.4,
       glass: .14,
@@ -504,73 +657,83 @@ class LandBrush {
   /// La fachada mira al mar, a la izquierda; el costado, a la roca.
   void house((double, double, double, double, int) house) {
     final (at, drop, w0, h0, kind) = house;
-    final x = at * b.span, w = w0 * k, h = h0 * k;
-    final base = floor(x + w / 2) + drop * k;
-    final y = base - h, sideW = w * .3;
-    if (kind == 2) return _chalet(x, y, w, h, base);
-    if (kind == 5) return _adobe(x, y, w, h, base);
-    if (kind == 6) return _hut(x, y, w, h, base);
-    if (kind == 7) return _cabin(x, y, w, h, base, at);
-    if (kind == 8) return _roundHut(x, y, w, h, base);
-    if (kind == 9) return yurt(x, y, w, h);
-    if (kind == 10) return _canalHouse(x, y, w, h, base, at);
-    if (kind > 2) {
-      final pale = at * 100 % 3 < 1.5;
-      block(
-        x,
-        base,
-        w,
-        h,
-        pale ? wall : (.66, .4),
-        pale ? (.78, .5) : (.58, .36),
-        glass: .14,
-      );
-      if (kind == 4) {
-        rect(x - k * .6, y - 1.2 * k, w + 1.2 * k, 1.6 * k, wall, ny: .14);
-        chimney(x, y - k, w);
-      } else {
-        gable(x, y, w, (b.land.style == LandStyle.north ? 9 : 5) * k, (
-          .25,
-          .1,
-        ));
-      }
-      rect(x - .5, base, w + 1, 1.5 * k, (.26, .1));
-      return;
+    final w = (w0 * k).roundToDouble(), h = (h0 * k).roundToDouble();
+    final x = (at * b.span).roundToDouble();
+    final base = (floor(x + w / 2) + drop * k).roundToDouble(), y = base - h;
+    final place = (x, y, w, h, base);
+    // La sombra que la apoya en el suelo.
+    void ground() => rect(x - .5, base, w + 1, 1.5 * k, (.26, .1));
+    if (hasChimney(kind) && kind != 9 && kind != 4) {
+      final (dx, up) = chimneyOf(house);
+      final top = base - up * k, wide = math.max(1.0, 2.4 * k);
+      rect(x + dx * k - wide / 2, top, wide, up * k - h, (.7, .42), nx: -.12);
+      rect(x + dx * k - wide / 2, top, wide, 1, (.2, .08));
     }
-    // Un filo oscuro la separa de lo que tiene detrás.
-    rect(x - 1, y, w + 2, h, (.2, .07));
-    rect(x, y, w, h, wall, nx: -.17, ny: .03);
-    rect(x + w - sideW, y, sideW, h, (.78, .5), nx: .24, ny: .03);
-    rect(x - .5, base, w + 1, 1.5 * k, (.26, .1));
-    if (kind == 0) {
-      // Azotea con pretil y chimenea.
+    switch (kind) {
+      case 0:
+        ground();
+        return _flat(place);
+      case 1:
+        ground();
+        return _gabled(place);
+      case 2:
+        ground();
+        return _gabled(
+          place,
+          front: (.5, .27),
+          side: (.36, .15),
+          footing: wall,
+          tiles: (.24, .1),
+          steep: gableSteep(kind),
+        );
+      case 5:
+        ground();
+        return _flat(place, front: (.78, .4), side: (.5, .2), beams: true);
+      case 6:
+        return _gabled(
+          place,
+          front: (.78, .36),
+          side: (.5, .2),
+          tiles: (.28, .13),
+          steep: gableSteep(kind),
+          stilts: 3,
+          straw: true,
+        );
+      case 7:
+        ground();
+        final paint = at * 100 % 3 < 1.5 ? (.52, .26) : (.78, .4);
+        return _gabled(
+          place,
+          front: paint,
+          side: (paint.$1 - .25, paint.$2 * .55),
+          tiles: (.2, .09),
+          steep: gableSteep(kind),
+          trim: (.9, .54),
+        );
+      case 8:
+        return _roundHut(x, y, w, h, base);
+      case 9:
+        return yurt(x, y, w, h);
+      case 10:
+        return _canalHouse(x, y, w, h, base, at);
+    }
+    final pale = at * 100 % 3 < 1.5;
+    block(
+      x,
+      base,
+      w,
+      h,
+      pale ? wall : (.66, .4),
+      pale ? (.66, .38) : (.48, .28),
+      glass: .14,
+    );
+    if (kind == 4) {
       rect(x - k * .6, y - 1.2 * k, w + 1.2 * k, 1.6 * k, wall, ny: .14);
-      rect(x, y + .8 * k, w, 1, (.56, .2));
-      rect(x + w * .34 - 2.4 * k, y - 5 * k, 2.4 * k, 4 * k, (
-        .74,
-        .46,
-      ), nx: -.16);
+      chimney(x, y - k, w);
     } else {
-      // Tejado a dos aguas, con hileras de tejas.
-      final rh = 5.5 * k;
-      for (var j = 0.0; j < rh; j++) {
-        final inset = (1 - j / rh) * w * .3;
-        for (var i = -1.5 * k + inset; i < w + 1.5 * k - inset; i++) {
-          put(
-            x + i,
-            y - rh + j,
-            // Liso y oscuro, con la cumbrera a la luz.
-            j < 1 ? (.5, .26) : (.25, .1),
-            nx: i > w - sideW ? .2 : -.13,
-            ny: .1,
-          );
-        }
-      }
-      rect(x - 1.5 * k, y, w + 3 * k, 1, (.16, .06));
+      gable(x, y, w, (b.land.style == LandStyle.north ? 9 : 5) * k, (.25, .1));
     }
-    // Una ventana y una puerta, sin tocarse.
-    window(x + w - sideW - 4 * k, y + 3 * k);
-    rect(x + k, base - 5.4 * k, 2.6 * k, 5.4 * k, (.2, .09));
+    rect(x - .5, base, w + 1, 1.5 * k, (.26, .1));
   }
 
   /// Ermita con cúpula y espadaña.
@@ -581,7 +744,7 @@ class LandBrush {
     rect(cx - .5, base - h - 10 * k, 1, 4 * k, (.12, .4));
     rect(cx - 1.5 * k, base - h - 8.6 * k, 3 * k, 1, (.12, .4));
     rect(x, base - h, w, h, wall, nx: -.17, ny: .03);
-    rect(x + w * .7, base - h, w * .3, h, (.78, .5), nx: .24, ny: .03);
+    rect(x + w * .7, base - h, w * .3, h, wallSide, nx: .1, ny: .03);
     rect(x - k, base - h, w + 2 * k, 1.4 * k, wall, ny: .14);
     // Puerta y óculo, centrados en la fachada.
     final fx = x + w * .35;

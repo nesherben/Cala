@@ -83,7 +83,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.15.2 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 26-12-2026. Esfera 1.3.1, solo en GitHub. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.16.0 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 26-12-2026. Esfera 1.3.1, solo en GitHub. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).
@@ -92,7 +92,7 @@ Versión 1.15.2 de la app, publicada en GitHub y enviada a la prueba cerrada de 
 - **Widgets:** tiempo, tiempo con reloj, gato y diario. El del tiempo, con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada. Todos menos el diario pueden tener su propia ciudad (F23).
 - **Idiomas:** español e inglés, según el móvil (F1 de `FUNCIONES.md`).
 - **Reloj:** esfera para Wear OS 5 en `watchface/` (F3), vista en el emulador.
-- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Capturas del móvil en español y en inglés; la del diario se hizo con la 1.11.1.
+- **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Capturas del móvil en español y en inglés, hechas con la 1.16.0.
 - **Comprobado en el emulador el 24-12-2026:** tamaño de tableta en vertical y variante de Play sin el actualizador ni su permiso. En Android 7.0 fallaba la conexión: corregido, sin repetir la prueba allí.
 - **Pruebas automáticas** en GitHub con cada subida.
 - **Al salir al público:** poner en la versión de GitHub el enlace a Google Play. Antes no, porque a quien no sea probador le dice que la app no existe. Las firmas son distintas: hay que desinstalar una para poner la otra, y en GitHub no hay copia en Drive; falta una forma de llevarse el diario.

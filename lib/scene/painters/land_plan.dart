@@ -180,6 +180,18 @@ List<House> _someOf(Landscape land, int Function(int) shape) {
 /// Si la casa lleva chimenea.
 bool hasChimney(int kind) => const {0, 2, 4, 7, 9}.contains(kind);
 
+/// Filas que sube el tejado por cada escalón: en el norte, el doble.
+int gableSteep(int kind) => kind == 7 ? 2 : 1;
+
+/// Boca de la chimenea, desde la esquina de abajo a la izquierda de la casa. De ella sale
+/// el humo.
+(double, double) chimneyOf((double, double, double, double, int) house) {
+  final (_, _, w, h, kind) = house;
+  return kind == 2 || kind == 7
+      ? (w * .72, h + 5 * gableSteep(kind) + 1)
+      : (w * .34 - 1.2, h + 5);
+}
+
 /// El árbol que se adorna: sitio y alto.
 (double, double) feastTree(Landscape land) =>
     land.kind == LandKind.city ? (.648, 19) : (.624, 17);

@@ -121,26 +121,30 @@ class TropicPainter extends JunglePainter {
     }
   }
 
+  /// Isla de lomos afilados: barrancos en abanico, palmeral oscuro al pie y playa.
   void _isle(double cx, double half, double height) {
-    for (
-      var x = math.max(0, (cx - half).floor());
-      x < math.min(b.width, cx + half);
-      x++
-    ) {
+    final from = math.max(0, (cx - half).floor());
+    for (var x = from; x < math.min(b.width, cx + half); x++) {
       final t = (x - cx) / half, u = x / k;
-      final rough = noise.soft(u * 4, 33) - .5;
-      final h =
-          math.pow(math.max(0, 1 - t.abs()), 1.7) * height * (1 + rough * .5) +
-          3 * k;
+      final rough = noise.soft(u * 5, 33 + cx) - .5;
+      final main = math.pow(math.max(0, 1 - t.abs()), 1.6);
+      final arm = .52 * math.max(0, 1 - (t - .36).abs() * 3);
+      final h = math.max(main, arm) * height * (1 + rough * .36) + 3 * k;
+      final grove = (4 + noise.soft(u * 4, 70) * 7) * k * (1 - t.abs());
       for (var y = (hy - h).floor(); y < hy; y++) {
-        final a = noise.soft(u * 4, y * 1.2 / k);
-        final c = noise.soft(u * 4 + 6, y * 1.2 / k);
-        final sand = hy - y < 2 * k;
+        final down = 1 - (hy - y) / height;
+        final g = gully((x - cx) / (1 + down * 1.3), y.toDouble(), seed: cx);
+        final sand = hy - y < 2 * k, trees = hy - y < grove;
+        final shade = smoothstep(-.1, .16, t + g.cut * .3) * .08;
         put(
           x,
           y,
-          sand ? (.88, .5) : (.4 + (a - .5) * .3, .19 + (a - .5) * .14),
-          nx: (a - c) * 1.8 + t * .26,
+          sand
+              ? (.88, .5)
+              : trees
+              ? (.22, .1)
+              : (.45 - shade + g.cut * .4, .21 - shade * .4 + g.cut * .18),
+          nx: trees ? 0 : t * .16 + g.turn * 2.2,
           ny: .06,
         );
       }
@@ -153,14 +157,20 @@ class TropicPainter extends JunglePainter {
       final top = floor(x.toDouble());
       final bush =
           noise.soft(x * 4 / k, 50) * 11 * k * smoothstep(.6, .8, x / b.span);
+      final near = floor(x + 3 * k) - top;
       for (var y = (top - bush).floor(); y < hy; y++) {
         final n = noise.at((x * 6 / k).round(), (y * 8 / k).round());
+        // La arena mojada, más oscura, y una raya de la última marea.
+        final wet = hy - y < (3 + noise.soft(x * 2 / k, 77) * 3) * k;
+        final tide =
+            ((y - top) / k - 5 - noise.soft(x * 1.4 / k, 40) * 6).abs() < .5;
         put(
           x,
           y,
           y < top
               ? (n > .6 ? (.38, .18) : (.24, .11))
-              : (.86 - (n > .7 ? .08 : 0), .5),
+              : (wet ? .62 : (tide ? .7 : .88), wet ? .34 : .5),
+          nx: y < top ? 0 : (near / k).clamp(-.3, .3) * .4,
           ny: .06,
         );
       }

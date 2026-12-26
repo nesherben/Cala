@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../relief_map.dart';
-import '../scene_params.dart';
 import '../tone_buffer.dart';
 import 'land_brush.dart';
 import 'land_plan.dart';
@@ -54,23 +53,17 @@ class CountryPainter extends LandBrush {
   }
 
   void _hills() {
-    for (var x = 0; x < b.width; x++) {
-      final h =
+    swell(
+      0,
+      (x) =>
+          hy -
           (24 +
-              math.sin(x / b.span * 6 + 1) * 8 +
-              noise.soft(x * .8 / k, 12) * 16) *
-          k;
-      for (var y = (hy - h).floor(); y < hy; y++) {
-        // La cresta marcada, para que se recorte contra el cielo, y la ladera cada vez más
-        // clara hacia el pie, donde se junta la bruma. Sin ruido: solo la trama.
-        final low = smoothstep(0, 26 * k, y - (hy - h));
-        put(
-          x,
-          y,
-          y < hy - h + 1 ? (.36, .2) : (.43 + low * .1, .22 + low * .1),
-        );
-      }
-    }
+                  math.sin(x / b.span * 6 + 1) * 8 +
+                  noise.soft(x * .8 / k, 12) * 16) *
+              k,
+      (.5, .27),
+      12,
+    );
   }
 
   /// Parcelas en las lomas, cada una con sus surcos.
@@ -104,21 +97,7 @@ class CountryPainter extends LandBrush {
   }
 
   /// La ladera del pueblo, de hierba.
-  void _bank() {
-    for (var x = (b.span * .42).floor(); x < b.width; x++) {
-      final top = floor(x.toDouble()), near = floor(x + 2 * k) - top;
-      for (var y = top.floor(); y < hy; y++) {
-        final tone = turf(x, y, top, .42);
-        put(
-          x,
-          y,
-          (tone, tone * .5),
-          nx: (near / k).clamp(-.3, .3) * .5,
-          ny: .08,
-        );
-      }
-    }
-  }
+  void _bank() => swell((b.span * .42).floor(), floor, (.46, .23), 30);
 
   void poplar(double x, double size) {
     final base = pasture(b, noise, x) + 13 * k;

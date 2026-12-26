@@ -11,8 +11,8 @@ class PlateauPainter extends MountainPainter {
   @override
   void paint() {
     range();
-    _cone(b.span * .33, 70 * k, 48 * k);
-    _cone(b.span * .1, 74 * k, 66 * k);
+    cone(b.span * .33, 70 * k, 48 * k, (.48, .25), crater: 2);
+    cone(b.span * .1, 74 * k, 66 * k, (.46, .24), crater: 3);
     _flat();
     _bank();
     cypress(b.span * .624, 17 * k);
@@ -30,37 +30,6 @@ class PlateauPainter extends MountainPainter {
       _cactus(at * b.span, size * k);
     }
     chapel(b.span * .895, 0);
-  }
-
-  /// Volcán de laderas lisas.
-  void _cone(double cx, double half, double height) {
-    for (
-      var x = math.max(0, (cx - half).floor());
-      x < math.min(b.width, cx + half);
-      x++
-    ) {
-      final t = (x - cx) / half;
-      final h =
-          math.min(math.pow(math.max(0, 1 - t.abs()), 1.45) * 1.12, 1) *
-              height +
-          noise.soft(x * 3 / k, cx) * 3 * k;
-      for (var y = (hy - h).floor(); y < hy; y++) {
-        final a = noise.soft((x - cx) * 4 / k, y * .9 / k);
-        final low = 1 - (hy - y) / height;
-        final bend =
-            math.sin(low * 7 + cx) * .1 * low +
-            (noise.soft(y * 5 / k, cx + 30) - .5) * .3 * low;
-        final snow = (hy - y) / height > .66 + (a - .5) * .6;
-        put(
-          x,
-          y,
-          snow ? (.76, .46) : (.46 + (a - .5) * .16, .24 + (a - .5) * .1),
-          // La arista baja torcida y sin corte: recta parecía un pliegue de papel.
-          nx: lerp(-.13, .24, smoothstep(-.12, .12, t - bend)),
-          ny: .04,
-        );
-      }
-    }
   }
 
   /// El salar: una franja blanca y lisa, con sus grietas.

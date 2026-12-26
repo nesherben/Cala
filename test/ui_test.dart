@@ -1616,21 +1616,46 @@ void main() {
     await tapText(tester, 'Ver y poner');
     expect(find.textContaining('No he podido abrirlo'), findsOneWidget);
     w.wallpaper.works = true;
-    // A gusto: el tiempo y el paisaje pasan de uno en uno, y se puede volver.
-    expect(find.text('Como ahora'), findsNothing);
-    await tester.ensureVisible(find.bySemanticsLabel('Paisaje: Siguiente'));
-    await tester.tap(find.bySemanticsLabel('Paisaje: Siguiente'));
-    await tester.tap(find.bySemanticsLabel('Tiempo: Siguiente'));
+    // A pantalla completa solo queda el dibujo, con un reloj de muestra; atrás vuelve.
+    await tapText(tester, 'Pantalla completa');
+    expect(find.text('Ver y poner'), findsNothing);
+    expect(find.text('Toca para volver a los controles'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.tapAt(const Offset(180, 300));
     await settle(tester);
-    expect(find.text('Ciudad'), findsOneWidget);
+    expect(find.text('Ver y poner'), findsOneWidget);
+    // A gusto: hora, tiempo y paisaje, cada uno en su pestaña, y se puede volver.
+    await tapText(tester, 'Uno a tu gusto');
+    expect(find.text('Como ahora'), findsNothing);
+    await tapText(tester, 'Tiempo');
+    expectNoCuts(tester);
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Lluvia'),
+      60,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Lluvia'));
+    await settle(tester);
+    await tapText(tester, 'Paisaje');
+    expectNoCuts(tester);
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Ciudad'),
+      60,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Ciudad'));
+    await settle(tester);
     expect(find.text('Como ahora'), findsOneWidget);
     expectNoCuts(tester);
     await tapText(tester, 'Como ahora');
-    expect(find.text('Cala'), findsWidgets);
     expect(find.text('Como ahora'), findsNothing);
-    await tapText(tester, 'Bloqueo');
+    await tapText(tester, 'Poner de fondo');
+    expect(find.text('Los dos'), findsOneWidget);
+    expectNoCuts(tester);
     await tester.runAsync(() async {
-      await tester.tap(find.text('Poner de fondo'));
+      await tester.tap(find.text('Bloqueo'));
       for (var i = 0; i < 100 && w.wallpaper.png == null; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
         await tester.pump();

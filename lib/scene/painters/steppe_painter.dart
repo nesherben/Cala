@@ -32,26 +32,23 @@ class SteppePainter extends MountainPainter {
 
   /// Una loma larga, de lado a lado.
   void _swell(double up, double swing, double tone, double seed) {
-    for (var x = 0; x < b.width; x++) {
-      final h =
-          up +
-          math.sin(x / b.span * 5 + seed) * swing * .5 +
-          noise.soft(x * .5 / k, seed) * swing;
-      _column(x, hy - h * k, tone);
-    }
+    final c = math.min(.8, tone + _dry);
+    swell(
+      0,
+      (x) =>
+          hy -
+          (up +
+                  math.sin(x / b.span * 5 + seed) * swing * .5 +
+                  noise.soft(x * .5 / k, seed) * swing) *
+              k,
+      (c, c * .46),
+      seed,
+    );
   }
 
   void _bank() {
-    for (var x = (b.span * .42).floor(); x < b.width; x++) {
-      _column(x, floor(x.toDouble()), .68);
-    }
-  }
-
-  void _column(int x, double top, double tone) {
-    for (var y = top.floor(); y < hy; y++) {
-      final t = math.min(.9, turf(x, y, top, tone + _dry));
-      put(x, y, (t, t * .46), ny: .07);
-    }
+    final c = math.min(.8, .7 + _dry);
+    swell((b.span * .42).floor(), floor, (c, c * .46), 30);
   }
 
   /// La yurta grande.

@@ -22,10 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "El gorro de Navidad de Cala es más pequeño, va mejor puesto y usa los mismos píxeles "
-    "que el resto del dibujo.",
-    "en-US": "Cala's Christmas hat is smaller, fits better and uses the same pixels as the rest of "
-    "the scene.",
+    "es-ES": "Paisajes redibujados: casas nuevas y más relieve en montañas, dunas, islas y hielo.\n"
+    "El fondo de pantalla se ve a tamaño real: toca el dibujo y lo verás a pantalla completa. "
+    "La hora, el tiempo y el paisaje se eligen en pestañas, con miniaturas.",
+    "en-US": "Landscapes redrawn: new houses, and mountains, dunes, islands and ice with more depth.\n"
+    "The wallpaper now previews at real size: tap the picture to see it full screen. "
+    "Pick the hour, weather and landscape in tabs, with thumbnails.",
 }
 
 

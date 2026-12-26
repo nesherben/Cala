@@ -33,17 +33,17 @@ class VineyardPainter extends LandBrush {
   }
 
   void _hills(double up, double swing, Shade tone, double seed) {
-    for (var x = 0; x < b.width; x++) {
-      final h =
+    swell(
+      0,
+      (x) =>
+          hy -
           (up +
-              math.sin(x / b.span * 7 + seed) * swing * .5 +
-              noise.soft(x * .8 / k, seed) * swing) *
-          k;
-      for (var y = (hy - h).floor(); y < hy; y++) {
-        final n = (noise.soft(x * 3 / k, y * 4 / k) - .5) * .1;
-        put(x, y, (tone.$1 + n, tone.$2 + n * .5));
-      }
-    }
+                  math.sin(x / b.span * 7 + seed) * swing * .5 +
+                  noise.soft(x * .8 / k, seed) * swing) *
+              k,
+      tone,
+      seed,
+    );
   }
 
   double _slope(double x) =>

@@ -790,10 +790,6 @@ class Strings {
 
   // Fondo de pantalla.
   String get wallpaper => _t('Fondo de pantalla', 'Wallpaper');
-  String get wallpaperIntro => _t(
-    'El paisaje de tu ciudad, a la medida de tu pantalla.',
-    'Your city\'s landscape, made to fit your screen.',
-  );
   String get wallpaperLive => _t('Que cambie solo', 'One that changes');
   String get wallpaperLiveText => _t(
     'Cada hora, con la luz y el tiempo que haga en la ciudad que mires en Cala.',
@@ -802,10 +798,11 @@ class Strings {
   String get wallpaperPreview => _t('Ver y poner', 'Preview and set');
   String get wallpaperBusy => _t('Preparando', 'Getting ready');
   String get wallpaperStill => _t('Uno a tu gusto', 'Make your own');
-  String get wallpaperStillText => _t(
-    'Elige la hora, el tiempo y el paisaje. Se queda siempre igual.',
-    'Choose the hour, the weather and the landscape. It always stays the same.',
-  );
+  String get wallpaperWhole => _t('Pantalla completa', 'Full screen');
+  String get wallpaperPanel =>
+      _t('Toca para volver a los controles', 'Tap to go back to the controls');
+  String get wallpaperWhere =>
+      _t('¿En qué pantalla lo pongo?', 'Which screen should it go on?');
   String wallpaperSpot(WallpaperSpot s) => switch (s) {
     WallpaperSpot.home => _t('Inicio', 'Home'),
     WallpaperSpot.lock => _t('Bloqueo', 'Lock'),

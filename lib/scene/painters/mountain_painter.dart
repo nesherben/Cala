@@ -271,8 +271,8 @@ class IcePainter extends MountainPainter {
   @override
   void paint() {
     _shelf();
-    _berg(b.span * .22, 46 * k, math.min(52 * k, hy * .5));
-    _berg(b.span * .4, 15 * k, 13 * k);
+    _berg(b.span * .21, 52 * k, math.min(54 * k, hy * .5));
+    _berg(b.span * .4, 17 * k, 14 * k);
     _snow();
     pine(b.span * .624, 17 * k);
     final roomy = k >= .6;
@@ -294,51 +294,79 @@ class IcePainter extends MountainPainter {
     }
   }
 
-  /// Bloque de caras planas: la de arriba y la del sol, blancas; la otra, en sombra.
+  /// Perfil de un iceberg: picos, hombros y un corte a plomo.
+  static const _crags = [
+    (-1.0, 0.0),
+    (-.93, .2),
+    (-.7, .3),
+    (-.56, .62),
+    (-.36, 1.0),
+    (-.22, .9),
+    (-.06, .56),
+    (.14, .5),
+    (.3, .7),
+    (.44, .6),
+    (.6, .3),
+    (.9, .24),
+    (1.0, 0.0),
+  ];
+
+  /// Bloque tallado: cada tramo del perfil es una cara, clara u oscura según a dónde mire,
+  /// con el canto marcado y el pie comido por el agua.
   void _berg(double cx, double half, double height) {
+    (double, int) at(double t) {
+      for (var i = 1; i < _crags.length; i++) {
+        final (a, ha) = _crags[i - 1];
+        final (c, hc) = _crags[i];
+        if (t <= c) return (ha + (hc - ha) * (t - a) / (c - a), i);
+      }
+      return (0, _crags.length - 1);
+    }
+
     for (var x = (cx - half).floor(); x < cx + half; x++) {
-      final t = (x - cx) / half;
-      // Dos picos unidos por un collado.
-      final a = 1 - ((t + .25) / .72).abs(),
-          c = (1 - ((t - .5) / .48).abs()) * .62;
-      final h = math.max(0, math.max(a, c)) * height;
+      final t = ((x - cx) / half).clamp(-1.0, 1.0), h = at(t).$1 * height;
       if (h < 1) continue;
-      final ridge = c > a ? cx + half * .5 : cx - half * .25;
       for (var y = (hy - h).floor(); y < hy; y++) {
         final down = (y - hy + h) / height;
-        final edge = ridge + (noise.soft(y * 3 / k, cx) - .5) * 9 * k;
-        final near = x < edge;
-        final line = noise.soft((x + y) * 4 / k, (y - x * .3) * 9 / k) > .7;
-        final foot = hy - y < 2 * k;
-        put(
-          x,
-          y,
-          foot
-              ? (.5, .26)
-              : line
-              ? (.72, .42)
-              : near
-              ? (.97 - down * .08, .6)
-              : (.66 - down * .08, .36),
-          nx: near ? -.16 : .24,
-          ny: .05,
-        );
+        // Las aristas bajan torcidas, cada vez más abiertas.
+        final bend =
+            down * .22 + (noise.soft(y * 2.6 / k, cx) - .5) * .22 * down;
+        final face = at((t / (1 + down * .3) - bend).clamp(-1.0, 1.0)).$2;
+        final rise = _crags[face].$2 - _crags[face - 1].$2;
+        final lit = rise > .02;
+        final crack =
+            noise.soft((x + y) * 3 / k, (y - x * .3) * 8 / k) > .74 && !lit;
+        final edge = y < hy - h + 1, foot = hy - y < 2 * k;
+        final tone = foot
+            ? .4
+            : edge
+            ? 1.0
+            : lit
+            ? .95 - down * .06
+            : (rise < -.25 ? .56 : .7) - down * .06 - (crack ? .14 : 0);
+        put(x, y, (tone, tone * .58), nx: lit ? -.1 : .1, ny: .05);
       }
     }
   }
 
+  /// La costa: ventisqueros en capas y, al llegar al mar, el corte del hielo.
   void _snow() {
     for (var x = (b.span * .43).floor(); x < b.width; x++) {
-      final top = floor(x.toDouble()), near = floor(x + 2 * k) - top;
+      final top = floor(x.toDouble()), near = floor(x + 3 * k) - top;
+      final cliff = (4 + noise.soft(x * 3 / k, 90) * 4) * k;
       for (var y = top.floor(); y < hy; y++) {
-        final n = noise.soft(x * 2.4 / k, y * 7 / k + 60);
-        final low = smoothstep(.3, 1, (y - top) / (hy - top + 1)) * .16;
-        final ice = hy - y < 3 * k;
+        final down = (y - top) / k;
+        final drift = (down + noise.soft(x * 1.2 / k, 60) * 14) % 9;
+        final wall = hy - y < cliff;
+        final g = gully(x.toDouble(), y.toDouble(), wide: 6, long: .4);
+        final low = drift < 3 && down > 2 ? .22 - drift * .05 : 0.0;
         put(
           x,
           y,
-          ice ? (.52, .28) : (.9 - low - (n > .58 ? .1 : 0), .54 - low * .5),
-          nx: (near / k).clamp(-.3, .3) * .5,
+          wall
+              ? (.54 + g.cut * .5, .28 + g.cut * .2)
+              : (.94 - low, .56 - low * .6),
+          nx: wall ? g.turn * 1.6 : (near / k).clamp(-.3, .3) * .4,
           ny: .08,
         );
       }

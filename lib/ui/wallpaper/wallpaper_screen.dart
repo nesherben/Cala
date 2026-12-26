@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -10,19 +11,22 @@ import '../../domain/scene_mapping.dart';
 import '../../domain/sky_kind.dart';
 import '../../domain/wallpaper_spot.dart';
 import '../../scene/bitmaps.dart';
+import '../../scene/scene_engine.dart';
 import '../../scene/scene_params.dart';
+import '../../scene/snapshot.dart';
 import '../dates.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../home/landscape_controller.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
-import '../widgets/pixel_card.dart';
+import '../widgets/motion.dart';
 import '../widgets/pixel_options.dart';
 import '../widgets/pixel_toggle.dart';
-import '../widgets/pixel_turn.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
+import '../widgets/sky_icon.dart';
+import '../share/share_card.dart';
 import 'wallpaper_image.dart';
 
 /// Solo sale si el móvil deja cambiar el fondo.
@@ -40,7 +44,11 @@ class WallpaperButton extends ConsumerWidget {
   );
 }
 
-/// La escena, de fondo de pantalla: la que cambia sola o una a gusto de cada cual.
+/// Lo que se puede elegir en el fijo.
+enum _Part { hour, sky, land }
+
+/// La escena, de fondo de pantalla: la que cambia sola o una a gusto de cada cual. La vista
+/// previa ocupa la pantalla entera; al tocarla se esconde el panel y se ve como quedará.
 class WallpaperScreen extends ConsumerStatefulWidget {
   const WallpaperScreen({super.key});
 
@@ -49,8 +57,17 @@ class WallpaperScreen extends ConsumerStatefulWidget {
 }
 
 class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
-  WallpaperSpot _spot = WallpaperSpot.both;
   bool _busy = false;
+
+  /// Sin panel, con un reloj y unos iconos de muestra.
+  bool _whole = false;
+
+  /// El que cambia solo o el fijo.
+  bool _live = true;
+  _Part _part = _Part.hour;
+
+  /// Se está preguntando en qué pantalla va.
+  bool _asking = false;
 
   /// Lo elegido para el fijo; con `null`, como en la portada.
   double? _hour;
@@ -58,10 +75,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   LandscapeChoice? _land;
   bool _feast = true;
 
-  /// Qué ha pasado, y con cuál de las dos.
-  ({bool live, String text})? _told;
+  /// Qué ha pasado al ponerlo.
+  String? _told;
 
-  Future<void> _do(bool live, Future<String?> Function() work) async {
+  Future<void> _do(Future<String?> Function() work) async {
     if (_busy) return;
     setState(() {
       _busy = true;
@@ -76,12 +93,12 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _told = text == null ? null : (live: live, text: text);
+      _told = text;
     });
   }
 
   /// Primero se preparan las imágenes a su medida: así la vista previa ya sale bien.
-  Future<String?> _live() async {
+  Future<String?> _openLive() async {
     final wallpaper = ref.read(wallpaperProvider);
     final forecast = ref.read(homeProvider).forecast;
     await wallpaper.prepare();
@@ -98,9 +115,13 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     return await wallpaper.openLive() ? null : tr.wallpaperByHand;
   }
 
-  Future<String?> _set(SceneParams scene, WallpaperInfo info) async {
+  Future<String?> _set(
+    SceneParams scene,
+    WallpaperInfo info,
+    WallpaperSpot spot,
+  ) async {
     final png = await renderWallpaper(scene, info);
-    return await ref.read(wallpaperProvider).set(png, _spot)
+    return await ref.read(wallpaperProvider).set(png, spot)
         ? tr.wallpaperDone
         : tr.wallpaperFailed;
   }
@@ -113,9 +134,9 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   }
 
   /// La escena de la portada, con lo que se haya cambiado aquí.
-  SceneParams _dream(SceneParams scene) {
+  SceneParams _dream(SceneParams scene, [LandscapeChoice? other]) {
     final view = ref.watch(homeProvider.select((s) => s.view));
-    final land = _land;
+    final land = other ?? _land;
     return dreamScene(
       scene.bare,
       hour: _hour,
@@ -133,200 +154,485 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     change();
   });
 
-  Widget _tell(bool live) => _told?.live == live
-      ? Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Semantics(liveRegion: true, child: PageText(_told!.text)),
-        )
-      : const SizedBox.shrink();
-
   @override
   Widget build(BuildContext context) {
+    final t = SceneTheme.of(context);
     final scene = ref.watch(sceneProvider);
     final info = ref.watch(wallpaperInfoProvider).value;
-    final dream = scene == null ? null : _dream(scene);
-    final changed = _hour != null || _sky != null || _land != null || !_feast;
-    return ScenePage(
-      title: tr.wallpaper,
-      scene: scene,
-      children: [
-        PageText(tr.wallpaperIntro),
-        const SizedBox(height: 4),
-        if (scene != null && dream != null && info != null) ...[
-          if (info.live)
-            PixelCard(
-              icon: clockBitmap,
-              title: tr.wallpaperLive,
-              text: tr.wallpaperLiveText,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PixelButton(
-                    _busy ? tr.wallpaperBusy : tr.wallpaperPreview,
-                    framed: true,
-                    onPressed: _busy ? null : () => _do(true, _live),
-                  ),
-                  _tell(true),
-                ],
-              ),
-            ),
-          PixelCard(
-            icon: phoneBitmap,
-            title: tr.wallpaperStill,
-            text: tr.wallpaperStillText,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                _Chooser(
+    if (scene == null || info == null) {
+      return Scaffold(backgroundColor: t.back);
+    }
+    final live = _live && info.live;
+    final dream = live ? scene.bare : _dream(scene);
+    return PopScope(
+      canPop: !_whole,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) setState(() => _whole = false);
+      },
+      child: Scaffold(
+        backgroundColor: t.back,
+        body: LayoutBuilder(
+          builder: (context, screen) => Column(
+            children: [
+              Expanded(
+                child: _Stage(
                   preview: _Preview(dream, info),
-                  steps: [
-                    _Step(
-                      tr.wallpaperSky,
-                      SkyKind.values,
-                      chosen: dream.sky,
-                      label: (sky) => sky.label,
-                      onChoose: (sky) => _change(() => _sky = sky),
-                    ),
-                    _Step(
-                      tr.landscape,
-                      _lands,
-                      chosen: _lands.firstWhere(
-                        (l) => l.kind == dream.land.kind,
-                      ),
-                      label: tr.landscapeName,
-                      onChoose: (land) => _change(() => _land = land),
-                    ),
-                    if (changed)
-                      PixelButton(
-                        tr.wallpaperNow,
-                        onPressed: () => _change(() {
+                  height: screen.maxHeight,
+                  whole: _whole,
+                  onTurn: () => setState(() => _whole = !_whole),
+                  onReset:
+                      !live &&
+                          (_hour != null ||
+                              _sky != null ||
+                              _land != null ||
+                              !_feast)
+                      ? () => _change(() {
                           _hour = _sky = _land = null;
                           _feast = true;
-                        }),
+                        })
+                      : null,
+                ),
+              ),
+              AnimatedSize(
+                duration: motion(context),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _whole
+                    ? const SizedBox(width: double.infinity)
+                    : ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: screen.maxHeight * .62,
+                        ),
+                        child: _panel(scene, dream, info, live),
                       ),
-                  ],
-                ),
-                _HourSlider(
-                  dream.hour,
-                  onChanged: (hour) => _change(() => _hour = hour),
-                ),
-                if (scene.feast != null)
-                  PixelToggle(
-                    tr.wallpaperFeast,
-                    on: _feast,
-                    onChanged: () => _change(() => _feast = !_feast),
-                  ),
-                PixelOptions(
-                  WallpaperSpot.values,
-                  chosen: _spot,
-                  label: tr.wallpaperSpot,
-                  onChoose: (spot) => setState(() => _spot = spot),
-                ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    PixelButton(
-                      tr.wallpaperSet,
-                      framed: true,
-                      onPressed: _busy
-                          ? null
-                          : () => _do(false, () => _set(dream, info)),
-                    ),
-                    PixelButton(
-                      tr.wallpaperShare,
-                      framed: true,
-                      icon: shareBitmap,
-                      onPressed: _busy
-                          ? null
-                          : () => _do(false, () => _share(dream, info)),
-                    ),
-                  ],
-                ),
-                _tell(false),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
+
+  Widget _panel(
+    SceneParams scene,
+    SceneParams dream,
+    WallpaperInfo info,
+    bool live,
+  ) {
+    final t = SceneTheme.of(context);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: t.back,
+        border: Border(top: BorderSide(color: t.soft, width: 2)),
+      ),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          18,
+          12,
+          18,
+          12 + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            if (info.live)
+              PixelOptions(
+                const [true, false],
+                chosen: live,
+                label: (v) => v ? tr.wallpaperLive : tr.wallpaperStill,
+                onChoose: (v) => _change(() {
+                  _live = v;
+                  _asking = false;
+                }),
+              ),
+            if (live)
+              Text(tr.wallpaperLiveText, style: pixelText(16, t.text))
+            else if (_asking)
+              ..._where(dream, info)
+            else
+              ..._choices(scene, dream),
+            if (_told case final s?)
+              Semantics(
+                liveRegion: true,
+                child: Text(s, style: pixelText(16, t.text, bold: true)),
+              ),
+            if (live)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: PixelButton(
+                  _busy ? tr.wallpaperBusy : tr.wallpaperPreview,
+                  filled: true,
+                  onPressed: _busy ? null : () => _do(_openLive),
+                ),
+              )
+            else if (!_asking)
+              _actions(dream, info),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Hora, tiempo o paisaje: uno cada vez, para que el panel tape poco.
+  List<Widget> _choices(SceneParams scene, SceneParams dream) => [
+    PixelOptions(
+      _Part.values,
+      chosen: _part,
+      label: (p) => switch (p) {
+        _Part.hour => tr.wallpaperHour,
+        _Part.sky => tr.wallpaperSky,
+        _Part.land => tr.landscape,
+      },
+      onChoose: (p) => setState(() => _part = p),
+    ),
+    switch (_part) {
+      _Part.hour => _HourSlider(
+        dream.hour,
+        onChanged: (hour) => _change(() => _hour = hour),
+      ),
+      _Part.sky => _Strip(
+        key: const ValueKey(_Part.sky),
+        count: SkyKind.values.length,
+        chosen: dream.sky.index,
+        width: 78,
+        height: 40,
+        label: (i) => SkyKind.values[i].label,
+        picture: (i) =>
+            Center(child: SkyIcon(SkyKind.values[i], color: _ink, size: 27)),
+        onChoose: (i) => _change(() => _sky = SkyKind.values[i]),
+      ),
+      _Part.land => _Strip(
+        key: const ValueKey(_Part.land),
+        count: _lands.length,
+        chosen: _lands.indexWhere((l) => l.kind == dream.land.kind),
+        width: 92,
+        height: 72,
+        label: (i) => tr.landscapeName(_lands[i]),
+        picture: (i) => _Thumb(_dream(scene, _lands[i])),
+        onChoose: (i) => _change(() => _land = _lands[i]),
+      ),
+    },
+    if (scene.feast != null)
+      PixelToggle(
+        tr.wallpaperFeast,
+        on: _feast,
+        onChanged: () => _change(() => _feast = !_feast),
+      ),
+  ];
+
+  Color get _ink => SceneTheme.of(context).text;
+
+  /// Inicio, bloqueo o los dos: elegir ya lo pone.
+  List<Widget> _where(SceneParams dream, WallpaperInfo info) => [
+    Text(tr.wallpaperWhere, style: pixelText(18, _ink, bold: true)),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final spot in WallpaperSpot.values)
+          PixelButton(
+            tr.wallpaperSpot(spot),
+            framed: true,
+            onPressed: () {
+              setState(() => _asking = false);
+              _do(() => _set(dream, info, spot));
+            },
+          ),
+        PixelButton(
+          tr.cancel,
+          onPressed: () => setState(() => _asking = false),
+        ),
+      ],
+    ),
+  ];
+
+  Widget _actions(SceneParams dream, WallpaperInfo info) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      PixelButton(
+        _busy ? tr.wallpaperBusy : tr.wallpaperSet,
+        filled: true,
+        onPressed: _busy ? null : () => _change(() => _asking = true),
+      ),
+      PixelButton(
+        tr.wallpaperShare,
+        framed: true,
+        icon: shareBitmap,
+        onPressed: _busy ? null : () => _do(() => _share(dream, info)),
+      ),
+    ],
+  );
 }
 
 final _lands = LandscapeChoice.values.where((l) => l.kind != null).toList();
 
-/// La vista previa y, al lado, lo que se cambia sin perderla de vista.
-class _Chooser extends StatelessWidget {
-  const _Chooser({required this.preview, required this.steps});
+/// El fondo a tamaño real. Con el panel abierto se sube, para que Cala no quede detrás.
+class _Stage extends StatelessWidget {
+  const _Stage({
+    required this.preview,
+    required this.height,
+    required this.whole,
+    required this.onTurn,
+    this.onReset,
+  });
 
   final Widget preview;
-  final List<Widget> steps;
+
+  /// El alto de la pantalla entera.
+  final double height;
+  final bool whole;
+  final VoidCallback onTurn;
+
+  /// Si se ha cambiado algo, para volver a la escena de la portada.
+  final VoidCallback? onReset;
+
+  /// Hasta dónde llega la escena; debajo solo hay suelo.
+  static const _ground = .8;
 
   @override
-  Widget build(BuildContext context) {
-    final side = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: steps,
-    );
-    return MediaQuery.textScalerOf(context).scale(10) > 13
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
-            children: [preview, side],
-          )
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final over = height - box.maxHeight;
+      final top = (height * _ground - box.maxHeight).clamp(0.0, over);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Semantics(
+            button: true,
+            label: whole ? tr.wallpaperPanel : tr.wallpaperWhole,
+            onTap: onTurn,
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTurn,
+              child: ClipRect(
+                child: OverflowBox(
+                  minHeight: height,
+                  maxHeight: height,
+                  alignment: Alignment(0, over < 1 ? 0 : top / over * 2 - 1),
+                  child: preview,
+                ),
+              ),
+            ),
+          ),
+          if (whole)
+            const IgnorePointer(child: ExcludeSemantics(child: _Phone()))
+          else ...[
+            if (onReset case final reset?)
+              Positioned(
+                left: 18,
+                bottom: 10,
+                child: PixelButton(
+                  tr.wallpaperNow,
+                  filled: true,
+                  onPressed: reset,
+                ),
+              ),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 8,
+              left: 18,
+              right: 18,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  PixelButton(
+                    tr.back,
+                    filled: true,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  PixelButton(
+                    tr.wallpaperWhole,
+                    filled: true,
+                    icon: phoneBitmap,
+                    onPressed: onTurn,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// Lo que el móvil pone encima: el reloj arriba y, abajo, los iconos fijos y el buscador.
+class _Phone extends ConsumerWidget {
+  const _Phone();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = SceneTheme.of(context), size = MediaQuery.sizeOf(context);
+    final now = ref.watch(clockProvider)().toLocal();
+    final outline = pixelOutline(t.back);
+    final glass = t.soft.withValues(alpha: .55);
+    return Stack(
+      children: [
+        Positioned(
+          top: size.height * .11,
+          left: 0,
+          right: 0,
+          child: Text(
+            clock(now),
+            textAlign: TextAlign.center,
+            textScaler: TextScaler.noScaling,
+            style: pixelText(64, t.text).copyWith(shadows: outline),
+          ),
+        ),
+        Positioned(
+          left: 28,
+          right: 28,
+          bottom: 28 + MediaQuery.paddingOf(context).bottom,
+          child: Column(
+            spacing: 18,
             children: [
-              preview,
-              Expanded(child: side),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: glass,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                ],
+              ),
+              Container(
+                height: 42,
+                decoration: BoxDecoration(
+                  color: glass,
+                  borderRadius: BorderRadius.circular(21),
+                ),
+              ),
             ],
-          );
+          ),
+        ),
+        // Se va sola, para no estorbar.
+        Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 1, end: 0),
+            duration: const Duration(seconds: 3),
+            curve: const Interval(.8, 1),
+            builder: (_, a, child) => Opacity(opacity: a, child: child),
+            child: Container(
+              color: t.back,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(tr.wallpaperPanel, style: pixelText(16, t.text)),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
-/// Uno de varios, pasando de uno en uno y dando la vuelta.
-class _Step<T> extends StatelessWidget {
-  const _Step(
-    this.title,
-    this.values, {
+/// Fila de dibujos que se desliza, con el elegido a la vista.
+class _Strip extends StatefulWidget {
+  const _Strip({
+    super.key,
+    required this.count,
     required this.chosen,
+    required this.width,
+    required this.height,
     required this.label,
+    required this.picture,
     required this.onChoose,
   });
 
-  final String title;
-  final List<T> values;
-  final T chosen;
-  final String Function(T) label;
-  final ValueChanged<T> onChoose;
+  final int count, chosen;
+  final double width, height;
+  final String Function(int) label;
+  final Widget Function(int) picture;
+  final ValueChanged<int> onChoose;
+
+  @override
+  State<_Strip> createState() => _StripState();
+}
+
+class _StripState extends State<_Strip> {
+  late final _scroll = ScrollController(
+    initialScrollOffset: math.max(0, widget.chosen - 1) * (_wide + 8),
+  );
+  double _scale = 1;
+  double get _wide => widget.width * _scale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
-    void turn(int step) =>
-        onChoose(values[(values.indexOf(chosen) + step) % values.length]);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: pixelText(15, t.soft)),
-        Semantics(
-          liveRegion: true,
-          child: Text(label(chosen), style: pixelText(18, t.text, bold: true)),
-        ),
-        Row(
-          children: [
-            for (final step in const [-1, 1])
-              PixelTurn(
-                '$title: ${step < 0 ? tr.previous : tr.next}',
-                quarters: step < 0 ? 1 : 3,
-                onPressed: () => turn(step),
+    return SizedBox(
+      height: widget.height + 44 * _scale,
+      child: ListView.separated(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        itemCount: widget.count,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final on = i == widget.chosen;
+          void choose() => widget.onChoose(i);
+          return Semantics(
+            button: true,
+            selected: on,
+            inMutuallyExclusiveGroup: true,
+            label: widget.label(i),
+            onTap: choose,
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: choose,
+              child: Container(
+                width: _wide,
+                color: on ? t.text : t.dim,
+                padding: const EdgeInsets.all(3),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: widget.height,
+                      width: double.infinity,
+                      child: ColoredBox(
+                        color: t.back,
+                        child: widget.picture(i),
+                      ),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          widget.label(i),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: pixelText(
+                            14,
+                            on ? t.back : t.text,
+                          ).copyWith(height: 1.05),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-          ],
-        ),
-      ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -370,18 +676,48 @@ class _HourSlider extends StatelessWidget {
   }
 }
 
-/// Cómo quedará, con la forma de la pantalla del móvil.
-class _Preview extends StatefulWidget {
-  const _Preview(this.scene, this.info);
+/// Una imagen que se repinta al cambiar la escena.
+abstract class _Painted extends StatefulWidget {
+  const _Painted(this.scene);
 
   final SceneParams scene;
+
+  Future<ui.Image> paint();
+  FilterQuality get quality;
+
+  @override
+  State<_Painted> createState() => _PaintedState();
+}
+
+/// Cómo quedará, a pantalla completa.
+class _Preview extends _Painted {
+  const _Preview(super.scene, this.info);
+
   final WallpaperInfo info;
 
   @override
-  State<_Preview> createState() => _PreviewState();
+  Future<ui.Image> paint() => paintWallpaper(scene, info);
+
+  @override
+  FilterQuality get quality => FilterQuality.none;
 }
 
-class _PreviewState extends State<_Preview> {
+/// Un paisaje en pequeño, con la hora y el tiempo elegidos.
+class _Thumb extends _Painted {
+  const _Thumb(super.scene);
+
+  @override
+  Future<ui.Image> paint() {
+    final engine = SceneEngine(86, 72);
+    paintSnapshot(engine, scene);
+    return pixelImage(engine.pixels, engine.width, engine.height);
+  }
+
+  @override
+  FilterQuality get quality => FilterQuality.medium;
+}
+
+class _PaintedState extends State<_Painted> {
   ui.Image? _image;
 
   @override
@@ -391,14 +727,14 @@ class _PreviewState extends State<_Preview> {
   }
 
   @override
-  void didUpdateWidget(_Preview old) {
+  void didUpdateWidget(_Painted old) {
     super.didUpdateWidget(old);
-    if (old.scene != widget.scene || old.info != widget.info) _paint();
+    if (old.scene != widget.scene) _paint();
   }
 
   Future<void> _paint() async {
     final scene = widget.scene;
-    final image = await paintWallpaper(scene, widget.info);
+    final image = await widget.paint();
     if (!mounted || scene != widget.scene) return image.dispose();
     setState(() {
       _image?.dispose();
@@ -413,21 +749,10 @@ class _PreviewState extends State<_Preview> {
   }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      height: 260,
-      decoration: BoxDecoration(
-        border: Border.all(color: SceneTheme.of(context).soft, width: 2),
-      ),
-      child: AspectRatio(
-        aspectRatio: widget.info.width / widget.info.height,
-        child: RawImage(
-          image: _image,
-          fit: BoxFit.cover,
-          // Más pequeña que la de verdad: sin suavizar, la trama hace aguas.
-          filterQuality: FilterQuality.medium,
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => RawImage(
+    image: _image,
+    fit: BoxFit.cover,
+    width: double.infinity,
+    filterQuality: widget.quality,
   );
 }

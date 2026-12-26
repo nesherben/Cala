@@ -24,9 +24,11 @@ void paintSmoke(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   if (s.chill < .02 || _tiny(b) || b.span < 200 * k) return;
   final tone = lerp(.96, .62, s.night), force = windForce(s.wind);
   final houses = housesOf(b.land).where((h) => hasChimney(h.$1.$5)).take(4);
-  for (final (i, ((at, drop, w, h, _), _)) in houses.indexed) {
-    final x0 = at * b.span + (w * .34 - 1.2) * k;
-    final y0 = ground(b, noise, at * b.span + w * k / 2) + (drop - h - 5) * k;
+  for (final (i, (house, _)) in houses.indexed) {
+    final (at, drop, w, _, _) = house;
+    final (dx, up) = chimneyOf(house);
+    final x0 = at * b.span + dx * k;
+    final y0 = ground(b, noise, at * b.span + w * k / 2) + (drop - up) * k;
     for (var q = 0; q < 9; q++) {
       final age = (q / 9 + seconds * .11 + i * .37) % 1;
       final r = (.9 + age * 2.6) * k;

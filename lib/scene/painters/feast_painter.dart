@@ -225,10 +225,12 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   }
   if (s.has(Decor.heart) && !_tiny(b)) {
     // Corazones de humo, de la chimenea de la azotea.
-    final ((at, drop, w, h, _), _) = housesOf(b.land)
+    final (house, _) = housesOf(b.land)
         .lastWhere((h) => hasChimney(h.$1.$5) && h.$1.$1 < .75);
-    final x0 = at * b.span + (w * .34 - 1.2) * k;
-    final y0 = base(at, w, drop) - (h + 6) * k;
+    final (at, drop, w, _, _) = house;
+    final (dx, up) = chimneyOf(house);
+    final x0 = at * b.span + dx * k;
+    final y0 = base(at, w, drop) - (up + 1) * k;
     for (var q = 0; q < 2; q++) {
       final t = (seconds / 6 + q / 2) % 1;
       final a = s.dress * smoothstep(0, .15, t) * (1 - smoothstep(.7, 1, t));

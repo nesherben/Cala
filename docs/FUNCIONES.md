@@ -354,6 +354,7 @@ Elegidos por el usuario el 24-12-2026.
 - **Origen:** gente que usa la app pidió el paisaje de su ciudad como fondo; el usuario pidió además poder elegir hora, tiempo y escena en el fijo, y que ni la fila de iconos ni el reloj del móvil tapen nada (25-12-2026).
 - **El que cambia solo:** `CalaWallpaper.kt` elige la imagen de la hora entre las que prepara `widget_publisher.dart`. No se anima: gastaría batería.
 - **El fijo:** `wallpaper_screen.dart` y `dreamScene` (`scene_mapping.dart`), que cambia lo elegido y deja lo demás como en la portada.
+- **Vista previa a pantalla completa:** pedida por el usuario el 26-12-2026, junto con una pantalla más cómoda. Un panel abajo y el fondo entero detrás.
 - **Composición:** `wallpaperPixels` (`snapshot.dart`). La escena ocupa el 77 % de arriba y el suelo sigue por debajo de los iconos.
 - **Límite:** sin comprobar en móviles de otras marcas, que pueden no ofrecer fondos animados: entonces solo sale el fijo.
 
@@ -474,6 +475,11 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.16.0
+- A petición del usuario (26-12-2026), una regla de dibujo única para todo, en cinco pasos: silueta, dos caras, filo, un detalle por material y apoyo (`ESPECIFICACIONES.md` 7.1 bis).
+- Con ella, casas nuevas en los pueblos y más relieve en los paisajes; los que más cambian son hielo, desierto, sabana, altiplano y trópico.
+- Pantalla del fondo (F24) rehecha: vista previa a tamaño real, a pantalla completa al tocar el dibujo, pestañas y miniaturas.
 
 ### Versión 1.15.2
 
