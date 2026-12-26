@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 26-12-2026, con la versión 1.16.4
+- **Puesta al día:** 26-12-2026, con la versión 1.17.0
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -22,7 +22,7 @@ App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, veler
 5. Funcionamiento sin conexión con los últimos datos guardados.
 6. Interfaz en español e inglés, según el idioma del móvil, y solo en vertical.
 7. Widgets, esfera para Wear OS, unidades, sonido, compartir y juego con el gato (apartado 2.5).
-8. App gratis. Las propinas (sección 11) quedan para la 1.1.
+8. App gratis, con una propina voluntaria que no da nada a cambio (sección 11).
 
 ### Fuera de la versión 1
 
@@ -50,7 +50,7 @@ De arriba abajo, en una sola columna con desplazamiento vertical:
 | Días | Fila que se desliza: los 7 días anteriores, hoy y los 6 siguientes. Se abre con ayer y hoy enteros, y anteayer asomando (petición del usuario, 24-12-2026: no se veía que los hubiera); el día que se toca entra entero. Cada día, en tres líneas para que no quede alargado: día y número («Jue 24»), icono, y máxima y mínima juntas. Los pasados, más apagados |
 | Datos | En 3 columnas y por grupos con título: **Tiempo** (sensación, lluvia, cantidad, viento con flecha, rachas, humedad, visibilidad y nieve), **Sol y luna** (amanece, anochece, horas de sol, UV y luna), **Aire** (aire, polen y presión) y **Mar** (olas y agua). Solo si importan ese día: visibilidad, si baja de 10 km en lo que queda de día; nieve, si hay en el suelo; mar, en la costa |
 | Aviso | Encima de la hora, en un recuadro: qué falla, de cuándo son los datos y «Reintentar» |
-| Pie | «Compartir» con su interruptor; bajo el título «Más», «Diario: ¿cómo estás hoy?» a lo ancho (con el estado de hoy, si ya se ha marcado) y, debajo, tres botones iguales con icono: «Ajustes», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea, la versión instalada y la firma |
+| Pie | «Compartir» con su interruptor; bajo el título «Más», «Diario: ¿cómo estás hoy?» a lo ancho (con el estado de hoy, si ya se ha marcado) y, debajo, tres botones iguales con icono: «Ajustes», «Widgets» y «Fuentes y privacidad» (uno por fila con la letra muy grande); y en letra pequeña, la atribución, una fuente por línea. Al final, a la izquierda, la versión instalada y debajo la firma; a la derecha, a la misma altura, la taza de «Un café para Cala» (sección 11) |
 | Fuentes y privacidad | Por este orden: privacidad (ubicación, nombre de la ciudad, lo que se envía, lo que se guarda, al compartir y actualizaciones), de dónde salen los datos, licencias, código fuente (enlace al repositorio de GitHub, diciendo que se reservan todos los derechos) y la aplicación |
 
 **Reglas**
@@ -125,7 +125,7 @@ Las reglas que no se pueden romper. El detalle, en el apartado de `FUNCIONES.md`
 | Diario | Un diario de cómo está quien lo usa, no del tiempo. Una vez al día se marca un estado: genial, bien, normal, flojo o mal, cada uno con su color fijo y una cara de gato lisa, siempre oscura (a petición del usuario, 24-12-2026). Al marcarlo se guarda el tiempo de ese momento (cielo, temperatura, viento y luna), del lugar del móvil si está en la lista y, si no, de la última ciudad. Marcar otra vez el mismo día cambia el estado, la hora y el tiempo. Una línea de texto, opcional. **Solo se apunta hoy:** empieza el primer día que se marca y los días sin marcar se quedan vacíos; no se rellena nada. Los de antes del primer apunte van solo con borde, como los que faltan por llegar: no son olvidos. Un día olvidado queda relleno y apagado. Hoy sin marcar lleva el borde y el número del color del texto. «Mes»: casillas de lunes a domingo con el color del estado y el icono del tiempo; al tocar una, arriba sale aquel tiempo en el paisaje que se use ahora (el de entonces no se guarda, porque diría dónde se estuvo) y debajo, lo apuntado. Hoy se ve la misma escena que en la portada. «Año»: una fila por mes y un píxel por día; al tocar un mes, se abre. Se comparte en imagen, con el número de cada día y sin la línea de texto y se borra con dos toques. No guarda ciudad ni coordenadas, y la hora del sol va trasladada a uno fijo, a cuartos de hora. Sin límite de días. El color nunca va solo: TalkBack dice el estado y al tocar se lee | F21 |
 | Copia del diario | Solo en la versión de Google Play. Un archivo, `cala-diario.json`, en la carpeta oculta de Cala del Google Drive de cada persona, con el único permiso `drive.appdata`: Cala no ve sus otros archivos ni su correo. La misma tarjeta está en la bienvenida, en el diario, debajo del calendario, y la primera de «General» en «Ajustes»: conecta y restaura allí mismo, dice cómo va y cuándo fue la última copia, y «Ver la copia» lleva a lo demás. Con días apuntados y sin conectar, avisa de que el diario solo está en ese móvil. Viene apagada; «Conectar con Google Drive» deja elegir la cuenta y guarda la primera copia. Después: «Guardar ahora», «Restaurar», copia automática unos segundos después de cada cambio (con la app abierta; lo que falle se reintenta al volver), «Borrar la copia» y «Desconectar». **Nunca se pierden días:** al guardar se suman los de Drive y los del móvil, y al restaurar solo se añaden los que faltan; si un día está en los dos sitios, vale el del móvil. Borrar el diario no toca la copia. La copia automática nunca abre ventanas ni crea un archivo nuevo si el conocido ya no está. Solo se copian los días: ni ciudades, ni ubicación, ni ajustes |
 | Notificación del tiempo | Apagada al instalar; se enciende en «Ajustes» y entonces se pide el permiso. Fija y callada: los grados en píxeles como icono de la barra, la cara de Cala y, al desplegarla, la escena de esa hora. Se rehace cada hora y con cada previsión. Si se quita, vuelve al día siguiente. Pasadas 12 horas sin datos nuevos, desaparece | F25 |
-| Fondo de pantalla | Dos clases, si el móvil lo permite. **Que cambie solo:** fondo animado de Android que enseña cada hora la escena de la ciudad de la app, con su luz, su tiempo y su paisaje. No se mueve ni gasta con la pantalla apagada; usa las imágenes que se preparan con las de los widgets (48 horas; después se repite la misma hora) y, puesto, la previsión se pide también con la app cerrada, como con un widget. Su vista previa enseña un día de muestra a cámara rápida: empieza en la escena de ahora, la luz recorre las 24 horas en 24 segundos y el tiempo cambia cada tres: de madrugada, despejado y niebla (o nieve, si hace menos de 10 °C); de día, claros, cubierto, lluvia y tormenta; al ocaso, despejado, y de noche, claros, con un rótulo de la hora y el tiempo que se ven; con «Quitar animaciones» se queda en la de ahora. **Uno a tu gusto:** se elige hora, tiempo, paisaje y, si hay fiesta, sus adornos, en tres pestañas (hora, tiempo y paisaje, con dibujos que se deslizan; cada nombre va en una sola línea y su casilla se ensancha lo que haga falta); empieza como la portada y «Como ahora» vuelve a ella. Al deslizar el dibujo de lado a lado se pasa de un paisaje a otro, también a pantalla completa, y tras el último vuelve el primero; un rótulo dice cuál es. El que cambia solo no se desliza: enseña su día de muestra. Al ponerlo se pregunta dónde: inicio, bloqueo o los dos. También se guarda o envía. **La pantalla:** la vista previa la ocupa entera, a tamaño real, con los controles en un panel abajo; el dibujo se sube para que el panel no tape a Cala. «Pantalla completa», o tocar el dibujo, esconde el panel y enseña un reloj y unos iconos de muestra; tocar otra vez, o atrás, lo devuelve. **Composición de ambos:** arriba, cielo para el reloj; Cala, siempre por encima de la fila de iconos fijos; y debajo, el 23 % de la pantalla, suelo oscuro con vetas y matas. Sin grados ni textos |
+| Fondo de pantalla | Dos clases, si el móvil lo permite. **Que cambie solo:** fondo animado de Android que enseña cada hora la escena de la ciudad de la app, con su luz, su tiempo y su paisaje. No se mueve ni gasta con la pantalla apagada; usa las imágenes que se preparan con las de los widgets (48 horas; después se repite la misma hora) y, puesto, la previsión se pide también con la app cerrada, como con un widget. Su vista previa enseña un día de muestra a cámara rápida: empieza en la escena de ahora, la luz recorre las 24 horas en 24 segundos y el tiempo cambia cada tres: de madrugada, despejado y niebla (o nieve, si hace menos de 10 °C); de día, claros, cubierto, lluvia y tormenta; al ocaso, despejado, y de noche, claros, con un rótulo de la hora y el tiempo que se ven; con «Quitar animaciones» se queda en la de ahora. **Uno a tu gusto:** se elige hora, tiempo, paisaje y, si hay fiesta, sus adornos, en tres pestañas (hora, tiempo y paisaje, con dibujos que se deslizan; cada nombre va en una sola línea y las casillas de una fila son todas iguales, a la medida del nombre más largo); empieza como la portada y «Como ahora» vuelve a ella. Al deslizar el dibujo de lado a lado se pasa de un paisaje a otro, también a pantalla completa, y tras el último vuelve el primero; un rótulo dice cuál es. El que cambia solo no se desliza: enseña su día de muestra. Al ponerlo se pregunta dónde: inicio, bloqueo o los dos. También se guarda o envía. **La pantalla:** la vista previa la ocupa entera, a tamaño real, con los controles en un panel abajo; el dibujo se sube para que el panel no tape a Cala. «Pantalla completa», o tocar el dibujo, esconde el panel y enseña un reloj y unos iconos de muestra; tocar otra vez, o atrás, lo devuelve. **Composición de ambos:** arriba, cielo para el reloj; Cala, siempre por encima de la fila de iconos fijos; y debajo, el 23 % de la pantalla, suelo oscuro con vetas y matas. Sin grados ni textos |
 | Añadir widget | «Widgets» en el pie, solo si la pantalla de inicio lo admite: los cuatro con su dibujo y «Añadir». Android pide la confirmación. Si no se puede, explica cómo ponerlo a mano | F16 |
 | Icono | Cambia de color con la hora y el tiempo, nunca con la app a la vista. Píxeles nítidos: sin suavizar en el móvil y todos del mismo tamaño en la tienda | F5 |
 | Esfera | Aplicación aparte, sin permisos ni conexión. El tiempo es el del reloj. **Reparto:** el paisaje arriba, entero y sin letras encima, con el velero y el gato en la orilla; debajo, sobre el suelo liso, la hora grande y centrada y, en una fila, el icono del cielo con los grados y, a su derecha, la fecha y la mínima y máxima. **Ajustes, en este orden:** paisaje (los diecisiete de la app, con los mismos nombres; de entrada, la cala), unidad y mínima y máxima. Se puede tener varias copias, cada una con su paisaje. **En reposo:** fondo negro, el perfil del paisaje elegido y los mismos datos en el mismo sitio. No sigue al lugar: el formato de esferas no da la ubicación | F3 |
@@ -168,7 +168,7 @@ docs/prototipo/cala.html
 | Caché del tiempo | archivo JSON con `path_provider` |
 | Zonas horarias | `timezone`; la del móvil la da `CalaActivity.kt` |
 | Textos y fechas en español e inglés | Propios, en `lib/core/strings.dart`; `flutter_localizations` para los de Android |
-| Propinas (1.1) | `in_app_purchase` |
+| Un café para Cala | Un enlace a PayPal con `url_launcher`; dibujo propio en `lib/support/` |
 
 Usar la última versión estable de cada uno al crear el proyecto y fijarla en `pubspec.lock`. Fuente: Pixelify Sans, incluida como recurso junto con su licencia, sin descargarla en marcha.
 
@@ -651,22 +651,21 @@ Consultado el 23-12-2026. Volver a comprobarlo antes de publicar.
 - Una app publicada como gratis no puede pasar después a ser de pago; habría que crear otra con otro identificador.
 - Descartado cobrar 0,99 €: es uso comercial y obligaría a pagar Open-Meteo o a usar MET Norway, además de cambiar el buscador de ciudades.
 - Descartado AccuWeather: sin plan gratuito permanente y con una clave que exigiría servidor propio.
-- **Antes de publicar**, escribir a info@open-meteo.com describiendo la app y las propinas, y guardar la respuesta: las condiciones admiten donaciones, pero no mencionan el cobro mediante Google Play. Si dijeran que no, se publica sin propinas o se cambia de servicio.
+- El usuario confirma el 26-12-2026 que el servicio del tiempo le ha dado permiso para recibir propinas voluntarias.
 
-### Propinas
+### Un café para Cala
 
-- Cobro con Google Play Billing: en la app se cobra a un particular, no a una entidad con exención fiscal.
-- Tres productos **consumibles**: `propina_1` (0,99 €), `propina_3` (2,99 €) y `propina_5` (4,99 €). El precio mostrado es siempre el que devuelve Google Play.
-- Texto: «Apoya la app» o «Invítame a un café». Evitar «donación», que en Google Play se asocia a entidades con exención fiscal.
-- No desbloquean nada y el texto lo dice. Sin avisos ni ventanas que interrumpan: solo una entrada en el pie o en ajustes.
-- Estados: cargando productos, tienda no disponible, compra pendiente, completada, cancelada y error.
-- Confirmar y consumir cada compra al completarse, también al reabrir la app; Google devuelve el dinero de las compras sin confirmar.
-- El código de propinas queda aislado en `lib/support/`, para poder quitarlo.
+Pedido por el usuario el 26-12-2026. Sustituye al plan de cobrar con Google Play Billing (tres productos de 0,99 a 4,99 €).
+
+- Una taza pequeña y animada, con Cala dentro, y «Un café para Cala». Solo está al final de la pantalla principal, a la derecha de la versión y la firma: ni menú, ni aviso, ni ventana.
+- Abre la página de PayPal del autor en el navegador, y cada cual da lo que quiera. La app no cobra, ni sabe si se ha dado algo.
+- No desbloquea nada: Cala es igual para todos. Texto sin la palabra «donación», que en Google Play se asocia a entidades con exención fiscal.
+- En las dos versiones. Google trata como pago entre particulares la propina que va entera al autor y no da contenido a cambio, y no exige su sistema de cobro. **Límite:** esa norma no nombra PayPal y la última palabra es de Google; si la rechazara, se quita de la versión de Play. En la ficha de la tienda no se menciona.
+- En GitHub, el README lo explica en los dos idiomas.
+- El código queda aislado en `lib/support/`, para poder quitarlo.
 
 ### Google Play
 
-- Comisión en el Espacio Económico Europeo: 10 % de servicio + 5 % por usar Google Play Billing en el primer millón de dólares al año.
-- Cálculo orientativo de una propina de 0,99 € en España, con IVA del 21 % incluido: 0,99 / 1,21 = 0,82 €; menos el 15 %, unos **0,70 €** antes de impuestos sobre la renta.
 - Una cuenta personal creada después del 13-11-2023 necesita una prueba cerrada con 12 personas durante 14 días seguidos antes de publicar.
 - Consultar con una gestoría cómo declarar los ingresos.
 

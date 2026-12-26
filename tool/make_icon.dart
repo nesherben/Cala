@@ -143,13 +143,17 @@ void main() {
       unit: 'C',
     ),
   );
-  // El gato con mimos, al atardecer: la segunda imagen de su grupo.
-  const across = petWidth * petFrames * petMoods, zoom = 3;
+  // El gato con mimos, al atardecer: la cuarta imagen de su fila.
+  const zoom = 3;
+  final across = petSheet.$1;
   final strip = petStrip(state);
   final pet = Uint32List(petWidth * petWidth * zoom * zoom);
   for (var i = 0; i < pet.length; i++) {
     final x = i % (petWidth * zoom) ~/ zoom, y = i ~/ (petWidth * zoom) ~/ zoom;
-    pet[i] = strip[(y + 16) * across + (petFrames + 1) * petWidth + x];
+    pet[i] =
+        strip[(petHeight * PetMood.love.index + y + 16) * across +
+            3 * petWidth +
+            x];
   }
   File('$res/drawable-nodpi/pet_preview.png').writeAsBytesSync(
     encodeIndexedPng(

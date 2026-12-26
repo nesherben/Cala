@@ -1,50 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El gato en reposo: cuatro imágenes que pasan solas mientras se ve. Hay dos iguales, con
-     distinta prisa, porque al cambiar de una a otra Android empieza por la primera. -->
+<!-- Cala en el inicio: el gato, los sitios donde se toca y la hora. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/pet_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ViewFlipper
+    <!-- Dentro va `cala_pet_slow` o `cala_pet_quick`; hasta entonces, la muestra. -->
+    <FrameLayout
         android:id="@+id/pet_frames"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:autoStart="true"
-        android:flipInterval="600">
+        android:layout_height="match_parent">
 
         <ImageView
-            android:id="@+id/pet_0"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
             android:src="@drawable/pet_preview" />
-
-        <ImageView
-            android:id="@+id/pet_1"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/pet_preview" />
-
-        <ImageView
-            android:id="@+id/pet_2"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/pet_preview" />
-
-        <ImageView
-            android:id="@+id/pet_3"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/pet_preview" />
-    </ViewFlipper>
+    </FrameLayout>
 
     <!-- Cada sitio, un juego. Las partes son las del dibujo: 64 puntos de ancho y 80 de alto. -->
     <LinearLayout

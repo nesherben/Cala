@@ -14,8 +14,9 @@ import android.view.View
 import android.widget.RemoteViews
 
 /**
- * El gato de Cala, con la hora y el tiempo arriba. Cada sitio que se toca es un juego: la
- * cabeza, el aire, el cuerpo y el suelo. Si se insiste, se cansa y se echa una siesta.
+ * Cala, que vive en el inicio, con la hora y el tiempo arriba. Si pide algo, tocarlo se lo
+ * concede. Si no, cada sitio es un juego: la cabeza, el aire, el cuerpo y el suelo. Si se
+ * insiste, se cansa y se echa una siesta.
  */
 class PetWidget : CalaWidget() {
 
@@ -30,9 +31,14 @@ class PetWidget : CalaWidget() {
         eager = if (now - last > CALM_MILLIS || eager >= TIRED) 1 else eager + 1
         last = now
         val nap = eager >= TIRED
-        val mood = if (nap) NAP else intent.getIntExtra(EXTRA_MOOD, 1).coerceIn(1, NAP - 1)
+        val touched = intent.getIntExtra(EXTRA_MOOD, 1).coerceIn(1, NAP - 1)
         val turn = ++taps
         worker.execute {
+            val wishes = PetWishes(app)
+            // Lo que pedía el widget al tocarlo: a otras horas, con otra ciudad, puede no pedir.
+            val wish = if (intent.getBooleanExtra(EXTRA_ASKED, false)) wishes.now() else null
+            val mood = if (nap) NAP else wish?.game ?: touched
+            if (!nap) wishes.give(mood)
             // Con muchos toques seguidos solo cuenta el último.
             if (turn == taps) draw(app, mood)
             // Hasta que esto acaba, Android no entrega el toque siguiente.
@@ -56,7 +62,10 @@ class PetWidget : CalaWidget() {
         private const val ACTION_TOUCH = "io.github.nesherben.cala.TOUCH"
         private const val EXTRA_MOOD = "mood"
 
-        /** El reposo y la siesta: la primera y la última de las seis de `pet_strip.dart`. */
+        /** Si el widget tocado estaba pidiendo algo. */
+        private const val EXTRA_ASKED = "asked"
+
+        /** El reposo y la siesta, en el orden de `PetMood`, de `pet_strip.dart`. */
         private const val RESTING = 0
         private const val NAP = 5
 
@@ -76,9 +85,12 @@ class PetWidget : CalaWidget() {
             Triple(R.id.pet_ground, 4, R.string.pet_fish),
         )
 
-        /** Dos vueltas de las cuatro imágenes del juego, a 380 ms. */
-        private const val PLAY_MILLIS = 3040L
-        private val frames = listOf(R.id.pet_0, R.id.pet_1, R.id.pet_2, R.id.pet_3)
+        /** Las doce imágenes del juego, a 200 ms: una vez y vuelta a sentarse. */
+        private const val PLAY_MILLIS = 2400L
+        private val frames = listOf(
+            R.id.pet_0, R.id.pet_1, R.id.pet_2, R.id.pet_3, R.id.pet_4, R.id.pet_5,
+            R.id.pet_6, R.id.pet_7, R.id.pet_8, R.id.pet_9, R.id.pet_10, R.id.pet_11,
+        )
 
         @Volatile
         private var taps = 0
@@ -91,23 +103,33 @@ class PetWidget : CalaWidget() {
             val still = Settings.Global.getFloat(
                 context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
             ) == 0f
+            val wanted = PetWishes(context).now()
             for (id in manager.getAppWidgetIds(ComponentName(context, PetWidget::class.java))) {
                 val painter = painters.of(id)
                 val options = manager.getAppWidgetOptions(id)
                 fun size(key: String) = options.getInt(key).let { if (it > 0) it else 160 }.toFloat()
+                val wish = if (mood == RESTING && painter.petAsks) wanted else null
                 // En vertical: el ancho menor y el alto mayor.
                 val images = painter.pet(
                     size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
                     size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-                    mood,
+                    wish?.ask ?: mood,
                 )
                 val playful = painter.hasPet
-                val layout = if (mood == RESTING) R.layout.cala_pet else R.layout.cala_pet_play
-                val views = RemoteViews(context.packageName, layout).apply {
+                val playing = mood != RESTING && mood != NAP
+                // Dentro de otra vista, para que cada vez empiece por la primera imagen.
+                val show = RemoteViews(
+                    context.packageName, if (playing) R.layout.cala_pet_quick else R.layout.cala_pet_slow,
+                ).apply {
                     // Sin animaciones, siempre la misma imagen: jugando, la del centro.
+                    val fixed = if (playing) images.size * 5 / 12 else 0
                     frames.forEachIndexed { i, view ->
-                        setImageViewBitmap(view, images[if (still) (if (mood == RESTING) 0 else 1) % images.size else i % images.size])
+                        setImageViewBitmap(view, images[if (still) fixed else i % images.size])
                     }
+                }
+                val views = RemoteViews(context.packageName, R.layout.cala_pet).apply {
+                    removeAllViews(R.id.pet_frames)
+                    addView(R.id.pet_frames, show)
                     setTextColor(R.id.pet_time, painter.clockColor)
                     // La letra del sistema no admite contorno: va sobre una placa lisa.
                     setInt(R.id.pet_time, "setBackgroundColor", painter.plateColor)
@@ -116,12 +138,13 @@ class PetWidget : CalaWidget() {
                     setContentDescription(R.id.pet_top, painter.description)
                     setContentDescription(
                         R.id.pet_frames,
-                        if (playful) context.getString(R.string.pet_label) else painter.description,
+                        if (playful) context.getString(wish?.label ?: R.string.pet_label) else painter.description,
                     )
                     setViewVisibility(R.id.pet_zones, if (playful) View.VISIBLE else View.GONE)
                     for ((view, game, name) in zones) {
-                        setOnClickPendingIntent(view, touchIntent(context, game))
-                        if (name != 0) setContentDescription(view, context.getString(name))
+                        setOnClickPendingIntent(view, touchIntent(context, game, wish != null))
+                        // Si pide algo, se le concede toque donde se toque.
+                        if (name != 0) setContentDescription(view, context.getString(wish?.label ?: name))
                     }
                     setOnClickPendingIntent(R.id.pet_top, openIntent(context, painter.pin))
                     setOnClickPendingIntent(R.id.pet_frames, openIntent(context, painter.pin))
@@ -130,11 +153,12 @@ class PetWidget : CalaWidget() {
             }
         }
 
-        private fun touchIntent(context: Context, game: Int) = PendingIntent.getBroadcast(
+        private fun touchIntent(context: Context, game: Int, asked: Boolean) = PendingIntent.getBroadcast(
             context,
             // Uno por juego: Android los distingue por este número.
-            game,
+            if (asked) game + 10 else game,
             Intent(context, PetWidget::class.java).setAction(ACTION_TOUCH).putExtra(EXTRA_MOOD, game)
+                .putExtra(EXTRA_ASKED, asked)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

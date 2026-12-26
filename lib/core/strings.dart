@@ -483,6 +483,13 @@ class Strings {
     'They come from CAMS, the Copernicus atmosphere service, via Open-Meteo. '
         'Pollen is only for Europe, in season. Levels are a rough guide.',
   );
+
+  /// Propina voluntaria. En Google Play, sin la palabra «donación».
+  String get coffee => _t('Un café\npara Cala', 'A coffee\nfor Cala');
+  String get coffeeLabel => _t(
+    'Un café para Cala: propina voluntaria por PayPal',
+    'A coffee for Cala: voluntary tip through PayPal',
+  );
   String get madeBy => _t('Hecho por $authorName', 'Made by $authorName');
 
   // Actualización, solo en la versión de GitHub.

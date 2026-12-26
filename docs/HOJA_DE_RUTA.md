@@ -34,7 +34,6 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
   - Lo mismo para la esfera, que es otra aplicación (`docs/tienda/reloj/ficha.md`): hay que activar Wear OS en los formatos avanzados.
 - **Antes de enviarla:** probar en un móvil y un reloj reales, sobre todo el sonido, la ubicación, la fluidez, la vibración de las barras, los widgets, compartir y el cambio de icono.
 - **Antes del 5 ene:** lista de probadores; pueden ser los de KeepInventory.
-- **Cuando puedas:** escribir a Open-Meteo sobre las propinas, que quedan para la 1.1.
 
 ### Después de la subida
 
@@ -83,7 +82,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.16.4 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 26-12-2026. Esfera 1.4.3, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.17.0 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 26-12-2026. Esfera 1.4.3, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).

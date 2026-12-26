@@ -733,7 +733,7 @@ class _PhoneState extends ConsumerState<_Phone> {
 }
 
 /// Fila de dibujos que se desliza, con el elegido a la vista. Los nombres van en una línea:
-/// la casilla se ensancha si el suyo no cabe.
+/// las casillas son todas iguales, a la medida del más largo.
 class _Strip extends StatefulWidget {
   const _Strip({
     super.key,
@@ -758,22 +758,23 @@ class _Strip extends StatefulWidget {
 
 class _StripState extends State<_Strip> {
   ScrollController? _scroll;
-  double _scale = 1;
+  double _scale = 1, _wide = 0;
 
-  double _wide(int i) => math.max(
-    widget.width,
-    lineWidth(context, widget.label(i), pixelText(14, Colors.white)) + 18,
-  );
+  /// Donde empieza la casilla [i].
+  double _left(int i) => i * (_wide + 8);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final style = pixelText(14, Colors.white);
+    _wide = [
+      for (var i = 0; i < widget.count; i++)
+        lineWidth(context, widget.label(i), style) + 18,
+    ].fold(widget.width, math.max);
     // Al abrir, con el anterior al elegido a la izquierda.
     _scroll ??= ScrollController(
-      initialScrollOffset: [
-        for (var i = 0; i < widget.chosen - 1; i++) _wide(i) + 8,
-      ].fold(0, (a, w) => a + w),
+      initialScrollOffset: _left(math.max(0, widget.chosen - 1)),
     );
   }
 
@@ -785,9 +786,7 @@ class _StripState extends State<_Strip> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll!.hasClients) return;
       final at = _scroll!.position;
-      final left = [for (var i = 0; i < widget.chosen; i++) _wide(i) + 8]
-          .fold(0.0, (a, w) => a + w);
-      final right = left + _wide(widget.chosen);
+      final left = _left(widget.chosen), right = left + _wide;
       final to = left < at.pixels
           ? left
           : right > at.pixels + at.viewportDimension
@@ -830,7 +829,7 @@ class _StripState extends State<_Strip> {
               behavior: HitTestBehavior.opaque,
               onTap: choose,
               child: Container(
-                width: _wide(i),
+                width: _wide,
                 color: on ? t.text : t.dim,
                 padding: const EdgeInsets.all(3),
                 child: Column(

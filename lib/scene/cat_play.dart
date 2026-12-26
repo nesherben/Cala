@@ -22,6 +22,34 @@ class CatPlay {
   /// Con un juguete delante: no hace sitio al muñeco de nieve.
   bool busy = false;
 
+  /// Postura elegida imagen a imagen, para el widget: la vuelta de la cola, de 0 a 1; la
+  /// cabeza hacia abajo y a un lado, en celdas; hacia dónde mira; una oreja que se mueve; si
+  /// está echando la siesta y hasta dónde sube el corazón.
+  double? sway;
+  double nod = 0, lean = 0, climb = 12;
+  int? gaze;
+  bool flick = false, drowsy = false;
+  double? _paw;
+
+  /// Lleva la pata, estirada [v] de 0 a 1, hacia el punto [px], [py].
+  void reachFor(double v, double px, double py) {
+    _paw = v;
+    final dx = px - left - 4 * scale, dy = py - top - 12 * scale;
+    final far = math.max(1, math.sqrt(dx * dx + dy * dy));
+    aimX = dx / far;
+    aimY = dy / far;
+  }
+
+  /// Sigue con la vista algo que está en [px], [py].
+  void follow(double px, double py) {
+    x = px;
+    y = py;
+    _life = 4;
+  }
+
+  /// A mitad de una caricia: [t] va de 0 a 1.
+  void stroke(double t) => _pet = 1.8 * (1 - t);
+
   /// Desde cuándo puede volverle el viento el paraguas, y si se lo está volviendo.
   double _turnFrom = 0;
   bool _turning = false;
@@ -80,21 +108,21 @@ class CatPlay {
   double get petting => 1 - _pet / 1.8;
 
   /// Lo estirada que está la pata, de 0 a 1.
-  double get reach => _act <= 0 ? 0 : math.sin(_act / .5 * math.pi);
+  double get reach => _paw ?? (_act <= 0 ? 0 : math.sin(_act / .5 * math.pi));
   double get lift => _hop ? reach * 6 : 0;
 
   double get _dx => x - left - 6 * scale;
   double get _dy => y - top - 6 * scale;
 
   /// Hacia dónde mira; `null` si no hay nada que seguir.
-  int? get look => !visible
-      ? null
+  int? get look => gaze != null || !visible
+      ? gaze
       : _dx.abs() < 4 * scale
       ? 0
       : _dx.sign.toInt();
 
   bool asleep({required bool night, required bool wet}) =>
-      !wet && (still ? night : _idle > (night ? 20 : 90));
+      !wet && (drowsy || (still ? night : _idle > (night ? 20 : 90)));
 
   /// Con margen, para que el dedo acierte (unos 48 dp).
   bool _onCat(double px, double py) =>

@@ -94,7 +94,7 @@ Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que 
 |---|---|---|---|---|
 | <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Widget del tiempo"> | El tiempo | Los grados y el cielo de ahora; más grande, también las próximas horas | desde 2×1 | la de la app o una fija |
 | <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Widget con reloj"> | Con reloj | La hora, la fecha, el tiempo y las próximas horas | 4×2, ajustable | la de la app o una fija |
-| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | La hora y el tiempo; tócale la cabeza, el cuerpo, el aire o el suelo, y cada vez juega a una cosa | 2×2 | la de la app o una fija |
+| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | Una mascota que vive en tu inicio, con la hora y el tiempo: te pide comer, jugar o mimos | 2×2 | la de la app o una fija |
 | <img src="docs/imagenes/widgets/diario.png" width="200" alt="Widget del diario"> | Diario | Tu mes en píxeles y las cinco caras para marcar hoy | 3×3, ajustable | la de la app |
 
 Para fijar otra ciudad, mantén pulsado el widget y toca su botón de ajustes. Todos llevan el paisaje de su ciudad; así se ve el del gato en cada uno:
@@ -115,6 +115,14 @@ Se llama como la aplicación. Tócalo y se deja querer; pasa el dedo por la esce
 Si hay polen estornuda entre motas verdes, y con el aire muy sucio lleva mascarilla. También vive en su propio widget, donde además juega con un ovillo y con un pez; si lo tocas mucho, se cansa y duerme.
 
 ![El gato con buen tiempo, calor, lluvia y viento, tormenta, nieve y de noche](docs/imagenes/gato.gif)
+
+#### Cala vive en tu inicio
+
+![El widget de Cala: pide un pez, se lo come, juega con el ovillo y recibe mimos](docs/imagenes/widgets/mascota.gif)
+
+Pon su widget y tendrás una mascota. De vez en cuando sale un bocadillo con lo que quiere: un pez, el ovillo o mimos. Tócalo y se lo das. Si no pide nada, juega a una cosa distinta según le toques la cabeza, el cuerpo, el aire o el suelo.
+
+Saluda por la mañana, sestea después de comer y duerme de noche. Si estás liado, no pasa nada: ni enferma, ni se enfada, ni te manda avisos.
 
 ### Adornos de fiesta
 
@@ -141,6 +149,21 @@ Una esfera para Wear OS 5 o posterior, con el tiempo y las fases de la luna. Se 
 3. Las versiones siguientes las avisa la propia aplicación, y las instala si quieres. Mientras se descarga, un gato corre por la barra. Si se corta la conexión, se sienta a esperar y la descarga sigue cuando vuelve; si la cancelas, se cae.
 
 La esfera es el archivo `Cala-reloj-….apk` y se instala en el reloj con `adb`.
+
+### Un café para Cala
+
+<a href="https://www.paypal.me/nestor8299"><img src="docs/imagenes/cafe.gif" width="132" alt="Cala dentro de una taza de café"></a>
+
+Cala es gratis, sin anuncios y sin cuentas, y la hace una sola persona en su tiempo libre. Si te alegra el día, puedes invitarla a un café:
+
+**[☕ Invitar a un café por PayPal](https://www.paypal.me/nestor8299)**
+
+- Tú eliges cuánto, y es una sola vez: no hay cuotas ni suscripciones.
+- Es voluntario y no desbloquea nada. Cala es igual para todo el mundo.
+- El pago se hace en PayPal; la aplicación no ve ni guarda ningún dato tuyo.
+- En la aplicación, la misma taza está al final de la pantalla principal.
+
+¿Prefieres ayudar de otra forma? Cuéntaselo a alguien o [avisa de un fallo](https://github.com/nesherben/cala/issues): también vale mucho.
 
 ## English
 
@@ -204,12 +227,31 @@ Until Cala knows what the place is like, it shows the cove. In “Settings” yo
 |---|---|---|---|---|
 | <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Weather widget"> | Weather | The temperature and sky right now; when larger, the next few hours too | from 2×1 | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Clock widget"> | With clock | The time, the date, the weather and the next few hours | 4×2, resizable | the one in the app or a fixed one |
-| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | The time and the weather; tap its head, its body, the air or the ground for a different game each | 2×2 | the one in the app or a fixed one |
+| <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | A pet that lives on your home screen, with the time and the weather: it asks for food, play or strokes | 2×2 | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/diario.png" width="200" alt="Diary widget"> | Diary | Your month in pixels and the five faces to mark today | 3×3, resizable | the one in the app |
 
 To set another city, touch and hold the widget and tap its settings button.
 
+![Cala's widget: it asks for a fish, eats it, plays with yarn and gets strokes](docs/imagenes/widgets/mascota.gif)
+
+**Cala lives on your home screen.** Now and then a speech bubble shows what it wants: a fish, the ball of yarn or some strokes. Tap it and it gets it. When it wants nothing, it plays a different game depending on whether you tap its head, its body, the air or the ground. It waves in the morning, naps after lunch and sleeps at night. If you are busy, no harm done: it never gets ill, sulks or sends you notifications.
+
 **To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
+
+#### A coffee for Cala
+
+<a href="https://www.paypal.me/nestor8299"><img src="docs/imagenes/cafe.gif" width="132" alt="Cala inside a coffee cup"></a>
+
+Cala is free, with no ads and no accounts, and it is made by one person in their spare time. If it brightens your day, you can buy it a coffee:
+
+**[☕ Buy Cala a coffee with PayPal](https://www.paypal.me/nestor8299)**
+
+- You choose how much, and it is a one-off: no fees, no subscriptions.
+- It is voluntary and unlocks nothing. Cala is the same for everyone.
+- Payment happens on PayPal; the app neither sees nor stores any of your details.
+- In the app, the same cup sits at the bottom of the main screen.
+
+Would you rather help some other way? Tell someone about it or [report a bug](https://github.com/nesherben/cala/issues): that helps a lot too.
 
 ## Licencia · Licence
 

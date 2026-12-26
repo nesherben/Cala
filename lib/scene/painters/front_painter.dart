@@ -906,7 +906,7 @@ void _paintCat(
         > 10 && < 11.2 => 1,
         _ => 0,
       };
-  final twitch = !landed && seconds % 5.3 > 5.05;
+  final twitch = (play?.flick ?? false) || !landed && seconds % 5.3 > 5.05;
   final head = play != null && soaked
       ? _catWet
       : twitch
@@ -930,7 +930,8 @@ void _paintCat(
           !(visit > 3 && visit < _gone)
       ? seconds % 8
       : 8.0;
-  final (back, nod) = _sneezePose(sneeze);
+  final (toss, dip) = _sneezePose(sneeze);
+  final back = toss + (play?.lean ?? 0), nod = dip + (play?.nod ?? 0);
   // Con mucho frío tirita a ratos.
   final shiver = free && s.freeze > .5 && !play.still && seconds % 4 < 1.6
       ? ((seconds * 16).floor().isEven ? .5 : -.5) * c
@@ -953,7 +954,10 @@ void _paintCat(
   // El cuello, si la cabeza se separa del cuerpo.
   if (nod < 0) b.rect(cx + 3 * c, y + 7 * c, 7 * c, 3 * c, 0);
   // La cola se mece, con la punta más suelta y con retraso. Con mimos, más.
-  final swing = seconds * 1.3 + math.sin(seconds * .4);
+  final sway = play?.sway;
+  final swing = sway != null
+      ? sway * math.pi * 2
+      : seconds * 1.3 + math.sin(seconds * .4);
   final wide = 3.2 + (petted ? math.sin(play!.petting * math.pi) * 3 : 0);
   for (var j = 0.0; j < 1; j += .05) {
     final a = j * 2.4;
@@ -969,7 +973,7 @@ void _paintCat(
   if (petted) {
     final t = play!.petting;
     for (final eye in const [3, 7]) {
-      b.bitmap(_happy, hx + eye * c, y + eyes * c, light);
+      b.bitmap(_happy, hx + eye * c, hy + eyes * c, light);
     }
     _sticker(
       b,
@@ -984,7 +988,7 @@ void _paintCat(
                       ? 12
                       : 0)) *
               c,
-      y - (6 + t * 12) * c,
+      y - (6 + t * play.climb) * c,
       1,
       shade: .75,
     );

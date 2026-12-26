@@ -8,6 +8,7 @@ import '../../core/units.dart';
 import '../../domain/air.dart';
 import '../../domain/forecast.dart';
 import '../../scene/bitmaps.dart';
+import '../../support/coffee.dart';
 import '../about/about_button.dart';
 import '../diary/diary_screen.dart';
 import '../onboarding/first_tip.dart';
@@ -587,7 +588,15 @@ class PanelFooter extends ConsumerWidget {
           _Menu(tiles),
         const SizedBox(height: 12),
         if (view != null) _Credit(view.forecast),
-        const MadeBy(),
+        const SizedBox(height: 8),
+        // A la izquierda, quién lo hace; a la derecha, a la misma altura, su café. Con la
+        // letra muy grande, debajo.
+        const Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [MadeBy(), CoffeeForCala()],
+        ),
       ],
     );
   }

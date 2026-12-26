@@ -366,10 +366,51 @@ void main() {
       expect(snow(17), greaterThan(snow(9)));
     });
 
+    test('la mascota se mueve sin saltos y cierra cada vuelta', () {
+      final across = petSheet.$1, one = petWidth * petHeight;
+      for (final (name, s) in [
+        ('día', state(SkyKind.cloudy, hour: 12)),
+        ('mañana', state(SkyKind.cloudy, hour: 8.5)),
+        ('noche', state(SkyKind.clear, hour: 23)),
+      ]) {
+        final sheet = petStrip(s);
+        double change(PetMood mood, int a, int b) {
+          var n = 0;
+          for (var y = 0; y < petHeight; y++) {
+            final row = (mood.index * petHeight + y) * across;
+            for (var x = 0; x < petWidth; x++) {
+              if (sheet[row + a * petWidth + x] !=
+                  sheet[row + b * petWidth + x]) {
+                n++;
+              }
+            }
+          }
+          return n / one;
+        }
+
+        for (final mood in PetMood.values) {
+          for (var i = 0; i < petFrames; i++) {
+            expect(
+              change(mood, i, (i + 1) % petFrames),
+              lessThan(.12),
+              reason: '$name, ${mood.name}, imagen $i',
+            );
+          }
+        }
+      }
+    });
+
+    test('la mascota no pide nada dormida ni con tormenta', () {
+      expect(petAsks(state(SkyKind.cloudy, hour: 12)), isTrue);
+      expect(petAsks(state(SkyKind.cloudy, hour: 15)), isFalse);
+      expect(petAsks(state(SkyKind.clear, hour: 23)), isFalse);
+      expect(petAsks(state(SkyKind.storm, hour: 12)), isFalse);
+    });
+
     test('el widget cuenta cada estado con imágenes distintas', () {
       for (final MapEntry(key: name, value: (s, _)) in states.entries) {
         final strip = petStrip(s);
-        const across = petWidth * petFrames * petMoods;
+        final across = petSheet.$1;
         int differ(int a, int b) {
           var n = 0;
           for (var y = 0; y < petHeight; y++) {
@@ -383,7 +424,7 @@ void main() {
           return n;
         }
 
-        expect(differ(0, 2), greaterThan(12), reason: name);
+        expect(differ(0, 6), greaterThan(12), reason: name);
         expect(strip.toSet().length, lessThanOrEqualTo(5), reason: name);
       }
     });

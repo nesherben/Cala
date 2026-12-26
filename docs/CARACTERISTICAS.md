@@ -43,6 +43,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 
 ### C6. Datos fiables
 - Open-Meteo como principal y MET Norway de respaldo, con la fuente siempre visible.
+- «Un café para Cala»: propina voluntaria por PayPal, al final de la pantalla y sin nada a cambio (petición del usuario, 26-12-2026).
 - Sin conexión: últimos datos guardados con su hora. Sin datos: causa del error y «Reintentar».
 - Deslizar hacia abajo actualiza. Si los datos aún valen, dice «Actualizado a las 11:40».
 - Nunca se muestran datos de ejemplo.
@@ -86,7 +87,6 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 
 | Qué | Por qué | Cuándo |
 |---|---|---|
-| Propinas | Exigen productos, pruebas de compra y el visto bueno de Open-Meteo. No aportan nada a la prueba | 1.1, durante la prueba cerrada |
 | Más idiomas que español e inglés | No hacen falta para probar la idea | Sin fecha |
 | Avisos oficiales, iOS, tableta | Igual | Sin fecha |
 | Música lofi | Propuesta del usuario para más adelante (`FUNCIONES.md`, «Propuestas») | Después de la 1.0 |

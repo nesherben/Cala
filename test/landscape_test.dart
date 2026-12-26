@@ -432,7 +432,7 @@ void main() {
     );
     // De esta forma saca `WidgetPainter.kt` el ancho de cada imagen, también en tiras viejas.
     expect(petWidth * 5, petHeight * 4);
-    const across = petWidth * petFrames * petMoods;
+    final across = petSheet.$1;
     final cove = strip(LandKind.cove);
     for (final kind in LandKind.values.skip(1)) {
       final other = strip(kind);

@@ -161,7 +161,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v59';
+const _version = 'v60';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -269,17 +269,14 @@ void renderWidgetFiles(
       final pet = hours.length < _petHours ? '${stamp}_${time}_pet.png' : null;
       if (pet != null) {
         File('${folder.path}/$pet').writeAsBytesSync(
-          encodeIndexedPng(
-            petStrip(state),
-            petWidth * petFrames * petMoods,
-            petHeight,
-            colors,
-          ),
+          encodeIndexedPng(petStrip(state), petSheet.$1, petSheet.$2, colors),
         );
         used.add(pet);
       }
       hours.add({
         'pet': ?pet,
+        // A estas horas puede pedir algo (`PetWishes.kt`).
+        if (pet != null && petAsks(state)) 'asks': true,
         'wall': ?wide,
         if (detail != null && detail.isNotEmpty) 'wallDetail': detail,
         'time': time,
@@ -307,6 +304,8 @@ void renderWidgetFiles(
         'unit': units.temperature.letter,
         // Los demás textos los pone el widget, en el idioma del móvil.
         'city': f.place.name,
+        // Imágenes por fila y filas de la lámina del gato.
+        'petGrid': [petFrames, PetMood.values.length],
         'here': f.place.isHere && f.place.spot == null,
         'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
         'hours': hours,

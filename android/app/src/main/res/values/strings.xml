@@ -7,7 +7,10 @@
     <string name="clock_label">Cala with clock</string>
     <string name="clock_description">The time, the date and your city\'s weather over the cove</string>
     <string name="pet_label">Cala the cat</string>
-    <string name="pet_description">Cala the cat, with the time and the weather. Strokes, a butterfly, yarn or a fish, depending on where you tap</string>
+    <string name="pet_description">Cala lives on your home screen, with the time and the weather. It asks for food, play or strokes: tap it and it plays with you</string>
+    <string name="pet_wants_love">Cala wants to be stroked</string>
+    <string name="pet_wants_yarn">Cala wants to play with yarn</string>
+    <string name="pet_wants_fish">Cala is hungry: give it a fish</string>
     <string name="pet_stroke">Stroke the cat</string>
     <string name="pet_butterfly">Release a butterfly</string>
     <string name="pet_yarn">Throw a ball of yarn</string>

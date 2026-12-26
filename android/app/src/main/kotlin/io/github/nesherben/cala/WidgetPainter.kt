@@ -3,6 +3,7 @@ package io.github.nesherben.cala
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -269,70 +270,89 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         return out
     }
 
-    /**
-     * Ancho de cada imagen de la tira, por su forma de 4 a 5. No por cuántas hay: recién
-     * actualizada la aplicación, la tira aún es la de antes, con otros juegos y otro tamaño.
-     */
-    private fun petFrame(strip: Bitmap) = max(1, strip.height * 4 / 5)
+    /** Imágenes por fila y filas de la lámina del gato; `null` en las de antes, de una fila. */
+    private val petGrid = index?.optJSONArray("petGrid")?.let { it.getInt(0) to it.getInt(1) }
 
-    /** Cala en un cuadrado, del primer fotograma de su tira. */
+    /** Si a esta hora el gato puede pedir algo: ni duerme ni hay tormenta. */
+    val petAsks get() = hour?.optBoolean("asks") == true
+
+    /** La fila [mood] de la lámina y cuántas imágenes trae. Solo se lee esa: entera ocupa mucho. */
+    private fun petRow(name: String, mood: Int): Pair<Bitmap, Int>? {
+        val path = File(folder, name).path
+        val plain = BitmapFactory.Options().apply { inScaled = false }
+        val (frames, rows) = petGrid ?: return BitmapFactory.decodeFile(path, plain)?.let { strip ->
+            // Recién actualizada la aplicación, la tira aún es la de antes: cuatro imágenes de
+            // 4 a 5 por juego, en fila.
+            val wide = max(1, strip.height * 4 / 5) * OLD_FRAMES
+            val at = if (mood < strip.width / wide) mood else 0
+            Bitmap.createBitmap(strip, at * wide, 0, min(wide, strip.width), strip.height) to OLD_FRAMES
+        }
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, size)
+        val tall = size.outHeight / rows
+        if (tall <= 0) return null
+        val top = (if (mood < rows) mood else 0) * tall
+        val area = Rect(0, top, size.outWidth, top + tall)
+        @Suppress("DEPRECATION")
+        val reader = BitmapRegionDecoder.newInstance(path, false) ?: return null
+        return try {
+            reader.decodeRegion(area, plain)?.let { it to frames }
+        } finally {
+            reader.recycle()
+        }
+    }
+
+    /** Cala en un cuadrado, del primer fotograma de su lámina. */
     private fun petFace(name: String): Bitmap? {
-        val strip = BitmapFactory.decodeFile(
-            File(folder, name).path,
-            BitmapFactory.Options().apply { inScaled = false },
-        ) ?: return null
-        val wide = min(strip.width, petFrame(strip))
-        val side = min(wide, strip.height)
-        val left = (wide - side) / 2
+        val (row, frames) = petRow(name, 0) ?: return null
+        val side = min(row.width / frames, row.height)
+        val left = (row.width / frames - side) / 2
         val dot = max(1, ceil(64 * screenDensity / side).toInt())
         val out = Bitmap.createBitmap(side * dot, side * dot, Bitmap.Config.ARGB_8888)
         Canvas(out).drawBitmap(
-            strip,
-            Rect(left, strip.height - side, left + side, strip.height),
+            row,
+            Rect(left, row.height - side, left + side, row.height),
             Rect(0, 0, side * dot, side * dot),
             Paint().apply { isFilterBitmap = false },
         )
-        strip.recycle()
         return out
     }
 
-    /** Las cuatro imágenes del gato: en reposo (0) o en uno de sus juegos. */
+    /**
+     * Las imágenes del gato en la fila [mood], a su medida. Android no admite en un widget más
+     * de pantalla y media de imágenes: si no caben todas, van salteadas y cada una dura más.
+     */
     fun pet(widthDp: Float, heightDp: Float, mood: Int): List<Bitmap> {
         density = screenDensity
         val w = max(1, dp(widthDp).toInt())
         val h = max(1, dp(heightDp).toInt())
-        val strip = petStrip?.let {
-            BitmapFactory.decodeFile(
-                File(folder, it).path,
-                BitmapFactory.Options().apply { inScaled = false },
-            )
-        } ?: return listOf(draw(widthDp, heightDp))
-        val frames = 4
-        val fw = petFrame(strip)
-        // Si la tira aún no tiene ese juego, otro de los que trae.
-        val moods = max(1, strip.width / (frames * fw))
-        val shown = if (mood < moods) mood else min(2, moods - 1)
+        val (row, frames) = petStrip?.let { petRow(it, mood) } ?: return listOf(draw(widthDp, heightDp))
+        val screen = context.resources.displayMetrics
+        val room = (screen.widthPixels.toLong() * screen.heightPixels * 11 / 10 / (w.toLong() * h)).toInt()
+        val step = (1..frames).first { frames % it == 0 && (frames / it <= room || it == frames) }
+        val fw = row.width / frames
         // Un número entero de píxeles por punto, hasta cubrir el hueco.
-        val dot = max(ceil(w / fw.toFloat()), ceil(h / strip.height.toFloat()))
-        val left = (w - fw * dot) / 2
+        val dot = max(ceil(w / fw.toFloat()), ceil(h / row.height.toFloat()))
+        // Por la izquierda se recorta poco: ahí están el cuenco y el bocadillo.
+        val left = (w - fw * dot) / 4
         // Lo que sobre se quita, a partes iguales, del cielo y de la roca.
-        val top = (h - strip.height * dot) / 2
+        val top = (h - row.height * dot) / 2
         val sharp = Paint().apply { isFilterBitmap = false }
-        val images = List(frames) { i ->
+        val images = List(frames / step) { i ->
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(out)
-            val x = (shown * frames + i) * fw
+            val x = i * step * fw
             c.drawBitmap(
-                strip,
-                Rect(x, 0, x + fw, strip.height),
-                RectF(left, top, left + fw * dot, top + strip.height * dot),
+                row,
+                Rect(x, 0, x + fw, row.height),
+                RectF(left, top, left + fw * dot, top + row.height * dot),
                 sharp,
             )
             drawSmallWeather(c, dp(12f), dp(10f), notice = true)
             rounded(out)
         }
-        strip.recycle()
-        return images
+        // La misma imagen repetida no ocupa más.
+        return List(frames) { images[it / step] }
     }
 
     /** En pequeño: el icono del cielo y los grados. Con [notice], también si son viejos. */
@@ -751,6 +771,9 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     }
 
     private companion object {
+        /** Imágenes por juego en las tiras de antes de la 1.17.0. */
+        const val OLD_FRAMES = 4
+
         /** El gato de la escena, para los avisos. */
         val CAT = listOf(
             ".#...#......",

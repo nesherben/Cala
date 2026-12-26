@@ -5,7 +5,10 @@
     <string name="clock_label">Cala con reloj</string>
     <string name="clock_description">La hora, la fecha y el tiempo de tu ciudad sobre la cala</string>
     <string name="pet_label">Cala, el gato</string>
-    <string name="pet_description">Cala, el gato, con la hora y el tiempo. Mimos, mariposa, ovillo o pez, según dónde lo toques</string>
+    <string name="pet_description">Cala vive en tu inicio, con la hora y el tiempo. Te pide comer, jugar o mimos: tócalo y juega contigo</string>
+    <string name="pet_wants_love">Cala quiere mimos</string>
+    <string name="pet_wants_yarn">Cala quiere jugar con el ovillo</string>
+    <string name="pet_wants_fish">Cala tiene hambre: darle un pez</string>
     <string name="pet_stroke">Hacerle mimos</string>
     <string name="pet_butterfly">Soltar una mariposa</string>
     <string name="pet_yarn">Tirarle un ovillo</string>

@@ -3,7 +3,7 @@
 - **Fecha:** 23-12-2026
 - **Origen:** el dueño dio autonomía total para tres ciclos de análisis, documento y desarrollo. Las decisiones de aquí las tomó el asistente con esa autonomía y el dueño puede cambiarlas.
 - **Relación con los demás documentos:** amplía `CARACTERISTICAS.md`. Lo que no esté en ninguno de los dos no entra.
-- **Límites que siguen en pie:** servicios gratuitos y sin cuenta, sin anuncios ni propinas, sin permisos nuevos y una sola pantalla.
+- **Límites que siguen en pie:** servicios gratuitos y sin cuenta, sin anuncios, sin permisos nuevos y una sola pantalla.
 
 Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (con motivo).
 
@@ -123,8 +123,12 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ E8. Widget del gato
 - 2×2 celdas, sin cambiar de tamaño: el gato a contraluz del sol o la luna, con la hora y el tiempo en pequeño.
-- Al tocarlo juega 3 segundos, y desde la 1.15.0 el juego depende de dónde se toque: cabeza, mimos; aire a los lados, mariposa; cuerpo, ovillo; suelo, pez. Con siete toques seguidos se echa una siesta. El usuario pidió más interacción (25-12-2026). La franja de arriba abre la aplicación. De noche duerme.
-- La aplicación deja hecha una tira de imágenes por hora para 48 horas (`lib/scene/pet_strip.dart`); después se repite la de la misma hora.
+- **Cala vive en el inicio** (1.17.0, petición del usuario del 26-12-2026: una mascota virtual que interactúe). De vez en cuando pide algo con un bocadillo: un pez, el ovillo o mimos. Se toca en cualquier sitio y se le concede. Recién puesto pide los tres seguidos, para presentarse; después, mimos a las 3 h, jugar a las 4 h y comer a las 6 h, con tres cuartos de hora de calma tras cada cosa. Dormido o con tormenta no pide nada.
+- Nunca enferma, ni se muere, ni manda avisos: si no se le hace caso, espera.
+- Sin nada que pedir, el juego depende de dónde se toque: cabeza, mimos; aire a los lados, mariposa; cuerpo, ovillo; suelo, pez. Con siete toques seguidos se echa una siesta. La franja de arriba abre la aplicación.
+- Su día: saluda con la zarpa por la mañana, sestea de 14 a 16, mira a los lados y duerme de noche. La lluvia, la tormenta, el calor y el frío mandan sobre eso.
+- Cada acción son doce imágenes seguidas que empiezan y acaban sentado: ni saltos ni cortes (`lib/scene/pet_strip.dart`). Hay una lámina por hora para 48 horas; después se repite la de la misma hora.
+- **Después:** cariño que se acumula y objetos (cojín, collar, caja).
 
 ### ☑ E2. Todo cambia poco a poco
 - Hora, cielo, nubes, lluvia, nieve, niebla, tormenta y colores pasan de un estado a otro sin saltos. El sol y la luna se esconden tras el horizonte, las nubes se forman, las gaviotas se desvanecen y las ventanas se encienden una a una.
@@ -478,6 +482,12 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.17.0
+- Cala vive en el inicio: su widget es una mascota que pide comer, jugar o mimos, con rutina propia y movimientos seguidos en vez de cuatro imágenes sueltas (E8).
+- «Un café para Cala»: una taza con Cala dentro, al final de la pantalla, que lleva al PayPal del autor (`ESPECIFICACIONES.md`, sección 11).
+- El pie lleva la versión y, debajo, la firma, a la izquierda; el café, a la derecha.
+- Fondo «Uno a tu gusto»: las casillas de una misma fila miden todas lo mismo.
 
 ### Versión 1.16.4
 - Fondo de pantalla: «Despejado» se partía y «Nubes y claros» iba en dos líneas. Cada casilla mide ahora lo que pide su nombre, y los botones y la barra de la hora llegan a los dos márgenes (petición del usuario, 26-12-2026).

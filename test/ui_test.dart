@@ -648,6 +648,8 @@ void main() {
     expect(find.text('02:00 hoy'), findsOneWidget);
     await tapText(tester, 'Jue 24');
     expect(find.text('Ver el día'), findsOneWidget);
+    await tester.ensureVisible(find.text('Ver el día'));
+    await tester.pump();
     await tester.tap(find.text('Ver el día'));
     for (var i = 0; i < 26; i++) {
       await tester.pump(const Duration(milliseconds: 650));
@@ -1720,6 +1722,19 @@ void main() {
         for (final s in [tr.wallpaperSky, tr.landscape]) {
           await tapText(tester, s);
           expectNoCuts(tester);
+          // Todas las casillas, iguales.
+          final tiles = find.descendant(
+            of: find.byType(ListView).last,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  w.properties.inMutuallyExclusiveGroup == true,
+            ),
+          );
+          expect({
+            for (final e in tiles.evaluate())
+              (e.renderObject! as RenderBox).size,
+          }, hasLength(1));
         }
         await tapText(tester, tr.wallpaperSet);
         expectNoCuts(tester);
@@ -1995,7 +2010,11 @@ void main() {
     expect(find.text('Ahora'), findsNothing);
     // Otro día se elige a propósito: ahí se queda.
     await tapText(tester, 'Vie 25');
-    await tester.tapAt(bars.centerLeft + const Offset(10, 0));
+    await tester.ensureVisible(find.byType(HourBars));
+    await tester.pump();
+    await tester.tapAt(
+      tester.getRect(find.byType(HourBars)).centerLeft + const Offset(10, 0),
+    );
     await wait(10);
     expect(find.text('Ahora'), findsOneWidget);
   });
@@ -2397,11 +2416,15 @@ void main() {
   testWidgets('cambiar el idioma del móvil cambia los textos', (tester) async {
     await open(tester, World(place: madrid, saved: saved()));
     expect(find.text('Hecho por $authorName'), findsOneWidget);
-    // La versión, justo antes de la firma y en la misma línea.
+    // La versión y, debajo, la firma; enfrente y a la misma altura, el café.
     final version = tester.getRect(find.text('Versión 1.2.3'));
     final author = tester.getRect(find.text('Hecho por $authorName'));
-    expect(version.top, author.top);
-    expect(version.right, lessThan(author.left));
+    final coffee = tester.getRect(find.text('Un café\npara Cala'));
+    expect(version.left, author.left);
+    expect(version.bottom, author.top);
+    expect(coffee.left, greaterThan(author.right));
+    expect(coffee.top, moreOrLessEquals(version.top, epsilon: 1));
+    expect(coffee.bottom, moreOrLessEquals(author.bottom, epsilon: 1));
     await tapText(tester, 'Buscar');
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'GB')];
     await settle(tester);

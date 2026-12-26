@@ -22,10 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Fondo de pantalla a tu gusto: desliza el dibujo de lado a lado para cambiar de paisaje, también a pantalla completa.\n"
-    "Nombres que ya no se cortan y botones mejor alineados.",
-    "en-US": "Make your own wallpaper: swipe the picture sideways to change the scenery, in full screen too.\n"
-    "Names no longer get cut off, and buttons line up better.",
+    "es-ES": "Cala vive en tu inicio: su widget te pide comer, jugar o mimos, y se mueve mucho mejor. Tócalo y verás.\n"
+    "Las opciones del fondo de pantalla, mejor alineadas.",
+    "en-US": "Cala lives on your home screen: its widget asks for food, play or strokes, and moves much more smoothly. Tap it and see.\n"
+    "Wallpaper options line up better.",
 }
 
 

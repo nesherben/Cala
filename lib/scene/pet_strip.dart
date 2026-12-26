@@ -14,12 +14,26 @@ import 'scene_params.dart';
 import 'scenery.dart';
 import 'tone_buffer.dart';
 
-/// El gato de cerca, para el widget de la mascota. En una sola tira, de izquierda a
-/// derecha: [petFrames] imágenes en reposo y otras tantas de cada juego, en este orden:
-/// mimos, mariposa, ovillo, pez y siesta. El mismo orden que en `PetWidget.kt`.
+/// Lo que hace Cala en su widget. El orden es el de las filas de la lámina y el de
+/// `PetWidget.kt`: el reposo, los juegos, la siesta y lo que pide.
+enum PetMood {
+  rest,
+  love,
+  butterfly,
+  yarn,
+  fish,
+  nap,
+  wantsFish,
+  wantsYarn,
+  wantsLove,
+}
+
+/// El gato de cerca, para el widget de la mascota: una fila por [PetMood] y, en cada una,
+/// [petFrames] imágenes seguidas que empiezan y acaban en la misma postura.
 ///
 /// Va al doble de tamaño, para que quepan los detalles finos.
-const petWidth = _wide * 2, petHeight = _high * 2, petFrames = 4, petMoods = 6;
+const petWidth = _wide * 2, petHeight = _high * 2, petFrames = 12;
+final petSheet = (petWidth * petFrames, petHeight * PetMood.values.length);
 const _wide = 64, _high = 80;
 
 /// Donde empieza el agua.
@@ -29,242 +43,405 @@ const _left = 18.0, _ground = 66.0, _scale = 1.5, _top = _ground - 22 * _scale;
 
 final _scenery = Scenery();
 
+/// Si a esta hora puede pedir algo: ni dormido ni con tormenta.
+bool petAsks(SceneState s) => s.storm < .5 && !_dozing(s);
+
+bool _wet(SceneState s) => s.rain > .4 || s.snow > .4;
+
+/// De noche y a la hora de la siesta, si no se moja.
+bool _dozing(SceneState s) =>
+    !_wet(s) &&
+    s.storm < .5 &&
+    s.heat < .5 &&
+    (s.night > .5 || s.hour >= 14 && s.hour < 16);
+
 Uint32List petStrip(SceneState state) {
-  const across = petWidth * petFrames * petMoods;
-  final out = Uint32List(across * petHeight);
+  final (across, tall) = petSheet;
+  final out = Uint32List(across * tall);
   final back = _backdrop(state), b = ToneBuffer(_wide, _high);
   final pixels = Uint32List(_wide * _high);
   final palette = ScenePalette.forState(state), inks = paletteInks(palette);
-  var frame = 0;
-  void shoot(double seconds, CatPlay play, [_Toy? toy]) {
-    b.tones.setAll(0, back.tones);
-    b.details.clear();
-    paintPrecipitation(b, state, _scenery.drops, seconds);
-    _seat(b, state);
-    paintCat(b, state, seconds, _left, _top, _scale, play);
-    if (toy != null) {
-      toy(b);
-    } else if (play.visible) {
-      paintLure(b, state, seconds, play);
+  // El asiento no cambia en toda la hora: se dibuja una vez.
+  final seat = ToneBuffer(_wide, _high)..tones.setAll(0, back.tones);
+  _seat(seat, state);
+  for (final mood in PetMood.values) {
+    for (var i = 0; i < petFrames; i++) {
+      final (seconds, cat, toy) = _pose(state, mood, i);
+      b.tones.setAll(0, back.tones);
+      b.details.clear();
+      paintPrecipitation(b, state, _scenery.drops, seconds);
+      for (var p = 0; p < b.tones.length; p++) {
+        if (seat.tones[p] != back.tones[p]) b.tones[p] = seat.tones[p];
+      }
+      paintCat(b, state, seconds, _left, _top, _scale, cat);
+      if (toy != null) {
+        toy(b);
+      } else if (cat.visible) {
+        paintLure(b, state, seconds, cat);
+      }
+      dither(b, palette, pixels);
+      final big = withDetails(pixels, _wide, _high, b.details, inks);
+      for (var y = 0; y < petHeight; y++) {
+        final to = (mood.index * petHeight + y) * across + i * petWidth;
+        out.setRange(to, to + petWidth, big, y * petWidth);
+      }
     }
-    dither(b, palette, pixels);
-    final big = withDetails(pixels, _wide, _high, b.details, inks);
-    for (var y = 0; y < petHeight; y++) {
-      out.setRange(
-        y * across + frame * petWidth,
-        y * across + (frame + 1) * petWidth,
-        big,
-        y * petWidth,
-      );
-    }
-    frame++;
-  }
-
-  CatPlay cat() => CatPlay()
-    ..left = _left
-    ..top = _top
-    ..scale = _scale;
-  // Una vuelta de la cola o, de noche y dormido, una respiración.
-  final calm = cat()..still = true;
-  final asleep = calm.asleep(
-    night: state.night > .5,
-    wet: state.rain > .4 || state.snow > .4,
-  );
-  final moments = asleep ? null : _moments(state);
-  for (var i = 0; i < petFrames; i++) {
-    // Con un estado propio (E10), sus cuatro momentos; si no, posa.
-    shoot(
-      moments?[i] ?? i * (asleep ? .85 : 1.2),
-      moments == null ? calm : cat(),
-    );
-  }
-  // Mimos: el corazón sube sin llegar a la hora ni a los grados.
-  final love = cat()..tap(_left + 10, _top + 14);
-  for (var i = 0; i < petFrames; i++) {
-    love.tick(i == 0 ? .1 : .2);
-    shoot(i * .42, love);
-  }
-  // La mariposa llega, zarpazo y se escapa por encima.
-  final play = cat()
-    ..start(8, 28)
-    ..x = 8
-    ..y = 28
-    ..move(_left - 5, _top + 12);
-  shoot(0, play);
-  var time = 0.0;
-  while (play.reach < .95 && time < 3) {
-    play.tick(.05);
-    time += .05;
-  }
-  // Justo cuando la alcanza.
-  play
-    ..x = 9
-    ..y = _top + 5;
-  shoot(time, play);
-  play.move(50, 24);
-  for (var i = 2; i < petFrames; i++) {
-    for (var j = 0; j < 6; j++) {
-      play.tick(.05);
-    }
-    shoot(time + i * .3, play);
-  }
-  _yarnGame(state, cat, shoot);
-  _fishGame(state, cat, shoot);
-  // De tanto jugar, un rato hecho un ovillo. Mojándose no se duerme: cierra los ojos.
-  final tired = cat()..tick(100);
-  if (state.storm > .5 ||
-      !tired.asleep(
-        night: state.night > .5,
-        wet: state.rain > .4 || state.snow > .4,
-      )) {
-    tired.tap(_left + 10, _top + 14);
-  }
-  for (var i = 0; i < petFrames; i++) {
-    shoot(1 + i * .85, tired);
   }
   return out;
 }
 
 typedef _Toy = void Function(ToneBuffer);
-typedef _Shoot = void Function(double, CatPlay, [_Toy?]);
+typedef _Pose = (double, CatPlay, _Toy?);
 
-/// Con la vista en [x], [y], y la pata si llega hasta allí.
-CatPlay _eye(CatPlay cat, double x, double y, {required bool paw}) {
-  // Con el juguete ya en su sitio: la pata va hacia él.
+/// La imagen [i] de lo que está haciendo: el momento, la postura y lo que lleva delante.
+_Pose _pose(SceneState s, PetMood mood, int i) {
+  final cat = CatPlay()
+    ..left = _left
+    ..top = _top
+    ..scale = _scale
+    ..climb = 5
+    // La cola da una vuelta entera: la última imagen enlaza con la primera.
+    ..sway = i / petFrames;
+  if (mood == PetMood.nap || mood == PetMood.rest && _dozing(s)) {
+    if (_wet(s) || s.storm > .5) {
+      // Mojándose no se duerme: se encoge con los ojos cerrados.
+      return (2 + i * .3, cat..nod = i % 6 < 3 ? 0 : .7, null);
+    }
+    // Una respiración y las zetas, que tardan lo mismo.
+    return (i * 3.4 / petFrames, cat..drowsy = true, null);
+  }
+  return switch (mood) {
+    PetMood.love => _love(cat, i),
+    PetMood.butterfly => _butterfly(cat, i),
+    PetMood.yarn => _yarn(s, cat, i),
+    PetMood.fish => _fish(s, cat, i),
+    PetMood.wantsFish ||
+    PetMood.wantsYarn ||
+    PetMood.wantsLove => _wish(s, cat, mood, i),
+    _ => _rest(s, cat, i),
+  };
+}
+
+/// Lo que cuenta el tiempo que hace o, si no hace nada de particular, su rutina.
+_Pose _rest(SceneState s, CatPlay cat, int i) {
+  // El rayo, erizado, escondido y otra vez arriba.
+  if (s.storm > .5) {
+    return (
+      const [0.0, .12, .24, .5, .9, 1.25, 1.7, 2.4, 3.1, 4.5, 4.75, 5.0][i],
+      cat,
+      null,
+    );
+  }
+  // Con racha, el paraguas del revés y la sacudida; si no, lo que tarda en mecerse.
+  if (s.rain > .4 && s.gust > .1) return (8.6 + i * .43, cat, null);
+  if (s.rain > .4) return (i * math.pi * 2 / 1.4 / petFrames, cat, null);
+  if (s.heat > .5) return (i * 2.513 / petFrames, cat, null);
+  if (s.freeze > .5) return (i * .3, cat, null);
+  if (s.hour >= 7 && s.hour < 10 && s.night < .5) {
+    // Da los buenos días: la zarpa sube, saluda tres veces y baja.
+    const paw = [0.0, 0.0, .4, .8, .95, .8, .95, .8, .95, .5, 0.0, 0.0];
+    final wave = paw[i] > .7;
+    return (
+      2 + i * .1,
+      cat
+        ..gaze = 0
+        ..nod = wave ? (i.isEven ? .7 : 1.4) : 0
+        ..reachFor(paw[i], _left - (i.isEven ? 1 : 3), _top + 8),
+      null,
+    );
+  }
+  if (s.fair > .5 && s.mask < .5 && s.smog < .5 && s.night < .3) {
+    // Llega la mariposa, se posa, zarpa arriba y se va: fuera al empezar y al acabar.
+    return (
+      const [
+        5.4,
+        6.1,
+        6.7,
+        7.3,
+        8.1,
+        9.1,
+        10.0,
+        10.8,
+        11.1,
+        11.5,
+        12.1,
+        13.0,
+      ][i],
+      cat,
+      null,
+    );
+  }
+  // Mira a un lado, mueve una oreja y mira al otro.
+  return (
+    2 + i * .1,
+    cat
+      ..gaze = const [0, 0, -1, -1, -1, 0, 0, 0, 1, 1, 0, 0][i]
+      ..flick = i == 6,
+    null,
+  );
+}
+
+/// Aprieta la cabeza contra la mano, y sube un corazón.
+_Pose _love(CatPlay cat, int i) {
+  const press = [0.0, .7, 1.4, .7, 0.0, .7, 1.4, .7, 0.0, 0.0, 0.0, 0.0];
   cat
-    ..start(x, y)
-    ..x = x
-    ..y = y;
-  for (var t = 0.0; t < 3 && (paw ? cat.reach < .95 : t < .1); t += .05) {
-    cat.tick(.05);
-  }
-  return cat;
+    ..gaze = const [0, 0, 1, 1, 0, 0, -1, -1, 0, 0, 0, 0][i]
+    ..nod = press[i];
+  if (i > 0 && i < 10) cat.stroke(i / 10);
+  return (2 + i * .2, cat, null);
 }
 
-/// El ovillo llega rodando, zarpazo, bota y se va soltando hebra.
-void _yarnGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
-  for (final (i, (x, y, paw)) in const [
-    (5.0, _ground - 4, false),
-    (12.0, _ground - 5, true),
-    (7.0, _ground - 19, false),
-    (4.0, _ground - 4, false),
-  ].indexed) {
-    shoot(i * .4, _eye(cat(), x, paw ? _top + 12 : y, paw: paw), (b) {
-      final light = lerp(.96, .86, s.night);
-      // La hebra, del suelo a la bola.
-      for (var j = 0; j < 9; j++) {
-        final t = j / 8;
-        b.put(
-          lerp(0, x, t),
-          lerp(_ground + 1, y + 3, t) + math.sin(t * math.pi * 2 + i) * 1.5,
-          light,
-        );
+/// La mariposa entra, zarpazo y se escapa por el otro lado.
+_Pose _butterfly(CatPlay cat, int i) {
+  const path = [
+    (-4.0, 26.0),
+    (1.0, 29.0),
+    (5.0, 27.0),
+    (8.0, 31.0),
+    (9.0, 36.0),
+    (9.0, 38.0),
+    (13.0, 31.0),
+    (22.0, 25.0),
+    (33.0, 23.0),
+    (44.0, 26.0),
+    (55.0, 23.0),
+  ];
+  if (i < path.length) {
+    final (x, y) = path[i];
+    cat
+      ..follow(x, y)
+      ..reachFor(const {3: .4, 4: .8, 5: 1.0, 6: .6}[i] ?? 0, x, y);
+  }
+  return (i * .2, cat, null);
+}
+
+/// El ovillo entra rodando, zarpazo, bota y se vuelve por donde vino.
+_Pose _yarn(SceneState s, CatPlay cat, int i) {
+  const path = [
+    (-3.0, 0.0),
+    (2.0, 0.0),
+    (6.0, 0.0),
+    (9.0, 0.0),
+    (10.0, 0.0),
+    (10.0, 0.0),
+    (7.0, 7.0),
+    (4.0, 11.0),
+    (1.0, 8.0),
+    (-2.0, 1.0),
+    (-6.0, 0.0),
+  ];
+  cat.busy = true;
+  if (i >= path.length) return (2 + i * .2, cat, (_) {});
+  final (x, up) = path[i];
+  final y = _ground - 4 - up;
+  cat
+    ..follow(x, y)
+    ..reachFor(const {3: .5, 4: .8, 5: 1.0, 6: .7, 7: .3}[i] ?? 0, x, y);
+  return (2 + i * .2, cat, (b) => _ball(b, s, x, y, x * .5));
+}
+
+/// El pez cae en su cuenco, se lo come y se relame.
+_Pose _fish(SceneState s, CatPlay cat, int i) {
+  const fall = {0: 26.0, 1: 34.0, 2: 45.0, 3: 55.0};
+  final rows = i < 6
+      ? _whole
+      : i < 9
+      ? _half
+      : _bones;
+  final y = fall[i] ?? 56.0;
+  // Baja la cabeza hasta el cuenco dos veces.
+  final eat = const <double>[0, 0, 0, 0, .6, 1, .4, 1, .8, 0, 0, 0][i];
+  cat
+    ..busy = true
+    ..gaze = i > 8 ? 0 : -1
+    ..nod = eat * 5
+    ..lean = -eat * 3;
+  if (i > 8) cat.stroke(const [.3, .6, .9][i - 9]);
+  return (
+    2 + i * .2,
+    cat,
+    (b) {
+      _stamp(b, rows, 5, y.round(), s);
+      _bowl(b, s);
+    },
+  );
+}
+
+/// Pide algo: mira lo que le falta, da unos golpecitos y encima le sale el bocadillo.
+_Pose _wish(SceneState s, CatPlay cat, PetMood mood, int i) {
+  final love = mood == PetMood.wantsLove;
+  const pat = <double>[0, 0, 0, 0, .3, .55, .3, .55, .3, 0, 0, 0];
+  cat
+    ..busy = !love
+    ..gaze = i > 1 && i < 10 && !love ? -1 : 0
+    ..flick = i == 11
+    ..nod = i > 2 && i < 10 ? .7 : 0
+    ..reachFor(love ? 0 : pat[i], 8, _ground - 4);
+  // A quien pide mimos se le va la cabeza de lado a lado.
+  if (love) cat.gaze = const [0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0, 0][i];
+  return (
+    2 + i * .3,
+    cat,
+    (b) {
+      if (mood == PetMood.wantsFish) _bowl(b, s);
+      if (mood == PetMood.wantsYarn) {
+        _ball(b, s, 9 - pat[i] * 3, _ground - 4, 2 - pat[i] * 2);
       }
-      b
-        ..disc(x, y, 5, 5, 0)
-        ..disc(x, y, 4, 4, light);
-      // Redondo: la sombra, abajo a la derecha.
-      for (var j = -4; j < 4; j++) {
-        for (var i = -4; i < 4; i++) {
-          final u = (i + .5) / 4, v = (j + .5) / 4;
-          if (u * u + v * v > 1) continue;
-          final dark = smoothstep(-.1, 1.3, u * .6 + v * .8);
-          b.put(x + i, y + j, light * (1 - dark * .55));
+      _bubble(b, switch (mood) {
+        PetMood.wantsFish => _fishSign,
+        PetMood.wantsYarn => _yarnSign,
+        _ => _heartSign,
+      }, i % petFrames < 6 ? 0 : 1);
+    },
+  );
+}
+
+const _fishSign = [
+  '...........',
+  '#...####...',
+  '##.######..',
+  '########.#.',
+  '##########.',
+  '##.######..',
+  '#...####...',
+];
+const _yarnSign = [
+  '...#####...',
+  '..##.##.#..',
+  '..#.##.##..',
+  '..##.##.#..',
+  '..#.##.##..',
+  '...#####...',
+  '........###',
+];
+const _heartSign = [
+  '..##...##..',
+  '.####.####.',
+  '.#########.',
+  '.#########.',
+  '..#######..',
+  '....###....',
+  '.....#.....',
+];
+
+/// Bocadillo claro con el dibujo en oscuro, a la izquierda de la cabeza.
+void _bubble(ToneBuffer b, List<String> sign, int down) {
+  const x = 4, wide = 15, tall = 11;
+  final y = 18 + down;
+  for (final (edge, tone) in const [(1, 0.0), (0, 1.0)]) {
+    b
+      ..rect(x + 1 - edge, y - edge, wide - 2 + edge * 2, tall + edge * 2, tone)
+      ..rect(x - edge, y + 1 - edge, wide + edge * 2, tall - 2 + edge * 2, tone)
+      // La punta, hacia Cala.
+      ..rect(x + 10 - edge, y + tall, 4 + edge * 2, 1 + edge, tone)
+      ..rect(x + 12 - edge, y + tall + 1, 3 + edge * 2, 1 + edge, tone);
+  }
+  b.bitmap(sign, x + 2, y + 2, 0);
+}
+
+/// El cuenco, a sus pies: claro a la izquierda y en sombra a la derecha.
+void _bowl(ToneBuffer b, SceneState s) {
+  const x = 3, y = 62, rows = [17, 15, 15, 13, 11];
+  final light = lerp(.96, .86, s.night);
+  for (final edge in const [true, false]) {
+    for (final (j, wide) in rows.indexed) {
+      final from = x + (17 - wide) ~/ 2;
+      for (var i = 0; i < wide; i++) {
+        if (edge) {
+          b.rect(from + i - 1, y + j - 1, 3, 3, 0);
+        } else {
+          final dark = smoothstep(.35, 1, (from + i - x) / 17);
+          b.put(from + i, y + j, j == 0 ? light : light * (.8 - dark * .45));
         }
       }
-      // Las vueltas de la lana, que giran al rodar.
-      for (var j = -2; j <= 2; j++) {
-        final turn = i.isEven ? j : -j;
-        b
-          ..put(x + j, y + turn, .4)
-          ..put(x + j + 2, y + turn, .4);
-      }
-    });
+    }
   }
 }
 
-/// Un pez a sus pies: lo mira, lo prueba y deja la raspa, tan contento.
-void _fishGame(SceneState s, CatPlay Function() cat, _Shoot shoot) {
-  const x = 2, y = 60;
-  const whole = [
-    '#....####....',
-    '##.########..',
-    '#########o##.',
-    '#############',
-    '############.',
-    '##.########..',
-    '#....####....',
-  ];
-  const half = [
-    '#.....###....',
-    '##.#.#####...',
-    '.#.#.####o##.',
-    '#############',
-    '.#.#.#######.',
-    '##.#.#####...',
-    '#.....###....',
-  ];
-  const bones = [
-    '#............',
-    '##.#.#.#.##..',
-    '.#.#.#.#.#o#.',
-    '#############',
-    '.#.#.#.#.###.',
-    '##.#.#.#.##..',
-    '#............',
-  ];
-  for (final (i, rows) in const [whole, whole, half, bones].indexed) {
-    final play = i < 2
-        ? _eye(cat(), 9, i == 1 ? _top + 14 : _ground - 4, paw: i == 1)
-        : (cat()
-            ..busy = true
-            ..tap(_left + 10, _top + 14)
-            ..tick(.3));
-    shoot(i * .42, play, (b) {
-      final light = lerp(.96, .86, s.night);
-      for (final edge in const [true, false]) {
-        for (final (j, row) in rows.indexed) {
-          for (var c = 0; c < row.length; c++) {
-            if (row[c] == '.') continue;
-            final px = x + c, py = y + j;
-            if (edge) {
-              b.rect(px - 1, py - 1, 3, 3, 0);
-            } else {
-              // La panza, en sombra; y unas escamas.
-              final v = j / (rows.length - 1);
-              final scale = c > 3 && c < 8 && (c + j).isEven ? .12 : 0.0;
-              b.put(
-                px,
-                py,
-                row[c] == 'o' ? 0 : light - smoothstep(.4, 1, v) * .4 - scale,
-              );
-            }
-          }
+/// El ovillo, con su hebra; [turn] es lo que ha rodado.
+void _ball(ToneBuffer b, SceneState s, double x, double y, double turn) {
+  final light = lerp(.96, .86, s.night);
+  // La hebra, del suelo a la bola.
+  for (var j = 0; j < 12; j++) {
+    final t = j / 11;
+    b.put(
+      lerp(-3, x, t),
+      lerp(_ground + 1, y + 3, t) + math.sin(t * math.pi * 2 + turn) * 1.2,
+      light,
+    );
+  }
+  b
+    ..disc(x, y, 5, 5, 0)
+    ..disc(x, y, 4, 4, light);
+  // Redondo: la sombra, abajo a la derecha.
+  for (var j = -4; j < 4; j++) {
+    for (var i = -4; i < 4; i++) {
+      final u = (i + .5) / 4, v = (j + .5) / 4;
+      if (u * u + v * v > 1) continue;
+      final dark = smoothstep(-.1, 1.3, u * .6 + v * .8);
+      b.put(x + i, y + j, light * (1 - dark * .55));
+    }
+  }
+  // Las vueltas de la lana, que giran al rodar.
+  final cos = math.cos(turn), sin = math.sin(turn);
+  for (var j = -2; j <= 2; j++) {
+    for (final off in const [-1, 1]) {
+      b.put(x - .5 + j * cos - off * sin, y - .5 + j * sin + off * cos, .4);
+    }
+  }
+}
+
+const _whole = [
+  '#....####....',
+  '##.########..',
+  '#########o##.',
+  '#############',
+  '############.',
+  '##.########..',
+  '#....####....',
+];
+const _half = [
+  '#.....###....',
+  '##.#.#####...',
+  '.#.#.####o##.',
+  '#############',
+  '.#.#.#######.',
+  '##.#.#####...',
+  '#.....###....',
+];
+const _bones = [
+  '#............',
+  '##.#.#.#.##..',
+  '.#.#.#.#.#o#.',
+  '#############',
+  '.#.#.#.#.###.',
+  '##.#.#.#.##..',
+  '#............',
+];
+
+/// Un pez, entero o a medias, con borde, panza en sombra y unas escamas.
+void _stamp(ToneBuffer b, List<String> rows, int x, int y, SceneState s) {
+  final light = lerp(.96, .86, s.night);
+  for (final edge in const [true, false]) {
+    for (final (j, row) in rows.indexed) {
+      for (var c = 0; c < row.length; c++) {
+        if (row[c] == '.') continue;
+        final px = x + c, py = y + j;
+        if (edge) {
+          b.rect(px - 1, py - 1, 3, 3, 0);
+        } else {
+          final v = j / (rows.length - 1);
+          final scale = c > 3 && c < 8 && (c + j).isEven ? .12 : 0.0;
+          b.put(
+            px,
+            py,
+            row[c] == 'o' ? 0 : light - smoothstep(.4, 1, v) * .4 - scale,
+          );
         }
       }
-    });
+    }
   }
 }
-
-/// Los cuatro segundos que mejor cuentan lo que hace el gato con este tiempo, o `null`
-/// si solo posa.
-List<double>? _moments(SceneState s) => switch (s) {
-  // El rayo, erizado y dos veces escondido.
-  _ when s.storm > .5 => const [.15, .8, 2.4, 3.1],
-  // Con racha, el paraguas del revés y la sacudida.
-  _ when s.rain > .4 && s.gust > .1 => const [4, 9.8, 10.6, 12.8],
-  _ when s.rain > .4 => const [1, 1.6, 2.2, 2.8],
-  _ when s.heat > .5 => const [.2, .7, 1.1, 1.6],
-  _ when s.freeze > .5 => const [.3, .7, 1.1, 1.5],
-  _ when s.fair > .5 && s.night < .3 && s.mask < .5 && s.smog < .5 => const [
-    // Llega, se posa, zarpa arriba y se va.
-    7.3,
-    9.5,
-    11,
-    12,
-  ],
-  _ => null,
-};
 
 /// Cielo, un sol o una luna grandes por detrás del gato, y el mar.
 ToneBuffer _backdrop(SceneState s) {
