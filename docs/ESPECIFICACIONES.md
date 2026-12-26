@@ -402,7 +402,9 @@ El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del 
 - Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.
 - Horizonte al 60 % del alto. Las formas se escalan con `ToneBuffer.unit`, así que la escena sale entera en cualquier formato.
 
-### 7.1 bis. Reglas del dibujo (la biblia de diseño)
+### 7.1 bis. Reglas del dibujo
+
+Los principios están en `BIBLIA_DE_DISENO.md`; aquí, cómo se dibuja cada cosa.
 
 Salen del vídeo de referencia (apartado de cabecera). Un cambio que rompa una no entra.
 
