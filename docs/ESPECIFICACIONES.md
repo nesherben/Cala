@@ -3,7 +3,7 @@
 App del tiempo en píxeles. Un paisaje animado (cala, pueblo blanco, faro, velero y gato) cambia con la hora y el tiempo real.
 
 - **Fecha:** 23-12-2026
-- **Puesta al día:** 25-12-2026, con la versión 1.14.0
+- **Puesta al día:** 26-12-2026, con la versión 1.16.2
 - **Estado:** aplicación programada; ver `HOJA_DE_RUTA.md`, apartado 5
 - **Uso:** todo cambio de comportamiento se escribe aquí antes de programarlo. `FUNCIONES.md` guarda el detalle de cada función añadida.
 - **Referencia visual y de lógica:** el origen es `docs/prototipo/cala.html`, pero en dibujo manda `lib/scene/`. En datos, errores y permisos manda este documento.
@@ -395,14 +395,14 @@ color = paleta[min(4, i + (v - i > bayer[y & 7][x & 7] ? 1 : 0))]
 
 El umbral es `(valorBayer + 0,5) / 64`; la matriz está en la constante `B` del prototipo.
 
-- **Suelos nítidos:** cada loma o ladera lleva la cresta marcada con una línea de un píxel, el cuerpo de un tono liso, el pie en sombra y alguna mata suelta. Nada de ruido por píxel: con la trama se ve borroso.
+- **Suelos nítidos:** nada de ruido por píxel, que con la trama se ve borroso, ni trama lisa sin forma. Cómo se hace cada suelo, en 7.1 bis.
 - **Desde el 23-12-2026** el dibujo no copia al prototipo: tiene más resolución y más detalle (E1 de `FUNCIONES.md`). Se conservan la trama, las paletas y el orden de las capas.
 - Resolución: unos 225 píxeles de ancho. Tamaño de píxel: `max(1, round(anchoDp / 225 * dpr) / dpr)` dp, para que cada píxel ocupe un número entero de píxeles físicos.
 - Detalles finos (25-12-2026): lo pequeño, como la mariposa y la luciérnaga, va en una capa encima con puntos de media celda (`lib/scene/detail.dart`), en los mismos cinco colores y también en píxeles enteros. Sale en la app, al compartir, en los fondos y en el widget del gato. El paisaje sigue en celdas enteras.
 - Ritmo: 16 imágenes por segundo. El paso lento es parte del estilo.
 - Horizonte al 60 % del alto. Las formas se escalan con `ToneBuffer.unit`, así que la escena sale entera en cualquier formato.
 
-### 7.1 bis. Reglas del dibujo
+### 7.1 bis. Reglas del dibujo (la biblia de diseño)
 
 Salen del vídeo de referencia (apartado de cabecera). Un cambio que rompa una no entra.
 
@@ -411,26 +411,87 @@ Salen del vídeo de referencia (apartado de cabecera). Un cambio que rompa una n
 | Paso | Qué es | Cómo se comprueba |
 |---|---|---|
 | 1. Silueta | Se reconoce solo por el contorno, con cumbre, hombros o pico propios | En negro liso se sigue sabiendo qué es |
-| 2. Dos caras | Una a la luz (izquierda) y otra en sombra (derecha), a un tono entero de distancia (0,2 o más) | El corte se ve también al mediodía y al atardecer |
-| 3. Filo | Un píxel claro en la cresta o cumbrera, y uno oscuro donde toca con lo de detrás | No se funde con el cielo ni con el vecino |
-| 4. Un detalle | Uno por material, y siguiendo su forma: barrancos que se abren hacia abajo, ondas que siguen la duna, hileras de tejas, vetas del hielo | Nada de ruido suelto por píxel |
+| 2. Dos caras | Una a la luz (izquierda) y otra en sombra (derecha), a un tono entero de distancia (0,2 o más). Dentro de una textura, como los bloques de roca, basta con 0,15 | El corte se ve también al mediodía y al atardecer |
+| 3. Filo | Un píxel claro en la cresta o cumbrera. Donde toca con lo de detrás, uno oscuro; en las casas de los pueblos no, que ahí separa la luz | No se funde con el cielo ni con el vecino |
+| 4. Un detalle | Uno por material, y siguiendo su forma: barrancos que se abren hacia abajo, repisas en la roca, ondas que siguen la duna, hileras de viña, vetas del hielo | Nada de ruido suelto por píxel |
 | 5. Apoyo | Lo grande acaba en bruma o en un pie más oscuro; lo pequeño, con una sombra debajo | Nada flota |
 
-Las piezas comunes están en `land_brush.dart`, y un paisaje nuevo empieza por ellas: `cone` (volcanes), `swell` (lomas), `gully` (barrancos), `knolls` (lomas solapadas en la ladera de las casas, con `swell(folds: true)`), `crag` (pared de roca en bloques), `_gabled` (casas a dos aguas: la pared larga a la luz bajo el faldón entero, y a la derecha el hastial en sombra) y `_flat` (casas de azotea). En lo pequeño, tonos puros (0,25, 0,5, 0,75 y 1): la trama se come una pared de siete píxeles.
+#### Piezas comunes
 
-**Las casas forman parte de la ladera.** Sin contorno: la forma sale de una pared a la luz, otra en sombra y un tejado liso y más oscuro que las dos. El pie no acaba en raya: lo tapan a trozos el propio terreno y alguna mata, y echa sombra a la derecha (`settle`). Por bancal, una delante y, como mucho, otra detrás. En los formatos pequeños (widgets de menos de 0,6 de escala) hay una versión propia, `_tinyHouse`: tejado, dos caras y un hueco, sin hierba ni sombra.
+Están en `land_brush.dart`. Un paisaje nuevo empieza por ellas, y no se hace otra si una de estas sirve.
 
-**El suelo de las casas también lleva los cinco pasos.** Ninguna ladera se queda en trama lisa o en ruido: roca en bloques, hierba en lomas o el dibujo de su cultivo (hileras, terrazas, ondas).
+| Pieza | Para qué |
+|---|---|
+| `cone` | Volcanes, con barrancos en abanico, nieve y bruma al pie |
+| `swell` | Lomas. Con `folds: true`, cubiertas de lomas más pequeñas (`knolls`): la ladera de las casas |
+| `crag` | Pared de roca en bloques: repisa a la luz, cara clara, cara en sombra y grieta |
+| `gully` | Barrancos y vaguadas |
+| `_gabled`, `_flat` | Casa a dos aguas y casa de azotea |
+| `_tinyHouse` | La casa de los formatos pequeños |
+| `settle` | Asienta en el terreno lo que se apoya en él |
+| `block`, `gable` | Edificios altos y sus tejados: ciudad, canales y bodegas |
 
-Además:
+#### Suelos
 
-1. **Cinco tonos y trama ordenada.** Todo el volumen sale de la trama; ningún color fuera de la paleta.
+Ninguna ladera se queda en trama lisa ni en ruido:
+
+- **Roca:** en bloques (`crag`).
+- **Hierba:** en lomas solapadas, cada una con su cresta clara, su cara en sombra y el pie oscuro. Alguna mata suelta.
+- **Cultivo, arena y hielo:** el dibujo de lo suyo, como hileras, terrazas, ondas o vetas.
+- **Con nieve:** la cara en sombra de una loma no baja de 0,33; más oscura, la nieve no cuaja y sale a rayas.
+
+#### Casas
+
+Las casas forman parte de la ladera; no son un recorte puesto encima.
+
+- **Sin contorno.** La forma sale de una pared a la luz, otra en sombra y un tejado liso, más oscuro que las dos y con la cumbrera clara.
+- **A dos aguas:** a la izquierda, la pared larga bajo el faldón entero; a la derecha, el hastial en sombra. **De azotea:** un cubo a dos caras y otro menor encima.
+- **Asentadas** (`settle`): el terreno les tapa el pie a trozos, echan sombra a la derecha y les crece alguna mata en las esquinas, salvo en el desierto y en el hielo. Los palafitos van sobre pilotes, sin asentar.
+- **Pocas:** cinco como mucho por pueblo. Por bancal, una delante y, como mucho, otra más pequeña detrás.
+- **Con sentido:** en la montaña, el campo y el viñedo no hay azoteas.
+- La ciudad y los canales van aparte: fachadas altas y seguidas, con contorno, porque se tapan unas a otras.
+
+#### Cala y sus cosas
+
+- El gato es una silueta lisa y oscura, con un filo de luz del lado del sol o de la luna. Ojos de un solo bloque, sin pupila. Nunca claro ni con trama por dentro.
+- Lo que lleva o tiene al lado sí tiene volumen en trama, y va con borde oscuro. Un objeto como mucho por estado.
+- **Gorros:** en celdas enteras de la escena, sin puntos finos. El de Navidad, pequeño, sencillo y calado hasta la frente.
+- **Bufanda:** más estrecha que el cuello, sin dejar hueco, y siempre por delante de la pata que se levanta.
+- **Muñeco de nieve:** nace con su forma, a dos tercios de su tamaño, y asoma de la roca. Más pequeño no se reconoce.
+- **Mariposa y luciérnaga:** en puntos de media celda, porque a tamaño de celda serían como la cabeza del gato. Se van cuando el gato se mueve o levanta la zarpa.
+
+#### Formatos pequeños
+
+Con una escala (`ToneBuffer.unit`) por debajo de 0,6, como en los widgets pequeños, no se encoge el dibujo: se simplifica.
+
+- Casas: tejado, dos caras y un hueco (`_tinyHouse`), sin matas ni sombra. En la cala, una por bancal.
+- Roca: bloques casi el doble de grandes.
+- En lo pequeño, tonos cercanos a los puros (0,25, 0,5, 0,75 y 1): la trama se come una pared de siete píxeles.
+
+#### Reglas para todo
+
+1. **Cinco tonos y trama ordenada.** Todo el volumen sale de la trama; ningún color fuera de la paleta. La única excepción son las motas verdes del polen. A los iconos no se les añade trama por ahora.
 2. **El primer plano es una silueta oscura y lisa** que se funde con el panel: hierba, roca y gato, también cuando nieva. Solo llevan luz sus complementos (gorro, bufanda, paraguas), los adornos de las fiestas y un filo fino en el gato.
 3. **Lo más claro se reserva** para el sol o la luna, su reflejo, las casas, el barco y la nieve de los montes.
 4. **Tres planos que se separan por el tono:** lejos, casi el del cielo; en medio, con detalle; cerca, oscuro.
 5. **Con mal tiempo baja el contraste** y lo lejano se intuye, pero no desaparece ni resalta.
 6. **Sin rectas de regla ni formas sueltas.** Las aristas son irregulares y todo se apoya en algo.
-7. **Cada retoque se compara con la versión publicada en todas las escenas,** y solo puede cambiar lo previsto.
+7. **Cada retoque se compara con la versión publicada en todas las escenas,** y solo puede cambiar lo previsto. Se mira también en los widgets, en la esfera y con nieve, noche y mal tiempo.
+
+#### Probado y descartado
+
+Para no volver a ello sin que lo pida el usuario:
+
+| Qué | Por qué no |
+|---|---|
+| Casas con contorno negro, o más grandes para que se vean | Parecían un pegote con bordes duros |
+| Casas tan fundidas con el terreno que pierden la forma | No se reconocían |
+| Laderas en surcos paralelos | Parecían rayas de cebra |
+| Ruido por píxel en suelos y roca | Se ve borroso |
+| Gorro de Navidad en cono con ala, o en puntos finos | Parecía un tejado, y no encajaba con el gato |
+| Gatos claros para los días flojo y mal del diario | Al usuario no le gustaron: siempre oscuros |
+| Reflejo ancho y blanco del sol en el agua | Demasiado: son unos pocos destellos |
+| Muchos detalles en las animaciones del gato | Se pidió simplificar |
 
 ### 7.2 Paletas
 
@@ -500,7 +561,7 @@ Nada salta. En cada imagen, la hora, el amanecer y el anochecer avanzan un 16 % 
 7. Mar con ruido en movimiento. El reflejo del astro son unos pocos destellos horizontales bajo él, más claros que el agua sin llegar a blanco, que se pierden a media agua. Los de la luna brillan más, según su fase, y llegan más cerca (a petición del usuario, 24-12-2026).
 8. Velero que se mece.
 9. Acantilado con espuma en la base.
-10. Pueblo en tres bancales con roca a la vista entre ellos, ermita y cipreses. En los formatos pequeños hay una casa por bancal y la luna sale a la izquierda del pueblo, sin taparse. Las casas miran al mar, no a la roca; cada una lleva un filo oscuro, una ventana y una puerta. La nieve es fina a lo lejos y no cuaja al nivel del mar. Ventanas encendidas de noche y con tormenta.
+10. Pueblo en tres bancales con roca a la vista entre ellos, ermita y cipreses. En los formatos pequeños hay una casa por bancal y la luna sale a la izquierda del pueblo, sin taparse. Las casas miran al mar, no a la roca, y llevan puerta y ventana; cómo se dibujan, en 7.1 bis. La nieve es fina a lo lejos y no cuaja al nivel del mar. Ventanas encendidas de noche y con tormenta.
 11. Faro. Luz y haz giratorio de noche, con niebla o con lluvia.
 12. Niebla.
 13. Primer plano en tres planos: el agua se oscurece en trama al llegar a la orilla, detrás hay una mata de hierba a media luz y delante el suelo en tono 0, con hierba, juncos y el gato que mueve la cola. De noche se le ven los ojos.
