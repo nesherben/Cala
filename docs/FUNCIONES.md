@@ -156,11 +156,13 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ### ☑ F3. Esfera para Wear OS
 - Aplicación aparte, en `watchface/`: Google Play no admite la esfera dentro de la del móvil. Funciona sola, sin el móvil ni la app Cala.
 - Formato Watch Face Format 2, el que da el tiempo: Wear OS 5 o posterior. Solo recursos, sin código ni permisos.
-- Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y la cala según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
-- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va debajo del grado; la mínima y máxima no la repiten. En los ajustes de la esfera se elige la unidad (la del reloj, °C o °F) y si se ve la mínima y máxima. El idioma es el del reloj.
+- Muestra la hora (12 o 24 h según el reloj), la fecha en el idioma del reloj, los grados y el paisaje según el cielo: 7 cielos en 7 momentos del día, y las 8 fases de la luna con el cielo despejado o con claros.
+- **Reparto (rediseño del 26-12-2026, a petición del usuario):** el paisaje ocupa la parte de arriba, sin letras encima; la hora y los datos van debajo, sobre el color del suelo.
+- **Paisaje:** en los ajustes de la esfera se elige uno de los diecisiete de la app, con vista en directo, o se guardan varias copias con distinto paisaje. No puede seguir al lugar: el formato no da la ubicación.
+- Con el tiempo se ven el icono del cielo, los grados y la mínima y máxima. La letra de la unidad va debajo del grado; la mínima y máxima no la repiten. También se eligen la unidad (la del reloj, °C o °F) y si se ven la mínima y la máxima. El idioma es el del reloj.
 - El tiempo es el que da el propio reloj, no Open-Meteo. Su aviso de «es de día» para ahora y las dos horas siguientes decide el alba y el ocaso. Sin tiempo, cielo despejado, día de 7 a 19 y «--°». Con datos viejos siguen saliendo, más apagados; con un cielo desconocido, nubes y claros.
 - Al mirar el reloj se mueven unos 8 segundos el mar, el velero, la cola del gato, la lluvia y la nieve; luego se queda quieta, para no gastar batería. Son recortes: animar la pantalla entera pasaría de los 100 MB que admite Google Play.
-- En reposo: fondo negro con la hora, la fecha y los grados sobre el perfil de la cala en una línea tenue: montaña, pueblo, faro con su haz, juncos y gato, con las ventanas encendidas y unas estrellas (petición del usuario, 24-12-2026). Enciende menos del 15 % de la pantalla que admite Google; con los números más anchos, ese 15 % justo (medido en el emulador).
+- En reposo: fondo negro con la hora, la fecha y los grados bajo el perfil del paisaje elegido en una línea tenue, con el gato y las luces encendidas (petición del usuario, 24-12-2026). Enciende menos del 15 % de la pantalla que admite Google (un 12 % con la ciudad y cerca del 15 % en el peor caso, medido en el emulador).
 - En el hemisferio sur la luna sale como en el norte.
 - Todo lo genera `dart run tool/make_watchface.dart`, con el formato `round` del motor.
 

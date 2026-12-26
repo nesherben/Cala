@@ -6,51 +6,51 @@ Es una aplicación aparte de la del móvil: `io.github.nesherben.cala.watchface`
 
 **Nombre (30 máx.):** Cala: esfera de píxeles
 
-**Descripción breve (80 máx.):** Una cala dibujada en píxeles que cambia con la hora, el cielo y la luna.
+**Descripción breve (80 máx.):** Diecisiete paisajes en píxeles que cambian con la hora, el cielo y la luna.
 
 **Descripción completa:**
 
-Mira la hora en una cala con su pueblo blanco, un faro, un velero y un gato, dibujada píxel a píxel.
+Mira la hora en un paisaje dibujado píxel a píxel, siempre con un gato en la orilla. Elige el tuyo: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, atlántico, estepa, altiplano o canales.
 
 El paisaje cambia con el tiempo que da tu reloj: amanece, se nubla, llueve, nieva o cae la noche.
 
 - Hora en formato de 12 o 24 horas, según tu reloj.
 - Fecha, en el idioma del reloj.
 - Icono del tiempo, temperatura actual, mínima y máxima.
-- Ajustes: °C, °F o la unidad del reloj, y con o sin mínima y máxima.
+- Ajustes: el paisaje, °C, °F o la unidad del reloj, y con o sin mínima y máxima.
 - Siete cielos: despejado, nubes y claros, cubierto, niebla, lluvia, nieve y tormenta.
 - Siete momentos del día, del alba a la noche.
 - La luna, en su fase, en las noches despejadas o con claros.
-- Pantalla en reposo oscura: la hora, la fecha y los grados sobre el perfil de la cala, con sus luces y el gato.
-- Al mirar el reloj, la cala se mueve unos segundos; luego se queda quieta, para gastar menos batería.
+- Pantalla en reposo oscura: la hora, la fecha y los grados bajo el perfil del paisaje, con sus luces y el gato.
+- Al mirar el reloj, el paisaje se mueve unos segundos; luego se queda quieta, para gastar menos batería.
 - Funciona sin instalar nada en el móvil. Sin anuncios, sin cuentas y sin permisos.
 
-Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, la cala sale despejada y sin grados. Si el dato es viejo, sale más apagado.
+Necesita Wear OS 5 o posterior. El tiempo lo da el propio reloj; si no lo tiene, el paisaje sale despejado y sin grados. Si el dato es viejo, sale más apagado.
 
 ## Inglés
 
 **Nombre (30 máx.):** Cala: pixel watch face
 
-**Descripción breve (80 máx.):** A cove drawn in pixels that changes with the time, the sky and the moon.
+**Descripción breve (80 máx.):** Seventeen pixel landscapes that change with the time, the sky and the moon.
 
 **Descripción completa:**
 
-Check the time in a cove with its white village, a lighthouse, a sailboat and a cat, drawn pixel by pixel.
+Check the time in a landscape drawn pixel by pixel, always with a cat on the shore. Pick yours: cove, city, mountains, countryside, desert, rainforest, far north, tropics, savanna, rice fields, polar ice, vineyard, forest, Atlantic, steppe, high plateau or canals.
 
 The landscape follows the weather on your watch: the sun rises, clouds gather, rain or snow falls, and night comes in.
 
 - 12 or 24-hour time, following your watch.
 - Date, in your watch's language.
 - Weather icon, current temperature, low and high.
-- Settings: °C, °F or your watch's unit, with or without low and high.
+- Settings: the landscape, °C, °F or your watch's unit, with or without low and high.
 - Seven skies: clear, partly cloudy, overcast, fog, rain, snow and thunderstorm.
 - Seven times of day, from dawn to night.
 - The moon, in its phase, on clear or partly cloudy nights.
-- Dark always-on display: the time, the date and the temperature over the outline of the cove, with its lights and the cat.
-- When you look at your watch the cove moves for a few seconds, then rests to use less battery.
+- Dark always-on display: the time, the date and the temperature under the outline of the landscape, with its lights and the cat.
+- When you look at your watch the landscape moves for a few seconds, then rests to use less battery.
 - Nothing to install on your phone. No ads, no accounts and no permissions.
 
-Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the cove appears under a clear sky, with no temperature. Outdated weather is shown dimmed.
+Requires Wear OS 5 or later. The weather comes from the watch itself; if it has none, the landscape appears under a clear sky, with no temperature. Outdated weather is shown dimmed.
 
 ## Datos de la ficha
 

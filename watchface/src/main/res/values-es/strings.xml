@@ -5,4 +5,22 @@
     <string name="units_celsius">°C</string>
     <string name="units_fahrenheit">°F</string>
     <string name="range">Mínima y máxima</string>
+    <string name="land">Paisaje</string>
+    <string name="land_cove">Cala</string>
+    <string name="land_city">Ciudad</string>
+    <string name="land_mountain">Montaña</string>
+    <string name="land_country">Campo</string>
+    <string name="land_desert">Desierto</string>
+    <string name="land_jungle">Selva</string>
+    <string name="land_north">Norte</string>
+    <string name="land_tropic">Trópico</string>
+    <string name="land_savanna">Sabana</string>
+    <string name="land_rice">Arrozales</string>
+    <string name="land_ice">Hielo</string>
+    <string name="land_vineyard">Viñedo</string>
+    <string name="land_forest">Bosque</string>
+    <string name="land_atlantic">Atlántico</string>
+    <string name="land_steppe">Estepa</string>
+    <string name="land_plateau">Altiplano</string>
+    <string name="land_canals">Canales</string>
 </resources>

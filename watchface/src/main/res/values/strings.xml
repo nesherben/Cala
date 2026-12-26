@@ -7,4 +7,22 @@
     <string name="units_celsius">°C</string>
     <string name="units_fahrenheit">°F</string>
     <string name="range">Low and high</string>
+    <string name="land">Scenery</string>
+    <string name="land_cove">Cove</string>
+    <string name="land_city">City</string>
+    <string name="land_mountain">Mountains</string>
+    <string name="land_country">Countryside</string>
+    <string name="land_desert">Desert</string>
+    <string name="land_jungle">Rainforest</string>
+    <string name="land_north">Far north</string>
+    <string name="land_tropic">Tropics</string>
+    <string name="land_savanna">Savanna</string>
+    <string name="land_rice">Rice fields</string>
+    <string name="land_ice">Polar ice</string>
+    <string name="land_vineyard">Vineyard</string>
+    <string name="land_forest">Forest</string>
+    <string name="land_atlantic">Atlantic</string>
+    <string name="land_steppe">Steppe</string>
+    <string name="land_plateau">High plateau</string>
+    <string name="land_canals">Canals</string>
 </resources>

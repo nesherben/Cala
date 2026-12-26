@@ -130,9 +130,9 @@ Siempre el faro y el gato, con los colores de la hora y del tiempo.
 
 ### También en el reloj
 
-Una esfera para Wear OS 5 o posterior, con la cala, el tiempo y las fases de la luna. En reposo queda el perfil de la cala en una línea, con las ventanas encendidas y el gato. Funciona sin el móvil.
+Una esfera para Wear OS 5 o posterior, con el tiempo y las fases de la luna. Se elige entre los diecisiete paisajes de la app: mantén pulsada la esfera y toca el lápiz. En reposo queda el perfil del paisaje en una línea, con las luces encendidas y el gato. Funciona sin el móvil.
 
-![La esfera con sol, atardecer, lluvia, de noche y en reposo](docs/imagenes/reloj.png)
+![La esfera con la cala al sol, la sabana al atardecer, la montaña con lluvia, la ciudad de noche y en reposo](docs/imagenes/reloj.png)
 
 ### Instalar
 
@@ -166,7 +166,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Up to five cities**, with the latest forecast available offline.
 - **An app icon that changes colour** with the time of day and the weather.
-- **A watch face** for Wear OS 5 or later. At rest it keeps the outline of the cove, with its lit windows and the cat. It works without the phone.
+- **A watch face** for Wear OS 5 or later. Pick any of the seventeen landscapes in the app: press and hold the face, then tap the pencil. At rest it keeps the outline of the landscape, with its lights on and the cat. It works without the phone.
 - **In English and Spanish.** No ads, no accounts, no usage statistics.
 
 <details>

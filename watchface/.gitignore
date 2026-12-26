@@ -1,3 +1,5 @@
 /.gradle/
 /build/
 /local.properties
+# Las genera `dart run tool/make_watchface.dart`: son más de 5.000.
+/src/main/res/drawable-nodpi/scene_*.png

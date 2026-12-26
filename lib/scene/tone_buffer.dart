@@ -12,7 +12,7 @@ class ToneBuffer {
     this.round = false,
     this.land = Landscape.cove,
   }) : tones = Float32List(width * height),
-       horizon = (height * .6).round();
+       horizon = (height * (round ? .67 : .6)).round();
 
   final int width, height;
 
@@ -24,7 +24,7 @@ class ToneBuffer {
   final bool round;
 
   /// Ancho en el que se reparte la tierra.
-  double get span => round ? width * .86 : width.toDouble();
+  double get span => round ? width * .82 : width.toDouble();
 
   /// Fila del horizonte.
   final int horizon;

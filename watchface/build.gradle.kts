@@ -17,8 +17,8 @@ android {
         // El tiempo del reloj llegó con la versión 2 del formato: Wear OS 5.
         minSdk = 34
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.3.1"
+        versionCode = 7
+        versionName = "1.4.0"
     }
 
     // Solo recursos: el formato no admite código.
@@ -48,7 +48,10 @@ android {
             // nombra y el compilador no lo ve.
             isMinifyEnabled = true
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName(if (keyFile.exists()) "upload" else "debug")
+            // Para GitHub, `-Pgithub`: la clave con la que se instaló desde allí, o no se
+            // podría actualizar encima.
+            val upload = keyFile.exists() && !project.hasProperty("github")
+            signingConfig = signingConfigs.getByName(if (upload) "upload" else "debug")
         }
     }
 }
