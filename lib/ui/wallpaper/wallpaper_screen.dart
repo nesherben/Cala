@@ -8,6 +8,7 @@ import '../../core/strings.dart';
 import '../../data/wallpaper.dart';
 import '../../domain/landscape.dart';
 import '../../domain/scene_mapping.dart';
+import '../../domain/feast.dart';
 import '../../domain/sky_kind.dart';
 import '../../domain/wallpaper_spot.dart';
 import '../../scene/bitmaps.dart';
@@ -18,11 +19,11 @@ import '../dates.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../home/landscape_controller.dart';
+import '../moon/moon_picture.dart';
 import '../providers.dart';
 import '../units/units_controller.dart';
 import '../widgets/motion.dart';
 import '../widgets/pixel_options.dart';
-import '../widgets/pixel_toggle.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
@@ -45,8 +46,28 @@ class WallpaperButton extends ConsumerWidget {
   );
 }
 
-/// Lo que se puede elegir en el fijo.
-enum _Part { hour, sky, land }
+/// Lo que se puede elegir en el fijo. El que cambia solo es la escena de la aplicación.
+enum _Part { hour, sky, land, people, season, moon, decor }
+
+/// Los adornos que se ofrecen: uno de cada clase, y no las cuarenta fiestas.
+const _decors = [
+  Feast.christmas,
+  Feast.newYear,
+  Feast.kings,
+  Feast.lunarNewYear,
+  Feast.valentine,
+  Feast.carnival,
+  Feast.hinamatsuri,
+  Feast.easter,
+  Feast.childrensDay,
+  Feast.sanJuan,
+  Feast.catDay,
+  Feast.perseids,
+  Feast.halloween,
+  Feast.dayOfTheDead,
+  Feast.loyKrathong,
+  Feast.diwali,
+];
 
 /// La escena, de fondo de pantalla: la que cambia sola o una a gusto de cada cual. La vista
 /// previa ocupa la pantalla entera; al tocarla se esconde el panel y se ve como quedará.
@@ -77,7 +98,21 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   double? _hour;
   SkyKind? _sky;
   LandscapeChoice? _land;
-  bool _feast = true;
+  int? _people;
+  Season? _season;
+  double? _moon;
+
+  /// Los adornos elegidos, o ninguno; con `null`, los de hoy.
+  (Feast?,)? _decor;
+
+  bool get _changed =>
+      _hour != null ||
+      _sky != null ||
+      _land != null ||
+      _people != null ||
+      _season != null ||
+      _moon != null ||
+      _decor != null;
 
   /// Qué ha pasado al ponerlo.
   String? _told;
@@ -147,16 +182,28 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   SceneParams _dream(SceneParams scene, [LandscapeChoice? other]) {
     final view = ref.watch(homeProvider.select((s) => s.view));
     final land = other ?? _land;
+    final place = land == null || view == null
+        ? scene.land
+        : landscapeOf(view.forecast, land, view.day.date);
     return dreamScene(
       scene.bare,
       hour: _hour,
       sky: _sky,
-      land: land == null || view == null
-          ? null
-          : landscapeOf(view.forecast, land, view.day.date),
-      festive: _feast,
+      land: place.dressed(size: _people, season: _season),
+      moon: _moon,
+      feast: _decor?.$1,
+      festive: _decor == null,
     );
   }
+
+  /// La luna solo se ve de noche y con el cielo abierto: al elegirla se ponen.
+  void _pickMoon(SceneParams dream, int i) => _change(() {
+    _moon = i / 8;
+    if (dream.hour >= dream.sunrise - 1 && dream.hour <= dream.sunset + 1) {
+      _hour = ((dream.sunset + 3) % 24).roundToDouble().clamp(0, 23);
+    }
+    if (dream.sky.index > SkyKind.partly.index) _sky = SkyKind.clear;
+  });
 
   /// El paisaje número [i]; el del lugar cuenta como no haber cambiado nada.
   void _pick(SceneParams scene, int i) => _change(
@@ -209,15 +256,14 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                   height: screen.maxHeight,
                   whole: _whole,
                   onTurn: () => setState(() => _whole = !_whole),
-                  onReset:
-                      !live &&
-                          (_hour != null ||
-                              _sky != null ||
-                              _land != null ||
-                              !_feast)
+                  onReset: !live && _changed
                       ? () => _change(() {
-                          _hour = _sky = _land = null;
-                          _feast = true;
+                          _hour = _moon = null;
+                          _sky = null;
+                          _land = null;
+                          _people = null;
+                          _season = null;
+                          _decor = null;
                         })
                       : null,
                 ),
@@ -302,53 +348,134 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     );
   }
 
-  /// Hora, tiempo o paisaje: uno cada vez, para que el panel tape poco.
-  List<Widget> _choices(SceneParams scene, SceneParams dream) => [
-    PixelOptions(
-      _Part.values,
-      stretch: true,
-      chosen: _part,
-      label: (p) => switch (p) {
-        _Part.hour => tr.wallpaperHour,
-        _Part.sky => tr.wallpaperSky,
-        _Part.land => tr.landscape,
+  /// Una cosa cada vez, para que el panel tape poco. Solo sale lo que ese paisaje distingue.
+  List<Widget> _choices(SceneParams scene, SceneParams dream) {
+    final sizes = sizesOf(dream.land.kind),
+        seasons = seasonsOf(dream.land.kind);
+    final parts = [
+      for (final p in _Part.values)
+        if (switch (p) {
+          _Part.people => sizes.isNotEmpty,
+          _Part.season => seasons.isNotEmpty,
+          _ => true,
+        })
+          p,
+    ];
+    final part = parts.contains(_part) ? _part : _Part.land;
+    // Primero el de hoy, si lo hay; después, ninguno.
+    final today = scene.feast;
+    final decors = <Feast?>[?today, null, ..._decors.where((f) => f != today)];
+    return [
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 8,
+          children: [
+            for (final p in parts)
+              MergeSemantics(
+                child: Semantics(
+                  selected: p == part,
+                  inMutuallyExclusiveGroup: true,
+                  child: PixelButton(
+                    switch (p) {
+                      _Part.hour => tr.wallpaperHour,
+                      _Part.sky => tr.wallpaperSky,
+                      _Part.land => tr.landscape,
+                      _Part.people => tr.wallpaperPeople,
+                      _Part.season => tr.wallpaperSeason,
+                      _Part.moon => tr.moon,
+                      _Part.decor => tr.wallpaperDecor,
+                    },
+                    framed: true,
+                    filled: p == part,
+                    onPressed: () => setState(() => _part = p),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      switch (part) {
+        _Part.hour => _HourSlider(
+          dream.hour,
+          onChanged: (hour) => _change(() => _hour = hour),
+        ),
+        _Part.sky => _Strip(
+          key: const ValueKey(_Part.sky),
+          count: SkyKind.values.length,
+          chosen: dream.sky.index,
+          width: 78,
+          height: 40,
+          label: (i) => SkyKind.values[i].label,
+          picture: (i) =>
+              Center(child: SkyIcon(SkyKind.values[i], color: _ink, size: 27)),
+          onChoose: (i) => _change(() => _sky = SkyKind.values[i]),
+        ),
+        _Part.land => _Strip(
+          key: const ValueKey(_Part.land),
+          count: _lands.length,
+          chosen: _lands.indexWhere((l) => l.kind == dream.land.kind),
+          width: 92,
+          height: 72,
+          label: (i) => tr.landscapeName(_lands[i]),
+          picture: (i) => _Thumb(_dream(scene, _lands[i])),
+          onChoose: (i) => _pick(scene, i),
+        ),
+        _Part.people => _Strip(
+          key: ValueKey((_Part.people, sizes.length)),
+          count: sizes.length,
+          chosen: sizes.indexOf(dream.land.size),
+          width: 92,
+          height: 72,
+          label: (i) => tr.townSize(sizes[i]),
+          picture: (i) => _Thumb(
+            dreamScene(dream, land: dream.land.dressed(size: sizes[i])),
+          ),
+          onChoose: (i) => _change(() => _people = sizes[i]),
+        ),
+        _Part.season => _Strip(
+          key: ValueKey((_Part.season, seasons.length)),
+          count: seasons.length,
+          chosen: seasons.indexOf(dream.land.season),
+          width: 92,
+          height: 72,
+          label: (i) => tr.seasonName(seasons[i]),
+          picture: (i) => _Thumb(
+            dreamScene(dream, land: dream.land.dressed(season: seasons[i])),
+          ),
+          onChoose: (i) => _change(() => _season = seasons[i]),
+        ),
+        _Part.moon => _Strip(
+          key: const ValueKey(_Part.moon),
+          count: 8,
+          chosen: ((dream.moonPhase ?? 0) * 8).round() % 8,
+          width: 78,
+          height: 40,
+          label: tr.moonEighth,
+          picture: (i) => Center(child: MoonPicture(i / 8, dot: 3)),
+          onChoose: (i) => _pickMoon(dream, i),
+        ),
+        _Part.decor => _Strip(
+          key: const ValueKey(_Part.decor),
+          count: decors.length,
+          chosen: decors.indexOf(dream.feast),
+          width: 92,
+          height: 72,
+          label: (i) => switch (decors[i]) {
+            null => tr.wallpaperPlain,
+            final feast => tr.feastName(feast),
+          },
+          picture: (i) =>
+              _Thumb(dreamScene(dream, feast: decors[i], festive: false)),
+          onChoose: (i) => _change(
+            () => _decor = decors[i] == today && today != null
+                ? null
+                : (decors[i],),
+          ),
+        ),
       },
-      onChoose: (p) => setState(() => _part = p),
-    ),
-    switch (_part) {
-      _Part.hour => _HourSlider(
-        dream.hour,
-        onChanged: (hour) => _change(() => _hour = hour),
-      ),
-      _Part.sky => _Strip(
-        key: const ValueKey(_Part.sky),
-        count: SkyKind.values.length,
-        chosen: dream.sky.index,
-        width: 78,
-        height: 40,
-        label: (i) => SkyKind.values[i].label,
-        picture: (i) =>
-            Center(child: SkyIcon(SkyKind.values[i], color: _ink, size: 27)),
-        onChoose: (i) => _change(() => _sky = SkyKind.values[i]),
-      ),
-      _Part.land => _Strip(
-        key: const ValueKey(_Part.land),
-        count: _lands.length,
-        chosen: _lands.indexWhere((l) => l.kind == dream.land.kind),
-        width: 92,
-        height: 72,
-        label: (i) => tr.landscapeName(_lands[i]),
-        picture: (i) => _Thumb(_dream(scene, _lands[i])),
-        onChoose: (i) => _pick(scene, i),
-      ),
-    },
-    if (scene.feast != null)
-      PixelToggle(
-        tr.wallpaperFeast,
-        on: _feast,
-        onChanged: () => _change(() => _feast = !_feast),
-      ),
-  ];
+    ];
+  }
 
   Color get _ink => SceneTheme.of(context).text;
 

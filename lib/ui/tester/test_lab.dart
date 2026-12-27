@@ -188,6 +188,7 @@ class TestLab {
       visibility: kind == SkyKind.fog ? 400 : 24000,
       pressure: kind.isWet ? 1002 : 1021,
       snowDepth: kind == SkyKind.snow ? .12 : 0,
+      groundTemp: temp - (hour < 8 || hour > 19 ? 4 : -3),
       wave: wave,
       seaTemp: 17,
     );

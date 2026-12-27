@@ -27,7 +27,7 @@ class OpenMeteoApi {
             'temperature_2m,apparent_temperature,relative_humidity_2m,'
             'precipitation_probability,precipitation,weather_code,cloud_cover,'
             'wind_speed_10m,wind_gusts_10m,uv_index,wind_direction_10m,'
-            'visibility,pressure_msl,snow_depth',
+            'visibility,pressure_msl,snow_depth,soil_temperature_0cm',
         'daily':
             'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,'
             'sunshine_duration',
@@ -95,6 +95,7 @@ class OpenMeteoApi {
           visibility: at('visibility', i),
           pressure: at('pressure_msl', i),
           snowDepth: at('snow_depth', i),
+          groundTemp: at('soil_temperature_0cm', i),
         ),
       );
     }

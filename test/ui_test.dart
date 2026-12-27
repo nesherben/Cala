@@ -1722,7 +1722,13 @@ void main() {
         expectNoCuts(tester);
         await tapText(tester, tr.wallpaperStill);
         expectNoCuts(tester);
-        for (final s in [tr.wallpaperSky, tr.landscape]) {
+        for (final s in [
+          tr.wallpaperSky,
+          tr.landscape,
+          tr.wallpaperPeople,
+          tr.moon,
+          tr.wallpaperDecor,
+        ]) {
           await tapText(tester, s);
           expectNoCuts(tester);
           // Todas las casillas, iguales.
@@ -1745,6 +1751,40 @@ void main() {
       }
     },
   );
+
+  testWidgets('el fondo a tu gusto: gente, estación, luna y adornos', (
+    tester,
+  ) async {
+    final w = World(place: madrid)
+      ..landscapeStore.choice = LandscapeChoice.country;
+    w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Fondo de pantalla');
+    await tapText(tester, 'Uno a tu gusto');
+    Future<void> pick(String tab, String label) async {
+      await tapText(tester, tab);
+      await tester.scrollUntilVisible(
+        find.bySemanticsLabel(label),
+        60,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(label));
+      await settle(tester);
+      expect(find.text('Como ahora'), findsOneWidget, reason: label);
+      expectNoCuts(tester);
+    }
+
+    await pick('Gente', 'Aldea');
+    await pick('Estación', 'Otoño');
+    await pick('Adornos', 'Halloween');
+    // La luna se ve de noche: elegirla cambia la hora.
+    await pick('Luna', 'Luna llena');
+    await tapText(tester, 'Hora');
+    expect(tester.widget<Slider>(find.byType(Slider)).value, greaterThan(18));
+    await tapText(tester, 'Como ahora');
+    expect(find.text('Como ahora'), findsNothing);
+  });
 
   testWidgets('el fondo a tu gusto cambia de paisaje al deslizar', (
     tester,
@@ -2102,7 +2142,8 @@ void main() {
     expect(find.text('Sol y luna'), findsOneWidget);
     expect(find.text('Luna'), findsOneWidget);
     expect(find.text('Nubes'), findsOneWidget);
-    expect(find.text('Rocío'), findsOneWidget);
+    // La respuesta de muestra no trae la temperatura del suelo: solo cómo está.
+    expect(find.text('Suelo'), findsOneWidget);
     for (final name in ['Olas', 'Nieve', 'Visibilidad', 'Presión']) {
       expect(find.text(name), findsNothing, reason: name);
     }
@@ -2116,6 +2157,7 @@ void main() {
       'visibility': List.filled(n, 400),
       'pressure_msl': List.filled(n, 1021.4),
       'snow_depth': List.filled(n, .12),
+      'soil_temperature_0cm': List.filled(n, -1.2),
     });
     final daily = body['daily'] as Map<String, dynamic>;
     daily['sunshine_duration'] = List.filled(
@@ -2132,21 +2174,25 @@ void main() {
         saved: f.withSea({for (final h in f.hours) h.timeUtc: sea}),
       )..units.saved = const Units(),
     );
-    for (final value in ['1,2 m', '12 cm', '0,4 km', '1021 hPa', '7,5 h']) {
+    for (final value in [
+      '1,2 m',
+      'nieve 12 cm',
+      '0,4 km',
+      '1021 hPa',
+      '7,5 h',
+    ]) {
       expect(
         find.text(value, findRichText: true),
         findsOneWidget,
         reason: value,
       );
     }
-    expect(find.text('Escarcha'), findsNothing);
-    // Nueve en tres filas alineadas; la nieve, en el sitio del rocío.
-    expect(find.text('Rocío'), findsNothing);
+    // Nueve en tres filas alineadas.
     double left(String s) => tester.getTopLeft(find.text(s)).dx;
     for (final column in const [
       ['Sensación', 'Viento', 'Nubes'],
       ['Lluvia', 'Rachas', 'Visibilidad'],
-      ['Cantidad', 'Humedad', 'Nieve'],
+      ['Cantidad', 'Humedad', 'Suelo'],
     ]) {
       expect({for (final name in column) left(name)}, hasLength(1));
     }
@@ -2155,19 +2201,21 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('con frío seco, escarcha en vez de rocío', (tester) async {
+  testWidgets('el suelo dice sus grados y cómo está', (tester) async {
     final body =
         jsonDecode(World._read('open_meteo_madrid')) as Map<String, dynamic>;
     final hourly = body['hourly'] as Map<String, dynamic>,
         n = (hourly['time'] as List).length;
     hourly.addAll({
-      'temperature_2m': List.filled(n, -2.0),
-      'relative_humidity_2m': List.filled(n, 80),
+      'temperature_2m': List.filled(n, 1.0),
+      'relative_humidity_2m': List.filled(n, 90),
+      'precipitation': List.filled(n, 0),
+      'soil_temperature_0cm': List.filled(n, -3.0),
     });
     final f = OpenMeteoApi.parse(jsonEncode(body), madrid, start);
     await open(tester, World(place: madrid, saved: f));
-    expect(find.text('Escarcha'), findsOneWidget);
-    expect(find.text('Rocío'), findsNothing);
+    expect(find.text('escarcha'), findsOneWidget);
+    expectNoCuts(tester);
   });
 
   testWidgets('los widgets se añaden desde la app', (tester) async {
@@ -2397,8 +2445,12 @@ void main() {
     expect(find.text('TEST'), findsOneWidget);
     // Un cielo, un fallo, la primera vez y el recorrido.
     await tapText(tester, 'Nieve');
-    // El botón, el cielo y la que hay en el suelo.
-    expect(find.text('Nieve'), findsNWidgets(3));
+    // El botón y el cielo; en el suelo, cuánta hay.
+    expect(find.text('Nieve'), findsNWidgets(2));
+    expect(
+      find.textContaining(RegExp(r'^nieve \d'), findRichText: true),
+      findsOne,
+    );
     await tapText(tester, 'Sin conexión');
     expect(find.textContaining('Sin conexión. Datos de'), findsOneWidget);
     await tapText(tester, 'No hay nada guardado');

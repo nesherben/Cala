@@ -38,6 +38,8 @@ class Landscape {
     this.height = 1,
     this.style = LandStyle.south,
     this.season = Season.summer,
+    this.shore = 0,
+    this.green = 0,
   });
 
   static const cove = Landscape(LandKind.cove, coast: true);
@@ -53,6 +55,23 @@ class Landscape {
   final LandStyle style;
   final Season season;
 
+  /// La orilla del agua dulce según lo que ha llovido en la semana: -1 seca, 0 normal y 1
+  /// cubierta. Y el monte de la cala según lo que llueve al año: -1 palmeras y roca, 0 pinos
+  /// y cipreses, 1 arboleda.
+  final int shore, green;
+
+  /// El mismo con otra gente u otra estación, si ese paisaje las distingue.
+  Landscape dressed({int? size, Season? season}) => Landscape(
+    kind,
+    coast: coast,
+    size: sizesOf(kind).contains(size) ? size! : this.size,
+    height: height,
+    style: style,
+    season: seasonsOf(kind).contains(season) ? season! : this.season,
+    shore: shore,
+    green: green,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is Landscape &&
@@ -61,11 +80,33 @@ class Landscape {
       other.size == size &&
       other.height == height &&
       other.style == style &&
-      other.season == season;
+      other.season == season &&
+      other.shore == shore &&
+      other.green == green;
 
   @override
-  int get hashCode => Object.hash(kind, coast, size, height, style, season);
+  int get hashCode =>
+      Object.hash(kind, coast, size, height, style, season, shore, green);
 }
+
+/// Los tamaños de población que se distinguen en un paisaje.
+List<int> sizesOf(LandKind kind) => switch (kind) {
+  LandKind.city => const [3, 4],
+  LandKind.ice || LandKind.canals => const [],
+  _ => const [0, 1, 2],
+};
+
+/// Las estaciones que se distinguen en un paisaje: en el norte, solo si hay nieve.
+List<Season> seasonsOf(LandKind kind) => switch (kind) {
+  LandKind.country ||
+  LandKind.mountain ||
+  LandKind.rice ||
+  LandKind.vineyard ||
+  LandKind.steppe ||
+  LandKind.canals => Season.values,
+  LandKind.north => const [Season.summer, Season.winter],
+  _ => const [],
+};
 
 /// Lo que se elige en los ajustes.
 enum LandscapeChoice {
@@ -99,6 +140,13 @@ const _cityFrom = 100000, _mountainFrom = 900.0, _plateauFrom = 3000.0;
 
 /// Lluvia al año en milímetros y temperatura media.
 const _dryUnder = 280.0, _wetFrom = 1800.0;
+
+/// Con menos lluvia al año, la cala es de palmeras, si además no hace frío; con más, de
+/// arboleda.
+const _palmsUnder = 400.0, _palmsWarm = 15.0, _leafyFrom = 900.0;
+
+/// Milímetros en siete días: con menos, la orilla se seca; con más, el agua la cubre.
+const _shoreDry = 1.0, _shoreFull = 50.0;
 const _iceUnder = -2.5, _coldUnder = 6.3, _hotFrom = 23.0;
 
 /// El paisaje del lugar de [f] el día [date]. Si aún no se sabe cómo es, la cala.
@@ -184,20 +232,33 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
     _ => math.min(2, level),
   };
   if (kind == LandKind.cove) {
-    return Landscape(LandKind.cove, coast: true, size: size);
+    return Landscape(
+      LandKind.cove,
+      coast: true,
+      size: size,
+      green: rain == null || warmth == null
+          ? 0
+          : rain >= _leafyFrom
+          ? 1
+          : rain < _palmsUnder && warmth >= _palmsWarm
+          ? -1
+          : 0,
+    );
   }
+  final coast =
+      kind == LandKind.tropic ||
+      f.hasSea &&
+          const {
+            LandKind.city,
+            LandKind.north,
+            LandKind.ice,
+            LandKind.atlantic,
+            LandKind.canals,
+          }.contains(kind);
   return Landscape(
     kind,
-    coast:
-        kind == LandKind.tropic ||
-        f.hasSea &&
-            const {
-              LandKind.city,
-              LandKind.north,
-              LandKind.ice,
-              LandKind.atlantic,
-              LandKind.canals,
-            }.contains(kind),
+    coast: coast,
+    shore: coast || _still.contains(kind) ? 0 : _shoreOf(f),
     size: size,
     height: kind != LandKind.mountain || up == null
         ? 1
@@ -205,6 +266,30 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
     style: _styleOf(countryOf(f.place.timezone)),
     season: seasonOf(f.place.lat, date),
   );
+}
+
+/// Donde la orilla no cambia: el oasis, el hielo, los arrozales y los canales, que ya están
+/// siempre secos, helados o llenos.
+const _still = {LandKind.desert, LandKind.ice, LandKind.rice, LandKind.canals};
+
+/// Cómo está la orilla por lo que ha llovido en los siete días antes de la previsión. Es la
+/// misma en todos los días que se miran: si no, el paisaje se reharía al pasar de uno a otro.
+int _shoreOf(Forecast f) {
+  final from = f.fetchedAt.subtract(const Duration(days: Forecast.pastDays));
+  var known = 0, total = 0.0;
+  for (final h in f.hours) {
+    final mm = h.rainMm;
+    if (mm == null ||
+        h.timeUtc.isBefore(from) ||
+        h.timeUtc.isAfter(f.fetchedAt)) {
+      continue;
+    }
+    known++;
+    total += mm;
+  }
+  if (total >= _shoreFull) return 1;
+  // Con media semana sin datos no se puede decir que no ha llovido.
+  return known >= 150 && total < _shoreDry ? -1 : 0;
 }
 
 /// Costas del Atlántico y las que se les parecen, tierras de vino y de olivos, y estepas.

@@ -155,7 +155,10 @@ void _paintWall(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final k = b.unit, hy = b.horizon;
   final stone = lerp(.4, .2, s.night), foam = lerp(.9, .56, s.night);
   for (var x = (b.span * .465).floor(); x < b.width; x++) {
-    final deep = (5 + math.sin(seconds * 1.1 + x * .05 / k) * .7) * k;
+    final deep =
+        ((b.land.shore > 0 ? 2.2 : 5) +
+            math.sin(seconds * 1.1 + x * .05 / k) * .7) *
+        k;
     for (var y = 0.0; y < deep; y++) {
       final row = (y / (2 * k)).floor();
       final joint = (x / k + row * 3).floor() % 7 == 0;
@@ -165,6 +168,7 @@ void _paintWall(ToneBuffer b, SceneState s, Noise noise, double seconds) {
       b.put(x, hy + deep, foam);
     }
   }
+  if (b.land.shore < 0) _paintDryShore(b, s, noise, 5);
 }
 
 /// Orilla de lago o de río: hierba que se mete en el agua y algún canto.
@@ -176,15 +180,87 @@ void _paintReedbed(ToneBuffer b, SceneState s, Noise noise) {
     LandKind.ice,
   }.contains(b.land.kind);
   final grass = sand ? lerp(.56, .26, s.night) : lerp(.24, .1, s.night);
-  final stone = lerp(.62, .3, s.night);
+  final stone = lerp(.62, .3, s.night), full = b.land.shore > 0;
   for (var x = (b.span * .44).floor(); x < b.width; x++) {
     final grow = smoothstep(.44, .53, x / b.span);
     final low = noise.soft(x * 3 / k, 220),
         tip = noise.at((x * 9 / k).floor(), 3);
-    final deep = (1 + low * 6 * grow + tip * 1.6) * k;
+    final deep =
+        (1 + low * 6 * grow * (full ? .15 : 1) + tip * (full ? .5 : 1.6)) * k;
     for (var y = 0.0; y < deep; y++) {
       final pebble = noise.soft(x * 8 / k, y * 8 / k + 90) > .68;
       b.put(x, hy + y, pebble ? stone : grass);
+    }
+  }
+  if (b.land.shore < 0) _paintDryShore(b, s, noise, 3);
+  if (full) _paintFullShore(b, s, noise);
+}
+
+/// Tras una semana sin lluvia: bajo la hierba asoma una franja de tierra clara, que se
+/// deshace en el agua, y unas piedras. El nivel del agua no se mueve.
+void _paintDryShore(ToneBuffer b, SceneState s, Noise noise, double from) {
+  final k = b.unit, hy = b.horizon;
+  final earth = lerp(.86, .44, s.night), damp = lerp(.58, .27, s.night);
+  for (var x = (b.span * .5).floor(); x < b.width; x++) {
+    final grow = smoothstep(.5, .62, x / b.span);
+    final low = noise.soft(x * 1.7 / k, 410);
+    final start = (from + (from < 5 ? noise.soft(x * 3 / k, 220) * 3 : 0)) * k;
+    // Lenguas de tierra: unas entran en el agua y otras casi no asoman.
+    final tongue = smoothstep(.3, .72, noise.soft(x * .9 / k, 520));
+    final wide = (6 + 5 * low + 15 * tongue) * grow * k;
+    for (var y = 0.0; y < wide; y++) {
+      final edge = y / wide, at = (hy + start + y).round();
+      if (at >= b.height) break;
+      final n = noise.soft(x * 5 / k, y * 9 / k + 50) - .5;
+      final soil = lerp(earth, damp, smoothstep(.25, .8, edge)) + n * .22;
+      final water = b.tones[at * b.width + x];
+      b.put(x, at, lerp(soil, water, smoothstep(.6, 1, edge)));
+    }
+  }
+  for (final (at, down, size) in const [
+    (.6, 25.0, 4.0),
+    (.635, 27.0, 2.6),
+    (.82, 27.0, 4.6),
+  ]) {
+    _paintStone(b, s, at * b.span, hy + down * k, size * k);
+  }
+}
+
+/// Un canto redondo a medio salir del agua, con la luz arriba y su sombra debajo.
+void _paintStone(ToneBuffer b, SceneState s, double x, double y, double r) {
+  final lit = lerp(.98, .5, s.night), dark = lerp(.16, .05, s.night);
+  for (var i = -r; i <= r; i++) {
+    final h = math.sqrt(math.max(0, 1 - i * i / (r * r))) * r * 1.1;
+    for (var j = 0.0; j < h; j++) {
+      final t = (1 - j / math.max(1, h)) * .8 + (i / r + 1) * .22;
+      b.put(x + i, y - j, lerp(lit, dark, smoothstep(.25, .95, t)));
+    }
+    if (i.abs() < r * .7) b.put(x + i, y + 1, dark);
+  }
+}
+
+/// Tras mucha lluvia: el agua llega al pie y de la hierba solo salen las puntas.
+void _paintFullShore(ToneBuffer b, SceneState s, Noise noise) {
+  final k = b.unit, hy = b.horizon;
+  final stem = lerp(.16, .06, s.night);
+  for (var at = .54; at < 1; at += .034) {
+    final luck = noise.at((at * 1000).round(), 77);
+    if (luck < .3) continue;
+    final x = (at + luck * .02) * b.span, y = hy + (4 + luck * 8) * k;
+    for (final (i, up) in const [(-1.6, 3.2), (0.0, 5.0), (1.8, 3.8)]) {
+      final top = up * (.7 + luck * .6) * k;
+      b.line(
+        x + i * k,
+        y,
+        x + i * 1.5 * k,
+        y - top,
+        stem,
+        thick: math.max(1, .7 * k),
+      );
+      // Su reflejo, a medias.
+      for (var j = 1.0; j < top * .6; j += 2) {
+        b.put(x + i * k, y + j, stem + .1);
+      }
     }
   }
 }

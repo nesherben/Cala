@@ -42,7 +42,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Calendario lunar:** la luna de cada noche con su fase, aunque esté nublado, y la hora de los próximos cambios.
 - **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella. Cada uno puede quedarse en una ciudad distinta.
 - **Los widgets se actualizan solos**, aunque no abras la app.
-- **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, con un día de muestra a cámara rápida para verlo antes, u otro a tu gusto: eliges la hora, el tiempo y el paisaje (deslizando el dibujo pasas de uno a otro), y lo ves a pantalla completa antes de ponerlo. Cala queda siempre por encima de tus iconos.
+- **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, con un día de muestra a cámara rápida para verlo antes, u otro a tu gusto: eliges la hora, el tiempo, el paisaje (deslizando el dibujo pasas de uno a otro), el tamaño del pueblo, la estación, la luna y los adornos, y lo ves a pantalla completa antes de ponerlo. Cala queda siempre por encima de tus iconos.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
 - **El tiempo en una notificación**, si la enciendes: los grados en la barra de estado y la escena al desplegarla, sin sonido.
 - **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil.
@@ -92,6 +92,8 @@ De arriba abajo, el primero que se cumpla. La lluvia es la de un año y la tempe
 | Aldea | Pueblo | Ciudadela | Urbe | Gran capital |
 |---|---|---|---|---|
 | menos de 1.000 | de 1.000 a 20.000 | de 20.000 a 100.000 | de 100.000 a un millón | más de un millón |
+
+**Y según la lluvia,** la orilla y la cala: tras una semana seca asoman la tierra y unas piedras en ríos y lagos, y si ha llovido mucho el agua la cubre. Las costas secas tienen palmeras; las lluviosas, arboleda.
 
 Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que quieras.
 
@@ -192,7 +194,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Moon calendar:** every night's moon and its phase, even when it is cloudy, and the time of the next changes.
 - **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape. Each one can stay on a different city.
 - **Widgets update on their own**, even if you do not open the app.
-- **Wallpaper:** one that changes every hour with the light and weather of your city, with a sped-up sample day to preview it, or your own: pick the hour, the weather and the landscape (swipe the picture to go from one to the next), and see it full screen before setting it. Cala always sits above your icons.
+- **Wallpaper:** one that changes every hour with the light and weather of your city, with a sped-up sample day to preview it, or your own: pick the hour, the weather, the landscape (swipe the picture to go from one to the next), the size of the town, the season, the moon and the decorations, and see it full screen before setting it. Cala always sits above your icons.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
 - **The weather in a notification**, if you turn it on: the temperature in the status bar and the scene when you expand it, with no sound.
 - **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones.
@@ -228,6 +230,8 @@ From top to bottom, the first one that matches. Rain is the yearly total and tem
 | <img src="docs/imagenes/paisajes/vineyard.png" width="150" alt="Vineyards"> | Vineyards | no | under 1,100 mm and between 13 and 19.5 °C | wine countries |
 | <img src="docs/imagenes/paisajes/forest.png" width="150" alt="Forest"> | Forest | no | 700 mm or more and below 10.2 °C | worldwide |
 | <img src="docs/imagenes/paisajes/country.png" width="150" alt="Countryside"> | Countryside | no | everything else | worldwide |
+
+**The rain matters too:** after a dry week, bare earth and a few stones show along rivers and lakes, and after a lot of rain the water covers the bank. Dry coasts have palm trees; rainy ones, woodland.
 
 Until Cala knows what the place is like, it shows the cove. In “Settings” you can keep the one you like.
 

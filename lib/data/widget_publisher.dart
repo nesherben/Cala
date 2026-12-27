@@ -175,7 +175,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v80';
+const _version = 'v81';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -184,7 +184,7 @@ int _hash(String s) => s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
 /// Corto, para los nombres de archivo.
 String _landId(Landscape l) =>
     '${l.kind.index}-${l.coast ? 1 : 0}${l.size}${l.height}'
-    '${l.style.index}${l.season.index}';
+    '${l.style.index}${l.season.index}_${l.shore}_${l.green}';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);

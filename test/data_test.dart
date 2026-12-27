@@ -43,6 +43,34 @@ void main() {
     expect(at(20, null).dewPoint, isNull);
   });
 
+  test('el suelo: seco, mojado, rocío, escarcha, hielo o nieve', () {
+    HourPoint at(int hour, double ground, {double rain = 0, double snow = 0}) =>
+        HourPoint(
+          timeUtc: DateTime.utc(2026, 1, 1, hour),
+          temp: 5,
+          feelsLike: null,
+          humidity: 90,
+          cloud: 0,
+          windKmh: null,
+          sky: SkyKind.clear,
+          rainMm: rain,
+          snowDepth: snow,
+          groundTemp: ground,
+        );
+    Ground? of(HourPoint p, [List<HourPoint> before = const []]) =>
+        groundAt([...before, p], p);
+    // Con 5 °C y un 90 % de humedad, el rocío sale a 3,5 °C.
+    expect(of(at(6, 6)), Ground.dry);
+    expect(of(at(6, 2)), Ground.dew);
+    expect(of(at(6, -1)), Ground.frost);
+    expect(of(at(6, 6, rain: 1)), Ground.wet);
+    expect(of(at(6, -1, rain: 1)), Ground.ice);
+    expect(of(at(6, -1, snow: .05)), Ground.snow);
+    // Sigue mojado dos horas después de llover, y a la tercera ya no.
+    expect(of(at(8, 6), [at(6, 6, rain: 1)]), Ground.wet);
+    expect(of(at(9, 6), [at(6, 6, rain: 1)]), Ground.dry);
+  });
+
   group('Open-Meteo', () {
     test('lee una respuesta real', () {
       final f = OpenMeteoApi.parse(fixture('open_meteo_madrid'), madrid, now);

@@ -49,7 +49,7 @@ Pedida por el usuario el 26-12-2026. Una fase cada vez; cada una se enseña ante
 | 2 | Calendario lunar (F29, pedido el 27-12-2026) | La fila y el calendario en el emulador |
 | 3 | Agua y cala según los datos (F28) | Antes y después |
 
-Las fases 1 y 2 salieron en la 1.18.0. La 3 queda para la siguiente.
+Las fases 1 y 2 salieron en la 1.18.0. La 3 está hecha y sale en la siguiente.
 
 ## 2. Decisiones que faltan
 
@@ -94,7 +94,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.18.1 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 27-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.19.0 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 27-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).

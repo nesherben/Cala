@@ -217,10 +217,17 @@ class _Cove extends LandBrush {
       final h = cliffHeight(b, noise, x.toDouble());
       if (h < 1) continue;
       final top = hy - h;
-      final green = (3 + noise.soft(x * 5 / k, 150) * 7) * k;
+      final green =
+          (3 + noise.soft(x * 5 / k, 150) * 7) *
+          k *
+          const [.45, 1.0, 3.6][b.land.green + 1];
       for (var y = top.floor(); y < hy; y++) {
         final depth = y - top;
-        if (depth < green) {
+        // En la costa seca el matorral va a matas, y entre ellas asoma la roca.
+        final bare =
+            b.land.green < 0 &&
+            noise.soft(x * 1.6 / k, 310) + depth / green * .25 > .56;
+        if (depth < green && !bare) {
           final leaf = noise.soft(x * 9 / k, y * 9 / k);
           final beside = noise.soft((x + k) * 9 / k, y * 9 / k);
           put(
@@ -236,6 +243,17 @@ class _Cove extends LandBrush {
         crag(x, y, top, low: smoothstep(.4, 1, depth / (h + 1)) * .08);
       }
     }
+    if (b.land.green < 0) {
+      palm(b.span * .835, 24 * k);
+      palm(b.span * .985, 30 * k);
+      return;
+    }
+    if (b.land.green > 0) {
+      for (final (at, size) in const [(.81, 18.0), (.955, 24.0), (1.0, 27.0)]) {
+        tree(at * b.span, size * k, Season.summer);
+      }
+      return;
+    }
     // Pinos entre las rocas de la derecha.
     for (final (at, size) in const [
       (.79, 17.0),
@@ -250,10 +268,25 @@ class _Cove extends LandBrush {
 
   /// Una o dos casas, o la ermita, en cada bancal.
   void village() {
-    cypress(b.span * .5, 13 * k);
-    cypress(b.span * .624, 17 * k);
-    cypress(b.span * .744, 17 * k);
-    cypress(b.span * .85, 14 * k);
+    if (b.land.green < 0) {
+      palm(b.span * .5, 19 * k);
+      palm(b.span * .63, 24 * k);
+      palm(b.span * .738, 22 * k);
+    } else if (b.land.green > 0) {
+      for (final (at, size) in const [
+        (.512, 15.0),
+        (.62, 21.0),
+        (.738, 21.0),
+        (.85, 18.0),
+      ]) {
+        tree(at * b.span, size * k, Season.summer);
+      }
+    } else {
+      cypress(b.span * .5, 13 * k);
+      cypress(b.span * .624, 17 * k);
+      cypress(b.span * .744, 17 * k);
+      cypress(b.span * .85, 14 * k);
+    }
     // En los formatos pequeños, una casa por bancal: más se amontonan.
     town();
     if (b.land.size > 0) chapel(b.span * .762, 0);

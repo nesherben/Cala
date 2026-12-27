@@ -2,6 +2,7 @@ import '../domain/air.dart';
 import '../domain/backup.dart';
 import '../domain/diary.dart';
 import '../domain/feast.dart';
+import '../domain/forecast.dart';
 import '../domain/landscape.dart';
 import '../domain/wallpaper_spot.dart';
 
@@ -153,10 +154,16 @@ class Strings {
   String get skyGroup => _t('Sol y luna', 'Sun and moon');
   String get seaGroup => _t('Mar', 'Sea');
   String get visibility => _t('Visibilidad', 'Visibility');
-  String get snowDepth => _t('Nieve', 'Snow');
   String get clouds => _t('Nubes', 'Clouds');
-  String get dewPoint => _t('Rocío', 'Dew point');
-  String get frost => _t('Escarcha', 'Frost point');
+  String get ground => _t('Suelo', 'Ground');
+  String groundIs(Ground g) => switch (g) {
+    Ground.dry => _t('seco', 'dry'),
+    Ground.wet => _t('mojado', 'wet'),
+    Ground.dew => _t('rocío', 'dew'),
+    Ground.frost => _t('escarcha', 'frost'),
+    Ground.ice => _t('hielo', 'ice'),
+    Ground.snow => _t('nieve', 'snow'),
+  };
   String get sunHours => _t('Horas de sol', 'Sunshine');
   String get moon => _t('Luna', 'Moon');
   String moonChange(int quarter) => switch (quarter) {
@@ -839,8 +846,36 @@ class Strings {
   String get wallpaperSky => _t('Tiempo', 'Weather');
   String get previous => _t('Anterior', 'Previous');
   String get next => _t('Siguiente', 'Next');
-  String get wallpaperFeast =>
-      _t('Con los adornos de hoy', 'With today\'s decorations');
+  String get wallpaperPeople => _t('Gente', 'People');
+  String townSize(int size) => switch (size) {
+    0 => _t('Aldea', 'Hamlet'),
+    1 => _t('Pueblo', 'Village'),
+    2 => _t('Ciudadela', 'Citadel'),
+    3 => _t('Urbe', 'City'),
+    _ => _t('Gran capital', 'Great capital'),
+  };
+  String get wallpaperSeason => _t('Estación', 'Season');
+  String seasonName(Season s) => switch (s) {
+    Season.spring => _t('Primavera', 'Spring'),
+    Season.summer => _t('Verano', 'Summer'),
+    Season.autumn => _t('Otoño', 'Autumn'),
+    Season.winter => _t('Invierno', 'Winter'),
+  };
+
+  /// La luna en octavos: los pares son los cuartos.
+  String moonEighth(int i) => i.isEven
+      ? moonChange(i ~/ 2)
+      : _t(
+          const ['Creciente', 'Casi llena', 'Menguando', 'Menguante'][i ~/ 2],
+          const [
+            'Waxing crescent',
+            'Waxing gibbous',
+            'Waning gibbous',
+            'Waning crescent',
+          ][i ~/ 2],
+        );
+  String get wallpaperDecor => _t('Adornos', 'Decorations');
+  String get wallpaperPlain => _t('Ninguno', 'None');
   String get wallpaperNow => _t('Como ahora', 'As it is now');
   String get wallpaperSet => _t('Poner de fondo', 'Set as wallpaper');
   String get wallpaperShare => _t('Guardar o enviar', 'Save or send');

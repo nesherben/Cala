@@ -99,6 +99,11 @@ SceneParams _scene(
 /// Todos los paisajes con sus variantes extremas.
 final _lands = [
   Landscape.cove,
+  for (final v in const [-1, 1]) ...[
+    Landscape(LandKind.cove, coast: true, green: v),
+    for (final kind in const [LandKind.country, LandKind.city])
+      Landscape(kind, size: kind == LandKind.city ? 3 : 1, shore: v),
+  ],
   for (final style in LandStyle.values)
     for (final (size, coast) in const [(3, true), (4, false)])
       Landscape(LandKind.city, size: size, coast: coast, style: style),
@@ -150,6 +155,74 @@ void main() {
     expect(chosen(LandscapeChoice.country, 5000000), 2);
     expect(chosen(LandscapeChoice.city, 200), 3);
     expect(chosen(LandscapeChoice.ice, 200), 1);
+  });
+
+  test('la lluvia de la semana cambia la orilla, y la del año, la cala', () {
+    Forecast week(double mm, {int hours = 168, bool sea = false}) {
+      final f = _at(up: 300, people: 4000, sea: sea);
+      return Forecast(
+        place: f.place,
+        source: f.source,
+        fetchedAt: _day,
+        expiresAt: _day,
+        seaAsked: true,
+        site: f.site,
+        hours: [
+          for (var i = 1; i <= hours; i++)
+            HourPoint(
+              timeUtc: _day.subtract(Duration(hours: i)),
+              temp: 20,
+              feelsLike: 20,
+              humidity: 50,
+              windKmh: 10,
+              rainMm: mm / 168,
+              cloud: 0,
+              sky: SkyKind.clear,
+              wave: sea ? .4 : null,
+            ),
+          // Lo que va a llover no cuenta.
+          HourPoint(
+            timeUtc: _day.add(const Duration(hours: 5)),
+            temp: 20,
+            feelsLike: 20,
+            humidity: 50,
+            windKmh: 10,
+            rainMm: 90,
+            cloud: 0,
+            sky: SkyKind.rain,
+          ),
+        ],
+        days: const [],
+      );
+    }
+
+    expect(
+      [
+        for (final mm in [0.0, 10.0, 60.0]) _auto(week(mm)).shore,
+      ],
+      [-1, 0, 1],
+    );
+    // Sin la semana entera no se puede decir que no ha llovido.
+    expect(_auto(week(0, hours: 40)).shore, 0);
+    // En el mar, nada; ni en el oasis, que siempre está seco.
+    expect(_auto(week(0, sea: true)).shore, 0);
+    expect(landscapeOf(week(0), LandscapeChoice.desert, _day).shore, 0);
+    // Es la misma en todos los días que se miran.
+    expect(
+      landscapeOf(
+        week(0),
+        LandscapeChoice.auto,
+        _day.add(const Duration(days: 5)),
+      ).shore,
+      -1,
+    );
+    // Almería, Altea, Nápoles y una costa seca pero fría.
+    int green(double rain, double warmth) =>
+        _auto(_at(sea: true, people: 4000, rain: rain, warmth: warmth)).green;
+    expect(
+      [green(250, 19.8), green(422, 18.8), green(1036, 16.7), green(300, 9)],
+      [-1, 0, 1, 0],
+    );
   });
 
   test('San Valentín se dibuja en todos los paisajes y tamaños', () {

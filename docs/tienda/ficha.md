@@ -24,7 +24,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Cala también vive en tu pantalla de inicio: te pide comer, jugar o mimos y, con cariño, consigue regalos.
 - Calidad del aire y, en Europa y en temporada, polen.
 - En la costa, altura de las olas y temperatura del agua.
-- Dirección del viento, nubes, visibilidad, rocío o escarcha, horas de sol y presión.
+- Dirección del viento, nubes, visibilidad, estado del suelo, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario. Cada uno, si quieres, con su ciudad.
 - El paisaje, de fondo de pantalla: uno que cambia cada hora con el tiempo de tu ciudad, o el que prepares tú con la hora, el tiempo y el paisaje que quieras.
@@ -65,7 +65,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Cala lives on your home screen too: it asks for food, play or cuddles and, with enough love, earns gifts.
 - Air quality and, for Europe in season, pollen.
 - On the coast, wave height and water temperature.
-- Wind direction, clouds, visibility, dew or frost, hours of sunshine and pressure.
+- Wind direction, clouds, visibility, ground conditions, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Four home screen widgets: the weather, the weather with clock and date, the cat and the diary. Each can have its own city.
 - The landscape as your wallpaper: one that changes every hour with your city's weather, or your own, with the hour, weather and landscape you choose.

@@ -35,6 +35,7 @@ class HourPoint {
     this.snowDepth,
     this.wave,
     this.seaTemp,
+    this.groundTemp,
   });
 
   factory HourPoint.fromJson(List<dynamic> j) => HourPoint(
@@ -61,6 +62,7 @@ class HourPoint {
     snowDepth: j.length > 17 ? _num(j[17]) : null,
     wave: j.length > 18 ? _num(j[18]) : null,
     seaTemp: j.length > 19 ? _num(j[19]) : null,
+    groundTemp: j.length > 20 ? _num(j[20]) : null,
   );
 
   final DateTime timeUtc;
@@ -105,6 +107,9 @@ class HourPoint {
 
   /// Nieve en el suelo y altura de las olas, en metros; y el agua, en °C.
   final double? snowDepth, wave, seaTemp;
+
+  /// Temperatura de la superficie del suelo; `null` con MET Norway.
+  final double? groundTemp;
   final SkyKind sky;
 
   List<dynamic> toJson() => [
@@ -128,6 +133,7 @@ class HourPoint {
     snowDepth,
     wave,
     seaTemp,
+    groundTemp,
   ];
 
   HourPoint withAir(AirPoint air) =>
@@ -157,7 +163,29 @@ class HourPoint {
     snowDepth: snowDepth,
     wave: sea.wave,
     seaTemp: sea.temp,
+    groundTemp: groundTemp,
   );
+}
+
+/// Cómo está el suelo.
+enum Ground { dry, wet, dew, frost, ice, snow }
+
+/// El suelo a la hora de [p]. Con un centímetro de nieve, nieve; si ha llovido en esa hora o
+/// en las dos de antes, mojado, o con hielo bajo cero; si está tan frío como el punto de
+/// rocío, rocío o escarcha. Sin su temperatura cuenta la del aire. `null` sin humedad.
+Ground? groundAt(Iterable<HourPoint> hours, HourPoint p) {
+  if ((p.snowDepth ?? 0) >= .01) return Ground.snow;
+  final heat = p.groundTemp ?? p.temp;
+  var rain = 0.0;
+  for (final h in hours) {
+    final ago = p.timeUtc.difference(h.timeUtc).inMinutes;
+    if (ago >= 0 && ago <= 120) rain += h.rainMm ?? 0;
+  }
+  if (rain >= .2) return heat <= 0 ? Ground.ice : Ground.wet;
+  final dew = p.dewPoint;
+  if (dew == null) return null;
+  if (heat > dew + .5) return Ground.dry;
+  return heat <= 0 ? Ground.frost : Ground.dew;
 }
 
 class DaySummary {

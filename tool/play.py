@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "La ciudadela tiene ahora una gran muralla junto al agua.\n"
-    "Widgets repasados: la fecha del reloj, con la letra de la app, y vistas previas reales.\n"
-    "Arreglado: la nieve de noche y la bufanda de Cala al comer.",
-    "en-US": "The citadel now has a great wall by the water.\n"
-    "Widgets reviewed: the clock's date uses the app's lettering, and the previews are real.\n"
-    "Fixed: snow at night and Cala's scarf while eating.",
+    "es-ES": "La orilla cambia con la lluvia de la semana, y la cala con el clima.\n"
+    "Casilla «Suelo»: su temperatura y si está seco, mojado, con rocío, escarcha o nieve.\n"
+    "Fondo a tu gusto: elige también gente, estación, luna y adornos.",
+    "en-US": "The shore changes with the week's rain, and the cove with the climate.\n"
+    "\"Ground\" box: its temperature and whether it is dry, wet, or has dew, frost or snow.\n"
+    "Your own wallpaper: also pick the town, season, moon and decorations.",
 }
 
 

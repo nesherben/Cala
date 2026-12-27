@@ -163,6 +163,7 @@ class _Facts extends StatelessWidget {
     bool has(double? Function(HourPoint) of) => view.slots
         .skip(from)
         .any((s) => s.point != null && of(s.point!) != null);
+    final ground = p == null ? null : groundAt(view.forecast.hours, p);
     final groups = {
       tr.weatherGroup: [
         (tr.feelsLike, _or(p?.feelsLike, units.temperatureOf)),
@@ -175,13 +176,12 @@ class _Facts extends StatelessWidget {
         (tr.clouds, _percent(p?.cloud)),
         if (has((h) => h.visibility))
           (tr.visibility, _or(p?.visibility, units.distance)),
-        if (view.slots.any((s) => (s.point?.snowDepth ?? 0) >= .01))
-          (tr.snowDepth, _or(p?.snowDepth, units.snow))
-        // Si hay nieve en el suelo, ocupa su sitio: así son siempre nueve.
-        else if (has((h) => h.dewPoint))
+        if (ground != null || has((h) => h.groundTemp))
           (
-            (p?.dewPoint ?? 0) < 0 ? tr.frost : tr.dewPoint,
-            _or(p?.dewPoint, units.temperatureOf),
+            tr.ground,
+            p?.groundTemp == null && ground != null
+                ? Measure(tr.groundIs(ground))
+                : _or(p?.groundTemp, units.temperatureOf),
           ),
       ],
       tr.skyGroup: [
@@ -227,6 +227,16 @@ class _Facts extends StatelessWidget {
                       p?.windFrom != null &&
                       units.speed(p!.windKmh ?? 0).value != '0')
                     _WindArrow(p.windFrom!),
+                  if (name == tr.ground &&
+                      p?.groundTemp != null &&
+                      ground != null)
+                    Text(
+                      // Con nieve, cuánta.
+                      ground == Ground.snow
+                          ? '${tr.groundIs(ground)} ${units.snow(p!.snowDepth!)}'
+                          : tr.groundIs(ground),
+                      style: pixelText(15, t.soft),
+                    ),
                 ],
               ),
             ],

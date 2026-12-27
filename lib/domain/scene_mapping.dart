@@ -70,6 +70,8 @@ SceneParams dreamScene(
   double? hour,
   SkyKind? sky,
   Landscape? land,
+  double? moon,
+  Feast? feast,
   bool festive = true,
 }) {
   final other = sky != null && sky != base.sky;
@@ -84,7 +86,7 @@ SceneParams dreamScene(
     windFrom: base.windFrom,
     sunrise: base.sunrise,
     sunset: base.sunset,
-    moonPhase: base.moonPhase,
+    moonPhase: moon ?? base.moonPhase,
     celsius: warm,
     feelsLike: other && sky == SkyKind.snow ? -3 : base.feelsLike,
     humidity: base.humidity,
@@ -95,8 +97,8 @@ SceneParams dreamScene(
     aqi: other ? null : base.aqi,
     pollen: other ? null : base.pollen,
     wave: base.wave,
-    feast: festive ? base.feast : null,
-    feastDay: base.feastDay,
+    feast: feast ?? (festive ? base.feast : null),
+    feastDay: feast == null ? base.feastDay : 1,
     land: land ?? base.land,
   );
 }

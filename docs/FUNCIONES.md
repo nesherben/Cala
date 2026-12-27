@@ -250,8 +250,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ### ☑ F18. Más datos, por grupos
 - Pedido por el usuario el 24-12-2026: «añade todo», «pero hazlo con sentido».
 - **Se ve:** los datos van en cuatro grupos: Tiempo, Sol y luna, Aire y Mar. Son nuevos la flecha del viento, que apunta hacia donde sopla, las horas de sol, la luna, la presión, las olas, la temperatura del agua, la nieve en el suelo y la visibilidad.
-- **Solo cuando importan:** el mar, en la costa; la nieve, si hay en el suelo. Desde la 1.18, la visibilidad sale siempre, junto a las nubes y el punto de rocío.
-- **Fuera:** el punto de rocío, porque repite lo que ya dicen la humedad y la sensación.
+- **Solo cuando importan:** el mar, en la costa; la nieve, si hay en el suelo. Desde la 1.18, la visibilidad sale siempre, junto a las nubes. Desde la siguiente, «Suelo» sustituye al punto de rocío y a la nieve: los grados del suelo y si está seco, mojado, con rocío, escarcha, hielo o nieve (petición del usuario, 27-12-2026).
 - **Unidades:** olas en metros o pies, nieve en cm o pulgadas y presión en hPa o inHg, según la unidad de lluvia; visibilidad en km o, con el viento en mph, en millas.
 
 ### ☑ E9. El gato y el aire
@@ -363,6 +362,7 @@ Elegidos por el usuario el 24-12-2026.
 - **Vista previa del que cambia:** `wallpaper_tour.dart`, un día de muestra a cámara rápida para ver cómo cambian la luz y el tiempo (petición del usuario, 26-12-2026).
 - **El fijo:** `wallpaper_screen.dart` y `dreamScene` (`scene_mapping.dart`), que cambia lo elegido y deja lo demás como en la portada.
 - **Vista previa a pantalla completa:** pedida por el usuario el 26-12-2026, junto con una pantalla más cómoda. Un panel abajo y el fondo entero detrás.
+- **Más para elegir** (petición del usuario, 27-12-2026): en el fijo, además de hora, tiempo y paisaje: gente, estación, luna y adornos. El que cambia solo no se configura: es tal cual la app (decisión del usuario, 27-12-2026). Las reglas, en `ESPECIFICACIONES.md`.
 - **Composición:** `wallpaperPixels` (`snapshot.dart`). La escena ocupa el 77 % de arriba y el suelo sigue por debajo de los iconos.
 - **Límite:** sin comprobar en móviles de otras marcas, que pueden no ofrecer fondos animados: entonces solo sale el fijo.
 
@@ -395,11 +395,11 @@ Elegidos por el usuario el 24-12-2026.
 - **Cálculo:** en el móvil, sin conexión. `moonChanges` en `almanac.dart`, con menos de tres minutos de error frente al Observatorio Naval de EE. UU. Horas de la ciudad. Al revés en el hemisferio sur.
 - Sin avisos ni widget propio.
 
-### ☐ F28. Variantes solo con datos medibles (1.18)
+### ☑ F28. Variantes solo con datos medibles
 - Regla para cualquier variante nueva: sale de un dato que la app ya tiene, no de la región ni del nombre del sitio. Datos: habitantes, altitud, distancia al mar, lluvia y temperatura medias, lluvia de los últimos siete días, latitud y fecha.
 - **Agua:** con una semana seca asoman piedras y orilla seca; con mucha lluvia, la orilla queda cubierta. El nivel no se mueve: en él se apoyan el velero, el muelle, los reflejos y la pesca. En el mar, nada.
 - **Cada dato cambia una sola cosa:** los habitantes, las casas; la lluvia, la orilla.
-- **La cala:** la temperatura y la lluvia medias deciden su vegetación; los habitantes, su pueblo.
+- **La cala:** la temperatura y la lluvia medias deciden su vegetación; los habitantes, su pueblo. Límites comprobados con 26 ciudades de costa (media de 2015 a 2024): secas, Almería, Alicante, Los Ángeles y Las Palmas; como siempre, Málaga, Barcelona, Lisboa o Atenas; de arboleda, Nápoles, Sídney o Santander. La app usa los tres últimos años enteros, así que una costa cerca del límite, como Altea, puede cambiar tras varios años secos.
 - No se añaden paisajes ni monumentos (decisión del usuario, 26-12-2026).
 
 ## Propuestas
@@ -518,6 +518,11 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.19.0
+- La orilla según la lluvia de la semana y el monte de la cala según el clima (F28).
+- La casilla «Suelo» sustituye a la del rocío: temperatura y estado (seco, mojado, rocío, escarcha, hielo o nieve) (petición del usuario, 27-12-2026).
+- En el fondo a tu gusto se eligen también gente, estación, luna y adornos. El que cambia solo no se configura.
 
 ### Versión 1.18.1
 - La muralla de la ciudadela va abajo, junto al agua y por delante de las casas, que vuelven a su tamaño (petición del usuario, 27-12-2026).
