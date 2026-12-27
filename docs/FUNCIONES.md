@@ -173,10 +173,10 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ F4. Dónde estoy
 - Con la ubicación del móvil, el título es el pueblo o la ciudad, y debajo pone «Mi ubicación». Igual en la lista de ciudades; en los widgets, solo el nombre.
-- Lo dice el servicio de mapas del propio Android (`Geocoder`): gratis y sin clave. Recibe las coordenadas ya redondeadas.
+- Lo dice el servicio de mapas del propio Android (`Geocoder`): gratis y sin clave. Con la ubicación precisa recibe la posición sin redondear, que no se guarda: redondeada podía caer en la ciudad de al lado.
 - Llega después del tiempo, para no retrasarlo. Si no hay respuesta, se queda «Mi ubicación» y se repite al actualizar.
 - Al compartir solo se dice la ciudad si se enciende su interruptor (C15).
-- Sigue al móvil: al abrir la app, volver a ella o actualizar, mira dónde está (cada cinco minutos como mucho) y, si se ha movido 2 km o más, cambia de sitio. Solo si ya hay permiso: el permiso se pide únicamente al tocar «Usar mi ubicación».
+- Sigue al móvil: al abrir la app, volver a ella o actualizar, mira dónde está (cada cinco minutos como mucho) y, si se ha movido 2 km o más, cambia de sitio; si es menos, comprueba si la ciudad sigue siendo la misma. Solo si ya hay permiso: el permiso se pide únicamente al tocar «Usar mi ubicación».
 
 ### ☑ F5. Icono que cambia de color
 - **Se ve:** siempre el faro y el gato a contraluz. Solo cambian los colores: con el cielo abierto, los de la hora (amanecer, día, atardecer y noche); cubierto, con niebla, lluvia, nieve o tormenta, los de ese tiempo, más oscuros de noche. Son 14. El de la tienda es el del atardecer.
@@ -518,6 +518,12 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.20.0
+- **Llevar el diario** en un archivo, en las dos versiones: se guarda donde se elija y se trae en otro móvil o al pasar de la versión de GitHub a la de Google Play. Solo añade los días que falten.
+- Al tirar para actualizar otra vez mientras aún actualizaba, «Suelta para actualizar» se quedaba puesto.
+- La ciudad de «Mi ubicación» ya no se confunde con la de al lado: se puede dar la ubicación precisa (petición del usuario, 27-12-2026).
+- Preparado y apagado (`playStoreLive`): el enlace a Google Play dentro de la versión de GitHub, para el día que salga al público.
 
 ### Versión 1.19.1
 - El icono del día sale de cuánta lluvia cae y cuántas horas, no de la peor hora: fuerte, suave o a ratos (petición del usuario, 27-12-2026). Vale también para las nubes y la niebla: manda el cielo de en medio de las horas de sol.

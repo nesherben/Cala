@@ -121,6 +121,13 @@ class CalaActivity : FlutterActivity() {
                     "setWeatherNotice" -> (call.arguments as Boolean).let { on ->
                         notify(on, result) { setNotice(on) }
                     }
+                    "saveText" -> TextFiles.save(
+                        this,
+                        call.argument<String>("name")!!,
+                        call.argument<String>("text")!!,
+                        result,
+                    )
+                    "openText" -> TextFiles.open(this, result)
                     "shareImage" -> try {
                         shareImage(call.arguments as String)
                         result.success(null)
@@ -180,10 +187,12 @@ class CalaActivity : FlutterActivity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         Drive.onResult(this, requestCode, data)
+        TextFiles.onResult(this, requestCode, data)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         Drive.release()
+        TextFiles.release()
         ambience?.release()
         ambience = null
         super.cleanUpFlutterEngine(flutterEngine)
@@ -193,7 +202,8 @@ class CalaActivity : FlutterActivity() {
     private fun placeName(args: List<*>, result: MethodChannel.Result) {
         val main = Handler(Looper.getMainLooper())
         fun reply(found: List<Address>?) = main.post {
-            val a = found?.firstOrNull()
+            // La primera puede ser una carretera o un paraje, sin ciudad.
+            val a = found?.firstOrNull { it.locality != null } ?: found?.firstOrNull()
             result.success(a?.locality ?: a?.subAdminArea ?: a?.adminArea)
         }
         if (!Geocoder.isPresent()) {
@@ -204,7 +214,7 @@ class CalaActivity : FlutterActivity() {
         val lon = args[1] as Double
         val geocoder = Geocoder(applicationContext, Locale.forLanguageTag(args[2] as String))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            geocoder.getFromLocation(lat, lon, 1, object : Geocoder.GeocodeListener {
+            geocoder.getFromLocation(lat, lon, 5, object : Geocoder.GeocodeListener {
                 override fun onGeocode(addresses: MutableList<Address>) {
                     reply(addresses)
                 }
@@ -219,7 +229,7 @@ class CalaActivity : FlutterActivity() {
         thread {
             @Suppress("DEPRECATION")
             val found = try {
-                geocoder.getFromLocation(lat, lon, 1)
+                geocoder.getFromLocation(lat, lon, 5)
             } catch (_: Exception) {
                 null
             }

@@ -402,10 +402,10 @@ class Strings {
   String get welcomeTitle =>
       _t('El tiempo de tu ciudad', 'Your city\'s weather');
   String get welcomeText => _t(
-    'El paisaje cambia con la hora y el cielo. Basta tu ubicación aproximada o '
-        'una ciudad.',
+    'El paisaje cambia con la hora y el cielo. Basta tu ubicación o una '
+        'ciudad.',
     'The landscape changes with the time and the sky. All it needs is your '
-        'approximate location or a city.',
+        'location or a city.',
   );
   String get searchCity => _t('Buscar ciudad', 'Search for a city');
   String get featuresTitle => _t('Qué hace Cala', 'What Cala does');
@@ -645,6 +645,37 @@ class Strings {
   String get diaryOnlyHere => _t(
     'Se queda solo en este móvil: si desinstalas la app, se pierde.',
     'It stays only on this phone: if you uninstall the app, it is lost.',
+  );
+
+  // El diario en un archivo.
+  String get fileTitle => _t('Llevar el diario', 'Move your diary');
+  String get fileText => _t(
+    'Guárdalo en un archivo y tráelo en otro móvil o en la Cala de Google '
+        'Play. Lleva lo que has escrito: guárdalo en un sitio tuyo. Al traerlo '
+        'solo se añaden los días que falten.',
+    'Save it to a file and bring it back on another phone or in the Google '
+        'Play version of Cala. It includes what you wrote, so keep it somewhere '
+        'private. Bringing it back only adds missing days.',
+  );
+  String get fileSave => _t('Guardar archivo', 'Save file');
+  String get fileOpen => _t('Traer archivo', 'Bring file');
+  String fileSaved(int n) =>
+      _t('Guardado: ${daysMarked(n)}.', 'Saved: ${daysMarked(n)}.');
+  String fileAdded(int n) => switch (n) {
+    0 => _t(
+      'Este móvil ya tenía todos los días del archivo.',
+      'This phone already had every day in the file.',
+    ),
+    1 => _t('Se ha añadido 1 día.', '1 day added.'),
+    _ => _t('Se han añadido $n días.', '$n days added.'),
+  };
+  String get fileUnreadable => _t(
+    'Ese archivo no es un diario de Cala.',
+    'That file is not a Cala diary.',
+  );
+  String get fileFailed => _t(
+    'No se ha podido. Prueba con otra carpeta.',
+    'It did not work. Try another folder.',
   );
 
   // Copia del diario en Google Drive.
@@ -959,14 +990,14 @@ class Strings {
   /// Título y resumen de cada texto de [privacyTexts], desde el segundo.
   List<(String, String)> get privacyShort => code == 'es'
       ? const [
-          ('Tu ubicación', 'Solo la aproximada, y redondeada'),
+          ('Tu ubicación', 'Se guarda y se envía redondeada'),
           ('El nombre de tu ciudad', 'Lo da el servicio de mapas del móvil'),
           ('Lo que se envía', 'Coordenadas, IP y nombres de ciudad'),
           ('Lo que se guarda', 'Tus ciudades y el diario, en este móvil'),
           ('Al compartir', 'La imagen va a la app que elijas'),
         ]
       : const [
-          ('Your location', 'Only approximate, and rounded'),
+          ('Your location', 'Rounded before saving or sending'),
           ('The name of your city', 'From your phone\'s map service'),
           ('What is sent', 'Coordinates, IP and city names'),
           ('What is saved', 'Your cities and diary, on this phone'),
@@ -980,6 +1011,7 @@ class Strings {
     'Se puede leer entero en GitHub. Todos los derechos reservados.',
     'You can read all of it on GitHub. All rights reserved.',
   );
+  String get playLink => _t('Cala en Google Play', 'Cala on Google Play');
   String get codeLink => _t('Ver el código', 'View the code');
   String get licencesTitle => _t('Licencias', 'Licences');
   String get fontLicence => _t(
@@ -994,13 +1026,15 @@ class Strings {
   static const _privacyEs = [
     'Cala no tiene cuentas, anuncios ni estadísticas de uso, y no guarda nada '
         'en ningún servidor propio.',
-    'Si usas tu ubicación, solo se pide la aproximada y se redondea a '
-        '2 decimales (cerca de un kilómetro) antes de guardarla en el móvil o '
-        'enviarla. Mientras la tengas elegida, se vuelve a mirar al usar la '
+    'Si usas tu ubicación, puedes dar la precisa o solo la aproximada: con la '
+        'aproximada puede salir la ciudad de al lado. Se redondea a 2 decimales '
+        '(cerca de un kilómetro) antes de guardarla en el móvil o enviarla al '
+        'servicio del tiempo. Mientras la tengas elegida, se vuelve a mirar al usar la '
         'app, nunca con la app cerrada.',
-    'Para decirte en qué ciudad estás, esas coordenadas redondeadas '
-        'llegan al servicio de mapas del móvil, que suele ser el de Google.',
-    'Para darte la previsión, esas coordenadas y la dirección IP del móvil '
+    'Para decirte en qué ciudad estás, tu posición llega sin redondear al '
+        'servicio de mapas del móvil, que suele ser el de Google. Cala no la '
+        'guarda.',
+    'Para darte la previsión, las coordenadas redondeadas y la dirección IP del móvil '
         'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
         'nombre que escribes. También se envía el nombre de la ciudad que '
         'miras, incluida la de tu ubicación, para saber cuánta gente vive allí '
@@ -1018,13 +1052,15 @@ class Strings {
   static const _privacyEn = [
     'Cala has no accounts, ads or usage statistics, and stores nothing on any '
         'server of its own.',
-    'If you use your location, only the approximate one is requested, and it '
-        'is rounded to 2 decimal places (about one kilometre) before it is '
-        'saved on your phone or sent. While it is selected, it is checked again '
+    'If you use your location, you can give the precise one or only the '
+        'approximate one, which may show the city next door. It is rounded to '
+        '2 decimal places (about one kilometre) before it is saved on your '
+        'phone or sent to the weather service. While it is selected, it is checked again '
         'when you use the app, never while the app is closed.',
-    'To tell you which city you are in, those rounded coordinates reach '
-        'your phone\'s map service, usually Google\'s.',
-    'To give you the forecast, those coordinates and your phone\'s IP address '
+    'To tell you which city you are in, your position reaches your phone\'s '
+        'map service, usually Google\'s, without rounding. Cala does not save '
+        'it.',
+    'To give you the forecast, the rounded coordinates and your phone\'s IP address '
         'reach the weather service. If you search for a city, so does the name '
         'you type. The name of the city you are viewing, including the one at '
         'your location, is also sent, to find out how many people live there '

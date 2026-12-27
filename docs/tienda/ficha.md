@@ -33,7 +33,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
 - El icono de la aplicación cambia de color con la hora y el tiempo.
 - Sin conexión, conserva la última previsión.
-- Sin anuncios ni cuentas. Solo pide la ubicación aproximada, y si tú quieres.
+- Sin anuncios ni cuentas. Solo pide la ubicación si tú quieres, y puedes dar la precisa o la aproximada.
 
 Datos de Open-Meteo.com con licencia CC BY 4.0. Aire y polen: CAMS (Copernicus). Mar: Copernicus Marine.
 
@@ -74,7 +74,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
 - The app icon changes colour with the time of day and the weather.
 - Offline, it keeps the latest forecast.
-- No ads and no accounts. It only asks for your approximate location, and only if you want.
+- No ads and no accounts. It only asks for your location if you want, and you can give the precise or the approximate one.
 
 Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAMS (Copernicus). Sea: Copernicus Marine.
 
@@ -82,7 +82,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Recoge o comparte datos? | Sí: ubicación aproximada, texto de la búsqueda de ciudades y nombre de la ciudad que se mira (también la de la ubicación), enviados al servicio del tiempo; la ubicación aproximada, también al servicio de mapas del móvil, para saber la ciudad |
+| ¿Recoge o comparte datos? | Sí: ubicación aproximada (redondeada), texto de la búsqueda de ciudades y nombre de la ciudad que se mira (también la de la ubicación), enviados al servicio del tiempo; desde la 1.20.0, la ubicación precisa, solo al servicio de mapas del móvil, para saber la ciudad |
 | ¿Con la aplicación cerrada? | Solo con un widget o el fondo que cambia puestos, o los avisos de lluvia o la notificación del tiempo encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. Nunca lee la ubicación en segundo plano |
 | Copia del diario en Google Drive (desde la 1.14.0) | «Otro contenido generado por usuarios»: se recoge, no se comparte, opcional, para el funcionamiento de la aplicación. Va al Drive de cada persona, solo si la conecta. |
 | Finalidad | Funciones de la aplicación |

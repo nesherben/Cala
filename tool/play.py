@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "El icono del día distingue lluvia fuerte, suave y a ratos.\n"
-    "Una hora suelta de lluvia, nubes o niebla ya no marca el día entero.\n"
-    "Diario: cada casilla lleva el icono del día, no el del minuto en que lo marcas.",
-    "en-US": "The day's icon tells heavy rain, light rain and rain at times apart.\n"
-    "A single hour of rain, clouds or fog no longer sets the whole day.\n"
-    "Diary: each square has the icon of the day, not of the minute you marked it.",
+    "es-ES": "«Mi ubicación» ya no te confunde con la ciudad de al lado: puedes dar la ubicación precisa en «Buscar», «Actualizar mi ubicación».\n"
+    "Diario: guárdalo en un archivo y tráelo en otro móvil.\n"
+    "«Suelta para actualizar» ya no se queda puesto.",
+    "en-US": "“My location” no longer mixes you up with the city next door: you can give the precise location in “Search”, “Update my location”.\n"
+    "Diary: save it to a file and bring it to another phone.\n"
+    "“Release to update” no longer gets stuck.",
 }
 
 

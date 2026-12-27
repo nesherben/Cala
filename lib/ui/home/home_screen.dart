@@ -62,7 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   double _pull = 0;
   bool _refreshing = false;
   String? _message;
-  Timer? _messageEnd;
+  Timer? _messageEnd, _pullEnd;
 
   /// Sin ciudad, la escena enseña lo que sabe hacer. Sin temperatura, para que
   /// no parezcan datos. Ordenadas para que las horas vayan casi seguidas.
@@ -153,6 +153,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _demo?.cancel();
+    _pullEnd?.cancel();
     _messageEnd?.cancel();
     _lifecycle.dispose();
     _scroll.dispose();
@@ -213,6 +214,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // Si se ha tirado del todo, sigue abierta hasta que empiece.
         n is ScrollEndNotification && _pull < 1) {
       pull = 0;
+    }
+    if (n is ScrollEndNotification && pull == 1) {
+      // Si se tira otra vez cuando la fila anterior aún se cierra, no empieza nada.
+      _pullEnd?.cancel();
+      _pullEnd = Timer(const Duration(milliseconds: 500), () {
+        if (mounted && !_refreshing && _pull > 0) setState(() => _pull = 0);
+      });
+    } else if (n is OverscrollNotification) {
+      _pullEnd?.cancel();
     }
     if (pull != _pull) {
       setState(() {

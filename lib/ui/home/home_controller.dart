@@ -153,7 +153,12 @@ class HomeController extends Notifier<HomeState> {
     _located = now;
     final here = await ref.read(locationProvider).current();
     if (here == null || !ref.mounted || _opening != null) return;
-    if (!identical(state.place, place) || here.kmTo(place) < 2) return;
+    if (!identical(state.place, place)) return;
+    if (here.kmTo(place) < 2) {
+      // Sin moverse apenas se puede haber pasado a la ciudad de al lado.
+      if (ref.read(locationProvider).precise) await _nameHere(place, at: here);
+      return;
+    }
     try {
       await choose(here);
     } catch (_) {
@@ -262,6 +267,12 @@ class HomeController extends Notifier<HomeState> {
         _open(known, (forecast: saved, failure: null, downloaded: false));
         _publish(saved);
         unawaited(refresh());
+        // Recién ubicado en el mismo sitio: el nombre de antes pudo salir mal.
+        if (asked.isHere &&
+            !identical(asked, known) &&
+            ref.read(locationProvider).precise) {
+          unawaited(_nameHere(state.place!, at: asked));
+        }
         return;
       }
     }
@@ -282,10 +293,12 @@ class HomeController extends Notifier<HomeState> {
 
   /// Averigua en qué pueblo o ciudad está la ubicación del móvil. Llega después
   /// que el tiempo, para no hacerlo esperar; si falla, se repite al actualizar.
-  Future<void> _nameHere(Place place) async {
-    if (!place.isHere || place.spot != null) return;
-    final spot = await ref.read(locationProvider).nameOf(place);
-    if (spot == null || !ref.mounted) return;
+  ///
+  /// Con [at], dónde está ahora mismo, lo vuelve a preguntar aunque ya lo sepa.
+  Future<void> _nameHere(Place place, {Place? at}) async {
+    if (!place.isHere || at == null && place.spot != null) return;
+    final spot = await ref.read(locationProvider).nameOf(at ?? place);
+    if (spot == null || spot == place.spot || !ref.mounted) return;
     // Cambiar el lugar a media descarga haría que se descartara.
     if (_refreshing case final going? when identical(going.place, place)) {
       await going.done;

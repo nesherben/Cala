@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
+import '../../data/updater.dart';
 import '../../domain/sky_kind.dart';
 import '../../scene/bitmaps.dart';
 import '../../scene/scene_params.dart';
@@ -123,6 +124,11 @@ class AboutScreen extends ConsumerWidget {
           text: tr.codeText,
           child: link(tr.codeLink, 'https://github.com/nesherben/Cala'),
         ),
+        if (selfUpdates && playStoreLive)
+          link(
+            tr.playLink,
+            'https://play.google.com/store/apps/details?id=io.github.nesherben.cala',
+          ),
         PageTitle(tr.appTitle),
         const MadeBy(),
         if (updates) const UpdateSection(),

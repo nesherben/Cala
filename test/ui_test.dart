@@ -7,6 +7,7 @@ import 'package:cala/core/strings.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/domain/air.dart';
+import 'package:cala/data/diary_file.dart';
 import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
 import 'package:cala/data/landscape_store.dart';
@@ -119,6 +120,8 @@ class FakeLocation implements LocationService {
   /// Dónde está ahora el móvil, si se ha movido.
   double? moved;
   int looked = 0;
+  @override
+  bool precise = false;
   @override
   Future<Place?> current() async {
     looked++;
@@ -324,6 +327,22 @@ class FakeDiary implements DiaryStore {
   Future<void> clear() async => days.clear();
 }
 
+class FakeFile implements DiaryFile {
+  List<DiaryDay>? days;
+  BackupProblem? problem;
+  @override
+  Future<bool> save(List<DiaryDay> value) async {
+    days = value;
+    return true;
+  }
+
+  @override
+  Future<List<DiaryDay>?> open() async {
+    if (problem case final p?) throw BackupException(p);
+    return days;
+  }
+}
+
 class FakeBackups implements BackupStore {
   BackupNote? note;
   @override
@@ -426,6 +445,7 @@ class World {
   final festiveStore = FakeFestiveStore();
   final landscapeStore = FakeLandscapeStore();
   final diary = FakeDiary();
+  final file = FakeFile();
   DriveBackup? drive;
   final backups = FakeBackups();
   final link = FakeLink();
@@ -472,6 +492,7 @@ class World {
       festiveStoreProvider.overrideWithValue(festiveStore),
       landscapeStoreProvider.overrideWithValue(landscapeStore),
       diaryStoreProvider.overrideWithValue(diary),
+      diaryFileProvider.overrideWithValue(file),
       driveBackupProvider.overrideWithValue(drive),
       backupStoreProvider.overrideWithValue(backups),
       diaryLinkProvider.overrideWithValue(link),
@@ -842,6 +863,34 @@ void main() {
     expect(find.text('Teruel'), findsOneWidget);
     expect((w.location.asked, w.location.looked), (1, 2));
     expect(w.store.names, ['Teruel']);
+  });
+
+  testWidgets('con la ubicación precisa, corrige la ciudad', (tester) async {
+    final w = World()
+      ..location.town = 'Sagunto'
+      ..location.precise = true;
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    expect(find.text('Sagunto'), findsOneWidget);
+    // Un kilómetro más allá empieza otra.
+    w.location
+      ..moved = 41.01
+      ..town = 'Teruel';
+    w.now = w.now.add(const Duration(minutes: 10));
+    ProviderScope.containerOf(tester.element(find.byType(HourBars)))
+        .read(homeProvider.notifier)
+        .resume();
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Teruel'), findsOneWidget);
+    expect(w.store.names, ['Teruel']);
+    // Y al tocar el botón sin haberse movido.
+    w.location.town = 'Cuenca';
+    await tapText(tester, 'Buscar');
+    await tapText(tester, 'Actualizar mi ubicación');
+    await settle(tester);
+    expect(w.store.place?.spot, 'Cuenca');
+    expect(w.publisher.published.last.place.name, 'Cuenca');
   });
 
   testWidgets('con letra grande, los grados no caen al suelo', (tester) async {
@@ -1559,6 +1608,36 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('el diario se lleva y se trae en un archivo', (tester) async {
+    final w = World(place: madrid);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    expect(find.text('Llevar el diario'), findsOneWidget);
+    // Sin nada apuntado no hay qué guardar, pero sí se puede traer.
+    expect(find.text('Guardar archivo'), findsNothing);
+    await tapText(tester, 'Traer archivo');
+    expect(find.textContaining('añadido'), findsNothing);
+    await tapText(tester, 'Bien');
+    await tapText(tester, 'Guardar archivo');
+    expect(w.file.days, hasLength(1));
+    expect(find.text('Guardado: 1 día apuntado.'), findsOneWidget);
+    expectNoCuts(tester);
+    // El día que ya está no cambia; el que falta se añade.
+    w.file.days = [
+      DiaryDay(date: w.file.days!.single.date, minute: 1, mood: Mood.bad),
+      DiaryDay(date: DateTime.utc(2026, 12, 20), minute: 600, mood: Mood.great),
+    ];
+    await tapText(tester, 'Traer archivo');
+    expect(find.text('Se ha añadido 1 día.'), findsOneWidget);
+    expect(w.diary.days, hasLength(2));
+    expect(w.diary.days.values.map((d) => d.mood), isNot(contains(Mood.bad)));
+    w.file.problem = BackupProblem.unreadable;
+    await tapText(tester, 'Traer archivo');
+    expect(find.text('Ese archivo no es un diario de Cala.'), findsOneWidget);
+    expect(w.diary.days, hasLength(2));
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('la bienvenida cuenta qué hace y recupera el diario', (
     tester,
   ) async {
@@ -1931,6 +2010,9 @@ void main() {
     expect(drawn(), home.bare);
     // Otro día, su tiempo en el mismo paisaje.
     await tapText(tester, '${before.day}');
+    // El dibujo está arriba del todo.
+    await tester.drag(find.byType(ListView).last, const Offset(0, 4000));
+    await settle(tester);
     expect(drawn().sky, SkyKind.rain);
     expect(drawn().land.kind, LandKind.mountain);
   });
@@ -2304,6 +2386,40 @@ void main() {
     await settle(tester);
     expect(find.byType(RefreshStrip), findsOneWidget);
     expect(tester.getSize(find.byType(RefreshStrip)).height, 0);
+  });
+
+  testWidgets('tirar otra vez mientras actualiza no deja la fila abierta', (
+    tester,
+  ) async {
+    final w = World(place: madrid, saved: saved());
+    await open(tester, w);
+    w.delay = const Duration(milliseconds: 600);
+    // Con los datos recientes no se pide nada y acabaría al momento.
+    w.now = w.now.add(const Duration(hours: 2));
+    final first = await tester.startGesture(const Offset(200, 300));
+    await first.moveBy(const Offset(0, 30));
+    await first.moveBy(const Offset(0, 60));
+    await tester.pump();
+    await first.moveBy(const Offset(0, 240));
+    await tester.pump();
+    await first.up();
+    bool busy() => tester.widget<RefreshStrip>(find.byType(RefreshStrip)).busy;
+    for (var i = 0; i < 20 && !busy(); i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(busy(), isTrue);
+    // La actualización acaba con el dedo otra vez tirando.
+    final second = await tester.startGesture(const Offset(200, 300));
+    await second.moveBy(const Offset(0, 30));
+    for (var i = 0; i < 20; i++) {
+      await second.moveBy(const Offset(0, 25));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(busy(), isFalse);
+    await second.up();
+    await settle(tester);
+    expect(find.textContaining('Suelta para'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('la descarga espera sin conexión y se puede cancelar', (

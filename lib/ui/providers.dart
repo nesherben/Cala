@@ -7,6 +7,7 @@ import '../data/air_quality_api.dart';
 import '../data/climate_api.dart';
 import '../data/app_version.dart';
 import '../data/backup_store.dart';
+import '../data/diary_file.dart';
 import '../data/diary_store.dart';
 import '../data/drive_backup.dart';
 import '../data/festive_store.dart';
@@ -83,6 +84,7 @@ final diaryStoreProvider = Provider<DiaryStore>(
 final driveBackupProvider = Provider<DriveBackup?>(
   (ref) => hasDrive ? DriveBackup(ref.watch(httpProvider)) : null,
 );
+final diaryFileProvider = Provider<DiaryFile>((_) => DiaryFile());
 final backupStoreProvider = Provider<BackupStore>((_) => BackupStore());
 final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
 final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());

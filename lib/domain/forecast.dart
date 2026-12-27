@@ -364,6 +364,13 @@ class Forecast {
       : Forecast.fromJson({
           ...toJson(),
           'place': p.withTimezone(place.timezone).toJson(),
+          // La gente era la del otro nombre: hay que volver a preguntarla.
+          if (p.isHere && site != null)
+            'site': Site(
+              elevation: site!.elevation,
+              rain: site!.rain,
+              warmth: site!.warmth,
+            ).toJson(),
         });
 
   /// Si lleva datos de aire o de polen.

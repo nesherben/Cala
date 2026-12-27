@@ -262,6 +262,8 @@ class TestLocationService implements LocationService {
   final TestLab _lab;
 
   @override
+  bool precise = false;
+  @override
   Future<Place> locate() async {
     await Future<void>.delayed(const Duration(seconds: 1));
     if (_lab.location.failure case final failure?) throw failure;

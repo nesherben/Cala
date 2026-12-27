@@ -37,7 +37,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Primer arranque con dos opciones: «Usar mi ubicación» y «Buscar ciudad». El permiso solo se pide al tocar la primera.
 - La bienvenida cuenta qué hace la app y, en la versión de Play, ofrece conectar con Google Drive para guardar o recuperar el diario.
 - Búsqueda con hasta 6 resultados. Se guardan hasta 5 ciudades (C13 de `FUNCIONES.md`).
-- Solo ubicación aproximada, redondeada a 2 decimales.
+- Ubicación precisa, o la aproximada si es lo que se da; redondeada a 2 decimales al guardarla y al pedir el tiempo (petición del usuario, 27-12-2026: con la aproximada salía otra ciudad).
 - Si la búsqueda falla, se avisa y se ofrece «Usar mi ubicación».
 - **Hecha cuando:** funcionan permiso denegado, denegado para siempre y ubicación apagada.
 

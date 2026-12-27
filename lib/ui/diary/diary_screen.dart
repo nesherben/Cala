@@ -9,6 +9,7 @@ import '../../domain/diary.dart';
 import '../../domain/landscape.dart';
 import '../../scene/bitmaps.dart';
 import '../backup/backup_screen.dart';
+import '../backup/file_card.dart';
 import '../dates.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
@@ -261,6 +262,7 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
         ],
         const SizedBox(height: 12),
         const BackupCard(),
+        const DiaryFileCard(),
         if (byDate.isNotEmpty)
           Wrap(
             spacing: 8,

@@ -7,6 +7,10 @@ import 'package:http/http.dart' as http;
 /// tienda, y este código desaparece al compilar (`--flavor play`).
 const selfUpdates = appFlavor == 'github';
 
+/// Ponerlo a `true` el día que Cala salga al público en Google Play: hasta entonces, el
+/// enlace no se encuentra. Solo lo enseña la versión de GitHub.
+const playStoreLive = false;
+
 /// Una versión publicada. [sha256] es la suma que da GitHub del archivo.
 typedef Release = ({String version, String url, String sha256});
 

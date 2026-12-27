@@ -81,7 +81,7 @@ Añadidas al programar, el 23-12-2026:
 | G | 3 | En Pixelify Sans no se distinguen 2, 5 y 8 en letra pequeña, y la C parece una O | Fuente propia derivada, con otras cifras, C, G, Z y %. Se genera con `tool/make_font.py` |
 | H | 5.1 | En la noche polar, Open-Meteo no da `null`, sino amanecer igual a anochecer | Se detecta y decide el cálculo propio del sol |
 | I | 5.1 | Open-Meteo usa un desfase fijo toda la semana: con cambio de hora, sus días no empiezan a medianoche | Las fechas se calculan con la zona horaria de la ciudad |
-| J | 6 | Con precisión mínima, o si fallan los servicios de Google, no llega la ubicación | Precisión media y segundo intento directo a Android, de 6 s cada uno. El permiso sigue siendo solo el aproximado |
+| J | 6 | Con precisión mínima, o si fallan los servicios de Google, no llega la ubicación | Precisión media y segundo intento directo a Android, de 6 s cada uno. Desde la 1.20.0 se pide también el preciso |
 | K | 2.1 | Los textos sobre la escena pueden tapar la temperatura con letra grande | La temperatura baja lo que haga falta |
 
 ## 4. Forma de trabajo
@@ -94,7 +94,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.19.1 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 27-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.20.0 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 27-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).
@@ -106,5 +106,5 @@ Versión 1.19.1 de la app, publicada en GitHub y enviada a la prueba cerrada de 
 - **Tienda:** icono, gráfico, capturas, ficha y política de privacidad en `docs/tienda/`. Capturas del móvil en español y en inglés, y las de la esfera, hechas con la 1.16.2 y la 1.4.2; las de ciudad, con la 1.16.3 y la 1.4.3; la del fondo de pantalla, con la 1.16.4; Altea, Ålesund y el calendario lunar, con la 1.18.0.
 - **Comprobado en el emulador el 24-12-2026:** tamaño de tableta en vertical y variante de Play sin el actualizador ni su permiso. En Android 7.0 fallaba la conexión: corregido, sin repetir la prueba allí.
 - **Pruebas automáticas** en GitHub con cada subida.
-- **Enlace a Google Play:** en el README desde el 27-12-2026, antes de salir al público (petición del usuario); avisa de que puede no encontrarse mientras dure la prueba cerrada. **Al salir al público:** quitar ese aviso y poner el enlace también dentro de la versión de GitHub. Las firmas son distintas: hay que desinstalar una para poner la otra, y en GitHub no hay copia en Drive; falta una forma de llevarse el diario.
+- **Enlace a Google Play:** en el README desde el 27-12-2026, antes de salir al público (petición del usuario); avisa de que puede no encontrarse mientras dure la prueba cerrada. **Al salir al público:** quitar ese aviso y poner `playStoreLive` a `true` en `lib/data/updater.dart`, que enseña el enlace en la versión de GitHub. Las firmas son distintas: hay que desinstalar una para poner la otra, y en GitHub no hay copia en Drive; el diario se lleva en un archivo desde la 1.20.0.
 - **Sin comprobar:** reloj real, móvil real de gama media y TalkBack con una persona.
