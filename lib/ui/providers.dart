@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/trusted_client.dart';
+import '../data/back_gesture.dart';
 import '../data/air_quality_api.dart';
 import '../data/climate_api.dart';
 import '../data/app_version.dart';
@@ -65,6 +66,7 @@ final repositoryProvider = Provider<WeatherRepository>((ref) {
 final geocodingProvider = Provider<GeocodingApi>(
   (ref) => GeocodingApi(ref.watch(httpProvider)),
 );
+final backGestureProvider = Provider<BackGesture>((_) => BackGesture());
 final locationProvider = Provider<LocationService>((_) => LocationService());
 final imageSharerProvider = Provider<ImageSharer>(
   (_) => ImageSharer(getTemporaryDirectory),

@@ -59,9 +59,13 @@ bool _dozing(SceneState s) =>
     s.heat < .5 &&
     (s.night > .5 || s.hour >= 14 && s.hour < 16);
 
-/// [gifts]: cuántos regalos de [PetGift] tiene ya.
-Uint32List petStrip(SceneState state, {int gifts = 0}) {
-  final (across, tall) = petSheet;
+/// [gifts]: cuántos regalos de [PetGift] tiene ya. [moods]: las filas que se quieren.
+Uint32List petStrip(
+  SceneState state, {
+  int gifts = 0,
+  List<PetMood> moods = PetMood.values,
+}) {
+  final across = petSheet.$1, tall = petHeight * moods.length;
   final out = Uint32List(across * tall);
   final back = _backdrop(state), b = ToneBuffer(_wide, _high);
   settle(back);
@@ -76,7 +80,7 @@ Uint32List petStrip(SceneState state, {int gifts = 0}) {
   _seat(seat, state);
   // En la tormenta se esconde tras la roca: sin cojín.
   if (gifts > PetGift.cushion.index && state.storm < .5) _cushion(seat, state);
-  for (final mood in PetMood.values) {
+  for (final (row, mood) in moods.indexed) {
     for (var i = 0; i < petFrames; i++) {
       final (seconds, cat, toy) = _pose(state, mood, i);
       cat.collar = gifts > PetGift.collar.index;
@@ -99,7 +103,7 @@ Uint32List petStrip(SceneState state, {int gifts = 0}) {
       dither(b, palette, pixels);
       final big = withDetails(pixels, _wide, _high, b.details, inks);
       for (var y = 0; y < petHeight; y++) {
-        final to = (mood.index * petHeight + y) * across + i * petWidth;
+        final to = (row * petHeight + y) * across + i * petWidth;
         out.setRange(to, to + petWidth, big, y * petWidth);
       }
     }

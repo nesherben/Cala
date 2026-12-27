@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../../core/strings.dart';
 import '../../core/units.dart';
 import '../../scene/bitmaps.dart';
+import '../widgets/edge_drag.dart';
 import '../widgets/motion.dart';
 import '../widgets/scene_theme.dart';
 import '../dates.dart';
@@ -134,25 +135,28 @@ class _HourBarsState extends State<HourBars>
           }
 
           // Solo gestos horizontales: el vertical sigue desplazando la pantalla.
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (d) => pick(d.localPosition),
-            onHorizontalDragStart: (d) => pick(d.localPosition),
-            onHorizontalDragUpdate: (d) => pick(d.localPosition),
-            child: AnimatedBuilder(
-              animation: _move,
-              builder: (context, _) => CustomPaint(
-                size: Size(
-                  box.maxWidth,
-                  _BarsPainter._floor + 6 + scaler.scale(14) * 1.4,
-                ),
-                painter: _BarsPainter(
-                  view,
-                  t,
-                  scaler,
-                  DefaultTextStyle.of(context).style,
-                  _now,
-                  _skyFor(box.maxWidth),
+          return EdgeDrag(
+            onDrag: (part) => pick(Offset(part * box.maxWidth, 0)),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) => pick(d.localPosition),
+              onHorizontalDragStart: (d) => pick(d.localPosition),
+              onHorizontalDragUpdate: (d) => pick(d.localPosition),
+              child: AnimatedBuilder(
+                animation: _move,
+                builder: (context, _) => CustomPaint(
+                  size: Size(
+                    box.maxWidth,
+                    _BarsPainter._floor + 6 + scaler.scale(14) * 1.4,
+                  ),
+                  painter: _BarsPainter(
+                    view,
+                    t,
+                    scaler,
+                    DefaultTextStyle.of(context).style,
+                    _now,
+                    _skyFor(box.maxWidth),
+                  ),
                 ),
               ),
             ),

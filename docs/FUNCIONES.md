@@ -519,6 +519,10 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.20.1
+- Mientras se prepara el fondo que cambia solo, la pantalla se oscurece un poco y Cala, en un icono pequeño en el centro, juega con su ovillo sobre «Preparando...», con los puntos en movimiento (petición del usuario, 27-12-2026).
+- Arrastrar las horas desde el borde de la pantalla ya no cierra la app: Android lo tomaba como «atrás» (petición del usuario, 27-12-2026). También en la hora del fondo a tu gusto.
+
 ### Versión 1.20.0
 - **Llevar el diario** en un archivo, en las dos versiones: se guarda donde se elija y se trae en otro móvil o al pasar de la versión de GitHub a la de Google Play. Solo añade los días que falten.
 - Al tirar para actualizar otra vez mientras aún actualizaba, «Suelta para actualizar» se quedaba puesto.

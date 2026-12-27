@@ -160,6 +160,8 @@ class FakeLocation implements LocationService {
 }
 
 class FakePublisher implements WidgetPublisher {
+  /// Lo que tarda en dibujar, si se quiere ver la espera.
+  Completer<void>? wait;
   final published = <Forecast>[];
   final units = <Units>[];
   final festive = <bool>[];
@@ -176,6 +178,7 @@ class FakePublisher implements WidgetPublisher {
     this.festive.add(festive);
     published.add(f);
     units.add(u);
+    await wait?.future;
   }
 }
 
@@ -863,6 +866,56 @@ void main() {
     expect(find.text('Teruel'), findsOneWidget);
     expect((w.location.asked, w.location.looked), (1, 2));
     expect(w.store.names, ['Teruel']);
+  });
+
+  testWidgets('desde el borde se arrastran las horas', (tester) async {
+    final zones = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('cala/platform'),
+      (call) async {
+        if (call.method == 'keepBackOut') {
+          zones.add(call.arguments as List<Object?>);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('cala/platform'),
+        null,
+      ),
+    );
+    await open(tester, World()..location.town = 'Sagunto');
+    await tapText(tester, 'Usar mi ubicación');
+    await tester.drag(find.byType(HourBars), const Offset(0, -40));
+    await settle(tester);
+    final dots = tester.view.devicePixelRatio;
+    final bars = tester.getRect(find.byType(HourBars));
+    // De lado a lado, y a la altura de las barras también tras desplazarse.
+    expect(zones.last.first, 0);
+    expect(zones.last[1], closeTo((bars.top - 12) * dots, 1));
+    expect(zones.last[2], closeTo(tester.view.physicalSize.width, 1));
+    // Android no hace caso a más de 200 por borde.
+    expect(
+      ((zones.last[3]! as int) - (zones.last[1]! as int)) / dots,
+      lessThan(200),
+    );
+    // Con otra pantalla delante, «atrás» vuelve a ser «atrás».
+    await tapText(tester, 'Buscar');
+    expect(zones.last, isEmpty);
+    await tester.tap(find.text('Cerrar').last);
+    await settle(tester);
+    expect(zones.last, hasLength(4));
+    // Y el dedo que empieza en el margen, junto a las barras, mueve la hora.
+    expect(find.text('18:30 hoy'), findsOneWidget);
+    final y = tester.getRect(find.byType(HourBars)).center.dy;
+    final finger = await tester.startGesture(Offset(1, y));
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveBy(Offset(bars.left + bars.width * 2.5 / 24 - 31, 0));
+    await tester.pump();
+    expect(find.text('02:00 hoy'), findsOneWidget);
+    await finger.up();
+    await settle(tester);
   });
 
   testWidgets('con la ubicación precisa, corrige la ciudad', (tester) async {
@@ -1722,7 +1775,20 @@ void main() {
     expect(seen, containsAll(['Lluvia', 'Tormenta', 'Despejado']));
     expectNoCuts(tester);
     final before = w.publisher.published.length;
+    // Mientras se preparan, Cala juega y no se puede tocar nada más.
+    w.publisher.wait = Completer();
     await tapText(tester, 'Ver y poner');
+    expect(find.textContaining('Preparando...'), findsOneWidget);
+    expect(w.wallpaper.previews, 0);
+    await tester.tap(find.text('Uno a tu gusto'), warnIfMissed: false);
+    await tester.pump();
+    expect(find.text('Como ahora'), findsNothing);
+    expect(find.textContaining('Preparando...'), findsOneWidget);
+    expectNoCuts(tester);
+    w.publisher.wait!.complete();
+    w.publisher.wait = null;
+    await settle(tester);
+    expect(find.textContaining('Preparando...'), findsNothing);
     // Las imágenes, antes que la vista previa.
     expect(w.wallpaper.prepared, isTrue);
     expect(w.publisher.published.length, before + 1);

@@ -25,9 +25,11 @@ import '../units/units_controller.dart';
 import '../widgets/motion.dart';
 import '../widgets/pixel_options.dart';
 import '../widgets/scene_page.dart';
+import '../widgets/edge_drag.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 import '../share/share_card.dart';
+import 'preparing.dart';
 import 'wallpaper_image.dart';
 import 'wallpaper_tour.dart';
 
@@ -80,6 +82,9 @@ class WallpaperScreen extends ConsumerStatefulWidget {
 
 class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   bool _busy = false;
+
+  /// Se están preparando las imágenes del que cambia solo: tarda.
+  bool _preparing = false;
 
   /// Sin panel, con un reloj y unos iconos de muestra.
   bool _whole = false;
@@ -146,18 +151,25 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   Future<String?> _openLive() async {
     final wallpaper = ref.read(wallpaperProvider);
     final forecast = ref.read(homeProvider).forecast;
-    await wallpaper.prepare();
-    if (forecast != null) {
-      await ref
-          .read(widgetPublisherProvider)
-          .publish(
-            forecast,
-            ref.read(unitsProvider),
-            festive: ref.read(festiveProvider),
-            landscape: ref.read(landscapeChoiceProvider),
-          );
+    setState(() => _preparing = true);
+    try {
+      await wallpaper.prepare();
+      if (forecast != null) {
+        await ref
+            .read(widgetPublisherProvider)
+            .publish(
+              forecast,
+              ref.read(unitsProvider),
+              festive: ref.read(festiveProvider),
+              landscape: ref.read(landscapeChoiceProvider),
+            );
+      }
+      // Si se ha vuelto atrás entretanto, ya no se quiere.
+      if (!mounted) return null;
+      return await wallpaper.openLive() ? null : tr.wallpaperByHand;
+    } finally {
+      if (mounted) setState(() => _preparing = false);
     }
-    return await wallpaper.openLive() ? null : tr.wallpaperByHand;
   }
 
   Future<String?> _set(
@@ -235,53 +247,58 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
       },
       child: Scaffold(
         backgroundColor: t.back,
-        body: LayoutBuilder(
-          builder: (context, screen) => Column(
-            children: [
-              Expanded(
-                child: _Stage(
-                  preview: moving
-                      ? WallpaperTour(dream, info, stop: _stop, paused: _busy)
-                      : live
-                      ? _Preview(dream, info)
-                      : _Pager(
-                          count: _lands.length,
-                          index: at,
-                          still: _busy,
-                          page: (i) => _Preview(_dream(scene, _lands[i]), info),
-                          onChanged: (i) => _pick(scene, i),
-                        ),
-                  name: live ? null : tr.landscapeName(_lands[at]),
-                  stop: moving ? _stop : null,
-                  height: screen.maxHeight,
-                  whole: _whole,
-                  onTurn: () => setState(() => _whole = !_whole),
-                  onReset: !live && _changed
-                      ? () => _change(() {
-                          _hour = _moon = null;
-                          _sky = null;
-                          _land = null;
-                          _people = null;
-                          _season = null;
-                          _decor = null;
-                        })
-                      : null,
+        body: Preparing(
+          scene,
+          on: _preparing,
+          child: LayoutBuilder(
+            builder: (context, screen) => Column(
+              children: [
+                Expanded(
+                  child: _Stage(
+                    preview: moving
+                        ? WallpaperTour(dream, info, stop: _stop, paused: _busy)
+                        : live
+                        ? _Preview(dream, info)
+                        : _Pager(
+                            count: _lands.length,
+                            index: at,
+                            still: _busy,
+                            page: (i) =>
+                                _Preview(_dream(scene, _lands[i]), info),
+                            onChanged: (i) => _pick(scene, i),
+                          ),
+                    name: live ? null : tr.landscapeName(_lands[at]),
+                    stop: moving ? _stop : null,
+                    height: screen.maxHeight,
+                    whole: _whole,
+                    onTurn: () => setState(() => _whole = !_whole),
+                    onReset: !live && _changed
+                        ? () => _change(() {
+                            _hour = _moon = null;
+                            _sky = null;
+                            _land = null;
+                            _people = null;
+                            _season = null;
+                            _decor = null;
+                          })
+                        : null,
+                  ),
                 ),
-              ),
-              AnimatedSize(
-                duration: motion(context),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                child: _whole
-                    ? const SizedBox(width: double.infinity)
-                    : ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: screen.maxHeight * .62,
+                AnimatedSize(
+                  duration: motion(context),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: _whole
+                      ? const SizedBox(width: double.infinity)
+                      : ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: screen.maxHeight * .62,
+                          ),
+                          child: _panel(scene, dream, info, live),
                         ),
-                        child: _panel(scene, dream, info, live),
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1019,16 +1036,19 @@ class _HourSlider extends StatelessWidget {
             ],
           ),
         ),
-        Slider(
-          value: hour.clamp(0, 23),
-          max: 23,
-          divisions: 23,
-          // Sin el margen de fábrica: alineada con lo demás.
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          activeColor: t.text,
-          inactiveColor: t.mid,
-          semanticFormatterCallback: clock,
-          onChanged: onChanged,
+        EdgeDrag(
+          onDrag: (part) => onChanged((part * 23).roundToDouble()),
+          child: Slider(
+            value: hour.clamp(0, 23),
+            max: 23,
+            divisions: 23,
+            // Sin el margen de fábrica: alineada con lo demás.
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            activeColor: t.text,
+            inactiveColor: t.mid,
+            semanticFormatterCallback: clock,
+            onChanged: onChanged,
+          ),
         ),
       ],
     );

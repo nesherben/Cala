@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.location.Address
 import android.location.Geocoder
 import android.media.AudioManager
@@ -13,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -98,6 +100,10 @@ class CalaActivity : FlutterActivity() {
                     "cityTouch" -> {
                         result.success(cityTouch)
                         cityTouch = null
+                    }
+                    "keepBackOut" -> {
+                        keepBackOut(call.arguments as List<*>)
+                        result.success(null)
                     }
                     "canAddWidget" -> result.success(canAddWidget())
                     "addWidget" -> result.success(addWidget(call.arguments as String))
@@ -235,6 +241,14 @@ class CalaActivity : FlutterActivity() {
             }
             reply(found)
         }
+    }
+
+    /** Zonas donde deslizar desde el borde no es «atrás»: cuatro lados cada una, en píxeles. */
+    private fun keepBackOut(sides: List<*>) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val view = findViewById<View>(FLUTTER_VIEW_ID) ?: return
+        view.systemGestureExclusionRects = sides.map { it as Int }.chunked(4)
+            .map { (left, top, right, bottom) -> Rect(left, top, right, bottom) }
     }
 
     private fun canAddWidget() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
