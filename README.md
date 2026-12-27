@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nesherben/cala/releases/latest"><b>⬇ Descargar · Download</b></a>
+  <a href="https://play.google.com/store/apps/details?id=io.github.nesherben.cala"><b>▶ Google Play</b></a>
+  &nbsp;·&nbsp; <a href="https://github.com/nesherben/cala/releases/latest"><b>⬇ APK</b></a>
   &nbsp;·&nbsp; <a href="#español">Español</a>
   &nbsp;·&nbsp; <a href="#english">English</a>
 </p>
@@ -169,6 +170,12 @@ Una esfera para Wear OS 5 o posterior, con el tiempo y las fases de la luna. Mue
 
 ### Instalar
 
+**[Cala en Google Play](https://play.google.com/store/apps/details?id=io.github.nesherben.cala)**: es lo más cómodo, porque se actualiza sola desde la tienda. Si el enlace dice que no se ha encontrado, es que todavía está en pruebas con un grupo cerrado; mientras tanto, usa el APK.
+
+> ¿Ya tienes Cala con el APK? Para pasar a la de Google Play hay que desinstalarla antes, y con ella se borra el diario de ese móvil.
+
+Con el APK, desde GitHub:
+
 1. En [la última versión](https://github.com/nesherben/cala/releases/latest), descarga `Cala-….apk` en un móvil con Android 7 o posterior y ábrelo. Si tu móvil es de 64 bits (arm64), como casi todos los actuales, te vale `Cala-…-arm64.apk`, que pesa menos de la mitad.
 2. Android pedirá permiso para instalar aplicaciones de esa procedencia.
 3. Las versiones siguientes las avisa la propia aplicación, y las instala si quieres. Mientras se descarga, un gato corre por la barra. Si se corta la conexión, se sienta a esperar y la descarga sigue cuando vuelve; si la cancelas, se cae.
@@ -265,7 +272,9 @@ To set another city, touch and hold the widget and tap its settings button.
 
 **Cala lives on your home screen.** Now and then a speech bubble shows what it wants: a fish, the ball of yarn or some strokes. Tap it and it gets it. When it wants nothing, it plays a different game depending on whether you tap its head, its body, the air or the ground. The more you give it what it asks for, the fonder it grows, and presents arrive over time: a collar with a tag, a cushion and a cardboard box, its favourite place to sleep. It waves in the morning, naps after lunch and sleeps at night. If you are busy, no harm done: it never gets ill, sulks or sends you notifications.
 
-**To install,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
+**To install,** get [Cala on Google Play](https://play.google.com/store/apps/details?id=io.github.nesherben.cala), which keeps itself up to date. If the link says it was not found, it is still in closed testing; use the APK in the meantime. If you already have Cala from the APK, you need to uninstall it first, which deletes the diary on that phone.
+
+**With the APK,** open [the latest release](https://github.com/nesherben/cala/releases/latest) on a phone with Android 7 or later, download `Cala-….apk` and open it. On a 64-bit (arm64) phone, as most are now, `Cala-…-arm64.apk` is less than half the size. Android will ask you to allow installs from that source. After that, the app tells you when there is a new version. A cat runs along the bar while it downloads. If the connection drops, the cat sits and the download resumes when it is back; cancel it and the cat falls off. The watch face is `Cala-reloj-….apk`, installed on the watch with `adb`.
 
 #### A coffee for Cala
 
