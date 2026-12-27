@@ -239,35 +239,29 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
             "${now.getInt("temp")}°${index!!.optString("unit")} · ${if (stale) staleText else skyName(now)}",
             "$city · $range",
             colors[2],
-            degreesIcon(now.getInt("temp")),
-            petStrip?.let { petFace(it) },
-            // Con el ancho de una notificación y su alto máximo caben las horas siguientes.
-            draw(400f, 200f),
+            NoticeCard.strip(
+                context,
+                window(now, NoticeCard.PICTURE, NoticeCard.LOW),
+                "${now.getInt("temp")}° · ${if (stale) staleShort else skyName(now)}",
+                "$city · $range",
+                ink,
+                back,
+            ),
+            // Con el alto máximo de una notificación caben las horas siguientes.
+            draw(NoticeCard.WIDE, NoticeCard.TALL),
         )
     }
 
-    /** Los grados, en blanco: Android los tiñe en la barra de estado. */
-    private fun degreesIcon(temp: Int): Bitmap {
-        val set = index!!.getJSONObject("glyphs").getJSONObject("10")
-        val glyphs = "$temp".map { set.getJSONArray("$it") }
-        val side = (24 * screenDensity).roundToInt()
-        val wide = glyphs.sumOf { it.getString(0).length + 1 } - 1
-        val tall = glyphs[0].length()
-        val dot = max(1, side / max(wide, tall))
-        val out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        val paint = Paint().apply { color = Color.WHITE }
-        var left = (side - wide * dot) / 2
-        val top = (side - tall * dot) / 2
-        for (g in glyphs) {
-            eachDot(g) { i, j ->
-                val x = (left + i * dot).toFloat()
-                val y = (top + j * dot).toFloat()
-                c.drawRect(x, y, x + dot, y + dot, paint)
-            }
-            left += (g.getString(0).length + 1) * dot
+    /** Un trozo de la escena, sin nada escrito. */
+    private fun window(now: JSONObject, widthDp: Float, heightDp: Float): Bitmap {
+        density = screenDensity
+        val w = dp(widthDp).roundToInt()
+        val h = dp(heightDp).roundToInt()
+        val size = ceil(w / cell.toFloat()).toInt() to ceil(h / cell.toFloat()).toInt()
+        sizes += size
+        return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+            drawScene(Canvas(it), now, w, h, size, cell.toFloat())
         }
-        return out
     }
 
     /** Imágenes por fila y filas de la lámina del gato; `null` en las de antes, de una fila. */
@@ -300,22 +294,6 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         } finally {
             reader.recycle()
         }
-    }
-
-    /** Cala en un cuadrado, del primer fotograma de su lámina. */
-    private fun petFace(name: String): Bitmap? {
-        val (row, frames) = petRow(name, 0) ?: return null
-        val side = min(row.width / frames, row.height)
-        val left = (row.width / frames - side) / 2
-        val dot = max(1, ceil(64 * screenDensity / side).toInt())
-        val out = Bitmap.createBitmap(side * dot, side * dot, Bitmap.Config.ARGB_8888)
-        Canvas(out).drawBitmap(
-            row,
-            Rect(left, row.height - side, left + side, row.height),
-            Rect(0, 0, side * dot, side * dot),
-            Paint().apply { isFilterBitmap = false },
-        )
-        return out
     }
 
     /**

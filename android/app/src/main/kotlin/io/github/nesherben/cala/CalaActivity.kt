@@ -122,11 +122,8 @@ class CalaActivity : FlutterActivity() {
                             Handler(Looper.getMainLooper()).post { result.success(done) }
                         }
                     }
-                    "setRainAlerts" -> (call.arguments as Boolean).let { on ->
+                    "setWeatherAlerts" -> (call.arguments as Boolean).let { on ->
                         notify(on, result) { setAlerts(on) }
-                    }
-                    "setWeatherNews" -> (call.arguments as Boolean).let { on ->
-                        notify(on, result) { setNews(on) }
                     }
                     "openBatterySaver" -> try {
                         startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
@@ -177,12 +174,6 @@ class CalaActivity : FlutterActivity() {
     private fun setAlerts(on: Boolean): Boolean {
         val works = on && Background.canNotify(this)
         Background.setAlerts(applicationContext, works)
-        return works
-    }
-
-    private fun setNews(on: Boolean): Boolean {
-        val works = on && Background.canNotify(this)
-        Background.setNews(applicationContext, works)
         return works
     }
 

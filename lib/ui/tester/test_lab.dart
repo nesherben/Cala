@@ -11,7 +11,8 @@ import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/notice_picture.dart';
 import '../../data/place_store.dart';
-import '../../data/rain_alerts.dart';
+import '../../data/weather_alerts.dart';
+import '../../domain/weather_news.dart';
 import '../../data/share_store.dart';
 import '../../data/sound_store.dart';
 import '../../data/units_store.dart';
@@ -399,7 +400,7 @@ class TestWeatherNotice implements WeatherNotice {
   Future<bool> set(bool on) async => _on = on;
 }
 
-class TestRainAlerts implements RainAlerts {
+class TestWeatherAlerts implements WeatherAlerts {
   bool _on = false;
 
   @override
@@ -407,12 +408,24 @@ class TestRainAlerts implements RainAlerts {
   @override
   Future<bool> set(bool on) async => _on = on;
   @override
-  Future<DateTime?> last() async => null;
+  Future<DateTime?> lastRain() async => null;
   @override
-  Future<void> show(
+  Future<LastNews?> last() async => null;
+  @override
+  Future<void> showRain(
     String title,
     String text,
     DateTime start, {
+    required String channel,
+    NoticePicture? picture,
+  }) async {}
+  @override
+  Future<void> show(
+    String title,
+    String text, {
+    required NewsKind kind,
+    required DateTime now,
+    required DateTime until,
     required String channel,
     NoticePicture? picture,
   }) async {}

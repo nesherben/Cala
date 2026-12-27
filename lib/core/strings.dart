@@ -415,10 +415,10 @@ class Strings {
     'Desliza el dedo por las horas y verás cambiar el cielo. Y siete días.',
     'Slide across the hours and watch the sky change. Plus seven days.',
   );
-  String get featureRain => _t('Aviso de lluvia', 'Rain alerts');
-  String get featureRainText => _t(
-    'Si lo enciendes, te avisa antes de que llueva.',
-    'Turn them on to know before it rains.',
+  String get featureAlerts => _t('Avisos del tiempo', 'Weather alerts');
+  String get featureAlertsText => _t(
+    'Si los enciendes, te avisa de lluvia, tormentas, nieve, calor o heladas.',
+    'Turn them on to hear about rain, storms, snow, heat or frost.',
   );
   String get featureLands =>
       _t('Un paisaje para cada lugar', 'A landscape for every place');
@@ -593,31 +593,25 @@ class Strings {
       _t('El tiempo en una notificación', 'Weather in a notification');
   String get weatherNoticeOn => _t('Tenerlo siempre a mano', 'Keep it at hand');
   String get weatherNoticeNote => _t(
-    'Los grados arriba, en la barra de estado, y la escena al desplegarla. Se '
+    'Los grados y el cielo de ahora, y la escena al desplegarla. Se '
         'renueva sola y no suena. Si la quitas, vuelve al día siguiente.',
-    'The temperature up in the status bar, and the scene when you expand it. It '
+    'The temperature and sky right now, and the scene when you expand it. It '
         'updates on its own and makes no sound. If you dismiss it, it comes '
         'back the next day.',
   );
-  String get rainAlerts => _t('Avisos de lluvia', 'Rain alerts');
-  String get rainAlertsOn =>
-      _t('Avisar si va a llover', 'Tell me before it rains');
-  String get rainAlertsNote => _t(
-    'Hasta dos horas antes, para la última ciudad que hayas mirado. De 22 a 8 '
-        'no suena. Android puede retrasarlo para ahorrar batería.',
-    'Up to two hours ahead, for the last city you viewed. Silent from 22:00 to '
-        '08:00. Android may delay it to save battery.',
-  );
-  String get newsAlerts => _t('Cambios del tiempo', 'Weather changes');
-  String get newsAlertsOn =>
-      _t('Avisar de lo destacado', 'Tell me the highlights');
-  String get newsAlertsNote => _t(
-    'Tormenta, nieve, viento fuerte, mucho calor, heladas, un cambio grande de '
-        'temperatura o el sol tras un día gris. Uno al día como mucho, salvo '
-        'que venga algo más importante. De 22 a 8 no suena.',
-    'Storms, snow, strong wind, very hot days, frost, a big change in '
-        'temperature or sun after a grey day. One a day at most, unless '
-        'something more important is coming. Silent from 22:00 to 08:00.',
+  String get weatherAlerts => _t('Avisos del tiempo', 'Weather alerts');
+  String get weatherAlertsOn =>
+      _t('Avisar de lo que viene', 'Tell me what\'s coming');
+  String get weatherAlertsNote => _t(
+    'La lluvia, hasta dos horas antes. Y tormenta, nieve, viento fuerte, mucho '
+        'calor, heladas, un cambio grande de temperatura o el sol tras un día '
+        'gris: de eso, uno al día como mucho, salvo que venga algo más '
+        'importante. Para la última ciudad que hayas mirado. De 22 a 8 no '
+        'suena.',
+    'Rain, up to two hours ahead. Plus storms, snow, strong wind, very hot '
+        'days, frost, a big change in temperature or sun after a grey day: one '
+        'of those a day at most, unless something more important is coming. For '
+        'the last city you viewed. Silent from 22:00 to 08:00.',
   );
   String newsTitle(NewsKind kind, String? city) {
     final what = switch (kind) {
@@ -671,7 +665,7 @@ class Strings {
         'turn it off.',
   );
   String get openSaver => _t('Apagar el ahorro', 'Turn off battery saver');
-  String get rainAlertsDenied => _t(
+  String get alertsDenied => _t(
     'Android no deja que Cala avise. Permite sus notificaciones en los ajustes '
         'del móvil.',
     'Android is not letting Cala notify you. Allow its notifications in your '

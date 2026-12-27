@@ -6,19 +6,27 @@ import '../domain/landscape.dart';
 import '../domain/scene_mapping.dart';
 import '../scene/cat_play.dart';
 import '../scene/palettes.dart';
-import '../scene/pet_strip.dart';
 import '../scene/scene_colors.dart';
 import '../scene/scene_engine.dart';
 import '../scene/scene_params.dart';
 import '../scene/snapshot.dart';
 import 'indexed_png.dart';
 
-/// El dibujo de un aviso: la escena de lo que viene, Cala de cerca con ese tiempo y el color
-/// que lo acompaña.
-typedef NoticePicture = ({Uint8List scene, Uint8List cat, int color});
+/// El dibujo de un aviso: la escena de lo que viene y sus colores: el que la acompaña, el de la
+/// letra y el del fondo de la letra.
+typedef NoticePicture = ({
+  Uint8List scene,
+  Uint8List small,
+  int color,
+  int ink,
+  int back,
+});
 
 /// Puntos de la escena: el doble de ancha que alta, como la imagen de una notificación.
 const _wide = 220, _high = 110;
+
+/// Y del trozo que se ve con la notificación plegada.
+const _smallWide = 48, _smallHigh = 29;
 
 /// La escena de la ciudad a la hora [at]; `null` si la previsión no llega hasta ahí.
 NoticePicture? noticePicture(
@@ -48,18 +56,17 @@ NoticePicture? noticePicture(
       snap: true,
     );
   final colors = SceneColors(ScenePalette.forState(state));
-  final engine = SceneEngine(_wide, _high)
-    ..render(state, snapshotMoment(state), play: CatPlay());
-  // Del primer dibujo de su widget, el cuadrado de abajo, que es donde está.
-  final strip = petStrip(state, moods: const [PetMood.rest]);
-  final cat = Uint32List(petWidth * petWidth);
-  for (var y = 0; y < petWidth; y++) {
-    final from = (y + petHeight - petWidth) * petSheet.$1;
-    cat.setRange(y * petWidth, (y + 1) * petWidth, strip, from);
+  Uint8List scene(int wide, int high) {
+    final engine = SceneEngine(wide, high)
+      ..render(state, snapshotMoment(state), play: CatPlay());
+    return encodeIndexedPng(engine.pixels, wide, high, colors);
   }
+
   return (
-    scene: encodeIndexedPng(engine.pixels, _wide, _high, colors),
-    cat: encodeIndexedPng(cat, petWidth, petWidth, colors),
+    scene: scene(_wide, _high),
+    small: scene(_smallWide, _smallHigh),
     color: colors.argb[2],
+    ink: colors.argb[4],
+    back: colors.argb[0],
   );
 }

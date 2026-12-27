@@ -45,7 +45,7 @@ class OnboardingPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _Feature(clockBitmap, tr.featureHours, tr.featureHoursText),
-        _Feature(dropBitmap, tr.featureRain, tr.featureRainText),
+        _Feature(megaphoneBitmap, tr.featureAlerts, tr.featureAlertsText),
         _Feature(peaksBitmap, tr.featureLands, tr.featureLandsText),
         _Feature(diaryBitmap, tr.featureDiary, tr.featureDiaryText),
         _Feature(widgetsBitmap, tr.widgets, tr.featureWidgetsText),

@@ -14,7 +14,6 @@ import 'package:cala/data/landscape_store.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/battery.dart';
 import 'package:cala/data/notice_picture.dart';
-import 'package:cala/data/rain_alerts.dart';
 import 'package:cala/data/weather_alerts.dart';
 import 'package:cala/domain/weather_news.dart';
 import 'package:cala/domain/diary.dart';
@@ -410,26 +409,6 @@ class FakeNotice implements WeatherNotice {
   Future<bool> set(bool value) async => on = value && allowed;
 }
 
-class FakeNews implements WeatherAlerts {
-  bool on = false;
-  @override
-  Future<bool> isOn() async => on;
-  @override
-  Future<bool> set(bool value) async => on = value;
-  @override
-  Future<LastNews?> last() async => null;
-  @override
-  Future<void> show(
-    String title,
-    String text, {
-    required NewsKind kind,
-    required DateTime now,
-    required DateTime until,
-    required String channel,
-    NoticePicture? picture,
-  }) async {}
-}
-
 class FakeBattery implements Battery {
   BatteryState state = (held: false, saving: false);
   int opened = 0;
@@ -439,19 +418,31 @@ class FakeBattery implements Battery {
   Future<void> openSaver() async => opened++;
 }
 
-class FakeAlerts implements RainAlerts {
+class FakeAlerts implements WeatherAlerts {
   bool on = false, allowed = true;
   @override
   Future<bool> isOn() async => on;
   @override
   Future<bool> set(bool value) async => on = value && allowed;
   @override
-  Future<DateTime?> last() async => null;
+  Future<DateTime?> lastRain() async => null;
   @override
-  Future<void> show(
+  Future<LastNews?> last() async => null;
+  @override
+  Future<void> showRain(
     String title,
     String text,
     DateTime start, {
+    required String channel,
+    NoticePicture? picture,
+  }) async {}
+  @override
+  Future<void> show(
+    String title,
+    String text, {
+    required NewsKind kind,
+    required DateTime now,
+    required DateTime until,
     required String channel,
     NoticePicture? picture,
   }) async {}
@@ -501,7 +492,6 @@ class World {
   final backups = FakeBackups();
   final link = FakeLink();
   final alerts = FakeAlerts();
-  final news = FakeNews();
   final battery = FakeBattery();
   final notice = FakeNotice();
   final soundStore = FakeSoundStore();
@@ -549,9 +539,8 @@ class World {
       driveBackupProvider.overrideWithValue(drive),
       backupStoreProvider.overrideWithValue(backups),
       diaryLinkProvider.overrideWithValue(link),
-      rainAlertsProvider.overrideWithValue(alerts),
       weatherNoticeProvider.overrideWithValue(notice),
-      weatherAlertsProvider.overrideWithValue(news),
+      weatherAlertsProvider.overrideWithValue(alerts),
       batteryProvider.overrideWithValue(battery),
       widgetPublisherProvider.overrideWithValue(publisher),
       wallpaperLookProvider.overrideWithValue(look),
@@ -1755,7 +1744,7 @@ void main() {
     final w = World()..drive = (FakeDrive()..days = [old]);
     await open(tester, w, size: const Size(360, 740));
     expect(find.text('Qué hace Cala'), findsOneWidget);
-    expect(find.text('Aviso de lluvia'), findsOneWidget);
+    expect(find.text('Avisos del tiempo'), findsOneWidget);
     expectNoCuts(tester);
     // Se ofrece sin pedir la cuenta, y se conecta aquí mismo.
     expect(w.backups.note, isNull);
@@ -2223,24 +2212,24 @@ void main() {
     expect(find.text('¿Cómo estás hoy?'), findsOneWidget);
   });
 
-  testWidgets('los avisos de lluvia se encienden, o dicen por qué no', (
+  testWidgets('los avisos del tiempo se encienden, o dicen por qué no', (
     tester,
   ) async {
     final w = World(place: madrid)..alerts.allowed = false;
     await open(tester, w);
     await tapText(tester, 'Ajustes');
-    await tapText(tester, 'Avisar si va a llover');
+    await tapText(tester, 'Avisar de lo que viene');
     expect(w.alerts.on, isFalse);
     expect(find.textContaining('Android no deja'), findsOneWidget);
     await tapText(tester, 'Abrir ajustes de la app');
     expect(w.location.openedApp, isTrue);
     w.alerts.allowed = true;
-    await tapText(tester, 'Avisar si va a llover');
+    await tapText(tester, 'Avisar de lo que viene');
     expect(w.alerts.on, isTrue);
     expect(find.textContaining('Android no deja'), findsNothing);
   });
 
-  testWidgets('los cambios del tiempo, y el ahorro de batería si estorba', (
+  testWidgets('con avisos encendidos, el ahorro de batería si estorba', (
     tester,
   ) async {
     addTearDown(() => tr = const Strings('es'));
@@ -2258,8 +2247,8 @@ void main() {
       await tapText(tester, tr.settings);
       // Sin nada encendido, el ahorro no estorba.
       expect(find.text(tr.battery), findsNothing);
-      await tapText(tester, tr.newsAlertsOn);
-      expect((w.news.on, w.alerts.on), (true, false));
+      await tapText(tester, tr.weatherAlertsOn);
+      expect(w.alerts.on, isTrue);
       expect(find.text(tr.battery), findsOneWidget);
       expectNoCuts(tester);
       await tapText(tester, tr.openAppSettings);

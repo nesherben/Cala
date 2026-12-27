@@ -65,7 +65,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       forcedLandscapeProvider.overrideWith((_) => _lab.landscape),
       diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
       diaryLinkProvider.overrideWithValue(TestDiaryLink()),
-      rainAlertsProvider.overrideWithValue(TestRainAlerts()),
+      weatherAlertsProvider.overrideWithValue(TestWeatherAlerts()),
       weatherNoticeProvider.overrideWithValue(TestWeatherNotice()),
       forcedFeastProvider.overrideWith(
         (_) => switch (_lab.feast) {

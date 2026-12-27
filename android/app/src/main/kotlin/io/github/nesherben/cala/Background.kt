@@ -11,7 +11,6 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Handler
@@ -32,26 +31,20 @@ object Background {
     private const val JOB = 1
     private const val JOB_NOW = 2
     private const val HOUR = 3_600_000L
-    private const val CHANNEL = "rain"
+    private const val CHANNEL = "news"
     private const val NOTICE = 1
-    private const val NEWS_CHANNEL = "news"
     private const val NEWS = 3
 
     private fun prefs(context: Context) =
         context.getSharedPreferences("background", Context.MODE_PRIVATE)
 
-    fun alertsOn(context: Context) =
-        prefs(context).getBoolean("alerts", false) && canNotify(context)
+    /** Los avisos del tiempo. Hasta la 1.21.0 los de lluvia («alerts») iban aparte. */
+    fun alertsOn(context: Context) = prefs(context).let {
+        it.getBoolean("news", false) || it.getBoolean("alerts", false)
+    } && canNotify(context)
 
     fun setAlerts(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean("alerts", on).apply()
-        plan(context)
-    }
-
-    fun newsOn(context: Context) = prefs(context).getBoolean("news", false) && canNotify(context)
-
-    fun setNews(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean("news", on).apply()
+        prefs(context).edit().putBoolean("news", on).remove("alerts").apply()
         plan(context)
     }
 
@@ -74,9 +67,9 @@ object Background {
     }
 
     private fun needed(context: Context) = CalaWidget.anyPlaced(context) ||
-        CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context) || newsOn(context)
+        CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context)
 
-    /** Cada hora con los de lluvia; cada tres para lo demás. No reinicia la cuenta. */
+    /** Cada hora con los avisos; cada tres para lo demás. No reinicia la cuenta. */
     fun plan(context: Context) {
         try {
             val jobs = context.getSystemService(JobScheduler::class.java)
@@ -124,7 +117,6 @@ object Background {
                 val main = Handler(Looper.getMainLooper())
                 CalaWidget.updateAll(context) { main.post { result.success(null) } }
             }
-            "rainAlerts" -> result.success(alertsOn(context))
             "weatherNotice" -> result.success(WeatherNotice.isOn(context))
             "lastRainAlert" -> result.success(prefs(context).getLong("last", 0))
             "showRainAlert" -> {
@@ -132,7 +124,7 @@ object Background {
                 result.success(null)
             }
             "battery" -> result.success(battery(context))
-            "weatherNews" -> result.success(newsOn(context))
+            "weatherAlerts" -> result.success(alertsOn(context))
             "lastWeatherNews" -> result.success(prefs(context).getString("lastNews", null))
             "showWeatherNews" -> {
                 showNews(context, call)
@@ -147,28 +139,30 @@ object Background {
         if (!alertsOn(context)) return
         val start = call.argument<Number>("start")!!.toLong()
         // Ya empezada la lluvia, el aviso no sirve.
-        show(context, call, NOTICE, CHANNEL, R.drawable.ic_drop, start + HOUR)
+        show(context, call, NOTICE, R.drawable.ic_drop, start + HOUR)
         prefs(context).edit().putLong("last", start).apply()
     }
 
     private fun showNews(context: Context, call: MethodCall) {
-        if (!newsOn(context)) return
+        if (!alertsOn(context)) return
         val until = call.argument<Number>("until")!!.toLong()
-        show(context, call, NEWS, NEWS_CHANNEL, R.drawable.ic_cat, until)
+        show(context, call, NEWS, R.drawable.ic_cat, until)
         prefs(context).edit().putString("lastNews", call.argument<String>("last")).apply()
     }
 
-    private fun show(context: Context, call: MethodCall, id: Int, channel: String, icon: Int, until: Long) {
+    private fun show(context: Context, call: MethodCall, id: Int, icon: Int, until: Long) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
                 NotificationChannel(
-                    channel,
+                    CHANNEL,
                     call.argument<String>("channel"),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
-            Notification.Builder(context, channel)
+            // El de los avisos de lluvia de antes de la 1.21.1.
+            manager.deleteNotificationChannel("rain")
+            Notification.Builder(context, CHANNEL)
                 .setTimeoutAfter(maxOf(HOUR, until - System.currentTimeMillis()))
         } else {
             @Suppress("DEPRECATION")
@@ -176,31 +170,30 @@ object Background {
         }
         builder
             .setSmallIcon(icon)
-            .setContentTitle(call.argument<String>("title"))
-            .setContentText(call.argument<String>("text"))
             .setContentIntent(CalaWidget.openIntent(context))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             // Cada uno con su grupo: juntos, Android los deja en una línea y sin dibujo.
-            .setGroup(channel)
+            .setGroup("$CHANNEL$id")
         call.argument<Number>("color")?.let { builder.setColor(it.toInt()) }
-        val density = context.resources.displayMetrics.density
-        pixels(call, "cat", (64 * density).toInt())?.let { builder.setLargeIcon(it) }
-        pixels(call, "scene", (400 * density).toInt())?.let {
-            // La escena de lo que viene, al desplegarlo; si no, Cala con ese tiempo.
-            builder.setStyle(
-                Notification.BigPictureStyle().bigPicture(it).bigLargeIcon(null as Bitmap?),
+        val title = call.argument<String>("title").orEmpty()
+        val text = call.argument<String>("text").orEmpty()
+        fun image(name: String) =
+            call.argument<ByteArray>(name)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+        val scene = image("scene")
+        val small = image("small")
+        if (scene == null || small == null) {
+            builder.setContentTitle(title).setContentText(text)
+        } else {
+            val ink = call.argument<Number>("ink")!!.toInt()
+            val back = call.argument<Number>("back")!!.toInt()
+            NoticeCard.put(
+                context, builder, title, text,
+                NoticeCard.strip(context, small, title, null, ink, back),
+                NoticeCard.card(context, scene, title, text, ink, back),
             )
         }
         manager.notify(id, builder.build())
-    }
-
-    /** Un dibujo de la aplicación, agrandado sin borrones hasta unos [wide] píxeles de ancho. */
-    private fun pixels(call: MethodCall, name: String, wide: Int): Bitmap? {
-        val png = call.argument<ByteArray>(name) ?: return null
-        val small = BitmapFactory.decodeByteArray(png, 0, png.size) ?: return null
-        val dot = (wide / small.width).coerceIn(1, 6)
-        return Bitmap.createScaledBitmap(small, small.width * dot, small.height * dot, false)
     }
 }
 

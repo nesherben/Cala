@@ -56,18 +56,11 @@ class SettingsScreen extends ConsumerWidget {
         note: tr.weatherNoticeNote,
       ),
       _NotifyCard(
-        rainAlertsOnProvider,
-        icon: dropBitmap,
-        title: tr.rainAlerts,
-        label: tr.rainAlertsOn,
-        note: tr.rainAlertsNote,
-      ),
-      _NotifyCard(
-        newsAlertsOnProvider,
+        weatherAlertsOnProvider,
         icon: megaphoneBitmap,
-        title: tr.newsAlerts,
-        label: tr.newsAlertsOn,
-        note: tr.newsAlertsNote,
+        title: tr.weatherAlerts,
+        label: tr.weatherAlertsOn,
+        note: tr.weatherAlertsNote,
       ),
       const _BatteryCard(),
       for (final (icon, title, label, note, on, toggle) in [
@@ -142,8 +135,7 @@ class _BatteryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final on = [
       weatherNoticeOnProvider,
-      rainAlertsOnProvider,
-      newsAlertsOnProvider,
+      weatherAlertsOnProvider,
     ].map((p) => ref.watch(p).on).toList().contains(true);
     if (!on || !ref.watch(batteryStateProvider).held) {
       return const SizedBox.shrink();
@@ -195,7 +187,7 @@ class _NotifyCard extends ConsumerWidget {
             onChanged: ref.read(provider.notifier).toggle,
           ),
           if (state.denied) ...[
-            Semantics(liveRegion: true, child: PageText(tr.rainAlertsDenied)),
+            Semantics(liveRegion: true, child: PageText(tr.alertsDenied)),
             PixelButton(
               tr.openAppSettings,
               framed: true,

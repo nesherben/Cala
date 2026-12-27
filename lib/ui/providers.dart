@@ -22,7 +22,6 @@ import '../data/marine_api.dart';
 import '../data/met_norway_api.dart';
 import '../data/open_meteo_api.dart';
 import '../data/place_store.dart';
-import '../data/rain_alerts.dart';
 import '../data/share_store.dart';
 import '../data/sound_player.dart';
 import '../data/sound_store.dart';
@@ -95,7 +94,6 @@ final driveBackupProvider = Provider<DriveBackup?>(
 final diaryFileProvider = Provider<DiaryFile>((_) => DiaryFile());
 final backupStoreProvider = Provider<BackupStore>((_) => BackupStore());
 final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
-final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());
 final weatherAlertsProvider = Provider<WeatherAlerts>((_) => WeatherAlerts());
 final batteryProvider = Provider<Battery>((_) => Battery());
 final weatherNoticeProvider = Provider<WeatherNotice>((_) => WeatherNotice());

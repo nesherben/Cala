@@ -8,16 +8,12 @@ import '../providers.dart';
 /// Si está encendido, y si Android no ha dejado encenderlo.
 typedef NotifyState = ({bool on, bool denied});
 
-final rainAlertsOnProvider = NotifierProvider<NotifyController, NotifyState>(
-  RainAlertsController.new,
-);
-
 final weatherNoticeOnProvider = NotifierProvider<NotifyController, NotifyState>(
   WeatherNoticeController.new,
 );
 
-final newsAlertsOnProvider = NotifierProvider<NotifyController, NotifyState>(
-  NewsAlertsController.new,
+final weatherAlertsOnProvider = NotifierProvider<NotifyController, NotifyState>(
+  WeatherAlertsController.new,
 );
 
 /// Si el ahorro de batería estorba. Se vuelve a mirar al volver a la aplicación.
@@ -38,14 +34,7 @@ class BatteryController extends Notifier<BatteryState> {
   }
 }
 
-class RainAlertsController extends NotifyController {
-  @override
-  Future<bool> isOn() => ref.read(rainAlertsProvider).isOn();
-  @override
-  Future<bool> set(bool on) => ref.read(rainAlertsProvider).set(on);
-}
-
-class NewsAlertsController extends NotifyController {
+class WeatherAlertsController extends NotifyController {
   @override
   Future<bool> isOn() => ref.read(weatherAlertsProvider).isOn();
   @override

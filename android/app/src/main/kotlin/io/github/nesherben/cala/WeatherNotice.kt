@@ -7,12 +7,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.drawable.Icon
 import android.os.Build
 import java.util.Calendar
 
 /**
- * El tiempo de ahora en una notificación callada: los grados en la barra de estado y, al
+ * El tiempo de ahora en una notificación callada, con Cala en la barra de estado y, al
  * desplegarla, la escena con las horas siguientes. Se rehace con los widgets y con sus mismas
  * imágenes. Quien la quita no la vuelve a ver hasta el día siguiente.
  */
@@ -63,22 +62,8 @@ object WeatherNotice {
             Notification.Builder(context).setPriority(Notification.PRIORITY_LOW)
         }
         builder
-            .setSmallIcon(Icon.createWithBitmap(now.degrees))
+            .setSmallIcon(R.drawable.ic_cat)
             .setColor(now.color)
-            .setContentTitle(now.title)
-            .setContentText(now.text)
-            .setLargeIcon(now.cat)
-            .setStyle(
-                Notification.BigPictureStyle()
-                    .bigPicture(now.scene)
-                    .bigLargeIcon(null as Bitmap?)
-                    .setSummaryText(now.text)
-                    .apply {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            setContentDescription(painter.description)
-                        }
-                    },
-            )
             .setContentIntent(CalaWidget.openIntent(context))
             .setDeleteIntent(
                 PendingIntent.getBroadcast(
@@ -93,6 +78,7 @@ object WeatherNotice {
             .setOnlyAlertOnce(true)
             .setGroup(CHANNEL)
             .setShowWhen(false)
+        NoticeCard.put(context, builder, now.title, now.text, now.strip, now.scene)
         manager(context).notify(NOTICE, builder.build())
     }
 
@@ -100,8 +86,7 @@ object WeatherNotice {
         val title: String,
         val text: String,
         val color: Int,
-        val degrees: Bitmap,
-        val cat: Bitmap?,
+        val strip: Bitmap,
         val scene: Bitmap,
     )
 }

@@ -23,8 +23,7 @@ Future<void> runInBackground() async {
       repository: box.read(repositoryProvider),
       publisher: box.read(widgetPublisherProvider),
       cities: box.read(widgetCitiesProvider),
-      alerts: box.read(rainAlertsProvider),
-      news: box.read(weatherAlertsProvider),
+      alerts: box.read(weatherAlertsProvider),
       clock: box.read(clockProvider),
       usualUnits: Units.of(phone.locale.countryCode),
     ).run();

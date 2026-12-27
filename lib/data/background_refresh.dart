@@ -10,7 +10,6 @@ import 'festive_store.dart';
 import 'landscape_store.dart';
 import 'notice_picture.dart';
 import 'place_store.dart';
-import 'rain_alerts.dart';
 import 'units_store.dart';
 import 'weather_alerts.dart';
 import 'weather_repository.dart';
@@ -30,7 +29,6 @@ class BackgroundRefresh {
     required this._publisher,
     required this._cities,
     required this._alerts,
-    required this._news,
     required this._clock,
     required this._usualUnits,
   });
@@ -42,8 +40,7 @@ class BackgroundRefresh {
   final WeatherRepository _repository;
   final WidgetPublisher _publisher;
   final WidgetCities _cities;
-  final RainAlerts _alerts;
-  final WeatherAlerts _news;
+  final WeatherAlerts _alerts;
   final DateTime Function() _clock;
 
   /// Las del país del móvil, mientras no se elijan otras.
@@ -78,7 +75,7 @@ class BackgroundRefresh {
       landscape: landscape,
     );
     final now = _clock();
-    if (isQuiet(now.toLocal())) return;
+    if (isQuiet(now.toLocal()) || !await _alerts.isOn()) return;
     // De uno en uno: el de la lluvia, que es el más urgente, va antes.
     NoticePicture? picture(DateTime at) {
       try {
@@ -108,20 +105,19 @@ class BackgroundRefresh {
     DateTime now,
     NoticePicture? Function(DateTime) picture,
   ) async {
-    if (!await _alerts.isOn()) return false;
     final rain = rainAhead(forecast, now);
     if (rain == null) return false;
-    final last = await _alerts.last();
+    final last = await _alerts.lastRain();
     if (last != null && rain.start.difference(last).abs() < between) {
       return false;
     }
-    await _alerts.show(
+    await _alerts.showRain(
       tr.rainAlert(rain.sky.label, _city(forecast)),
       tr.rainAlertStart(
         CityTime(forecast.place.timezone).local(rain.start).hour,
       ),
       rain.start,
-      channel: tr.rainAlerts,
+      channel: tr.weatherAlerts,
       picture: picture(rain.start),
     );
     return true;
@@ -133,18 +129,17 @@ class BackgroundRefresh {
     Units units,
     NoticePicture? Function(DateTime) picture,
   ) async {
-    if (!await _news.isOn()) return;
     final news = weatherNews(forecast, now);
-    if (news == null || !isNewsworthy(news.kind, now, await _news.last())) {
+    if (news == null || !isNewsworthy(news.kind, now, await _alerts.last())) {
       return;
     }
-    await _news.show(
+    await _alerts.show(
       tr.newsTitle(news.kind, _city(forecast)),
       newsText(news, CityTime(forecast.place.timezone), now, units),
       kind: news.kind,
       now: now,
       until: news.at.add(const Duration(hours: 1)),
-      channel: tr.newsAlerts,
+      channel: tr.weatherAlerts,
       picture: picture(news.at),
     );
   }

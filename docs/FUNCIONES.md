@@ -302,7 +302,7 @@ Elegidos por el usuario el 24-12-2026.
 - **Límites:** Android retrasa estos trabajos si se usa poco la app o hay ahorro de batería, y algunas marcas los cortan. No hay forma honesta de prometer una hora exacta.
 
 ### ☑ F20. Avisos de lluvia
-- Petición del usuario del 24-12-2026. En «Ajustes», apagados al instalar. Las reglas están en `rain_alert.dart` y `background_refresh.dart`.
+- Petición del usuario del 24-12-2026. Desde la 1.21.1, dentro de «Avisos del tiempo». Las reglas están en `rain_alert.dart` y `background_refresh.dart`.
 
 ### ☑ F21. Diario: ¿cómo estás hoy?
 - **Origen:** la 1.10.0 traía «tu mes en píxeles», un paisaje por día que se rellenaba solo. Al usuario le pareció mal enfocado (24-12-2026): quiere un diario desde que se instala, sin días que no se hayan vivido, como los calendarios de estado de ánimo en píxeles, con el tiempo de cuando se apunta y con su widget.
@@ -369,7 +369,7 @@ Elegidos por el usuario el 24-12-2026.
 
 ### ☑ F25. El tiempo en una notificación
 - **Origen:** el usuario pidió algo que despierte la app cada cierto tiempo, para que el fondo y los widgets no se queden atascados, con una notificación cuidada (25-12-2026).
-- **Se ve:** los grados en la barra de estado; al desplegarla, la escena de esa hora con el dibujo del widget. No suena.
+- **Se ve:** el gato de Cala en la barra de estado (hasta la 1.21.0, los grados) y el tiempo de ahora; al desplegarla, la escena de esa hora con el dibujo del widget. No suena.
 - **Código:** `WeatherNotice.kt` y `WidgetPainter.kt`. Se rehace con los widgets, cada hora.
 - **Límite:** no obliga a Android a despertar la app a una hora exacta; con ahorro de batería puede retrasarse.
 
@@ -378,7 +378,9 @@ Elegidos por el usuario el 24-12-2026.
 ### ☑ F30. Cambios del tiempo y ahorro de batería (1.21)
 - **Origen:** petición del usuario del 27-12-2026: un aviso con los cambios o lo destacado, y avisar de que se desactive el ahorro de batería.
 - **Cómo:** las reglas están en `weather_news.dart` y los textos y el orden con los de lluvia, en `background_refresh.dart`. El ahorro lo mira `battery.dart`. No pide a Android saltarse el ahorro con una ventana: Google Play limita ese permiso; se abren los ajustes.
-- **Dibujo:** `notice_picture.dart`, la escena de lo que viene (petición del usuario, 27-12-2026: «bonitas y no las planas de Android»). También en los de lluvia.
+- **Dibujo (rehecho en la 1.21.1):** `notice_picture.dart` da la escena de lo que viene y `NoticeCard.kt` dibuja la notificación entera, también la del tiempo. Origen: el usuario la quería «completamente rediseñada» y no la de Android con cosas dentro.
+- **Un solo ajuste (1.21.1):** los de lluvia y los de cambios se juntan en «Avisos del tiempo», con un solo canal de Android.
+- **Sin comprobar:** cómo queda en Android 11 o anterior y en capas de fabricantes; se ha visto en Android 15.
 - **Límite conocido:** el calor y la helada necesitan las horas del día anterior; con MET Norway, que no las da, no se avisa de ellos.
 
 ### ☑ F27. Cinco tamaños de población (1.18)
@@ -525,6 +527,10 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.21.1
+- Notificaciones dibujadas enteras por Cala, también la del tiempo, que lleva el gato como icono (F25 y F30; peticiones del usuario, 27-12-2026).
+- Los avisos de lluvia y los de cambios, en un solo ajuste: «Avisos del tiempo».
 
 ### Versión 1.21.0
 - El fondo de pantalla puede ir animado o quieto, tanto el que cambia solo como el hecho a gusto (F24; petición del usuario, 27-12-2026).

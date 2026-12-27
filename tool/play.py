@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "El fondo de pantalla, animado o quieto: el que cambia solo y el que haces a tu gusto.\n"
-    "Avisos de cambios del tiempo: tormenta, nieve, viento, calor, heladas o el sol que vuelve. Se encienden en Ajustes.\n"
-    "Y cómo evitar que el ahorro de batería los retrase.",
-    "en-US": "The wallpaper, moving or still: the self-changing one and your own.\n"
-    "Weather change alerts: storms, snow, wind, heat, frost or the sun coming back. Turn them on in Settings.\n"
-    "And how to keep battery saving from delaying them.",
+    "es-ES": "Notificaciones nuevas: cada una es un dibujo de Cala, con la escena de lo que viene.\n"
+    "Los avisos del tiempo van juntos en un solo ajuste: lluvia, tormenta, nieve, viento, calor, heladas o el sol que vuelve.\n"
+    "La notificación fija lleva ahora el icono del gato.",
+    "en-US": "New notifications: each one is a Cala drawing, with the scene that is on its way.\n"
+    "Weather alerts are now a single setting: rain, storms, snow, wind, heat, frost or the sun coming back.\n"
+    "The permanent notification now shows the cat icon.",
 }
 
 

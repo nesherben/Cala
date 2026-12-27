@@ -12,7 +12,6 @@ import 'package:cala/data/landscape_store.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/notice_picture.dart';
 import 'package:cala/data/place_store.dart';
-import 'package:cala/data/rain_alerts.dart';
 import 'package:cala/data/units_store.dart';
 import 'package:cala/data/weather_alerts.dart';
 import 'package:cala/data/weather_repository.dart';
@@ -139,19 +138,22 @@ class _Publisher implements WidgetPublisher {
   }
 }
 
-class _Alerts implements RainAlerts {
+class _Alerts implements WeatherAlerts {
   bool on = true;
-  DateTime? before;
-  final shown = <String>[];
+  DateTime? rainBefore;
+  LastNews? newsBefore;
+  final rain = <String>[], news = <String>[];
   final pictures = <NoticePicture?>[];
   @override
   Future<bool> isOn() async => on;
   @override
   Future<bool> set(bool on) async => on;
   @override
-  Future<DateTime?> last() async => before;
+  Future<DateTime?> lastRain() async => rainBefore;
   @override
-  Future<void> show(
+  Future<LastNews?> last() async => newsBefore;
+  @override
+  Future<void> showRain(
     String title,
     String text,
     DateTime start, {
@@ -159,22 +161,10 @@ class _Alerts implements RainAlerts {
     NoticePicture? picture,
   }) async {
     pictures.add(picture);
-    shown.add('$title. $text');
-    before = start;
+    rain.add('$title. $text');
+    rainBefore = start;
   }
-}
 
-class _News implements WeatherAlerts {
-  bool on = false;
-  LastNews? before;
-  final shown = <String>[];
-  final pictures = <NoticePicture?>[];
-  @override
-  Future<bool> isOn() async => on;
-  @override
-  Future<bool> set(bool on) async => on;
-  @override
-  Future<LastNews?> last() async => before;
   @override
   Future<void> show(
     String title,
@@ -186,8 +176,8 @@ class _News implements WeatherAlerts {
     NoticePicture? picture,
   }) async {
     pictures.add(picture);
-    shown.add('$title. $text');
-    before = (kind: kind, at: now);
+    news.add('$title. $text');
+    newsBefore = (kind: kind, at: now);
   }
 }
 
@@ -295,14 +285,12 @@ void main() {
 
   group('con la app cerrada', () {
     late _Alerts alerts;
-    late _News news;
     late _Publisher publisher;
     late Directory folder;
     setUp(() {
       folder = Directory.systemTemp.createTempSync('cala_cities');
       addTearDown(() => folder.deleteSync(recursive: true));
       alerts = _Alerts();
-      news = _News();
       publisher = _Publisher();
     });
     Future<void> run({
@@ -325,7 +313,6 @@ void main() {
         publisher: publisher,
         cities: WidgetCities(() async => folder, repository, publisher),
         alerts: alerts,
-        news: news,
         clock: () => now ?? noon.add(const Duration(minutes: 5)),
         usualUnits: units,
       ).run();
@@ -373,9 +360,9 @@ void main() {
       await run();
       await run();
       expect(publisher.done, [false, false]);
-      expect(alerts.shown, hasLength(1));
+      expect(alerts.rain, hasLength(1));
       expect(
-        alerts.shown.single,
+        alerts.rain.single,
         startsWith('Lluvia en Valencia. Empieza hacia'),
       );
       expect(alerts.pictures.single, isNotNull);
@@ -384,47 +371,47 @@ void main() {
       alerts.on = false;
       await run();
       expect(publisher.done, hasLength(1));
-      expect(alerts.shown, isEmpty);
+      expect(alerts.rain + alerts.news, isEmpty);
     });
     test('avisa de un cambio, en las unidades elegidas', () async {
-      news.on = true;
       final windy = [
         for (var i = -24; i <= 24; i++) hour(i, dry, gust: i == 9 ? 72 : 20),
       ];
       await run(hours: windy);
       await run(hours: windy);
-      expect(news.shown, hasLength(1));
+      expect(alerts.news, hasLength(1));
       expect(
-        news.shown.single,
+        alerts.news.single,
         matches(
           r'^Viene viento fuerte en Valencia\. (Hoy|Mañana), hacia las? \d+: '
           r'rachas de 72 km/h\.$',
         ),
       );
-      news.before = null;
+      alerts.newsBefore = null;
       await run(hours: windy, units: Units.of('US'));
-      expect(news.shown.last, endsWith('rachas de 45 mph.'));
-      // Con la escena de lo que viene, el doble de ancha que alta, y Cala en un cuadrado.
-      final picture = news.pictures.last!;
+      expect(alerts.news.last, endsWith('rachas de 45 mph.'));
+      // La escena de lo que viene, el trozo para la plegada, y letra clara sobre oscuro.
+      final picture = alerts.pictures.last!;
       (int, int) size(Uint8List png) {
         final d = ByteData.sublistView(png);
         return (d.getUint32(16), d.getUint32(20));
       }
 
       expect(size(picture.scene), (220, 110));
-      expect(size(picture.cat), (128, 128));
-      expect(alerts.shown, isEmpty);
+      expect(size(picture.small), (48, 29));
+      int green(int color) => (color >> 8) & 255;
+      expect(green(picture.ink) - green(picture.back), greaterThan(120));
+      expect(alerts.rain, isEmpty);
     });
     test('si avisa de la lluvia, no avisa además de lo demás', () async {
-      news.on = true;
       await run(hours: [hour(0, dry), hour(1, SkyKind.storm)]);
-      expect(alerts.shown, hasLength(1));
-      expect(news.shown, isEmpty);
+      expect(alerts.rain, hasLength(1));
+      expect(alerts.news, isEmpty);
     });
     test('sin red no toca nada', () async {
       await run(failure: WeatherFailure.offline);
       expect(publisher.done, isEmpty);
-      expect(alerts.shown, isEmpty);
+      expect(alerts.rain, isEmpty);
     });
     test('de noche no avisa', () {
       bool quiet(int h) => BackgroundRefresh.isQuiet(DateTime(2026, 12, 24, h));
