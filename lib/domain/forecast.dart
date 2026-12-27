@@ -72,6 +72,15 @@ class HourPoint {
   /// `null` si el servicio no trae el dato: no se inventa.
   final double? feelsLike, humidity, windKmh;
 
+  /// A cuántos grados se forma el rocío, con la fórmula de Magnus: desde unos 18 °C hay
+  /// bochorno. Bajo cero es escarcha y manda el hielo, no el agua.
+  double? get dewPoint {
+    final wet = humidity;
+    if (wet == null || wet <= 0) return null;
+    final g = math.log(wet / 100) + 17.62 * temp / (243.12 + temp);
+    return g < 0 ? 272.62 * g / (22.46 - g) : 243.12 * g / (17.62 - g);
+  }
+
   /// De 0 a 100; `null` con MET Norway.
   final double? rainProbability;
 

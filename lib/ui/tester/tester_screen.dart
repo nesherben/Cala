@@ -409,10 +409,10 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
         ],
         _slider(
           t,
-          'Gente: ${_lab.people}',
+          'Gente: ${const ['aldea', 'pueblo', 'ciudadela', 'urbe', 'gran capital'][_lab.people]}',
           _lab.people.toDouble(),
           0,
-          3,
+          4,
           (v) => _reland(() => _lab.people = v.round()),
         ),
         if (kind == LandKind.mountain)

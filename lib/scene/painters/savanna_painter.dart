@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import '../relief_map.dart';
 import '../scene_params.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Sabana: un volcán solitario al fondo, hierba dorada, acacias y chozas redondas.
 class SavannaPainter extends LandBrush {
@@ -26,10 +25,7 @@ class SavannaPainter extends LandBrush {
     umbrella(b.span * .49, 24, .7);
     umbrella(b.span * .745, 28, .8);
     cypress(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     umbrella(b.span * .9, 44, 1.15);
   }
 

@@ -89,6 +89,31 @@ class TimelineSky {
 
 const _craters = {(3, 2), (2, 4), (5, 5), (6, 3), (4, 6)};
 
+bool _disc(int x, int y) => (x - 4) * (x - 4) + (y - 4) * (y - 4) <= 18;
+
+/// La luna de 9×9 puntos con su fase, sus mares y la parte en sombra.
+void paintMoon(
+  Canvas canvas,
+  Offset at,
+  double dot,
+  double phase, {
+  required Color light,
+  required Color shade,
+}) {
+  final paint = Paint()..isAntiAlias = false;
+  for (var y = 0; y < 9; y++) {
+    for (var x = 0; x < 9; x++) {
+      if (!_disc(x, y)) continue;
+      final lit = !_craters.contains((x, y)) && moonLit(x, y, 9, phase);
+      paint.color = lit ? light : shade;
+      canvas.drawRect(
+        Rect.fromLTWH(at.dx + x * dot, at.dy + y * dot, dot, dot),
+        paint,
+      );
+    }
+  }
+}
+
 /// El sol o la luna de la hora elegida: sale, sube y se pone sobre [center].
 void paintTimelineOrb(
   Canvas canvas,
@@ -125,14 +150,14 @@ void paintTimelineOrb(
   }
 
   if (moon) {
-    bool disc(int x, int y) => (x - 4) * (x - 4) + (y - 4) * (y - 4) <= 18;
-    final phase = scene.moonPhase ?? .8;
-    dots(disc, back, _dot);
-    dots(disc, shade);
-    dots(
-      (x, y) =>
-          disc(x, y) && !_craters.contains((x, y)) && moonLit(x, y, 9, phase),
-      light,
+    dots(_disc, back, _dot);
+    paintMoon(
+      canvas,
+      Offset(left, top),
+      _dot,
+      scene.moonPhase ?? .8,
+      light: light,
+      shade: shade,
     );
   } else {
     final sun = skyBitmaps[SkyKind.clear]!;

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import '../relief_map.dart';
 import '../scene_params.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Selva: un tepuy con su cascada, copas apretadas y cabañas sobre pilotes en el río.
 class JunglePainter extends LandBrush {
@@ -19,10 +18,7 @@ class JunglePainter extends LandBrush {
     }
     palm(b.span * .624, 17 * k);
     umbrella(b.span * .9, 50, 1);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
   }
 
   /// Copas redondas en fila: [up] es la altura y [wide], el ancho de cada una.
@@ -115,10 +111,7 @@ class TropicPainter extends JunglePainter {
       palm(at * b.span, size * k);
     }
     palm(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
   }
 
   /// Isla de lomos afilados: barrancos en abanico, palmeral oscuro al pie y playa.

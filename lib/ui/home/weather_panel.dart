@@ -11,6 +11,7 @@ import '../../scene/bitmaps.dart';
 import '../../support/coffee.dart';
 import '../about/about_button.dart';
 import '../diary/diary_screen.dart';
+import '../moon/moon_row.dart';
 import '../onboarding/first_tip.dart';
 import '../providers.dart';
 import '../settings/settings_screen.dart';
@@ -117,6 +118,13 @@ class WeatherPanel extends ConsumerWidget {
   }
 }
 
+/// Cuántas casillas lleva cada fila para repartir [n] sin que quede una suelta: siete
+/// son tres, dos y dos.
+List<int> rowsFor(int n, int most) {
+  final rows = (n / most).ceil();
+  return [for (var i = 0; i < rows; i++) (n + rows - 1 - i) ~/ rows];
+}
+
 class _Facts extends StatelessWidget {
   const _Facts(this.view, this.units);
 
@@ -124,9 +132,6 @@ class _Facts extends StatelessWidget {
   final Units units;
 
   static const _none = Measure('–');
-
-  /// Desde aquí se ve lejos: metros a partir de los que la visibilidad no dice nada.
-  static const _clear = 10000.0;
 
   Measure _or(double? v, Measure Function(double) text) =>
       v == null ? _none : text(v);
@@ -142,14 +147,6 @@ class _Facts extends StatelessWidget {
 
   Measure _air(double? v) =>
       _or(v, (v) => Measure('${v.round()}', ' ${tr.airLevel(airBand(v))}'));
-
-  /// «64 % crece», o «nueva» y «llena» cuando casi lo está.
-  Measure _moon(double phase) {
-    final lit = ((1 - math.cos(phase * 2 * math.pi)) * 50).round();
-    if (lit <= 1) return Measure(tr.newMoon);
-    if (lit >= 99) return Measure(tr.fullMoon);
-    return Measure('$lit', '${tr.percent} ${tr.moonGrows(phase < .5)}');
-  }
 
   Measure _sun(DateTime? utc) {
     if (utc != null) return Measure(clock(view.city.local(utc)));
@@ -175,13 +172,17 @@ class _Facts extends StatelessWidget {
         (tr.wind, _or(p?.windKmh, units.speed)),
         if (has((h) => h.gustKmh)) (tr.gusts, _or(p?.gustKmh, units.speed)),
         (tr.humidity, _percent(p?.humidity)),
-        // Estos dos, solo el día en que importan.
-        if (view.slots
-            .skip(from)
-            .any((s) => (s.point?.visibility ?? _clear) < _clear))
+        (tr.clouds, _percent(p?.cloud)),
+        if (has((h) => h.visibility))
           (tr.visibility, _or(p?.visibility, units.distance)),
         if (view.slots.any((s) => (s.point?.snowDepth ?? 0) >= .01))
-          (tr.snowDepth, _or(p?.snowDepth, units.snow)),
+          (tr.snowDepth, _or(p?.snowDepth, units.snow))
+        // Si hay nieve en el suelo, ocupa su sitio: así son siempre nueve.
+        else if (has((h) => h.dewPoint))
+          (
+            (p?.dewPoint ?? 0) < 0 ? tr.frost : tr.dewPoint,
+            _or(p?.dewPoint, units.temperatureOf),
+          ),
       ],
       tr.skyGroup: [
         (tr.sunrise, _sun(view.day.sunrise)),
@@ -189,7 +190,6 @@ class _Facts extends StatelessWidget {
         if (view.day.sunHours case final hours?)
           (tr.sunHours, Measure(tr.decimal(hours), ' h')),
         if (has((h) => h.uv)) ('UV', _uv(p?.uv)),
-        (tr.moon, _moon(view.moon)),
       ],
       tr.air: [
         if (has((h) => h.aqi)) (tr.airQuality, _air(p?.aqi)),
@@ -212,40 +212,44 @@ class _Facts extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         const gap = 10.0;
-        final columns = ((box.maxWidth + gap) / (word + gap)).floor().clamp(
-          1,
-          3,
-        );
-        final width = (box.maxWidth - gap * (columns - 1)) / columns;
-        Widget table(List<(String, Measure)> facts) => Wrap(
-          spacing: gap,
-          runSpacing: 10,
-          children: [
-            for (final (name, value) in facts)
-              SizedBox(
-                width: width,
-                child: MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: pixelText(14, t.soft)),
-                      Wrap(
-                        spacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.end,
-                        children: [
-                          Swap('$value', child: MeasureText(value, size: 19)),
-                          if (name == tr.wind &&
-                              p?.windFrom != null &&
-                              units.speed(p!.windKmh ?? 0).value != '0')
-                            _WindArrow(p.windFrom!),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+        final most = ((box.maxWidth + gap) / (word + gap)).floor().clamp(1, 3);
+        Widget fact(String name, Measure value) => MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: pixelText(14, t.soft)),
+              Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                children: [
+                  Swap('$value', child: MeasureText(value, size: 19)),
+                  if (name == tr.wind &&
+                      p?.windFrom != null &&
+                      units.speed(p!.windKmh ?? 0).value != '0')
+                    _WindArrow(p.windFrom!),
+                ],
               ),
-          ],
+            ],
+          ),
         );
+        Widget table(List<(String, Measure)> facts) {
+          var at = 0;
+          return Column(
+            spacing: 10,
+            children: [
+              for (final count in rowsFor(facts.length, most))
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: gap,
+                  children: [
+                    for (final (name, value) in facts.sublist(at, at += count))
+                      Expanded(child: fact(name, value)),
+                  ],
+                ),
+            ],
+          );
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -253,6 +257,11 @@ class _Facts extends StatelessWidget {
               if (facts.isNotEmpty) ...[
                 _GroupTitle(title, first: title == tr.weatherGroup),
                 table(facts),
+                if (title == tr.skyGroup)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: MoonRow(view),
+                  ),
               ],
           ],
         );

@@ -37,7 +37,7 @@ class CityPainter extends LandBrush {
   /// Lo más lejano, casi del color del cielo.
   void _far() {
     final r = SceneRandom(313);
-    final tall = 9.0 + _land.size * 5;
+    final tall = _land.size > 3 ? 24.0 : 14.0;
     for (var x = -4 * k; x < b.width;) {
       final w = r.range(5, 13) * k, lift = r.next();
       final middle = 1 - (x / b.width - .3).abs();
@@ -67,7 +67,7 @@ class CityPainter extends LandBrush {
     final small = k < .75;
     // De noche, en los más pequeños, oscuras: con el tono del cielo solo quedaban las ventanas.
     final dim = k < .6 ? .4 : 1.0;
-    final peak = const [30.0, 44.0, 66.0, 88.0][_land.size];
+    final peak = _land.size > 3 ? 88.0 : 46.0;
     for (final deep in const [true, false]) {
       for (var at = deep ? .44 : .5; at < 1.0;) {
         // Ahí, además, menos y más anchos: finos serían rayas.
@@ -151,7 +151,7 @@ class CityPainter extends LandBrush {
 
   void _bridge() {
     final end = b.span * .47, deck = hy - 9 * k, stone = (.58, .33);
-    if (_land.style == LandStyle.america || _land.size == 3) {
+    if (_land.style == LandStyle.america || _land.size > 3) {
       // Colgante.
       for (final at in const [.12, .35]) {
         final x = at * b.span;

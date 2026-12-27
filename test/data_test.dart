@@ -27,6 +27,22 @@ final now = DateTime.utc(2026, 12, 23, 17, 30);
 String fixture(String name) => File('test/data/$name.json').readAsStringSync();
 
 void main() {
+  test('el punto de rocío sale de la temperatura y la humedad', () {
+    HourPoint at(double temp, double? humidity) => HourPoint(
+      timeUtc: DateTime.utc(2026),
+      temp: temp,
+      feelsLike: null,
+      humidity: humidity,
+      cloud: 0,
+      windKmh: null,
+      sky: SkyKind.clear,
+    );
+    expect(at(20, 100).dewPoint, closeTo(20, .01));
+    expect(at(25, 60).dewPoint, closeTo(16.7, .1));
+    expect(at(0, 50).dewPoint, closeTo(-8.2, .1));
+    expect(at(20, null).dewPoint, isNull);
+  });
+
   group('Open-Meteo', () {
     test('lee una respuesta real', () {
       final f = OpenMeteoApi.parse(fixture('open_meteo_madrid'), madrid, now);

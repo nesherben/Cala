@@ -873,6 +873,54 @@ class LandBrush {
     }
   }
 
+  /// Las casas del lugar. En los formatos pequeños, una por bancal: más se amontonan. En la
+  /// ciudadela, por delante de la muralla.
+  void town() {
+    final roomy = k >= .6;
+    if (isCitadel(b.land)) _rampart();
+    for (final (h, always) in housesOf(b.land)) {
+      if (roomy || always) house(h);
+    }
+  }
+
+  /// La muralla: lienzos en sombra que suben por tramos con la ladera y, entre ellos, torres
+  /// con almenas, por debajo del faro, el molino o la iglesia.
+  void _rampart() {
+    const stone = (.5, .24), shade = (.28, .1);
+    const posts = [.492, .604, .735];
+    final wide = math.max(3.0, (8 * k).roundToDouble());
+    final tooth = math.max(1, (2 * k).round());
+    for (var i = 0; i < 2; i++) {
+      final from = (posts[i] * b.span).round();
+      final to = (posts[i + 1] * b.span).round();
+      final top = (floor((from + to) / 2) - 17 * k).round();
+      for (var x = from; x < to; x++) {
+        final up = (x ~/ tooth).isEven ? tooth : 0;
+        final foot = floor(x.toDouble()) + 3 * k;
+        for (var y = top - up; y < foot; y++) {
+          final low = ((y - top) / (16 * k)).clamp(0.0, 1.0);
+          put(x, y, (.36 - low * .1, .16 - low * .05));
+        }
+      }
+    }
+    for (final (i, at) in posts.indexed) {
+      final x = (at * b.span).roundToDouble() - (wide / 2).floor();
+      final base = floor(x + wide / 2) + 3 * k;
+      final high = const [25, 34, 27][i] * k;
+      final y = (base - high).roundToDouble();
+      final lit = (wide * .6).roundToDouble();
+      _face(x, y, lit, base - y, stone, nx: -.05);
+      _face(x + lit, y, wide - lit, base - y, shade, nx: .03);
+      for (var j = 0; j < wide; j++) {
+        if ((j ~/ tooth).isEven) {
+          rect(x + j, y - tooth, 1, tooth, j < lit ? stone : shade);
+        }
+      }
+      if (k >= .6) rect(x, y + 1, wide, 1, (.2, .08));
+      window(x + (lit / 2).floor(), y + 6 * k);
+    }
+  }
+
   /// La casa en los formatos pequeños: tejado, dos caras y un hueco. Más no cabe.
   void _tinyHouse(int cx, int kind) {
     final flat = kind == 0 || kind == 5, wide = k < .42 ? 6 : 8;

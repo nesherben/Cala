@@ -41,10 +41,7 @@ class CountryPainter extends LandBrush {
       tree(at * b.span, size * k, b.land.season);
     }
     cypress(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     chapel(b.span * .762, 0);
     mill();
     if (b.land.season == Season.summer || b.land.season == Season.autumn) {

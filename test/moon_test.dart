@@ -1,3 +1,4 @@
+import 'package:cala/domain/almanac.dart';
 import 'package:cala/domain/city_time.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/moon_phase.dart';
@@ -65,6 +66,29 @@ void main() {
       final d = (moonPhase(DateTime.parse(time)) - phase + .5) % 1 - .5;
       expect(d.abs(), lessThan(1 / 29.53 / 24), reason: time);
     });
+  });
+
+  test('los cambios de fase, con menos de tres minutos de error', () {
+    _known.forEach((time, phase) {
+      final at = DateTime.parse(time);
+      final change = moonChanges(at.subtract(const Duration(days: 2))).first;
+      expect(change.phase, phase, reason: time);
+      expect(
+        change.utc.difference(at).inSeconds.abs(),
+        lessThan(180),
+        reason: time,
+      );
+    });
+    // Seguidos y sin saltarse ninguno en diez años.
+    var last = moonChanges(DateTime.utc(2026)).first;
+    for (final next in moonChanges(DateTime.utc(2026)).skip(1).take(495)) {
+      expect(next.quarter, (last.quarter + 1) % 4);
+      final days = next.utc.difference(last.utc).inHours / 24;
+      expect(days, inInclusiveRange(6.3, 8.6));
+      final off = (moonPhase(next.utc) - next.phase + .5) % 1 - .5;
+      expect(off.abs(), lessThan(1 / 29.53 / 24));
+      last = next;
+    }
   });
 
   test('se ilumina lo que toca y por su lado', () {

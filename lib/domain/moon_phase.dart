@@ -1,5 +1,9 @@
 import 'dart:math' as math;
 
+/// Cuánto se ve iluminado de la luna, de 0 a 100.
+int moonLight(double phase) =>
+    ((1 - math.cos(phase * 2 * math.pi)) * 50).round();
+
 /// Fase de la luna: 0 nueva, .25 cuarto creciente, .5 llena, .75 menguante.
 ///
 /// Diferencia de longitud entre la luna y el sol con los términos principales

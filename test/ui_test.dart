@@ -610,6 +610,9 @@ void main() {
     expect(find.text('03:00 hoy'), findsOneWidget);
     await tapText(tester, 'Vie 25');
     expect(find.text('03:00 viernes'), findsOneWidget);
+    // Al tocar el día se han ido por arriba.
+    await tester.ensureVisible(find.byType(HourBars));
+    await tester.pump();
     final moved = tester.getRect(find.byType(HourBars));
     await tester.dragFrom(
       Offset(moved.left + 60, moved.top + 40),
@@ -2065,6 +2068,32 @@ void main() {
     expect(tester.getRect(find.text('Hoy 23')).left, closeTo(today.left, 1));
   });
 
+  testWidgets('la luna se ve siempre y abre su calendario', (tester) async {
+    await open(tester, World(place: madrid));
+    await tapText(tester, 'Luna');
+    expect(find.text('Próximos cambios'), findsOneWidget);
+    for (final name in [
+      'Luna nueva',
+      'Cuarto creciente',
+      'Luna llena',
+      'Cuarto menguante',
+    ]) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    expectNoCuts(tester);
+    // Tocar un cambio lo enseña arriba, con su hora.
+    await tapText(tester, 'Luna llena');
+    expect(
+      find.textContaining(RegExp(r'^Luna llena, \d\d:\d\d$')),
+      findsOneWidget,
+    );
+    final month = find.textContaining(RegExp(r'^\S+ de 20\d\d$'));
+    final before = tester.widget<Text>(month).data;
+    await tester.tap(find.bySemanticsLabel('Mes siguiente'));
+    await tester.pump();
+    expect(tester.widget<Text>(month).data, isNot(before));
+  });
+
   testWidgets('los datos van por grupos y solo los que importan', (
     tester,
   ) async {
@@ -2072,6 +2101,8 @@ void main() {
     expect(find.text('Tiempo'), findsOneWidget);
     expect(find.text('Sol y luna'), findsOneWidget);
     expect(find.text('Luna'), findsOneWidget);
+    expect(find.text('Nubes'), findsOneWidget);
+    expect(find.text('Rocío'), findsOneWidget);
     for (final name in ['Olas', 'Nieve', 'Visibilidad', 'Presión']) {
       expect(find.text(name), findsNothing, reason: name);
     }
@@ -2108,9 +2139,35 @@ void main() {
         reason: value,
       );
     }
+    expect(find.text('Escarcha'), findsNothing);
+    // Nueve en tres filas alineadas; la nieve, en el sitio del rocío.
+    expect(find.text('Rocío'), findsNothing);
+    double left(String s) => tester.getTopLeft(find.text(s)).dx;
+    for (final column in const [
+      ['Sensación', 'Viento', 'Nubes'],
+      ['Lluvia', 'Rachas', 'Visibilidad'],
+      ['Cantidad', 'Humedad', 'Nieve'],
+    ]) {
+      expect({for (final name in column) left(name)}, hasLength(1));
+    }
     expect(find.bySemanticsLabel(RegExp('del noroeste')), findsOneWidget);
     expect(find.textContaining('Copernicus Marine'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('con frío seco, escarcha en vez de rocío', (tester) async {
+    final body =
+        jsonDecode(World._read('open_meteo_madrid')) as Map<String, dynamic>;
+    final hourly = body['hourly'] as Map<String, dynamic>,
+        n = (hourly['time'] as List).length;
+    hourly.addAll({
+      'temperature_2m': List.filled(n, -2.0),
+      'relative_humidity_2m': List.filled(n, 80),
+    });
+    final f = OpenMeteoApi.parse(jsonEncode(body), madrid, start);
+    await open(tester, World(place: madrid, saved: f));
+    expect(find.text('Escarcha'), findsOneWidget);
+    expect(find.text('Rocío'), findsNothing);
   });
 
   testWidgets('los widgets se añaden desde la app', (tester) async {

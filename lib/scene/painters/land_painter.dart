@@ -255,11 +255,8 @@ class _Cove extends LandBrush {
     cypress(b.span * .744, 17 * k);
     cypress(b.span * .85, 14 * k);
     // En los formatos pequeños, una casa por bancal: más se amontonan.
-    final roomy = k >= .6;
-    for (final (house, always) in villageHouses) {
-      if (roomy || always) this.house(house);
-    }
-    chapel(b.span * .762, 0);
+    town();
+    if (b.land.size > 0) chapel(b.span * .762, 0);
   }
 
   void lighthouse() {

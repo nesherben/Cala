@@ -1,7 +1,6 @@
 import '../relief_map.dart';
 import '../scene_params.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Bosque: lomas redondas cubiertas de abetos y cabañas de madera junto a un lago.
 class ForestPainter extends LandBrush {
@@ -20,10 +19,7 @@ class ForestPainter extends LandBrush {
       pine(at * b.span, (18 + i * 7 % 11 + (at > .83 ? 8 : 0)) * k);
     }
     pine(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
   }
 
   /// Una loma con el borde de puntas de abeto: arriba, dos filas de árboles oscuras; debajo,

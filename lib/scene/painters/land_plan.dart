@@ -121,6 +121,11 @@ const villageHouses = <House>[
   ((.812, 3, 14, 9, 0), true),
 ];
 
+/// Si el lugar es una ciudadela: con muralla y torre.
+bool isCitadel(Landscape land) =>
+    land.size >= 2 &&
+    !const {LandKind.city, LandKind.canals, LandKind.ice}.contains(land.kind);
+
 /// Las del muelle de la ciudad: de vecinos, más altas y seguidas.
 const _townHouses = <House>[
   ((.54, -2, 13, 24, 4), false),
@@ -145,7 +150,7 @@ const _canalHouses = <House>[
 
 /// Qué casas hay en cada paisaje. En los pueblos, más cuanta más gente.
 List<House> housesOf(Landscape land) => switch (land.kind) {
-  LandKind.cove => villageHouses,
+  LandKind.cove => _someOf(land, (i) => _shapes[i]),
   LandKind.city => _townHouses,
   LandKind.mountain => _someOf(land, (i) => i == 2 ? 1 : 2),
   LandKind.country => _someOf(land, (_) => 1),
@@ -162,18 +167,20 @@ List<House> housesOf(Landscape land) => switch (land.kind) {
   LandKind.plateau => _someOf(land, (_) => 5),
   LandKind.canals => _canalHouses,
   // Allí vive poca gente.
-  LandKind.ice => _someOf(const Landscape(LandKind.ice, size: 0), (_) => 7),
+  LandKind.ice => [
+    for (final ((at, drop, w, h, _), always) in villageHouses)
+      if (always) ((at, drop, w, h, 7), always),
+  ],
 };
 
-List<House> _someOf(Landscape land, int Function(int) shape) {
-  const first = [1, 3, 4, 0, 2];
-  final count = const [3, 4, 5, 5][land.size];
-  final stay = first.take(count).toSet();
-  return [
-    for (final (i, ((at, drop, w, h, _), always)) in villageHouses.indexed)
-      if (stay.contains(i)) ((at, drop, w, h, shape(i)), always),
-  ];
-}
+const _shapes = [0, 1, 1, 0, 0];
+
+/// En la aldea, dos casas sueltas; en el pueblo, todas; en la ciudadela, un piso más altas.
+List<House> _someOf(Landscape land, int Function(int) shape) => [
+  for (final (i, ((at, drop, w, h, _), always)) in villageHouses.indexed)
+    if (land.size > 0 || i == 1 || i == 4)
+      ((at, drop, w, isCitadel(land) ? h + 4 : h, shape(i)), always),
+];
 
 /// Si la casa lleva chimenea.
 bool hasChimney(int kind) => const {0, 2, 4, 7, 9}.contains(kind);

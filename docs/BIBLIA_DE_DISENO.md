@@ -2,7 +2,7 @@
 
 Reglas visuales para que cada cambio siga pareciendo parte de Cala. Aquí van los principios; cómo se dibuja cada cosa (piezas comunes, suelos, casas, tamaños pequeños y lo ya descartado) está en `ESPECIFICACIONES.md`, apartado 7.1 bis.
 
-Puesta al día: 26-12-2026, con la versión 1.17.1.
+Puesta al día: 27-12-2026, con la versión 1.18.0.
 
 ## Qué manda
 

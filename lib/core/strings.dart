@@ -154,8 +154,24 @@ class Strings {
   String get seaGroup => _t('Mar', 'Sea');
   String get visibility => _t('Visibilidad', 'Visibility');
   String get snowDepth => _t('Nieve', 'Snow');
+  String get clouds => _t('Nubes', 'Clouds');
+  String get dewPoint => _t('Rocío', 'Dew point');
+  String get frost => _t('Escarcha', 'Frost point');
   String get sunHours => _t('Horas de sol', 'Sunshine');
   String get moon => _t('Luna', 'Moon');
+  String moonChange(int quarter) => switch (quarter) {
+    0 => _t('Luna nueva', 'New moon'),
+    1 => _t('Cuarto creciente', 'First quarter'),
+    2 => _t('Luna llena', 'Full moon'),
+    _ => _t('Cuarto menguante', 'Last quarter'),
+  };
+  String get moonCalendar => _t('Calendario lunar', 'Moon calendar');
+  String get moonNext => _t('Próximos cambios', 'Next changes');
+  String get moonNote => _t(
+    'Cada día, la luna de esa noche, aunque esté nublado. La hora es la de la ciudad.',
+    'Each day shows that night\'s moon, even if it is cloudy. Times are local to the '
+        'city.',
+  );
   String get pressure => _t('Presión', 'Pressure');
   String get waves => _t('Olas', 'Waves');
   String get water => _t('Agua', 'Water');

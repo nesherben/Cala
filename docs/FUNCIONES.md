@@ -250,7 +250,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 ### ☑ F18. Más datos, por grupos
 - Pedido por el usuario el 24-12-2026: «añade todo», «pero hazlo con sentido».
 - **Se ve:** los datos van en cuatro grupos: Tiempo, Sol y luna, Aire y Mar. Son nuevos la flecha del viento, que apunta hacia donde sopla, las horas de sol, la luna, la presión, las olas, la temperatura del agua, la nieve en el suelo y la visibilidad.
-- **Solo cuando importan:** el mar, en la costa; la nieve, si hay en el suelo; la visibilidad, si ese día baja de 10 km.
+- **Solo cuando importan:** el mar, en la costa; la nieve, si hay en el suelo. Desde la 1.18, la visibilidad sale siempre, junto a las nubes y el punto de rocío.
 - **Fuera:** el punto de rocío, porque repite lo que ya dicen la humedad y la sensación.
 - **Unidades:** olas en metros o pies, nieve en cm o pulgadas y presión en hPa o inHg, según la unidad de lluvia; visibilidad en km o, con el viento en mph, en millas.
 
@@ -372,7 +372,42 @@ Elegidos por el usuario el 24-12-2026.
 - **Código:** `WeatherNotice.kt` y `WidgetPainter.kt`. Se rehace con los widgets, cada hora.
 - **Límite:** no obliga a Android a despertar la app a una hora exacta; con ahorro de batería puede retrasarse.
 
+## Aprobadas, por hacer
+
+### ☑ F27. Cinco tamaños de población (1.18)
+
+| Nivel | Habitantes | Qué se ve |
+|---|---|---|
+| Aldea | Menos de 1.000 | Dos casas sueltas; en la cala, sin ermita |
+| Pueblo | De 1.000 a 20.000 | El de hoy, con su iglesia, molino o faro |
+| Ciudadela | De 20.000 a 100.000 | Casas un piso más altas, con muralla y torres de piedra detrás |
+| Urbe | De 100.000 a 1.000.000 | Paisaje de ciudad, con edificios medianos |
+| Gran capital | Más de 1.000.000 | Paisaje de ciudad, con rascacielos |
+
+- Los habitantes los da ya el buscador de lugares. Sin el dato, pueblo.
+- Los tres primeros valen para todos los paisajes que tienen casas, también la cala; menos el hielo y los canales, que no cambian.
+- **Arreglado de paso:** en San Valentín la escena no se dibujaba en los diez paisajes sin chimenea entre las primeras casas; los corazones salen ahora del tejado.
+- Las casas con luces de fiesta y con humo están en todos los tamaños. La muralla va por debajo del faro, el molino o el edificio que mande.
+
+### ☑ F29. Calendario lunar (1.18)
+- **Se ve:** al final de «Sol y luna», una fila con la luna dibujada con su fase, cuánto se ve iluminada y el día del próximo cambio. Es la luna de esa noche, la misma en la fila y en el calendario. Sale igual con nubes o lluvia. En la escena, la luna sigue tapada si está nublado.
+- **Al tocarla:** la luna de cada noche del mes, con los días de cambio en un recuadro, y los cuatro próximos cambios, con su hora. Se puede pasar a cualquier mes. Tocar un día o un cambio lo enseña arriba en grande: la sombra se desliza hasta su fase y, en reposo, el halo respira y las estrellas parpadean (petición del usuario, 27-12-2026).
+- **Cálculo:** en el móvil, sin conexión. `moonChanges` en `almanac.dart`, con menos de tres minutos de error frente al Observatorio Naval de EE. UU. Horas de la ciudad. Al revés en el hemisferio sur.
+- Sin avisos ni widget propio.
+
+### ☐ F28. Variantes solo con datos medibles (1.18)
+- Regla para cualquier variante nueva: sale de un dato que la app ya tiene, no de la región ni del nombre del sitio. Datos: habitantes, altitud, distancia al mar, lluvia y temperatura medias, lluvia de los últimos siete días, latitud y fecha.
+- **Agua:** con una semana seca asoman piedras y orilla seca; con mucha lluvia, la orilla queda cubierta. El nivel no se mueve: en él se apoyan el velero, el muelle, los reflejos y la pesca. En el mar, nada.
+- **Cada dato cambia una sola cosa:** los habitantes, las casas; la lluvia, la orilla.
+- **La cala:** la temperatura y la lluvia medias deciden su vegetación; los habitantes, su pueblo.
+- No se añaden paisajes ni monumentos (decisión del usuario, 26-12-2026).
+
 ## Propuestas
+
+### ☐ F26. Color por estación (aplazado por el usuario el 27-12-2026)
+- Se programó y se quitó entera antes de publicarla: los colores no convencieron. La app sigue como en la 1.17.1.
+- **Probado:** cambios suaves, apenas se notaban; otoño ámbar, demasiado amarillo; otoño de teja, no gustó; invierno, mejor blanquecino que azul.
+- **Al retomarla:** enseñar antes los colores, sin tocar el código. Los árboles cambian hoy el día 1 del mes y los adornos con la estación astronómica: convendría una sola fecha.
 
 ### ☐ P1. Música lofi
 - **Idea del usuario (24-12-2026), para después de la 1.0:** una base lofi en bucle bajo las capas de sonido de F10, más apagada con niebla y nieve.
@@ -484,6 +519,11 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.18.0
+- Cinco tamaños de población (F27) y calendario lunar (F29).
+- Los datos llenan el ancho y nunca queda una casilla suelta. Nuevos: nubes, visibilidad siempre y rocío, que pasa a escarcha bajo cero o a la nieve del suelo.
+- Arreglado: en San Valentín la escena no se dibujaba en diez paisajes, porque buscaba una casa con chimenea y no la había.
+
 ### Versión 1.17.1
 - Regalos para la mascota del inicio: collar, cojín y caja (E8).
 - Cala, en su widget, con la silueta de la app en píxeles enteros y los ojos abiertos también de día. La roca, con la luz fundida hacia abajo (petición del usuario, 26-12-2026).
@@ -544,6 +584,7 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Repaso del dibujo con el vídeo de referencia delante; las reglas quedan en el apartado 7.1 bis de `ESPECIFICACIONES.md`. Los camellos de Reyes pisan la hierba, los farolillos cuelgan de una cuerda que se ve, las cabañas se distinguen del fondo, y los volcanes ya no parecen papel doblado. En invierno no hay espigas, amapolas ni tulipanes. El sol tapado por una casa o un monte no deja reflejo. Con cielo gris, el islote no se confunde con las nubes, y la niebla las deshace. Cala duerme con el gorro y la bufanda puestos, y con lluvia o nieve persigue una gota o un copo en vez de una mariposa. El gorro, la bufanda, las colinas del campo, el monte de la sabana y el cielo nublado de noche tenían manchas de un solo color: ahora un tono pasa al siguiente en trama.
 
 ## Descartado
+- **Monumentos por ciudad:** aplazados por el usuario el 26-12-2026. Quedaría revisar antes los derechos de imagen de los más modernos.
 
 | Qué | Por qué |
 |---|---|

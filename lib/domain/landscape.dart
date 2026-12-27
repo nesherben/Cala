@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'country.dart';
 import 'forecast.dart';
 
@@ -27,7 +29,7 @@ enum LandStyle { south, north, east, asia, america }
 
 enum Season { spring, summer, autumn, winter }
 
-/// Un paisaje con sus variantes. La cala no tiene ninguna: es siempre la misma.
+/// Un paisaje con sus variantes. De la cala solo cambia el pueblo.
 class Landscape {
   const Landscape(
     this.kind, {
@@ -45,7 +47,8 @@ class Landscape {
   /// Con mar en vez de río o lago.
   final bool coast;
 
-  /// Gente que vive allí, de 0 a 3, y altura de los montes, de 0 a 2.
+  /// Gente que vive allí: 0 aldea, 1 pueblo, 2 ciudadela, 3 urbe y 4 gran capital. Las dos
+  /// últimas, solo en el paisaje de ciudad. Y altura de los montes, de 0 a 2.
   final int size, height;
   final LandStyle style;
   final Season season;
@@ -108,7 +111,7 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
   if (choice.kind case final chosen?) {
     kind = chosen;
   } else if (site == null || !site.peopleAsked || !f.seaAsked) {
-    kind = LandKind.cove;
+    return Landscape.cove;
   } else if (people >= _cityFrom) {
     kind = LandKind.city;
   } else if (country == 'NL') {
@@ -170,7 +173,19 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
   } else {
     kind = LandKind.country;
   }
-  if (kind == LandKind.cove) return Landscape.cove;
+  // Sin el dato, un pueblo. En el hielo y los canales, las casas son siempre las mismas.
+  final lives = site?.people;
+  final level = lives == null
+      ? 1
+      : _step(lives, const [1000, 20000, _cityFrom, 1000000]);
+  final size = switch (kind) {
+    LandKind.city => math.max(3, level),
+    LandKind.ice || LandKind.canals => 1,
+    _ => math.min(2, level),
+  };
+  if (kind == LandKind.cove) {
+    return Landscape(LandKind.cove, coast: true, size: size);
+  }
   return Landscape(
     kind,
     coast:
@@ -183,9 +198,7 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
               LandKind.atlantic,
               LandKind.canals,
             }.contains(kind),
-    size: kind == LandKind.city
-        ? _step(people, const [300000, 1000000, 4000000])
-        : _step(people, const [1000, 10000]),
+    size: size,
     height: kind != LandKind.mountain || up == null
         ? 1
         : _step(up, const [1100, 1600]),

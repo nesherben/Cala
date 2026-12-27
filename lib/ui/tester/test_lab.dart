@@ -98,11 +98,10 @@ class TestLab {
 
   Landscape? get landscape => switch (land) {
     null => null,
-    LandKind.cove => Landscape.cove,
     final kind => Landscape(
       kind,
-      coast: coast && kind == LandKind.city,
-      size: people,
+      coast: kind == LandKind.cove || coast && kind == LandKind.city,
+      size: kind == LandKind.city ? people.clamp(3, 4) : people.clamp(0, 2),
       height: height,
       style: style,
       season: season,

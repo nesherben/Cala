@@ -225,8 +225,12 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   }
   if (s.has(Decor.heart) && !_tiny(b)) {
     // Corazones de humo, de la chimenea de la azotea.
-    final (house, _) = housesOf(b.land)
-        .lastWhere((h) => hasChimney(h.$1.$5) && h.$1.$1 < .75);
+    // Donde no hay ninguna, como en el campo o la aldea, del tejado.
+    final near = housesOf(b.land).where((h) => h.$1.$1 < .75);
+    final (house, _) = near.lastWhere(
+      (h) => hasChimney(h.$1.$5),
+      orElse: () => near.last,
+    );
     final (at, drop, w, _, _) = house;
     final (dx, up) = chimneyOf(house);
     final x0 = at * b.span + dx * k;

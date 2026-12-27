@@ -130,8 +130,6 @@ class ForecastView {
   /// Lo que se celebra ese día en esa ciudad, o la estación.
   late final FeastDay? feast = feastAt(city, forecast.place, day);
 
-  double get moon => nightPhase(city, day, slot);
-
   /// «16 horas, 18 grados, lluvia», para TalkBack.
   String spoken(int i, Units units) {
     final s = slots[i], p = s.point;

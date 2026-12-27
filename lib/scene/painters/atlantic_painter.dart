@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import '../relief_map.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Los farallones de la costa atlántica: centro, medio ancho y alto.
 const atlanticStacks = [
@@ -22,10 +21,7 @@ class AtlanticPainter extends LandBrush {
     }
     _headland();
     cypress(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     chapel(b.span * .755, 0);
     _granary(b.span * .865);
   }

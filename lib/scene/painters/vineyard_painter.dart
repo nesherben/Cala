@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import '../../domain/landscape.dart';
 import '../relief_map.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Viñedo: colinas con olivos en cuadrícula, hileras de cepas y una finca entre cipreses.
 class VineyardPainter extends LandBrush {
@@ -25,10 +24,7 @@ class VineyardPainter extends LandBrush {
     ]) {
       cypress(at * b.span, size * k);
     }
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _manor(b.span * .872);
   }
 

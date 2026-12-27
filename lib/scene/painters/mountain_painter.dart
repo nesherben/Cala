@@ -5,7 +5,6 @@ import '../relief_map.dart';
 import '../scene_params.dart';
 import '../tone_buffer.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Alto de la cumbre, en píxeles.
 double peakHeight(ToneBuffer b) => math.min(
@@ -37,10 +36,7 @@ class MountainPainter extends LandBrush {
       pine(at * b.span, size * k);
     }
     cypress(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _church(b.span * .865);
   }
 
@@ -203,10 +199,7 @@ class NorthPainter extends MountainPainter {
       pine(at * b.span, size * k);
     }
     pine(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _stave(b.span * .875);
   }
 
@@ -261,10 +254,7 @@ class IcePainter extends MountainPainter {
     _berg(b.span * .4, 17 * k, 14 * k);
     _snow();
     pine(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _mast(b.span * .9);
   }
 

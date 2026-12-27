@@ -11,6 +11,7 @@ import 'package:cala/data/met_norway_api.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/weather_cache.dart';
 import 'package:cala/data/weather_repository.dart';
+import 'package:cala/domain/feast.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/domain/place.dart';
@@ -81,6 +82,7 @@ SceneParams _scene(
   Landscape land, {
   double hour = 13,
   SkyKind sky = SkyKind.partly,
+  Feast? feast,
 }) => SceneParams(
   hour: hour,
   sky: sky,
@@ -91,23 +93,24 @@ SceneParams _scene(
   celsius: 20,
   feelsLike: 20,
   land: land,
+  feast: feast,
 );
 
 /// Todos los paisajes con sus variantes extremas.
 final _lands = [
   Landscape.cove,
   for (final style in LandStyle.values)
-    for (final (size, coast) in const [(0, true), (3, false)])
+    for (final (size, coast) in const [(3, true), (4, false)])
       Landscape(LandKind.city, size: size, coast: coast, style: style),
   for (final season in Season.values) ...[
     Landscape(
       LandKind.mountain,
-      size: season.index,
+      size: season.index % 3,
       height: season.index % 3,
       season: season,
     ),
     for (final kind in LandKind.values.skip(LandKind.country.index))
-      Landscape(kind, size: season.index, season: season),
+      Landscape(kind, size: season.index % 3, season: season),
   ],
 ];
 
@@ -115,11 +118,11 @@ void main() {
   test('cada sitio tiene el paisaje que le toca', () {
     // Valencia, Madrid, Benasque, un pueblo de costa y uno de interior.
     final port = _auto(_at(up: 15, people: 824340, sea: true));
-    expect((port.kind, port.coast, port.size), (LandKind.city, true, 1));
+    expect((port.kind, port.coast, port.size), (LandKind.city, true, 3));
     final capital = _auto(_at(up: 665, people: 3255944));
     expect(
       (capital.kind, capital.coast, capital.size),
-      (LandKind.city, false, 2),
+      (LandKind.city, false, 4),
     );
     final peaks = _auto(_at(up: 1140, people: 2231));
     expect((peaks.kind, peaks.size, peaks.height), (LandKind.mountain, 1, 1));
@@ -129,6 +132,38 @@ void main() {
     expect(_auto(_at(up: 2240, people: 12000000)).kind, LandKind.city);
     // Un sitio tan pequeño que el buscador no sabe cuánta gente tiene.
     expect(_auto(_at(up: 300)).kind, LandKind.country);
+  });
+
+  test('cinco tamaños según la gente que vive allí', () {
+    int size(int? people, {bool sea = false}) =>
+        _auto(_at(up: 300, people: people, sea: sea)).size;
+    for (final sea in [false, true]) {
+      expect(size(null, sea: sea), 1);
+      expect([size(999, sea: sea), size(1000, sea: sea)], [0, 1]);
+      expect([size(19999, sea: sea), size(20000, sea: sea)], [1, 2]);
+      expect([size(99999, sea: sea), size(100000, sea: sea)], [2, 3]);
+      expect([size(999999, sea: sea), size(1000000, sea: sea)], [3, 4]);
+    }
+    // Con el paisaje elegido a mano, el tamaño más parecido que tenga.
+    int chosen(LandscapeChoice c, int people) =>
+        landscapeOf(_at(up: 300, people: people), c, _day).size;
+    expect(chosen(LandscapeChoice.country, 5000000), 2);
+    expect(chosen(LandscapeChoice.city, 200), 3);
+    expect(chosen(LandscapeChoice.ice, 200), 1);
+  });
+
+  test('San Valentín se dibuja en todos los paisajes y tamaños', () {
+    final engine = SceneEngine(216, 264);
+    for (final kind in LandKind.values) {
+      for (final size in kind == LandKind.city ? [3, 4] : [0, 1, 2]) {
+        final state = SceneState()
+          ..advance(
+            _scene(Landscape(kind, size: size), feast: Feast.valentine),
+            snap: true,
+          );
+        engine.render(state, 3);
+      }
+    }
   });
 
   test('el clima también cuenta, con datos de sitios reales', () {
@@ -276,7 +311,8 @@ void main() {
 
   test('lo elegido manda, con las variantes del lugar', () {
     final f = _at(up: 1700, people: 5000000, timezone: 'Asia/Tokyo');
-    expect(landscapeOf(f, LandscapeChoice.cove, _day), Landscape.cove);
+    final cove = landscapeOf(f, LandscapeChoice.cove, _day);
+    expect((cove.kind, cove.coast, cove.size), (LandKind.cove, true, 2));
     final peaks = landscapeOf(f, LandscapeChoice.mountain, _day);
     expect(
       (peaks.kind, peaks.height, peaks.style),

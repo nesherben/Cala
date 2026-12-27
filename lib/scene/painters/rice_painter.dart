@@ -4,7 +4,6 @@ import '../../domain/landscape.dart';
 import '../relief_map.dart';
 import '../scene_params.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Arrozales: montes de piedra redondos entre la bruma y terrazas con agua.
 class RicePainter extends LandBrush {
@@ -27,10 +26,7 @@ class RicePainter extends LandBrush {
       tree(at * b.span, size * k, b.land.season);
     }
     cypress(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _pagoda(b.span * .885);
   }
 

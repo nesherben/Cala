@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import '../../domain/landscape.dart';
 import '../relief_map.dart';
-import 'land_plan.dart';
 import 'mountain_painter.dart';
 
 /// Estepa: una cordillera lejana, lomas largas de hierba y yurtas.
@@ -16,10 +15,7 @@ class SteppePainter extends MountainPainter {
     soil(Cover.grass, () => _swell(7, 9, .62, 60));
     soil(Cover.grass, _bank);
     pine(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _yurt(b.span * .845, 25, 14);
   }
 

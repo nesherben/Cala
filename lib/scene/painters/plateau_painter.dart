@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'land_plan.dart';
 import 'mountain_painter.dart';
 
 /// Altiplano: volcanes con nieve, un salar que deslumbra, casas de adobe y cardones.
@@ -15,10 +14,7 @@ class PlateauPainter extends MountainPainter {
     _flat();
     _bank();
     cypress(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     for (final (at, size) in const [
       (.488, 17.0),
       (.735, 20.0),

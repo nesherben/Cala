@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import '../scene_params.dart';
 import 'land_brush.dart';
-import 'land_plan.dart';
 
 /// Desierto: dunas, un pueblo de adobe con su torre y palmeras junto al oasis.
 class DesertPainter extends LandBrush {
@@ -19,10 +18,7 @@ class DesertPainter extends LandBrush {
       palm(at * b.span, size * k);
     }
     palm(b.span * .624, 17 * k);
-    final roomy = k >= .6;
-    for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
-    }
+    town();
     _tower(b.span * .905);
   }
 

@@ -54,7 +54,30 @@ DateTime sunAt(double longitude, DateTime guess) {
 DateTime seasonStart(int year, int i) =>
     sunAt(i * 90, DateTime.utc(year, 3 + i * 3, 21));
 
-/// Luna nueva número [k] desde la del 6-1-2000; con medio más, la llena siguiente.
+/// Un cambio de fase: 0 nueva, 1 cuarto creciente, 2 llena y 3 cuarto menguante.
+class MoonChange {
+  const MoonChange(this.quarter, this.utc);
+
+  final int quarter;
+  final DateTime utc;
+
+  /// La misma, de 0 a 1.
+  double get phase => quarter / 4;
+}
+
+/// Los cambios de fase desde [from], por orden y sin fin.
+Iterable<MoonChange> moonChanges(DateTime from) sync* {
+  // Dos lunas antes, por lo que se adelanta o se atrasa cada una.
+  var n = ((_julian(from) - 2451550.09766) / 29.530588861 * 4).floor() - 2;
+  while (true) {
+    final at = moonAt(n / 4);
+    if (!at.isBefore(from)) yield MoonChange(n % 4, at);
+    n++;
+  }
+}
+
+/// Luna nueva número [k] desde la del 6-1-2000; con un cuarto más, su cuarto creciente;
+/// con medio, la llena siguiente, y con tres, el menguante.
 DateTime moonAt(double k) {
   final t = k / 1236.85, e = 1 - .002516 * t - .0000074 * t * t;
   double rad(double v) => v % 360 * _toRad;
@@ -62,24 +85,51 @@ DateTime moonAt(double k) {
   final l = rad(201.5643 + 385.81693528 * k + .0107582 * t * t);
   final f = rad(160.7108 + 390.67050284 * k - .0016118 * t * t);
   final o = rad(124.7746 - 1.56375588 * k + .0020672 * t * t);
-  final full = k % 1 != 0;
+  final full = k % 1 == .5, half = k * 2 % 1 != 0;
   double sin(double v) => math.sin(v);
-  final wave =
-      (full ? -.40614 : -.4072) * sin(l) +
-      (full ? .17302 : .17241) * e * sin(m) +
-      (full ? .01614 : .01608) * sin(2 * l) +
-      (full ? .01043 : .01039) * sin(2 * f) +
-      (full ? .00734 : .00739) * e * sin(l - m) -
-      (full ? .00515 : .00514) * e * sin(l + m) +
-      .00208 * e * e * sin(2 * m) -
-      .00111 * sin(l - 2 * f) -
-      .00057 * sin(l + 2 * f) +
-      .00056 * e * sin(2 * l + m) -
-      .00042 * sin(3 * l) +
-      .00042 * e * sin(m + 2 * f) +
-      .00038 * e * sin(m - 2 * f) -
-      .00024 * e * sin(2 * l - m) -
-      .00017 * sin(o);
+  // Los cuartos llevan otros términos y un ajuste, que suma en uno y resta en el otro.
+  final tilt =
+      .00306 -
+      .00038 * e * math.cos(m) +
+      .00026 * math.cos(l) -
+      .00002 * math.cos(l - m) +
+      .00002 * math.cos(l + m) +
+      .00002 * math.cos(2 * f);
+  final quarters =
+      -.62801 * sin(l) +
+      .17172 * e * sin(m) -
+      .01183 * e * sin(l + m) +
+      .00862 * sin(2 * l) +
+      .00804 * sin(2 * f) +
+      .00454 * e * sin(l - m) +
+      .00204 * e * e * sin(2 * m) -
+      .0018 * sin(l - 2 * f) -
+      .0007 * sin(l + 2 * f) -
+      .0004 * sin(3 * l) -
+      .00034 * e * sin(2 * l - m) +
+      .00032 * e * sin(m + 2 * f) +
+      .00032 * e * sin(m - 2 * f) -
+      .00028 * e * e * sin(l + 2 * m) +
+      .00027 * e * sin(2 * l + m) -
+      .00017 * sin(o) +
+      (k % 1 == .25 ? tilt : -tilt);
+  final wave = half
+      ? quarters
+      : (full ? -.40614 : -.4072) * sin(l) +
+            (full ? .17302 : .17241) * e * sin(m) +
+            (full ? .01614 : .01608) * sin(2 * l) +
+            (full ? .01043 : .01039) * sin(2 * f) +
+            (full ? .00734 : .00739) * e * sin(l - m) -
+            (full ? .00515 : .00514) * e * sin(l + m) +
+            .00208 * e * e * sin(2 * m) -
+            .00111 * sin(l - 2 * f) -
+            .00057 * sin(l + 2 * f) +
+            .00056 * e * sin(2 * l + m) -
+            .00042 * sin(3 * l) +
+            .00042 * e * sin(m + 2 * f) +
+            .00038 * e * sin(m - 2 * f) -
+            .00024 * e * sin(2 * l - m) -
+            .00017 * sin(o);
   final jde = 2451550.09766 + 29.530588861 * k + .00015437 * t * t + wave;
   // De la hora de las efemérides a la civil: algo más de un minuto en este siglo.
   return _fromJulian(jde - 70 / 86400);

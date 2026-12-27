@@ -39,6 +39,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Aire y polen:** el índice europeo de calidad del aire y, en Europa y en temporada, el nivel de polen. Si el aire está sucio, el cielo se oscurece.
 - **El mar de verdad:** en la costa, la altura de las olas y la temperatura del agua. Con olas altas, el mar del dibujo se pica.
 - **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
+- **Calendario lunar:** la luna de cada noche con su fase, aunque esté nublado, y la hora de los próximos cambios.
 - **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella. Cada uno puede quedarse en una ciudad distinta.
 - **Los widgets se actualizan solos**, aunque no abras la app.
 - **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, con un día de muestra a cámara rápida para verlo antes, u otro a tu gusto: eliges la hora, el tiempo y el paisaje (deslizando el dibujo pasas de uno a otro), y lo ves a pantalla completa antes de ponerlo. Cala queda siempre por encima de tus iconos.
@@ -83,6 +84,14 @@ De arriba abajo, el primero que se cumpla. La lluvia es la de un año y la tempe
 | <img src="docs/imagenes/paisajes/vineyard.png" width="150" alt="Viñedo"> | Viñedo | no | menos de 1.100 mm y entre 13 y 19,5 °C | países de vino |
 | <img src="docs/imagenes/paisajes/forest.png" width="150" alt="Bosque"> | Bosque | no | 700 mm o más y menos de 10,2 °C | todo el mundo |
 | <img src="docs/imagenes/paisajes/country.png" width="150" alt="Campo"> | Campo | no | todo lo demás | todo el mundo |
+
+**Y según la gente que viva allí,** cinco tamaños:
+
+![La cala y el campo de aldea a gran capital](docs/imagenes/tamanos.png)
+
+| Aldea | Pueblo | Ciudadela | Urbe | Gran capital |
+|---|---|---|---|---|
+| menos de 1.000 | de 1.000 a 20.000 | de 20.000 a 100.000 | de 100.000 a un millón | más de un millón |
 
 Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que quieras.
 
@@ -174,12 +183,13 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Forecast** hour by hour and for seven days, plus the seven before, and “will it rain?” answered in one sentence.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
-- **A landscape for every place:** seventeen of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces, ice, vineyards, forest, Atlantic coast, steppe, high plateau or canals. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
+- **A landscape for every place:** seventeen of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces, ice, vineyards, forest, Atlantic coast, steppe, high plateau or canals. Towns come in five sizes, from hamlet to great capital, depending on how many people live there. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
 - **A living landscape:** the sea shimmers, gulls fly past and the wind bends reeds, trees and palms, ripples through the grass and lifts sand or snow, in the direction it is really blowing. Chimneys smoke when it is cold, water runs down the cliff in heavy rain, and fishing boats go out on dark nights. When you open the app or change city, the scene builds up pixel by pixel.
 - **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly or, at night, a firefly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
 - **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
 - **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
+- **Moon calendar:** every night's moon and its phase, even when it is cloudy, and the time of the next changes.
 - **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape. Each one can stay on a different city.
 - **Widgets update on their own**, even if you do not open the app.
 - **Wallpaper:** one that changes every hour with the light and weather of your city, with a sped-up sample day to preview it, or your own: pick the hour, the weather and the landscape (swipe the picture to go from one to the next), and see it full screen before setting it. Cala always sits above your icons.
