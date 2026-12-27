@@ -22,7 +22,7 @@
 Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gato, bajo el cielo de tu ciudad. Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la noche. Cuando dejas de tocar, vuelve sola a la hora actual. También puedes mirar los siete días anteriores.
 
 <p align="center">
-  <img src="docs/tienda/captura_5.png" width="13%" alt="Amanecer despejado en Zermatt">
+  <img src="docs/tienda/captura_5.png" width="13%" alt="Calendario lunar: la luna de cada noche del mes">
   <img src="docs/tienda/captura_2.png" width="13%" alt="Lluvia en Ålesund">
   <img src="docs/tienda/captura_4.png" width="13%" alt="Nieve en Hakuba">
   <img src="docs/tienda/captura_1.png" width="13%" alt="Anochecer en Altea">
