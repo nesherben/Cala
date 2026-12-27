@@ -90,7 +90,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | ¿Va cifrada? | Sí |
 | ¿Se pueden borrar los datos? | Los del móvil, sí: al quitar la ciudad o desinstalar. Cala no guarda nada en servidores; Open-Meteo declara que puede registrar coordenadas e IP y que lo borra a los 90 días; MET Norway también declara que las registra |
 
-Respondido en Play el 25-12-2026: «Ubicación aproximada» e «Historial de búsquedas en aplicaciones», recogidos y compartidos, no temporales, opcionales y para el funcionamiento de la aplicación; cifrados y sin cuentas.
+Respondido en Play el 25-12-2026, con la «Ubicación precisa» añadida el 27-12-2026: «Ubicación aproximada», «Ubicación precisa» e «Historial de búsquedas en aplicaciones», recogidos y compartidos, no temporales, opcionales y para el funcionamiento de la aplicación; cifrados y sin cuentas.
 
 Otras declaraciones: sin anuncios ni ID de publicidad, a partir de 13 años, clasificación para todas las edades, sin funciones de salud ni financieras, no gubernamental, no es actividad comercial y recursos sin etiqueta de IA (capturas reales; icono y gráfico, dibujados por el motor).
 
