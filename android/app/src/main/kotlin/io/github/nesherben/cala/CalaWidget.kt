@@ -13,8 +13,8 @@ import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
 import android.util.TypedValue
-import android.view.View
 import android.widget.RemoteViews
+import java.util.Calendar
 import java.util.concurrent.Executors
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -193,12 +193,9 @@ open class CalaWidget : AppWidgetProvider() {
         private fun RemoteViews.placeClock(box: ClockBox, color: Int, grid: Bitmap) {
             setViewPadding(R.id.clock_panel, box.left, box.top, 0, 0)
             setTextViewTextSize(R.id.clock_time, TypedValue.COMPLEX_UNIT_PX, box.time)
-            setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_PX, box.date)
-            setViewVisibility(R.id.clock_date, if (box.date > 0) View.VISIBLE else View.GONE)
             setTextColor(R.id.clock_time, color)
             setImageViewBitmap(R.id.clock_grid, grid)
             setViewPadding(R.id.clock_grid, box.left, box.top, 0, 0)
-            setTextColor(R.id.clock_date, color)
         }
 
         /** Con [city], abre esa ciudad. Android distingue los intents por su acción. */
@@ -220,7 +217,15 @@ open class CalaWidget : AppWidgetProvider() {
 
         /** Sin despertar al móvil: si la pantalla está apagada, espera. */
         private fun schedule(context: Context, change: Long?) {
-            val next = change ?: ((System.currentTimeMillis() / HOUR + 1) * HOUR)
+            // A medianoche cambian la fecha del reloj y el día del diario.
+            val midnight = Calendar.getInstance().apply {
+                add(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val next = min(change ?: ((System.currentTimeMillis() / HOUR + 1) * HOUR), midnight)
             context.getSystemService(AlarmManager::class.java)
                 .setWindow(AlarmManager.RTC, next, HOUR / 6, hourIntent(context))
         }

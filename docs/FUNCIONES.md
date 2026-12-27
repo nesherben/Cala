@@ -142,7 +142,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 
 ### ☑ E4. Widget con reloj
 - **Se ve:** «Cala con reloj», un segundo widget con la hora y la fecha grandes, los grados y la ciudad encima, y las próximas horas en 4×2. Sin sitio, quita primero la fecha y luego la línea del tiempo.
-- La hora la mueve Android (`TextClock`), con el formato de 12 o 24 horas y el idioma del móvil. Sin permisos, sin alarmas exactas y sin despertar a la app. Sin previsión, el reloj sigue y se pide abrir Cala.
+- La hora la mueve Android (`TextClock`), con el formato de 12 o 24 horas del móvil. La fecha va en la imagen, con la letra y el idioma de la app, y cambia con la alarma de medianoche: con el móvil dormido puede tardar unos minutos. Tras los números, la escena baja de tono en trama, sin degradados. Sin permisos, sin alarmas exactas y sin despertar a la app. Sin previsión, el reloj sigue y se pide abrir Cala.
 - **Límite:** Android no deja usar la fuente de píxeles en un texto que se mueve solo. Se usa la monoespaciada del sistema, partida en puntos con una rejilla.
 - Es la hora del móvil, no la de la ciudad elegida.
 
@@ -380,14 +380,14 @@ Elegidos por el usuario el 24-12-2026.
 |---|---|---|
 | Aldea | Menos de 1.000 | Dos casas sueltas; en la cala, sin ermita |
 | Pueblo | De 1.000 a 20.000 | El de hoy, con su iglesia, molino o faro |
-| Ciudadela | De 20.000 a 100.000 | Casas un piso más altas, con muralla y torres de piedra detrás |
+| Ciudadela | De 20.000 a 100.000 | Las casas del pueblo tras una muralla de tres torreones junto al agua, por delante de todo: el muro es tan alto como una casa, y los torreones, más. En la cala, además, casas entre el muro y la roca (petición del usuario, 27-12-2026) |
 | Urbe | De 100.000 a 1.000.000 | Paisaje de ciudad, con edificios medianos |
 | Gran capital | Más de 1.000.000 | Paisaje de ciudad, con rascacielos |
 
 - Los habitantes los da ya el buscador de lugares. Sin el dato, pueblo.
 - Los tres primeros valen para todos los paisajes que tienen casas, también la cala; menos el hielo y los canales, que no cambian.
 - **Arreglado de paso:** en San Valentín la escena no se dibujaba en los diez paisajes sin chimenea entre las primeras casas; los corazones salen ahora del tejado.
-- Las casas con luces de fiesta y con humo están en todos los tamaños. La muralla va por debajo del faro, el molino o el edificio que mande.
+- Las casas con luces de fiesta y con humo están en todos los tamaños. Las almenas nunca asoman por detrás de una casa: parecían picos del tejado.
 
 ### ☑ F29. Calendario lunar (1.18)
 - **Se ve:** al final de «Sol y luna», una fila con la luna dibujada con su fase, cuánto se ve iluminada y el día del próximo cambio. Es la luna de esa noche, la misma en la fila y en el calendario. Sale igual con nubes o lluvia. En la escena, la luna sigue tapada si está nublado.
@@ -518,6 +518,12 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.18.1
+- La muralla de la ciudadela va abajo, junto al agua y por delante de las casas, que vuelven a su tamaño (petición del usuario, 27-12-2026).
+- Widgets repasados: la fecha del reloj, con la letra y el idioma de la app y cambio a medianoche; la sombra de los números, en trama; el título del diario, legible sobre las nubes, y las cuatro vistas previas, sacadas de los widgets reales en español e inglés.
+- La nieve posada se apaga de noche: antes dejaba una raya blanca dura.
+- Al comer con bufanda, a Cala se le ven los ojos.
 
 ### Versión 1.18.0
 - Cinco tamaños de población (F27) y calendario lunar (F29).

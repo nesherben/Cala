@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- La escena va dibujada en la imagen. La hora y la fecha son TextClock: las mueve
+<!-- La escena y la fecha van dibujadas en la imagen. La hora es un TextClock: la mueve
      Android cada minuto, sin alarmas exactas ni despertar a la aplicación. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/clock_root"
@@ -29,14 +29,6 @@
             android:format24Hour="HH:mm"
             android:textSize="48sp" />
 
-        <TextClock
-            android:id="@+id/clock_date"
-            style="@style/ClockText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="EEE d MMM"
-            android:format24Hour="EEE d MMM"
-            android:textSize="16sp" />
     </LinearLayout>
 
     <!-- Rejilla que parte los números en puntos, como el dibujo. -->

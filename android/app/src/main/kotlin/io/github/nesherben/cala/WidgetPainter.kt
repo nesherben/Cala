@@ -6,13 +6,11 @@ import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.text.TextPaint
@@ -145,10 +143,11 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         sizes += size
         if (clock) {
             hour?.let {
-                drawScene(c, it, w, (h - nextHeight).toInt(), size, pixel)
-                shadeClock(c, w, h - nextHeight, widthDp, heightDp, detail)
+                val shade = clockShade(w, h - nextHeight, widthDp, heightDp, detail)
+                drawScene(c, it, w, (h - nextHeight).toInt(), size, pixel, shade)
             }
             drawClockLine(c, w, heightDp)
+            drawClockDate(c, w, widthDp, heightDp, detail)
             if (next && hour != null) drawNext(c, w, h, nextHeight)
         } else if (hour == null) {
             drawMessage(c, w, h)
@@ -213,9 +212,10 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         sizes += size
         hour?.let { drawScene(c, it, w, scene, size, pixel) }
         val text = textPaint(18f).apply { textSize = dp(18f) }
-        // A la derecha va el reloj, que lo escribe Android.
+        // A la derecha va el reloj, que lo escribe Android. El borde del título cierra los
+        // huecos entre palabras: por ellos asomaban las nubes, del color de la letra.
         val clock = dp(70f)
-        label(c, title, dp(12f), dp(9f) - text.ascent(), w - dp(12f) - clock, text)
+        label(c, title, dp(12f), dp(9f) - text.ascent(), w - dp(12f) - clock, text, 5f)
         // Un tiempo de ayer no es «ahora».
         if (!stale) {
             val beside = w - clock - dp(60f)
@@ -387,8 +387,8 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     }
 
     /**
-     * Dónde van la hora y la fecha, en píxeles de pantalla: esos textos los escribe el
-     * lanzador encima de la imagen.
+     * Dónde van la hora y la fecha, en píxeles de pantalla: la hora la escribe el lanzador
+     * encima de la imagen.
      */
     fun clockBox(widthDp: Float, heightDp: Float): ClockBox {
         density = screenDensity
@@ -446,30 +446,49 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     }
 
     /**
-     * Oscurece la escena tras los números, que no tienen contorno: el sol, la luna y las
-     * nubes son de su mismo color. En los anchos, solo por la izquierda.
+     * Cuánto se oscurece la escena tras los números, de 0 a 1 en cada punto de pantalla: no
+     * tienen contorno, y el sol, la luna y las nubes son de su mismo color. En los anchos,
+     * solo por la izquierda.
      */
-    private fun shadeClock(c: Canvas, w: Int, h: Float, widthDp: Float, heightDp: Float, detail: Float) {
+    private fun clockShade(w: Int, h: Float, widthDp: Float, heightDp: Float, detail: Float): (Float, Float) -> Float {
+        if (widthDp >= 245) return { x, _ -> ((w * .72f - x) / (w * .3f)).coerceIn(0f, 1f) }
         val box = clockBox(widthDp, heightDp)
         density = screenDensity * detail
-        fun shade(alpha: Int) = (back and 0xFFFFFF) or (alpha shl 24)
-        val paint = Paint()
-        if (widthDp >= 245) {
-            paint.shader = LinearGradient(
-                w * .3f, 0f, w * .68f, 0f, shade(150), shade(0), Shader.TileMode.CLAMP,
-            )
-            c.drawRect(0f, 0f, w.toFloat(), h, paint)
-            return
-        }
         val top = box.top * detail
-        val bottom = min(h, top + (box.time * 1.2f + box.date * 1.3f) * detail)
-        val fade = dp(10f)
-        paint.shader = LinearGradient(
-            0f, top - fade, 0f, bottom + fade,
-            intArrayOf(shade(0), shade(185), shade(185), shade(0)),
-            floatArrayOf(0f, .15f, .85f, 1f), Shader.TileMode.CLAMP,
-        )
-        c.drawRect(0f, top - fade, w.toFloat(), min(h, bottom + fade), paint)
+        val bottom = min(h, top + (box.time * 1.2f + box.date * 1.5f) * detail)
+        val fade = dp(14f)
+        return { _, y -> (min(y - top + fade, bottom + fade - y) / fade).coerceIn(0f, 1f) }
+    }
+
+    /** Baja hacia los tonos de [DIMMED], en trama: sin degradados ni colores de fuera. */
+    private fun dim(scene: Bitmap, amount: (Int, Int) -> Float) {
+        val w = scene.width
+        val dots = IntArray(w * scene.height)
+        scene.getPixels(dots, 0, w, 0, 0, w, scene.height)
+        for (p in dots.indices) {
+            val tone = (1..4).firstOrNull { colors[it] == dots[p] } ?: continue
+            val x = p % w
+            val y = p / w
+            val aim = tone + (DIMMED[tone] - tone) * amount(x, y)
+            dots[p] = colors[(aim + (BAYER[y % 4 * 4 + x % 4] + .5f) / 16).toInt().coerceAtMost(tone)]
+        }
+        scene.setPixels(dots, 0, w, 0, 0, w, scene.height)
+    }
+
+    /**
+     * Bajo la hora, la fecha. Va en la imagen y no en un `TextClock`: así lleva la letra y el
+     * idioma de la aplicación. La cambia la alarma de medianoche.
+     */
+    private fun drawClockDate(c: Canvas, w: Int, widthDp: Float, heightDp: Float, detail: Float) {
+        val box = clockBox(widthDp, heightDp)
+        density = screenDensity * detail
+        if (box.date <= 0) return
+        val locale = Locale.forLanguageTag(context.getString(R.string.language))
+        val date = SimpleDateFormat("EEE d MMM", locale).format(Date(now)).replace(".", "")
+            .replaceFirstChar { it.titlecase(locale) }
+        val paint = textPaint(16f).apply { textSize = box.date * detail }
+        val y = (box.top + box.time * 1.18f) * detail - paint.ascent()
+        label(c, date, dp(12f), y, w - dp(24f), paint)
     }
 
     private fun drawMessage(c: Canvas, w: Int, h: Int) {
@@ -612,6 +631,7 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         h: Int,
         size: Pair<Int, Int>,
         pixel: Float,
+        shade: ((Float, Float) -> Float)? = null,
     ) {
         val images = now.getJSONObject("images")
         val exact = "${size.first}x${size.second}"
@@ -625,7 +645,10 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         }
         val scene = BitmapFactory.decodeFile(
             File(folder, images.getString(name)).path,
-            BitmapFactory.Options().apply { inScaled = false },
+            BitmapFactory.Options().apply {
+                inScaled = false
+                inMutable = shade != null
+            },
         ) ?: return
         val scale = if (name == exact) {
             pixel
@@ -635,6 +658,7 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         // Lo que sobre se quita del cielo y de la izquierda: el pueblo queda entero.
         val left = if (name == exact) 0f else w - scene.width * scale
         val top = if (name == exact) 0f else h - scene.height * scale
+        if (shade != null) dim(scene) { x, y -> shade(left + (x + .5f) * scale, top + (y + .5f) * scale) }
         c.save()
         c.clipRect(0, 0, w, h)
         c.drawBitmap(
@@ -741,11 +765,11 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         }
 
     /** Texto claro con contorno oscuro, legible sobre cualquier parte. */
-    private fun label(c: Canvas, text: String, x: Float, y: Float, room: Float, paint: TextPaint) {
+    private fun label(c: Canvas, text: String, x: Float, y: Float, room: Float, paint: TextPaint, rim: Float = 3f) {
         if (room <= 0) return
         val short = TextUtils.ellipsize(text, paint, room, TextUtils.TruncateAt.END).toString()
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = dp(3f)
+        paint.strokeWidth = dp(rim)
         paint.strokeJoin = Paint.Join.MITER
         paint.color = back
         c.drawText(short, x, y, paint)
@@ -771,6 +795,12 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     }
 
     private companion object {
+        /** La trama de la escena, de 4 en 4. */
+        val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+
+        /** En qué queda cada tono tras los números: ninguno se acerca al de la letra. */
+        val DIMMED = floatArrayOf(0f, .75f, 1f, 1.4f, 1.9f)
+
         /** Imágenes por juego en las tiras de antes de la 1.17.0. */
         const val OLD_FRAMES = 4
 

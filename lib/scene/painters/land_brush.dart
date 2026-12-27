@@ -873,51 +873,68 @@ class LandBrush {
     }
   }
 
-  /// Las casas del lugar. En los formatos pequeños, una por bancal: más se amontonan. En la
-  /// ciudadela, por delante de la muralla.
+  /// Las casas del lugar. En los formatos pequeños, una por bancal: más se amontonan. La
+  /// ciudadela lleva la muralla por delante y, en la cala, casas bajas entre el muro y la roca.
   void town() {
     final roomy = k >= .6;
-    if (isCitadel(b.land)) _rampart();
     for (final (h, always) in housesOf(b.land)) {
       if (roomy || always) house(h);
     }
+    if (isCitadel(b.land)) {
+      if (b.land.kind == LandKind.cove && roomy) {
+        for (final (at, w, kind) in const [
+          (.575, 12.0, 0),
+          (.64, 11.0, 5),
+          (.76, 12.0, 0),
+        ]) {
+          final up = cliffHeight(b, noise, at * b.span) / k;
+          house((at, (up - 11).roundToDouble(), w, 9, kind));
+        }
+      }
+      _rampart();
+    }
   }
 
-  /// La muralla: lienzos en sombra que suben por tramos con la ladera y, entre ellos, torres
-  /// con almenas, por debajo del faro, el molino o la iglesia.
+  /// La muralla: baja, junto al agua y por delante de todo. Así ninguna almena asoma sobre
+  /// un tejado, que parecían picos de las casas.
+  ///
+  /// Manda sobre el pueblo: el muro es tan alto como una casa y los torreones, más. Acaba en
+  /// el último de ellos.
   void _rampart() {
-    const stone = (.5, .24), shade = (.28, .1);
-    const posts = [.492, .604, .735];
-    final wide = math.max(3.0, (8 * k).roundToDouble());
-    final tooth = math.max(1, (2 * k).round());
-    for (var i = 0; i < 2; i++) {
-      final from = (posts[i] * b.span).round();
-      final to = (posts[i + 1] * b.span).round();
-      final top = (floor((from + to) / 2) - 17 * k).round();
-      for (var x = from; x < to; x++) {
-        final up = (x ~/ tooth).isEven ? tooth : 0;
-        final foot = floor(x.toDouble()) + 3 * k;
-        for (var y = top - up; y < foot; y++) {
-          final low = ((y - top) / (16 * k)).clamp(0.0, 1.0);
-          put(x, y, (.36 - low * .1, .16 - low * .05));
-        }
-      }
+    final tiny = k < .6;
+    final tooth = tiny ? 1 : (2 * k).round();
+    final high = tiny ? 4 : (12 * k).round(),
+        wide = tiny ? 4 : (12 * k).round();
+    const towers = [.505, .685, .865];
+    final from = (towers.first * b.span).round();
+    _curtain(from, (towers.last * b.span).round(), high, tooth, (.7, .36));
+    for (final at in towers) {
+      final x = (at * b.span).round();
+      final tall = high + (tiny ? 2 : (7 * k).round());
+      _curtain(x, x + wide, tall, tooth, (.88, .46), round: true);
     }
-    for (final (i, at) in posts.indexed) {
-      final x = (at * b.span).roundToDouble() - (wide / 2).floor();
-      final base = floor(x + wide / 2) + 3 * k;
-      final high = const [25, 34, 27][i] * k;
-      final y = (base - high).roundToDouble();
-      final lit = (wide * .6).roundToDouble();
-      _face(x, y, lit, base - y, stone, nx: -.05);
-      _face(x + lit, y, wide - lit, base - y, shade, nx: .03);
-      for (var j = 0; j < wide; j++) {
-        if ((j ~/ tooth).isEven) {
-          rect(x + j, y - tooth, 1, tooth, j < lit ? stone : shade);
-        }
+  }
+
+  /// Un lienzo almenado de [high] filas sobre el agua; el torreón se apaga hacia la derecha.
+  void _curtain(
+    int x0,
+    int x1,
+    int high,
+    int tooth,
+    Shade stone, {
+    bool round = false,
+  }) {
+    final top = (hy - high).round();
+    for (var x = x0; x < x1; x++) {
+      final up = ((x - x0) ~/ tooth).isEven ? tooth : 0;
+      final turn = round ? math.max(0.0, (x - x0) / (x1 - x0) - .4) * .8 : 0.0;
+      for (var y = top - up; y < hy; y++) {
+        final low = ((y - top) / high).clamp(0.0, 1.0);
+        final sill =
+            y >= top + tooth && y < top + tooth + math.max(1, k.round());
+        final dim = turn + low * .24 + (sill ? .26 : 0);
+        put(x, y, (stone.$1 - dim, math.max(.08, stone.$2 - dim * .6)));
       }
-      if (k >= .6) rect(x, y + 1, wide, 1, (.2, .08));
-      window(x + (lit / 2).floor(), y + 6 * k);
     }
   }
 

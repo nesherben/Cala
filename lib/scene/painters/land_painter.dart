@@ -115,7 +115,7 @@ void paintLand(
   map.shade(look.light, b.tones);
   if (b.land.kind == LandKind.cove) _darkenIsland(b, look.grey);
   final green = map.green;
-  if (green == null) return _paintSnow(b, map, look.snow, noise);
+  if (green == null) return _paintSnow(b, map, look, noise);
   // La nieve se posa sobre el conjunto, y también debajo de cada planta.
   final all = plants ?? b, leaves = Float32List(b.tones.length);
   green.shade(look.light, leaves);
@@ -123,8 +123,8 @@ void paintLand(
   for (var p = 0, end = b.horizon * b.width; p < end; p++) {
     if (leaves[p] >= 0) all.tones[p] = leaves[p];
   }
-  _paintSnow(all, map, look.snow, noise);
-  if (plants != null) _paintSnow(b, map, look.snow, noise);
+  _paintSnow(all, map, look, noise);
+  if (plants != null) _paintSnow(b, map, look, noise);
 }
 
 /// Con el cielo gris, el islote se oscurece: a su mismo tono se confundía con las nubes.
@@ -318,8 +318,11 @@ const _fields = {
 };
 
 /// Nieve posada donde la tierra acaba contra el cielo.
-void _paintSnow(ToneBuffer b, ReliefMap map, double amount, Noise noise) {
+void _paintSnow(ToneBuffer b, ReliefMap map, LandLook look, Noise noise) {
+  final amount = look.snow;
   if (amount <= 0) return;
+  // De noche no hay luz que la encienda: del todo blanca, perfilaba la tierra con una raya.
+  final white = 1 - .28 * look.light.night;
   final w = b.width, kind = b.land.kind;
   for (var x = 0; x < w; x++) {
     // A lo lejos la capa es fina, y al nivel del mar no llega a cuajar.
@@ -332,13 +335,13 @@ void _paintSnow(ToneBuffer b, ReliefMap map, double amount, Noise noise) {
       if (b.tones[p] < 0) {
         open = deep;
       } else if (open > 0 && b.horizon - y > low) {
-        b.tones[p] = 1;
+        b.tones[p] = white;
         open--;
       } else if (kind == LandKind.cove) {
         // En la roca se agarra a rodales; en casas y bosques parecerían manchas.
         final rock = map.tones[p] > .26 && map.tones[p] < .74;
         if (rock && noise.at(x * 5, y * 7) > 1.05 - amount * .4) {
-          b.tones[p] = math.max(b.tones[p], .9);
+          b.tones[p] = math.max(b.tones[p], .9 * white);
         }
       } else if (_fields.contains(kind) && b.tones[p] > .28) {
         // Prados y cultivos se blanquean por igual; árboles y tejados resaltan.

@@ -11,7 +11,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/cala_widget"
-    android:previewImage="@drawable/widget_preview"
+    android:previewImage="@drawable/pick_widget"
     android:description="@string/widget_description"
     android:configure="io.github.nesherben.cala.WidgetCityActivity"
     android:widgetFeatures="reconfigurable|configuration_optional"

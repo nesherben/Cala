@@ -1129,6 +1129,8 @@ void _paintCat(
   // Al saltar se estira: las patas de atrás no dejan la roca.
   if (y < top) b.bitmap(_cat.sublist(9), cx, top + (9 * c).round(), 0, k: c);
   final near = play?.near ?? false;
+  // Con la cabeza en el cuenco, la bufanda queda por detrás: por delante le tapaba los ojos.
+  final bowed = near && nod >= 2;
   if (near) {
     b.bitmap(
       _nearBody,
@@ -1136,6 +1138,7 @@ void _paintCat(
       y + (9 * c).round(),
       0,
     );
+    if (bowed && _wrapped(s)) _paintScarf(b, s, seconds, cx, y, c);
     b.bitmap(
       identical(head, _catWet)
           ? _nearWet
@@ -1250,27 +1253,33 @@ void _paintCat(
       );
     }
   }
-  if (play != null && _wrapped(s)) {
-    // Por encima de la pata: si no, al levantarla le borraba un trozo. Bufanda, con la punta al viento. Más estrecha que el cuello y con rayas casi tan
-    // oscuras como el gato: si no, parece un hueco por el que se ve el fondo.
-    final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
-    final lift = (y - top).round();
-    _wool(
-      b,
-      cx + (7.6 + flap * .6) * c,
-      (top + 11 * c).roundToDouble() + lift,
-      2.6 * c,
-      5 * c,
-      true,
-    );
-    _wool(
-      b,
-      cx + 2.6 * c,
-      (top + 8.7 * c).roundToDouble() + lift,
-      7.8 * c,
-      2.6 * c,
-    );
+  // Por encima de la pata: si no, al levantarla le borraba un trozo.
+  if (play != null && _wrapped(s) && !bowed) {
+    _paintScarf(b, s, seconds, cx, y, c);
   }
+}
+
+/// Bufanda, con la punta al viento. Más estrecha que el cuello y con rayas casi tan oscuras
+/// como el gato: si no, parece un hueco por el que se ve el fondo.
+void _paintScarf(
+  ToneBuffer b,
+  SceneState s,
+  double seconds,
+  double cx,
+  double y,
+  double c,
+) {
+  final flap = math.sin(seconds * 3) * (.5 + windForce(s.wind) * 1.5);
+  // El sitio se cuenta desde el gato, que puede estar a media fila.
+  _wool(
+    b,
+    cx + (7.6 + flap * .6) * c,
+    (y + 11 * c).roundToDouble(),
+    2.6 * c,
+    5 * c,
+    true,
+  );
+  _wool(b, cx + 2.6 * c, (y + 8.7 * c).roundToDouble(), 7.8 * c, 2.6 * c);
 }
 
 /// El collar: una cinta que se curva sobre el pecho, rodeada de gato por todas partes para

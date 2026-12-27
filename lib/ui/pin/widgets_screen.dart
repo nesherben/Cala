@@ -94,11 +94,9 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
                   children: [
                     ExcludeSemantics(
                       child: Image.asset(
-                        'android/app/src/main/res/drawable-nodpi/${image}_preview.png',
+                        'android/app/src/main/res/${tr.code == 'es' ? 'drawable-es-nodpi' : 'drawable-nodpi'}/pick_$image.png',
                         height: 110,
-                        filterQuality: image == 'widget'
-                            ? FilterQuality.none
-                            : FilterQuality.medium,
+                        filterQuality: FilterQuality.medium,
                       ),
                     ),
                     Semantics(

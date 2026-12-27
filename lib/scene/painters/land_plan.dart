@@ -121,7 +121,7 @@ const villageHouses = <House>[
   ((.812, 3, 14, 9, 0), true),
 ];
 
-/// Si el lugar es una ciudadela: con muralla y torre.
+/// Si el lugar es una ciudadela: las casas del pueblo tras una gran muralla junto al agua.
 bool isCitadel(Landscape land) =>
     land.size >= 2 &&
     !const {LandKind.city, LandKind.canals, LandKind.ice}.contains(land.kind);
@@ -175,11 +175,10 @@ List<House> housesOf(Landscape land) => switch (land.kind) {
 
 const _shapes = [0, 1, 1, 0, 0];
 
-/// En la aldea, dos casas sueltas; en el pueblo, todas; en la ciudadela, un piso más altas.
+/// En la aldea, dos casas sueltas; en el pueblo, todas, y en la ciudadela también.
 List<House> _someOf(Landscape land, int Function(int) shape) => [
   for (final (i, ((at, drop, w, h, _), always)) in villageHouses.indexed)
-    if (land.size > 0 || i == 1 || i == 4)
-      ((at, drop, w, isCitadel(land) ? h + 4 : h, shape(i)), always),
+    if (land.size > 0 || i == 1 || i == 4) ((at, drop, w, h, shape(i)), always),
 ];
 
 /// Si la casa lleva chimenea.

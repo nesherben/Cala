@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Calendario lunar: la luna de cada noche y la hora de los próximos cambios, aunque esté nublado.\n"
-    "El paisaje crece con la gente que vive allí, de aldea a gran capital.\n"
-    "Más datos: nubes, visibilidad y punto de rocío.",
-    "en-US": "Moon calendar: every night's moon and the time of its next changes, even when it is cloudy.\n"
-    "The landscape grows with the people living there, from hamlet to great capital.\n"
-    "More figures: clouds, visibility and dew point.",
+    "es-ES": "La ciudadela tiene ahora una gran muralla junto al agua.\n"
+    "Widgets repasados: la fecha del reloj, con la letra de la app, y vistas previas reales.\n"
+    "Arreglado: la nieve de noche y la bufanda de Cala al comer.",
+    "en-US": "The citadel now has a great wall by the water.\n"
+    "Widgets reviewed: the clock's date uses the app's lettering, and the previews are real.\n"
+    "Fixed: snow at night and Cala's scarf while eating.",
 }
 
 
