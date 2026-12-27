@@ -596,6 +596,8 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
             "partly" -> R.string.sky_partly
             "fog" -> R.string.sky_fog
             "rain" -> R.string.sky_rain
+            "lightRain" -> R.string.sky_light_rain
+            "heavyRain" -> R.string.sky_heavy_rain
             "snow" -> R.string.sky_snow
             "storm" -> R.string.sky_storm
             else -> R.string.sky_cloudy

@@ -37,7 +37,7 @@ Color emptyOr(
 /// Dibujo de 9×9 del tiempo de un día; sin él, la cara.
 List<String> iconOf(DiaryDay d) => switch (d.weather) {
   null => moodBitmaps[d.mood]!,
-  final w => w.isMoon ? moonBitmap : skyBitmaps[w.sky]!,
+  final w => signBitmaps[w.icon]!,
 };
 
 /// El mes o el año en una imagen, para compartir. Ni el lugar ni lo escrito.

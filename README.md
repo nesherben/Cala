@@ -15,6 +15,13 @@
   &nbsp;·&nbsp; <a href="#english">English</a>
 </p>
 
+<p align="center">
+  <a href="https://www.paypal.me/nestor8299"><img src="docs/imagenes/cafe.gif" width="96" alt="Cala dentro de una taza de café · Cala inside a coffee cup"></a><br>
+  <a href="https://www.paypal.me/nestor8299"><b>Un café para Cala · A coffee for Cala</b></a><br>
+  <sub>Cala es gratis y sin anuncios. Si te gusta, puedes apoyarla con un donativo por PayPal.<br>
+  Cala is free, with no ads. If you like it, you can support it with a donation on PayPal.</sub>
+</p>
+
 ![Un día entero en la cala, del amanecer a la noche, con sol, lluvia, tormenta y nieve](docs/imagenes/cala.gif)
 
 ## Español
@@ -32,20 +39,21 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 </p>
 
 - **Previsión** hora a hora y de siete días, los siete anteriores, y «¿va a llover?» en una frase.
+- **Iconos que dicen cuánto llueve:** a ratos, suave o fuerte. Cuatro gotas sueltas no estropean un día de sol.
 - **Luz de verdad:** cada roca y cada casa se iluminan según dónde estén el sol o la luna, y la luna sale en su fase.
 - **Sonido de la cala:** olas, viento, lluvia, truenos, grillos y la sirena del faro, por capas según el tiempo. Empieza apagado.
 - **Un paisaje para cada lugar:** diecisiete, según el clima, el mar, la gente que viva allí y la altitud: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, costa atlántica, estepa, altiplano o canales. Cambian también con la estación y la parte del mundo, o eliges uno fijo. En todos está Cala.
 - **Paisaje vivo:** el mar riela, pasan gaviotas y el viento dobla juncos, árboles y palmeras, recorre la hierba y levanta arena o nieve, hacia donde sopla de verdad. Si hace frío humean las chimeneas, si llueve mucho baja agua por el acantilado y en las noches oscuras salen las barcas de pesca. Al abrir la app o cambiar de ciudad, la escena se construye píxel a píxel.
 - **Aire y polen:** el índice europeo de calidad del aire y, en Europa y en temporada, el nivel de polen. Si el aire está sucio, el cielo se oscurece.
 - **El mar de verdad:** en la costa, la altura de las olas y la temperatura del agua. Con olas altas, el mar del dibujo se pica.
-- **Los datos, por grupos:** tiempo, sol y luna, aire y mar. Solo salen los que importan ese día.
+- **Los datos, por grupos:** tiempo, sol y luna, aire y mar. También el suelo: su temperatura y si está seco, mojado, con rocío, escarcha, hielo o nieve. Solo salen los que importan ese día.
 - **Calendario lunar:** la luna de cada noche con su fase, aunque esté nublado, y la hora de los próximos cambios.
 - **Cuatro widgets** para la pantalla de inicio: el tiempo, el tiempo con reloj, el gato y el diario. Se añaden desde la propia aplicación y llevan el mismo paisaje que ella. Cada uno puede quedarse en una ciudad distinta.
 - **Los widgets se actualizan solos**, aunque no abras la app.
 - **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, con un día de muestra a cámara rápida para verlo antes, u otro a tu gusto: eliges la hora, el tiempo, el paisaje (deslizando el dibujo pasas de uno a otro), el tamaño del pueblo, la estación, la luna y los adornos, y lo ves a pantalla completa antes de ponerlo. Cala queda siempre por encima de tus iconos.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
 - **El tiempo en una notificación**, si la enciendes: los grados en la barra de estado y la escena al desplegarla, sin sonido.
-- **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía en ese momento. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil.
+- **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil.
 - **Comparte la escena** como imagen, con sus adornos y lo que lleve Cala según el tiempo. Si es de tu ubicación, tú decides si dice la ciudad.
 - **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
@@ -55,6 +63,10 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 ### Siete cielos, a cualquier hora
 
 ![Los siete cielos por la mañana, por la tarde y de noche](docs/imagenes/estados.png)
+
+Y la lluvia de cada día, según la que caiga:
+
+![Los iconos de lluvia a ratos, suave, fuerte y tormenta](docs/imagenes/lluvia.png)
 
 ### Diecisiete paisajes
 
@@ -183,6 +195,7 @@ Cala es gratis, sin anuncios y sin cuentas, y la hace una sola persona en su tie
 Open Cala and see what the weather is like: a white village, a lighthouse, a sailboat and a cat, under your city's sky. Slide your finger across the hours and watch the sun rise, the clouds gather, the rain fall or the night come in. Let go, and it returns to the current time by itself.
 
 - **Forecast** hour by hour and for seven days, plus the seven before, and “will it rain?” answered in one sentence.
+- **Icons that tell you how much it rains:** at times, light or heavy. A few stray drops do not spoil a sunny day.
 - **Real light:** every rock and house is lit from wherever the sun or the moon is, and the moon shows its actual phase.
 - **Sound of the cove:** waves, wind, rain, thunder, crickets and the foghorn, layered to match the weather. Off until you turn it on.
 - **A landscape for every place:** seventeen of them, depending on the climate, the sea, how many people live there and the altitude: cove, city, mountains, countryside, desert, jungle, far north, tropics, savanna, rice terraces, ice, vineyards, forest, Atlantic coast, steppe, high plateau or canals. Towns come in five sizes, from hamlet to great capital, depending on how many people live there. They also change with the season and the part of the world, or you can pick one. Cala the cat is in all of them.
@@ -190,14 +203,14 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Cala the cat:** pet it, or slide your finger across the scene and it will chase a butterfly or, at night, a firefly. It opens an umbrella in the rain, hides behind the rock from lightning, fans itself in the heat and shivers next to a snowman in the snow. With pollen about it sneezes, and when the air is bad it wears a mask.
 - **Air and pollen:** the European air quality index and, for Europe in season, the pollen level. Dirty air darkens the sky.
 - **The real sea:** on the coast, wave height and water temperature. High waves make the sea in the drawing rougher.
-- **Figures in groups:** weather, sun and moon, air and sea. Only the ones that matter that day are shown.
+- **Figures in groups:** weather, sun and moon, air and sea. The ground too: its temperature and whether it is dry, wet, or has dew, frost, ice or snow. Only the ones that matter that day are shown.
 - **Moon calendar:** every night's moon and its phase, even when it is cloudy, and the time of the next changes.
 - **Four home screen widgets:** the weather, the weather with a clock, the cat and the diary. Add them from the app itself; they show the same landscape. Each one can stay on a different city.
 - **Widgets update on their own**, even if you do not open the app.
 - **Wallpaper:** one that changes every hour with the light and weather of your city, with a sped-up sample day to preview it, or your own: pick the hour, the weather, the landscape (swipe the picture to go from one to the next), the size of the town, the season, the moon and the decorations, and see it full screen before setting it. Cala always sits above your icons.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
 - **The weather in a notification**, if you turn it on: the temperature in the status bar and the scene when you expand it, with no sound.
-- **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather at that moment. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones.
+- **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather you had. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones.
 - **Share the scene** as an image, with its decorations and whatever Cala has for the weather. If it shows your location, you decide whether it names the city.
 - **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.

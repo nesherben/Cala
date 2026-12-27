@@ -8,6 +8,7 @@ import '../domain/city_time.dart';
 import '../domain/forecast.dart';
 import '../domain/place.dart';
 import '../domain/sky_kind.dart';
+import '../domain/sky_sign.dart';
 import '../domain/sun_times.dart';
 
 class OpenMeteoApi {
@@ -140,7 +141,7 @@ class OpenMeteoApi {
         DaySummary(
           date: date,
           // El de las horas, para que el icono y las barras digan lo mismo.
-          sky: fallback?.sky ?? SkyKind.fromWmo(code!.toInt()),
+          sign: fallback?.sign ?? SkySign.of(SkyKind.fromWmo(code!.toInt())),
           min: min?.toDouble() ?? fallback!.min,
           max: max?.toDouble() ?? fallback!.max,
           sunrise: sun.sunrise,

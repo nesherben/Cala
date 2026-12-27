@@ -45,6 +45,8 @@
     <string name="sky_cloudy">Overcast</string>
     <string name="sky_fog">Fog</string>
     <string name="sky_rain">Rain</string>
+    <string name="sky_light_rain">Light rain</string>
+    <string name="sky_heavy_rain">Heavy rain</string>
     <string name="sky_snow">Snow</string>
     <string name="sky_storm">Thunderstorm</string>
     <plurals name="degrees">

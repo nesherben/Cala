@@ -89,10 +89,7 @@ class DiaryStore {
         'days': [for (final d in days) d.toJson()],
         // Los dibujos y colores, para no repetirlos en el lado nativo.
         'moods': _moods,
-        'icons': {
-          for (final e in skyBitmaps.entries) e.key.name: e.value,
-          'moon': moonBitmap,
-        },
+        'icons': namedBitmaps,
       }),
       flush: true,
     );

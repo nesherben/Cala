@@ -11,6 +11,7 @@ import 'package:cala/domain/city_time.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/domain/sky_sign.dart';
 import 'package:cala/domain/sun_times.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -139,8 +140,9 @@ void main() {
       expect(slots[16].point!.sky, SkyKind.rain);
       expect(slots[16].point!.rainMm, 2.5);
       expect(slots.where((s) => s.point!.sky.isWet).length, 1);
-      expect(f.days[0].sky, SkyKind.rain);
-      expect(f.days[1].sky, SkyKind.clear);
+      // Una sola hora, pero de más de un milímetro.
+      expect(f.days[0].sign, SkySign.showers);
+      expect(f.days[1].sign, SkySign.clear);
     });
 
     test('listas cortas o vacías son un fallo del servicio', () {

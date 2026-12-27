@@ -40,6 +40,7 @@ import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sea.dart';
 import 'package:cala/domain/sound_mix.dart';
 import 'package:cala/scene/pixel_scene.dart';
+import 'package:cala/scene/bitmaps.dart';
 import 'package:cala/scene/scene_params.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/ui/widgets/scene_theme.dart';
@@ -1016,7 +1017,13 @@ void main() {
     tester.view.padding = const FakeViewPadding(top: 50, bottom: 24);
     addTearDown(tester.view.resetPadding);
     await open(tester, World(place: madrid));
-    final days = tester.getRect(find.byType(SkyIcon).last);
+    final days = tester.getRect(
+      find
+          .byWidgetPredicate(
+            (w) => w is PixelIcon && signBitmaps.containsValue(w.map),
+          )
+          .last,
+    );
     // Bajo el icono quedan la máxima y la mínima, unos 50 dp.
     expect(days.bottom + 50, lessThan(914 - 24));
     expect(find.text('UV'), findsOneWidget);

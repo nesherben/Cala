@@ -43,6 +43,8 @@
     <string name="sky_cloudy">Cubierto</string>
     <string name="sky_fog">Niebla</string>
     <string name="sky_rain">Lluvia</string>
+    <string name="sky_light_rain">Lluvia suave</string>
+    <string name="sky_heavy_rain">Lluvia fuerte</string>
     <string name="sky_snow">Nieve</string>
     <string name="sky_storm">Tormenta</string>
     <plurals name="degrees">

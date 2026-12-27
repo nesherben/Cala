@@ -1,5 +1,6 @@
 import '../domain/diary.dart';
 import '../domain/sky_kind.dart';
+import '../domain/sky_sign.dart';
 
 const closeBitmap = [
   '##.....##',
@@ -128,6 +129,51 @@ const moonBitmap = [
   '...####..',
   '.........',
 ];
+
+/// El icono de cada tiempo, con la lluvia según la que caiga.
+final signBitmaps = {
+  for (final e in skyBitmaps.entries) SkySign.of(e.key): e.value,
+  SkySign.moon: moonBitmap,
+  SkySign.lightRain: const [
+    '...###...',
+    '..#####..',
+    '.#######.',
+    '#########',
+    '.........',
+    '..#...#..',
+    '.#...#...',
+    '.........',
+    '.........',
+  ],
+  SkySign.heavyRain: const [
+    '...###...',
+    '..#####..',
+    '.#######.',
+    '#########',
+    '.........',
+    '.#.#.#.#.',
+    '.#.#.#.#.',
+    '#.#.#.#..',
+    '#.#.#.#..',
+  ],
+  // «Nubes y claros» con gotas.
+  SkySign.showers: const [
+    '.....##..',
+    '....####.',
+    '..##.##..',
+    '.####....',
+    '#######..',
+    '########.',
+    '.........',
+    '..#..#...',
+    '.#..#....',
+  ],
+};
+
+/// Los mismos por su nombre, para los widgets.
+Map<String, List<String>> get namedBitmaps => {
+  for (final e in signBitmaps.entries) e.key.name: e.value,
+};
 
 /// Velero que marca la hora elegida en las barras.
 const boatBitmap = [

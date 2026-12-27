@@ -5,6 +5,7 @@ import 'package:cala/domain/moon_phase.dart';
 import 'package:cala/domain/place.dart';
 import 'package:cala/domain/scene_mapping.dart';
 import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/domain/sky_sign.dart';
 import 'package:cala/scene/painters/orb_painter.dart';
 import 'package:cala/scene/scene_params.dart';
 import 'package:cala/scene/tone_buffer.dart';
@@ -115,7 +116,7 @@ void main() {
         Place(name: 'X', lat: lat, lon: 0, timezone: 'Europe/Madrid'),
         DaySummary(
           date: date,
-          sky: SkyKind.clear,
+          sign: SkySign.clear,
           max: 1,
           min: 0,
           sunrise: null,

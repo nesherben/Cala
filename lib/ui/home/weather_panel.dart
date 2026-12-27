@@ -527,7 +527,7 @@ class _DayRowState extends State<_DayRow> {
       selected: i == view.dayIndex,
       label:
           '$near${tr.longDate(d.date)}, '
-          '${d.sky.label}, '
+          '${d.sign.label}, '
           '${tr.maxMin(max, min)}',
       onTap: () => onSelect(i),
       excludeSemantics: true,
@@ -545,7 +545,7 @@ class _DayRowState extends State<_DayRow> {
                 maxLines: 1,
                 style: pixelText(14, color),
               ),
-              SkyIcon(d.sky, color: color),
+              PixelIcon(signBitmaps[d.sign]!, color: color),
               // Con tres cifras o bajo cero, un poco más pequeño antes que cortado.
               FittedBox(
                 fit: BoxFit.scaleDown,

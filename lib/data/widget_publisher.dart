@@ -9,7 +9,7 @@ import '../domain/city_time.dart';
 import '../domain/forecast.dart';
 import '../domain/landscape.dart';
 import '../domain/scene_mapping.dart';
-import '../domain/sky_kind.dart';
+import '../domain/sky_sign.dart';
 import '../domain/weather_icon.dart';
 import '../scene/bitmaps.dart';
 import '../scene/cat_play.dart';
@@ -175,7 +175,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v81';
+const _version = 'v82';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -302,7 +302,7 @@ void renderWidgetFiles(
         'time': time,
         'hour': slot.hour,
         'temp': units.degrees(p.temp),
-        'kind': p.sky == SkyKind.clear && dark ? 'moon' : p.sky.name,
+        'kind': SkySign.ofHour(p, dark: dark).name,
         // El de la aplicación, que también cambia con el tiempo.
         'icon': WeatherIcon.of(
           p.sky,
@@ -329,10 +329,7 @@ void renderWidgetFiles(
         'here': f.place.isHere && f.place.spot == null,
         'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
         'hours': hours,
-        'icons': {
-          for (final e in skyBitmaps.entries) e.key.name: e.value,
-          'moon': moonBitmap,
-        },
+        'icons': namedBitmaps,
         // Los números de la aplicación, en cada alto que puede hacer falta.
         'glyphs': {
           for (var size = 10; size <= 40; size += size < 20 ? 1 : 2)

@@ -519,6 +519,10 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
+### Versión 1.19.1
+- El icono del día sale de cuánta lluvia cae y cuántas horas, no de la peor hora: fuerte, suave o a ratos (petición del usuario, 27-12-2026). Vale también para las nubes y la niebla: manda el cielo de en medio de las horas de sol.
+- El diario guarda el icono del día entero, además del tiempo del momento.
+
 ### Versión 1.19.0
 - La orilla según la lluvia de la semana y el monte de la cala según el clima (F28).
 - La casilla «Suelo» sustituye a la del rocío: temperatura y estado (seco, mojado, rocío, escarcha, hielo o nieve) (petición del usuario, 27-12-2026).

@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "La orilla cambia con la lluvia de la semana, y la cala con el clima.\n"
-    "Casilla «Suelo»: su temperatura y si está seco, mojado, con rocío, escarcha o nieve.\n"
-    "Fondo a tu gusto: elige también gente, estación, luna y adornos.",
-    "en-US": "The shore changes with the week's rain, and the cove with the climate.\n"
-    "\"Ground\" box: its temperature and whether it is dry, wet, or has dew, frost or snow.\n"
-    "Your own wallpaper: also pick the town, season, moon and decorations.",
+    "es-ES": "El icono del día distingue lluvia fuerte, suave y a ratos.\n"
+    "Una hora suelta de lluvia, nubes o niebla ya no marca el día entero.\n"
+    "Diario: cada casilla lleva el icono del día, no el del minuto en que lo marcas.",
+    "en-US": "The day's icon tells heavy rain, light rain and rain at times apart.\n"
+    "A single hour of rain, clouds or fog no longer sets the whole day.\n"
+    "Diary: each square has the icon of the day, not of the minute you marked it.",
 }
 
 

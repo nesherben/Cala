@@ -130,6 +130,9 @@ class Strings {
   // Datos del tiempo.
   String get feelsLike => _t('Sensación', 'Feels like');
   String get rain => _t('Lluvia', 'Rain');
+  String get lightRain => _t('Lluvia suave', 'Light rain');
+  String get heavyRain => _t('Lluvia fuerte', 'Heavy rain');
+  String get showers => _t('Lluvia a ratos', 'Rain at times');
   String get wind => _t('Viento', 'Wind');
   String get amount => _t('Cantidad', 'Rainfall');
   String get gusts => _t('Rachas', 'Gusts');

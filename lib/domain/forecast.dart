@@ -4,6 +4,7 @@ import 'air.dart';
 import 'place.dart';
 import 'sea.dart';
 import 'sky_kind.dart';
+import 'sky_sign.dart';
 
 enum WeatherSource {
   openMeteo('Open-Meteo'),
@@ -191,7 +192,7 @@ Ground? groundAt(Iterable<HourPoint> hours, HourPoint p) {
 class DaySummary {
   const DaySummary({
     required this.date,
-    required this.sky,
+    required this.sign,
     required this.min,
     required this.max,
     required this.sunrise,
@@ -209,7 +210,7 @@ class DaySummary {
     required bool alwaysUp,
   }) => DaySummary(
     date: date,
-    sky: hours.map((h) => h.sky).reduce((a, b) => a.index > b.index ? a : b),
+    sign: SkySign.ofDay(hours, sunrise: sunrise, sunset: sunset),
     min: hours.map((h) => h.temp).reduce(math.min),
     max: hours.map((h) => h.temp).reduce(math.max),
     sunrise: sunrise,
@@ -219,7 +220,7 @@ class DaySummary {
 
   factory DaySummary.fromJson(Map<String, dynamic> j) => DaySummary(
     date: _date(j['date']),
-    sky: SkyKind.values.byName(j['sky'] as String),
+    sign: SkySign.values.byName(j['sky'] as String),
     min: _num(j['min'])!,
     max: _num(j['max'])!,
     sunrise: j['sunrise'] == null ? null : _date(j['sunrise']),
@@ -230,7 +231,9 @@ class DaySummary {
 
   /// Día del calendario de la ciudad, guardado como medianoche UTC.
   final DateTime date;
-  final SkyKind sky;
+
+  /// Su icono.
+  final SkySign sign;
   final double min, max;
 
   /// Instantes UTC; `null` con sol de medianoche o noche polar.
@@ -244,7 +247,7 @@ class DaySummary {
 
   Map<String, dynamic> toJson() => {
     'date': date.millisecondsSinceEpoch,
-    'sky': sky.name,
+    'sky': sign.name,
     'min': min,
     'max': max,
     'sunrise': sunrise?.millisecondsSinceEpoch,

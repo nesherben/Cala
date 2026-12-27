@@ -20,6 +20,7 @@ import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
 import 'package:cala/domain/rain_alert.dart';
 import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/domain/sky_sign.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Las 12 del mediodía en la hora del móvil, sea cual sea.
@@ -54,7 +55,7 @@ Forecast forecast(List<HourPoint> hours, {Place? place}) => Forecast(
     for (var d = -2; d <= 1; d++)
       DaySummary(
         date: DateTime.utc(2026, 12, 24 + d),
-        sky: SkyKind.partly,
+        sign: SkySign.partly,
         min: 5,
         max: 15,
         sunrise: DateTime.utc(2026, 12, 24 + d, 7, 19),

@@ -6,6 +6,7 @@ import 'forecast.dart';
 import 'landscape.dart';
 import 'scene_mapping.dart';
 import 'sky_kind.dart';
+import 'sky_sign.dart';
 
 /// Cómo se ha estado. El nombre se guarda y lo usa `JournalWidget.kt`: no cambiarlo.
 /// Cada color es más oscuro que el anterior, para distinguirlos también por la luz.
@@ -34,6 +35,7 @@ class DiaryWeather {
     required this.windKmh,
     required this.temp,
     required this.moon,
+    this.day,
   });
 
   factory DiaryWeather.fromJson(Map<String, dynamic> j) => DiaryWeather(
@@ -43,6 +45,7 @@ class DiaryWeather {
     windKmh: (j['wind'] as num).toDouble(),
     temp: (j['temp'] as num).toDouble(),
     moon: (j['moon'] as num).toDouble(),
+    day: SkySign.values.asNameMap()[j['day']],
   );
 
   /// Con el sol siempre de siete y media a siete y media.
@@ -53,15 +56,18 @@ class DiaryWeather {
   final SkyKind sky;
   final double cloud, windKmh, temp, moon;
 
-  bool get isMoon => sky == SkyKind.clear && (hour < rise || hour > set);
+  /// El tiempo de aquel día entero; `null` en lo apuntado antes de la 1.19.1.
+  final SkySign? day;
 
-  /// Nombre del dibujo de 9×9 que entiende el widget.
-  String get icon => isMoon ? 'moon' : sky.name;
+  /// El de su casilla: el del día y, si no se sabe, el del momento.
+  SkySign get icon => day ?? SkySign.of(sky, dark: hour < rise || hour > set);
 
   Map<String, dynamic> toJson() => {
     'hour': hour,
     'sky': sky.name,
-    'icon': icon,
+    // El que lee el widget.
+    'icon': icon.name,
+    'day': ?day?.name,
     'cloud': cloud,
     'wind': windKmh,
     'temp': temp,
@@ -170,6 +176,7 @@ DiaryWeather? weatherAt(Forecast f, DateTime now) {
     windKmh: p.windKmh ?? 10,
     temp: p.temp,
     moon: scene.moonPhase ?? .5,
+    day: day.sign,
   );
 }
 
