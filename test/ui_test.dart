@@ -12,7 +12,11 @@ import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
 import 'package:cala/data/landscape_store.dart';
 import 'package:cala/domain/landscape.dart';
+import 'package:cala/data/battery.dart';
+import 'package:cala/data/notice_picture.dart';
 import 'package:cala/data/rain_alerts.dart';
+import 'package:cala/data/weather_alerts.dart';
+import 'package:cala/domain/weather_news.dart';
 import 'package:cala/domain/diary.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
@@ -406,6 +410,35 @@ class FakeNotice implements WeatherNotice {
   Future<bool> set(bool value) async => on = value && allowed;
 }
 
+class FakeNews implements WeatherAlerts {
+  bool on = false;
+  @override
+  Future<bool> isOn() async => on;
+  @override
+  Future<bool> set(bool value) async => on = value;
+  @override
+  Future<LastNews?> last() async => null;
+  @override
+  Future<void> show(
+    String title,
+    String text, {
+    required NewsKind kind,
+    required DateTime now,
+    required DateTime until,
+    required String channel,
+    NoticePicture? picture,
+  }) async {}
+}
+
+class FakeBattery implements Battery {
+  BatteryState state = (held: false, saving: false);
+  int opened = 0;
+  @override
+  Future<BatteryState> read() async => state;
+  @override
+  Future<void> openSaver() async => opened++;
+}
+
 class FakeAlerts implements RainAlerts {
   bool on = false, allowed = true;
   @override
@@ -420,6 +453,7 @@ class FakeAlerts implements RainAlerts {
     String text,
     DateTime start, {
     required String channel,
+    NoticePicture? picture,
   }) async {}
 }
 
@@ -467,6 +501,8 @@ class World {
   final backups = FakeBackups();
   final link = FakeLink();
   final alerts = FakeAlerts();
+  final news = FakeNews();
+  final battery = FakeBattery();
   final notice = FakeNotice();
   final soundStore = FakeSoundStore();
   final sounds = FakeSounds();
@@ -515,6 +551,8 @@ class World {
       diaryLinkProvider.overrideWithValue(link),
       rainAlertsProvider.overrideWithValue(alerts),
       weatherNoticeProvider.overrideWithValue(notice),
+      weatherAlertsProvider.overrideWithValue(news),
+      batteryProvider.overrideWithValue(battery),
       widgetPublisherProvider.overrideWithValue(publisher),
       wallpaperLookProvider.overrideWithValue(look),
       widgetCitiesProvider.overrideWithValue(widgetCities),
@@ -1902,6 +1940,21 @@ void main() {
     expect(find.text('Los dos'), findsOneWidget);
   });
 
+  testWidgets('animado con el ahorro de batería: lo dice y lleva a apagarlo', (
+    tester,
+  ) async {
+    final w = World(place: madrid)..battery.state = (held: true, saving: true);
+    w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Fondo de pantalla');
+    expect(find.textContaining('El ahorro de batería'), findsNothing);
+    await tapText(tester, 'Animado');
+    expect(find.textContaining('El ahorro de batería'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Apagar el ahorro');
+    expect(w.battery.opened, 1);
+  });
+
   testWidgets(
     'el fondo de pantalla cabe en los dos idiomas y con letra grande',
     (tester) async {
@@ -2185,6 +2238,33 @@ void main() {
     await tapText(tester, 'Avisar si va a llover');
     expect(w.alerts.on, isTrue);
     expect(find.textContaining('Android no deja'), findsNothing);
+  });
+
+  testWidgets('los cambios del tiempo, y el ahorro de batería si estorba', (
+    tester,
+  ) async {
+    addTearDown(() => tr = const Strings('es'));
+    for (final (code, scale) in const [('es', 1.0), ('es', 2.0), ('en', 2.0)]) {
+      await tester.pumpWidget(const SizedBox());
+      final w = World(place: madrid)
+        ..battery.state = (held: true, saving: false);
+      await open(
+        tester,
+        w,
+        size: Size(scale == 1 ? 360 : 411, 914),
+        textScale: scale,
+        locales: [Locale(code)],
+      );
+      await tapText(tester, tr.settings);
+      // Sin nada encendido, el ahorro no estorba.
+      expect(find.text(tr.battery), findsNothing);
+      await tapText(tester, tr.newsAlertsOn);
+      expect((w.news.on, w.alerts.on), (true, false));
+      expect(find.text(tr.battery), findsOneWidget);
+      expectNoCuts(tester);
+      await tapText(tester, tr.openAppSettings);
+      expect(w.location.openedApp, isTrue);
+    }
   });
 
   testWidgets('la notificación del tiempo se enciende sola, sin los avisos', (

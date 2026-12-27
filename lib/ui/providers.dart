@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/trusted_client.dart';
+import '../data/battery.dart';
+import '../data/weather_alerts.dart';
 import '../data/back_gesture.dart';
 import '../data/air_quality_api.dart';
 import '../data/climate_api.dart';
@@ -94,6 +96,8 @@ final diaryFileProvider = Provider<DiaryFile>((_) => DiaryFile());
 final backupStoreProvider = Provider<BackupStore>((_) => BackupStore());
 final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
 final rainAlertsProvider = Provider<RainAlerts>((_) => RainAlerts());
+final weatherAlertsProvider = Provider<WeatherAlerts>((_) => WeatherAlerts());
+final batteryProvider = Provider<Battery>((_) => Battery());
 final weatherNoticeProvider = Provider<WeatherNotice>((_) => WeatherNotice());
 final soundStoreProvider = Provider<SoundStore>((_) => SoundStore());
 final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());

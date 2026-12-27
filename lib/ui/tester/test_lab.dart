@@ -9,6 +9,7 @@ import '../../data/festive_store.dart';
 import '../../data/landscape_store.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
+import '../../data/notice_picture.dart';
 import '../../data/place_store.dart';
 import '../../data/rain_alerts.dart';
 import '../../data/share_store.dart';
@@ -413,6 +414,7 @@ class TestRainAlerts implements RainAlerts {
     String text,
     DateTime start, {
     required String channel,
+    NoticePicture? picture,
   }) async {}
 }
 

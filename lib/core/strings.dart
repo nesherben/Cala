@@ -5,6 +5,7 @@ import '../domain/feast.dart';
 import '../domain/forecast.dart';
 import '../domain/landscape.dart';
 import '../domain/wallpaper_spot.dart';
+import '../domain/weather_news.dart';
 
 /// Quien firma la aplicación.
 const authorName = 'Nestor Hernandez';
@@ -607,6 +608,69 @@ class Strings {
     'Up to two hours ahead, for the last city you viewed. Silent from 22:00 to '
         '08:00. Android may delay it to save battery.',
   );
+  String get newsAlerts => _t('Cambios del tiempo', 'Weather changes');
+  String get newsAlertsOn =>
+      _t('Avisar de lo destacado', 'Tell me the highlights');
+  String get newsAlertsNote => _t(
+    'Tormenta, nieve, viento fuerte, mucho calor, heladas, un cambio grande de '
+        'temperatura o el sol tras un día gris. Uno al día como mucho, salvo '
+        'que venga algo más importante. De 22 a 8 no suena.',
+    'Storms, snow, strong wind, very hot days, frost, a big change in '
+        'temperature or sun after a grey day. One a day at most, unless '
+        'something more important is coming. Silent from 22:00 to 08:00.',
+  );
+  String newsTitle(NewsKind kind, String? city) {
+    final what = switch (kind) {
+      NewsKind.storm => _t('Viene tormenta', 'Storm coming'),
+      NewsKind.snow => _t('Viene nieve', 'Snow coming'),
+      NewsKind.gale => _t('Viene viento fuerte', 'Strong wind coming'),
+      NewsKind.heat => _t('Viene mucho calor', 'Very hot weather coming'),
+      NewsKind.frost => _t('Viene una helada', 'Frost coming'),
+      NewsKind.colder => _t('Mañana refresca', 'Cooler tomorrow'),
+      NewsKind.warmer => _t('Mañana sube la temperatura', 'Warmer tomorrow'),
+      NewsKind.sun => _t('Mañana sale el sol', 'Sunny tomorrow'),
+    };
+    return city == null ? what : _t('$what en $city', '$what in $city');
+  }
+
+  /// Hoy o mañana, hacia qué hora y, si lo hay, cuánto: «37 °C» o «72 km/h».
+  String newsWhen(int h, {required bool today, String? amount}) {
+    final day = today ? _t('Hoy', 'Today') : _t('Mañana', 'Tomorrow');
+    final more = amount == null ? '' : ': $amount';
+    return '$day, ${around(h)}$more.';
+  }
+
+  /// [change] son los grados de más o de menos que hoy; si son pocos, no se dicen.
+  String newsMax(String max, int change) => switch (change) {
+    <= -3 => _t(
+      'Máxima de $max, ${-change}° menos que hoy.',
+      'High of $max, ${-change}° lower than today.',
+    ),
+    >= 3 => _t(
+      'Máxima de $max, $change° más que hoy.',
+      'High of $max, $change° higher than today.',
+    ),
+    _ => _t('Máxima de $max.', 'High of $max.'),
+  };
+  String get gustsOf => _t('rachas de ', 'gusts of ');
+
+  // Ahorro de batería.
+  String get battery => _t('Que lleguen a su hora', 'So they arrive on time');
+  String get batteryNote => _t(
+    'Android frena a Cala para ahorrar batería, y los avisos y el tiempo de '
+        'fuera de la app pueden llegar tarde. Para quitarle ese ahorro, abre '
+        'sus ajustes, entra en «Batería» y elige «Sin restricciones».',
+    'Android holds Cala back to save battery, so alerts and the weather outside '
+        'the app may arrive late. To lift that, open its settings, go to '
+        '“Battery” and choose “Unrestricted”.',
+  );
+  String get wallpaperSaving => _t(
+    'El ahorro de batería del móvil está encendido: el fondo se queda quieto '
+        'hasta que lo apagues.',
+    'Your phone\'s battery saver is on: the wallpaper stays still until you '
+        'turn it off.',
+  );
+  String get openSaver => _t('Apagar el ahorro', 'Turn off battery saver');
   String get rainAlertsDenied => _t(
     'Android no deja que Cala avise. Permite sus notificaciones en los ajustes '
         'del móvil.',
@@ -1044,8 +1108,8 @@ class Strings {
         'llegan al servicio del tiempo. Si buscas una ciudad, también llega el '
         'nombre que escribes. También se envía el nombre de la ciudad que '
         'miras, incluida la de tu ubicación, para saber cuánta gente vive allí '
-        'y elegir el paisaje. Con un widget puesto o los avisos de lluvia '
-        'encendidos, también se pide con la app cerrada, cada una a tres horas, '
+        'y elegir el paisaje. Con un widget o el fondo que cambia puestos, o los avisos o la '
+        'notificación del tiempo encendidos, también se pide con la app cerrada, cada una a tres horas, '
         'para la última ciudad que hayas mirado y las que hayas fijado en un '
         'widget.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
@@ -1070,7 +1134,8 @@ class Strings {
         'reach the weather service. If you search for a city, so does the name '
         'you type. The name of the city you are viewing, including the one at '
         'your location, is also sent, to find out how many people live there '
-        'and choose the scenery. With a widget on your home screen or rain alerts turned on, '
+        'and choose the scenery. With a widget or the changing wallpaper on your home screen, or alerts or '
+        'the weather notification turned on, '
         'it is also requested while the app is closed, every one to three hours, '
         'for the last city you viewed and any city you have set on a widget.',
     'Your cities and the latest forecast for each one are saved only on this '

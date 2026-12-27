@@ -62,6 +62,14 @@ class SettingsScreen extends ConsumerWidget {
         label: tr.rainAlertsOn,
         note: tr.rainAlertsNote,
       ),
+      _NotifyCard(
+        newsAlertsOnProvider,
+        icon: megaphoneBitmap,
+        title: tr.newsAlerts,
+        label: tr.newsAlertsOn,
+        note: tr.newsAlertsNote,
+      ),
+      const _BatteryCard(),
       for (final (icon, title, label, note, on, toggle) in [
         (
           lanternBitmap,
@@ -124,6 +132,38 @@ class _LandscapeCard extends ConsumerWidget {
       ],
     ),
   );
+}
+
+/// Solo si hay algo encendido que Android pueda retrasar para ahorrar batería.
+class _BatteryCard extends ConsumerWidget {
+  const _BatteryCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = [
+      weatherNoticeOnProvider,
+      rainAlertsOnProvider,
+      newsAlertsOnProvider,
+    ].map((p) => ref.watch(p).on).toList().contains(true);
+    if (!on || !ref.watch(batteryStateProvider).held) {
+      return const SizedBox.shrink();
+    }
+    return PixelCard(
+      icon: clockBitmap,
+      title: tr.battery,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PageText(tr.batteryNote),
+          PixelButton(
+            tr.openAppSettings,
+            framed: true,
+            onPressed: ref.read(locationProvider).openAppSettings,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Con permiso para notificar. Si Android lo niega, se dice y se abren sus ajustes.

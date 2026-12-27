@@ -53,6 +53,8 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **Los widgets se actualizan solos**, aunque no abras la app.
 - **Fondo de pantalla:** uno que cambia cada hora con la luz y el tiempo de tu ciudad, con un día de muestra a cámara rápida para verlo antes, u otro a tu gusto: eliges la hora, el tiempo, el paisaje (deslizando el dibujo pasas de uno a otro), el tamaño del pueblo, la estación, la luna y los adornos, y lo ves a pantalla completa antes de ponerlo. Los dos, animados o quietos: animado gasta algo más de batería, pero se para cuando no se ve y con el ahorro de batería. Cala queda siempre por encima de tus iconos.
 - **Avisos de lluvia**, si los enciendes: hasta dos horas antes.
+- **Cambios del tiempo**, si los enciendes: tormenta, nieve, viento fuerte, calor, heladas, un cambio grande de temperatura o el sol tras un día gris. Uno al día como mucho, salvo que venga algo más importante. Cada aviso trae dibujada la escena de lo que viene.
+- **Ahorro de batería:** si Android frena a Cala, te dice cómo evitarlo para que los avisos lleguen a su hora.
 - **El tiempo en una notificación**, si la enciendes: los grados en la barra de estado y la escena al desplegarla, sin sonido.
 - **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil. En las dos versiones puedes guardarlo en un archivo y traerlo en otro móvil.
 - **Comparte la escena** como imagen, con sus adornos y lo que lleve Cala según el tiempo. Si es de tu ubicación, tú decides si dice la ciudad.
@@ -216,6 +218,8 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **Widgets update on their own**, even if you do not open the app.
 - **Wallpaper:** one that changes every hour with the light and weather of your city, with a sped-up sample day to preview it, or your own: pick the hour, the weather, the landscape (swipe the picture to go from one to the next), the size of the town, the season, the moon and the decorations, and see it full screen before setting it. Both can be moving or still: moving uses a little more battery, but it stops when out of sight and in battery saver. Cala always sits above your icons.
 - **Rain alerts**, if you turn them on: up to two hours ahead.
+- **Weather changes**, if you turn them on: storms, snow, strong wind, heat, frost, a big change in temperature or sun after a grey day. One a day at most, unless something more important is coming. Each alert comes with the scene of what is on its way.
+- **Battery saving:** if Android holds Cala back, it tells you how to avoid it so alerts arrive on time.
 - **The weather in a notification**, if you turn it on: the temperature in the status bar and the scene when you expand it, with no sound.
 - **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather you had. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones. In both versions you can save it to a file and bring it back on another phone.
 - **Share the scene** as an image, with its decorations and whatever Cala has for the weather. If it shows your location, you decide whether it names the city.

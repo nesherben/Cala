@@ -34,6 +34,12 @@ void main() {
     expect(en.dataFrom(t, today: false), 'Data from Monday 21 at 11:40');
     expect(es.degrees(-1), 'menos 1 grado');
     expect(en.degrees(5), '5 degrees');
+    expect(es.newsMax('14°C', -8), 'Máxima de 14°C, 8° menos que hoy.');
+    expect(es.newsMax('20°C', -1), 'Máxima de 20°C.');
+    expect(
+      en.newsWhen(17, today: false, amount: '37°C'),
+      'Tomorrow, around 17:00: 37°C.',
+    );
   });
 
   test('cielos, fallos y ubicación siguen al idioma elegido', () {

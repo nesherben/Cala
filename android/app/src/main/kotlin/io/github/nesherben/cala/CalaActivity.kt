@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -124,6 +125,15 @@ class CalaActivity : FlutterActivity() {
                     "setRainAlerts" -> (call.arguments as Boolean).let { on ->
                         notify(on, result) { setAlerts(on) }
                     }
+                    "setWeatherNews" -> (call.arguments as Boolean).let { on ->
+                        notify(on, result) { setNews(on) }
+                    }
+                    "openBatterySaver" -> try {
+                        startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
+                        result.success(null)
+                    } catch (e: Exception) {
+                        result.error("battery", e.message, null)
+                    }
                     "setWeatherNotice" -> (call.arguments as Boolean).let { on ->
                         notify(on, result) { setNotice(on) }
                     }
@@ -167,6 +177,12 @@ class CalaActivity : FlutterActivity() {
     private fun setAlerts(on: Boolean): Boolean {
         val works = on && Background.canNotify(this)
         Background.setAlerts(applicationContext, works)
+        return works
+    }
+
+    private fun setNews(on: Boolean): Boolean {
+        val works = on && Background.canNotify(this)
+        Background.setNews(applicationContext, works)
         return works
     }
 

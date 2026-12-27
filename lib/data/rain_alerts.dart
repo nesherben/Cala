@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'notice_picture.dart';
+
 /// Los avisos de lluvia, en el lado nativo: ahí se guarda si están encendidos, porque
 /// también lo consulta quien programa las actualizaciones con la app cerrada.
 class RainAlerts {
@@ -36,10 +38,14 @@ class RainAlerts {
     String text,
     DateTime start, {
     required String channel,
+    NoticePicture? picture,
   }) => _platform.invokeMethod<void>('showRainAlert', {
     'title': title,
     'text': text,
     'channel': channel,
+    'scene': picture?.scene,
+    'cat': picture?.cat,
+    'color': picture?.color,
     'start': start.millisecondsSinceEpoch,
   });
 }

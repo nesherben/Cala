@@ -91,6 +91,7 @@ object WeatherNotice {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_STATUS)
             .setOnlyAlertOnce(true)
+            .setGroup(CHANNEL)
             .setShowWhen(false)
         manager(context).notify(NOTICE, builder.build())
     }

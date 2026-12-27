@@ -23,9 +23,11 @@ PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
     "es-ES": "El fondo de pantalla, animado o quieto: el que cambia solo y el que haces a tu gusto.\n"
-    "Animado se para cuando no lo ves y con el ahorro de batería.",
+    "Avisos de cambios del tiempo: tormenta, nieve, viento, calor, heladas o el sol que vuelve. Se encienden en Ajustes.\n"
+    "Y cómo evitar que el ahorro de batería los retrase.",
     "en-US": "The wallpaper, moving or still: the self-changing one and your own.\n"
-    "Moving, it stops when you can't see it and in battery saver.",
+    "Weather change alerts: storms, snow, wind, heat, frost or the sun coming back. Turn them on in Settings.\n"
+    "And how to keep battery saving from delaying them.",
 }
 
 

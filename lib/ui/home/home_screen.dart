@@ -139,6 +139,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // El permiso se puede haber quitado en los ajustes del móvil.
         unawaited(ref.read(rainAlertsOnProvider.notifier).refresh());
         unawaited(ref.read(weatherNoticeOnProvider.notifier).refresh());
+        unawaited(ref.read(newsAlertsOnProvider.notifier).refresh());
+        unawaited(ref.read(batteryStateProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
         unawaited(ref.read(backupProvider.notifier).catchUp());
       },

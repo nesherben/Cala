@@ -11,9 +11,12 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
@@ -23,7 +26,7 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Actualizaciones con la aplicación cerrada: solo si hay un widget puesto, el fondo de Cala,
- * la notificación del tiempo o los avisos de lluvia. Sin nada de eso, Cala no hace nada cuando no se usa.
+ * la notificación del tiempo o los avisos. Sin nada de eso, Cala no hace nada cuando no se usa.
  */
 object Background {
     private const val JOB = 1
@@ -31,6 +34,8 @@ object Background {
     private const val HOUR = 3_600_000L
     private const val CHANNEL = "rain"
     private const val NOTICE = 1
+    private const val NEWS_CHANNEL = "news"
+    private const val NEWS = 3
 
     private fun prefs(context: Context) =
         context.getSharedPreferences("background", Context.MODE_PRIVATE)
@@ -43,6 +48,22 @@ object Background {
         plan(context)
     }
 
+    fun newsOn(context: Context) = prefs(context).getBoolean("news", false) && canNotify(context)
+
+    fun setNews(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean("news", on).apply()
+        plan(context)
+    }
+
+    /** Si Android frena a Cala con la app cerrada, y si todo el móvil está ahorrando. */
+    private fun battery(context: Context): Map<String, Boolean> {
+        val power = context.getSystemService(PowerManager::class.java)
+        return mapOf(
+            "held" to !power.isIgnoringBatteryOptimizations(context.packageName),
+            "saving" to power.isPowerSaveMode,
+        )
+    }
+
     /** Con el permiso quitado en los ajustes, los avisos cuentan como apagados. */
     fun canNotify(context: Context): Boolean {
         val asked = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -53,9 +74,9 @@ object Background {
     }
 
     private fun needed(context: Context) = CalaWidget.anyPlaced(context) ||
-        CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context)
+        CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context) || newsOn(context)
 
-    /** Cada hora con avisos; cada tres solo para lo que se ve fuera de la aplicación. No reinicia la cuenta. */
+    /** Cada hora con los de lluvia; cada tres para lo demás. No reinicia la cuenta. */
     fun plan(context: Context) {
         try {
             val jobs = context.getSystemService(JobScheduler::class.java)
@@ -107,7 +128,14 @@ object Background {
             "weatherNotice" -> result.success(WeatherNotice.isOn(context))
             "lastRainAlert" -> result.success(prefs(context).getLong("last", 0))
             "showRainAlert" -> {
-                show(context, call)
+                showRain(context, call)
+                result.success(null)
+            }
+            "battery" -> result.success(battery(context))
+            "weatherNews" -> result.success(newsOn(context))
+            "lastWeatherNews" -> result.success(prefs(context).getString("lastNews", null))
+            "showWeatherNews" -> {
+                showNews(context, call)
                 result.success(null)
             }
             else -> return false
@@ -115,36 +143,64 @@ object Background {
         return true
     }
 
-    private fun show(context: Context, call: MethodCall) {
+    private fun showRain(context: Context, call: MethodCall) {
         if (!alertsOn(context)) return
+        val start = call.argument<Number>("start")!!.toLong()
+        // Ya empezada la lluvia, el aviso no sirve.
+        show(context, call, NOTICE, CHANNEL, R.drawable.ic_drop, start + HOUR)
+        prefs(context).edit().putLong("last", start).apply()
+    }
+
+    private fun showNews(context: Context, call: MethodCall) {
+        if (!newsOn(context)) return
+        val until = call.argument<Number>("until")!!.toLong()
+        show(context, call, NEWS, NEWS_CHANNEL, R.drawable.ic_cat, until)
+        prefs(context).edit().putString("lastNews", call.argument<String>("last")).apply()
+    }
+
+    private fun show(context: Context, call: MethodCall, id: Int, channel: String, icon: Int, until: Long) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
                 NotificationChannel(
-                    CHANNEL,
+                    channel,
                     call.argument<String>("channel"),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
-            Notification.Builder(context, CHANNEL)
+            Notification.Builder(context, channel)
+                .setTimeoutAfter(maxOf(HOUR, until - System.currentTimeMillis()))
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(context)
         }
-        val start = call.argument<Number>("start")!!.toLong()
         builder
-            .setSmallIcon(R.drawable.ic_drop)
+            .setSmallIcon(icon)
             .setContentTitle(call.argument<String>("title"))
             .setContentText(call.argument<String>("text"))
             .setContentIntent(CalaWidget.openIntent(context))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
-        // Ya empezada la lluvia, el aviso no sirve.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            builder.setTimeoutAfter(maxOf(HOUR, start + HOUR - System.currentTimeMillis()))
+            // Cada uno con su grupo: juntos, Android los deja en una línea y sin dibujo.
+            .setGroup(channel)
+        call.argument<Number>("color")?.let { builder.setColor(it.toInt()) }
+        val density = context.resources.displayMetrics.density
+        pixels(call, "cat", (64 * density).toInt())?.let { builder.setLargeIcon(it) }
+        pixels(call, "scene", (400 * density).toInt())?.let {
+            // La escena de lo que viene, al desplegarlo; si no, Cala con ese tiempo.
+            builder.setStyle(
+                Notification.BigPictureStyle().bigPicture(it).bigLargeIcon(null as Bitmap?),
+            )
         }
-        manager.notify(NOTICE, builder.build())
-        prefs(context).edit().putLong("last", start).apply()
+        manager.notify(id, builder.build())
+    }
+
+    /** Un dibujo de la aplicación, agrandado sin borrones hasta unos [wide] píxeles de ancho. */
+    private fun pixels(call: MethodCall, name: String, wide: Int): Bitmap? {
+        val png = call.argument<ByteArray>(name) ?: return null
+        val small = BitmapFactory.decodeByteArray(png, 0, png.size) ?: return null
+        val dot = (wide / small.width).coerceIn(1, 6)
+        return Bitmap.createScaledBitmap(small, small.width * dot, small.height * dot, false)
     }
 }
 

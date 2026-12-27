@@ -28,6 +28,8 @@ class PixelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
+    // Con la letra muy grande, el sitio del dibujo es para el título: si no, se parte.
+    final roomy = MediaQuery.textScalerOf(context).scale(10) < 17;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -38,11 +40,12 @@ class PixelCard extends StatelessWidget {
           Row(
             spacing: 12,
             children: [
-              Container(
-                color: t.dim,
-                padding: const EdgeInsets.all(8),
-                child: PixelIcon(icon, color: t.text),
-              ),
+              if (roomy)
+                Container(
+                  color: t.dim,
+                  padding: const EdgeInsets.all(8),
+                  child: PixelIcon(icon, color: t.text),
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

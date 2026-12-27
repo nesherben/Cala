@@ -21,6 +21,7 @@ import '../home/home_controller.dart';
 import '../home/landscape_controller.dart';
 import '../moon/moon_picture.dart';
 import '../providers.dart';
+import '../rain/rain_alerts_controller.dart';
 import '../units/units_controller.dart';
 import '../widgets/motion.dart';
 import '../widgets/pixel_options.dart';
@@ -385,7 +386,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 stretch: true,
                 chosen: _moving,
                 label: (v) => v ? tr.wallpaperMoving : tr.wallpaperQuiet,
-                onChoose: (v) => _change(() => _moving = v),
+                onChoose: (v) {
+                  _change(() => _moving = v);
+                  ref.read(batteryStateProvider.notifier).refresh();
+                },
               ),
             if (live)
               Text(tr.wallpaperLiveText, style: pixelText(16, t.text))
@@ -394,7 +398,18 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
             else
               ..._choices(scene, dream),
             if (_moving && info.live && !_asking)
-              Text(tr.wallpaperMovingText, style: pixelText(16, t.soft)),
+              if (ref.watch(batteryStateProvider).saving) ...[
+                Text(
+                  tr.wallpaperSaving,
+                  style: pixelText(16, t.text, bold: true),
+                ),
+                PixelButton(
+                  tr.openSaver,
+                  framed: true,
+                  onPressed: ref.read(batteryProvider).openSaver,
+                ),
+              ] else
+                Text(tr.wallpaperMovingText, style: pixelText(16, t.soft)),
             if (_told case final s?)
               Semantics(
                 liveRegion: true,

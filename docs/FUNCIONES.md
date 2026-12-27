@@ -375,6 +375,12 @@ Elegidos por el usuario el 24-12-2026.
 
 ## Aprobadas, por hacer
 
+### ☑ F30. Cambios del tiempo y ahorro de batería (1.21)
+- **Origen:** petición del usuario del 27-12-2026: un aviso con los cambios o lo destacado, y avisar de que se desactive el ahorro de batería.
+- **Cómo:** las reglas están en `weather_news.dart` y los textos y el orden con los de lluvia, en `background_refresh.dart`. El ahorro lo mira `battery.dart`. No pide a Android saltarse el ahorro con una ventana: Google Play limita ese permiso; se abren los ajustes.
+- **Dibujo:** `notice_picture.dart`, la escena de lo que viene (petición del usuario, 27-12-2026: «bonitas y no las planas de Android»). También en los de lluvia.
+- **Límite conocido:** el calor y la helada necesitan las horas del día anterior; con MET Norway, que no las da, no se avisa de ellos.
+
 ### ☑ F27. Cinco tamaños de población (1.18)
 
 | Nivel | Habitantes | Qué se ve |
@@ -522,6 +528,8 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 
 ### Versión 1.21.0
 - El fondo de pantalla puede ir animado o quieto, tanto el que cambia solo como el hecho a gusto (F24; petición del usuario, 27-12-2026).
+- Con la letra al 200 %, «Temperatura» se partía en los ajustes: el dibujo de la tarjeta le deja el sitio.
+- Avisos de cambios del tiempo y qué hacer con el ahorro de batería (F30; petición del usuario, 27-12-2026).
 - Si Cala ya es el fondo de la pantalla de inicio, los cambios se ponen en el sitio, sin pasar otra vez por la vista previa de Android.
 
 ### Versión 1.20.1
