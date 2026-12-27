@@ -22,10 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Arrastrar las horas desde el borde de la pantalla ya no cierra la app.\n"
-    "Mientras se prepara el fondo que cambia solo, Cala juega con su ovillo.",
-    "en-US": "Dragging the hours from the edge of the screen no longer closes the app.\n"
-    "While the self-changing wallpaper is being prepared, Cala plays with a ball of yarn.",
+    "es-ES": "El fondo de pantalla, animado o quieto: el que cambia solo y el que haces a tu gusto.\n"
+    "Animado se para cuando no lo ves y con el ahorro de batería.",
+    "en-US": "The wallpaper, moving or still: the self-changing one and your own.\n"
+    "Moving, it stops when you can't see it and in battery saver.",
 }
 
 

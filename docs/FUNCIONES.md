@@ -358,7 +358,8 @@ Elegidos por el usuario el 24-12-2026.
 
 ### ☑ F24. Fondo de pantalla
 - **Origen:** gente que usa la app pidió el paisaje de su ciudad como fondo; el usuario pidió además poder elegir hora, tiempo y escena en el fijo, y que ni la fila de iconos ni el reloj del móvil tapen nada (25-12-2026).
-- **El que cambia solo:** `CalaWallpaper.kt` elige la imagen de la hora entre las que prepara `widget_publisher.dart`. No se anima: gastaría batería.
+- **El que cambia solo:** `CalaWallpaper.kt` elige la imagen de la hora entre las que prepara `widget_publisher.dart`. Quieto, no gasta nada; animado, `WallpaperMotion.kt` arranca Cala sin pantalla (`lib/wallpaper.dart`) y recibe ocho imágenes por segundo, la mitad que en la aplicación.
+- **Animado o quieto** (petición del usuario, 27-12-2026): vale para los dos fondos y de serie va quieto. Lo elegido se guarda en `wallpaper.json` (`wallpaper_look.dart`). Se para tapado, con la pantalla apagada, con el ahorro de batería y con «Quitar animaciones». Medido en el emulador: un 6,5 % de un núcleo a la vista y nada al pararse.
 - **Vista previa del que cambia:** `wallpaper_tour.dart`, un día de muestra a cámara rápida para ver cómo cambian la luz y el tiempo (petición del usuario, 26-12-2026).
 - **El fijo:** `wallpaper_screen.dart` y `dreamScene` (`scene_mapping.dart`), que cambia lo elegido y deja lo demás como en la portada.
 - **Vista previa a pantalla completa:** pedida por el usuario el 26-12-2026, junto con una pantalla más cómoda. Un panel abajo y el fondo entero detrás.
@@ -518,6 +519,10 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.21.0
+- El fondo de pantalla puede ir animado o quieto, tanto el que cambia solo como el hecho a gusto (F24; petición del usuario, 27-12-2026).
+- Si Cala ya es el fondo de la pantalla de inicio, los cambios se ponen en el sitio, sin pasar otra vez por la vista previa de Android.
 
 ### Versión 1.20.1
 - Mientras se prepara el fondo que cambia solo, la pantalla se oscurece un poco y Cala, en un icono pequeño en el centro, juega con su ovillo sobre «Preparando...», con los puntos en movimiento (petición del usuario, 27-12-2026).

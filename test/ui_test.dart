@@ -28,6 +28,7 @@ import 'package:cala/data/backup_store.dart';
 import 'package:cala/data/drive_backup.dart';
 import 'package:cala/domain/backup.dart';
 import 'package:cala/data/wallpaper.dart';
+import 'package:cala/data/wallpaper_look.dart';
 import 'package:cala/domain/wallpaper_spot.dart';
 import 'package:cala/data/updater.dart';
 import 'package:cala/data/weather_cache.dart';
@@ -246,9 +247,9 @@ class FakeWallpaper implements Wallpaper {
   @override
   Future<void> prepare() async => prepared = true;
   @override
-  Future<bool> openLive() async {
+  Future<LiveResult> openLive() async {
     previews++;
-    return works;
+    return works ? LiveResult.asked : LiveResult.failed;
   }
 
   @override
@@ -256,6 +257,18 @@ class FakeWallpaper implements Wallpaper {
     this.png = png;
     this.spot = spot;
     return works;
+  }
+}
+
+class FakeLook implements WallpaperLookStore {
+  WallpaperLook look = WallpaperLookStore.none;
+  Uint8List? png;
+  @override
+  Future<WallpaperLook> read() async => look;
+  @override
+  Future<void> write(WallpaperLook look, [Uint8List? png]) async {
+    this.look = look;
+    this.png = png;
   }
 }
 
@@ -444,6 +457,7 @@ class World {
   final units = FakeUnits();
   final pinner = FakePinner();
   final wallpaper = FakeWallpaper();
+  final look = FakeLook();
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
   final landscapeStore = FakeLandscapeStore();
@@ -502,6 +516,7 @@ class World {
       rainAlertsProvider.overrideWithValue(alerts),
       weatherNoticeProvider.overrideWithValue(notice),
       widgetPublisherProvider.overrideWithValue(publisher),
+      wallpaperLookProvider.overrideWithValue(look),
       widgetCitiesProvider.overrideWithValue(widgetCities),
       imageSharerProvider.overrideWithValue(sharer),
       unitsStoreProvider.overrideWithValue(units),
@@ -1848,6 +1863,43 @@ void main() {
     // Ancho y alto exactos, en la cabecera del PNG.
     final head = ByteData.sublistView(w.wallpaper.png!);
     expect((head.getUint32(16), head.getUint32(20)), (1080, 2400));
+  });
+
+  testWidgets('el fondo de pantalla, animado o quieto', (tester) async {
+    final w = World(place: madrid);
+    w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Fondo de pantalla');
+    // De serie, quieto: gasta menos.
+    expect(find.textContaining('Gasta algo más'), findsNothing);
+    await tapText(tester, 'Ver y poner');
+    expect(w.look.look, (moving: false, own: null));
+    await tapText(tester, 'Animado');
+    expect(find.textContaining('Gasta algo más'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Ver y poner');
+    expect(w.look.look, (moving: true, own: null));
+    // El propio animado lo dibuja Cala: no pregunta en qué pantalla, lo hace Android.
+    await tapText(tester, 'Uno a tu gusto');
+    expectNoCuts(tester);
+    final before = w.wallpaper.previews;
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Poner de fondo'));
+      for (var i = 0; i < 100 && w.look.look.own == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await settle(tester);
+    expect(find.text('Los dos'), findsNothing);
+    expect(w.look.look.moving, isTrue);
+    expect(w.look.look.own, isNotNull);
+    expect(w.look.png, isNotNull);
+    expect(w.wallpaper.previews, before + 1);
+    expect(w.wallpaper.png, isNull);
+    await tapText(tester, 'Quieto');
+    await tapText(tester, 'Poner de fondo');
+    expect(find.text('Los dos'), findsOneWidget);
   });
 
   testWidgets(

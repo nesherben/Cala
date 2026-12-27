@@ -6,6 +6,10 @@ import '../domain/wallpaper_spot.dart';
 /// cambie solo.
 typedef WallpaperInfo = ({int width, int height, int cell, bool live});
 
+/// Ya era el fondo y ha cambiado en el sitio; se ha abierto la vista previa de Android, y si
+/// se acepta o no, no se sabe; o no se ha podido.
+enum LiveResult { set, asked, failed }
+
 /// El fondo de pantalla del móvil.
 class Wallpaper {
   static const _platform = MethodChannel('cala/platform');
@@ -30,9 +34,13 @@ class Wallpaper {
   /// Anota la medida: desde ahí, los widgets se publican también con las imágenes del fondo.
   Future<void> prepare() => _platform.invokeMethod<void>('prepareWallpaper');
 
-  /// Abre la vista previa de Android. Que se acepte o no, no se sabe.
-  Future<bool> openLive() async =>
-      await _platform.invokeMethod<bool>('openWallpaper') ?? false;
+  /// Pone el que dibuja Cala, con lo guardado en `WallpaperLookStore`.
+  Future<LiveResult> openLive() async =>
+      switch (await _platform.invokeMethod<String>('openWallpaper')) {
+        'set' => LiveResult.set,
+        'open' => LiveResult.asked,
+        _ => LiveResult.failed,
+      };
 
   Future<bool> set(Uint8List png, WallpaperSpot spot) async =>
       await _platform.invokeMethod<bool>('setWallpaper', {

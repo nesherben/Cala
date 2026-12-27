@@ -861,6 +861,12 @@ class Strings {
     'Every hour, with the light and weather of the city you view in Cala. '
         'What you see is a sample day, sped up.',
   );
+  String get wallpaperMoving => _t('Animado', 'Moving');
+  String get wallpaperQuiet => _t('Quieto', 'Still');
+  String get wallpaperMovingText => _t(
+    'Gasta algo más de batería. Se para cuando no lo ves y con el ahorro de batería.',
+    'It uses a bit more battery. It stops when you cannot see it and in battery saver.',
+  );
   String get wallpaperPreview => _t('Ver y poner', 'Preview and set');
   String get wallpaperBusy => _t('Preparando', 'Getting ready');
   String get wallpaperStill => _t('Uno a tu gusto', 'Make your own');

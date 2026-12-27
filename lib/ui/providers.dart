@@ -27,6 +27,7 @@ import '../data/sound_store.dart';
 import '../data/units_store.dart';
 import '../data/updater.dart';
 import '../data/wallpaper.dart';
+import '../data/wallpaper_look.dart';
 import '../data/weather_cache.dart';
 import '../data/weather_notice.dart';
 import '../data/weather_repository.dart';
@@ -54,7 +55,7 @@ final repositoryProvider = Provider<WeatherRepository>((ref) {
   return WeatherRepository(
     openMeteo: OpenMeteoApi(client),
     metNorway: MetNorwayApi(client, contact: metContact),
-    cache: WeatherCache(getApplicationSupportDirectory),
+    cache: ref.watch(weatherCacheProvider),
     clock: ref.watch(clockProvider),
     air: AirQualityApi(client),
     sea: MarineApi(client),
@@ -63,6 +64,9 @@ final repositoryProvider = Provider<WeatherRepository>((ref) {
   );
 });
 
+final weatherCacheProvider = Provider<WeatherCache>(
+  (_) => WeatherCache(getApplicationSupportDirectory),
+);
 final geocodingProvider = Provider<GeocodingApi>(
   (ref) => GeocodingApi(ref.watch(httpProvider)),
 );
@@ -100,6 +104,9 @@ final canAddWidgetsProvider = FutureProvider<bool>(
 );
 
 final wallpaperProvider = Provider<Wallpaper>((_) => Wallpaper());
+final wallpaperLookProvider = Provider<WallpaperLookStore>(
+  (_) => WallpaperLookStore(getApplicationSupportDirectory),
+);
 final wallpaperInfoProvider = FutureProvider<WallpaperInfo?>(
   (ref) => ref.watch(wallpaperProvider).info(),
 );

@@ -7,35 +7,34 @@ import 'package:flutter/material.dart';
 import '../../data/wallpaper.dart';
 import '../../domain/scene_mapping.dart';
 import '../../domain/sky_kind.dart';
-import '../../scene/cat_play.dart';
 import '../../scene/detail.dart';
 import '../../scene/detail_canvas.dart';
-import '../../scene/scene_colors.dart';
-import '../../scene/scene_engine.dart';
 import '../../scene/scene_params.dart';
-import '../../scene/snapshot.dart';
+import '../../scene/wallpaper_motion.dart';
 import '../share/share_card.dart';
 
 /// Lo que se ve en un momento del recorrido.
 typedef TourStop = ({int hour, SkyKind sky, bool night});
 
-/// El fondo que cambia solo, a cámara rápida: un día de muestra que empieza en la escena de
-/// ahora y pasa por varios tiempos. El de verdad solo cambia una vez por hora.
+/// El fondo en movimiento. El que cambia solo, a cámara rápida: un día de muestra que empieza
+/// en la escena de ahora y pasa por varios tiempos; el de verdad cambia una vez por hora. Con
+/// [fixed], siempre la misma escena y al ritmo del fondo animado.
 class WallpaperTour extends StatefulWidget {
   const WallpaperTour(
     this.scene,
     this.info, {
     super.key,
-    required this.stop,
+    this.stop,
     this.paused = false,
+    this.fixed = false,
   });
 
   final SceneParams scene;
   final WallpaperInfo info;
 
   /// Donde se avisa de la hora y el tiempo que se ven.
-  final ValueNotifier<TourStop?> stop;
-  final bool paused;
+  final ValueNotifier<TourStop?>? stop;
+  final bool paused, fixed;
 
   /// Horas que pasan en cada segundo, y los segundos que se ve al empezar el tiempo de ahora.
   static const hoursPerSecond = 1.0, now = 2.0;
@@ -72,15 +71,14 @@ class WallpaperTour extends StatefulWidget {
 typedef _Frame = ({ui.Image image, List<Detail> details, List<int> argb});
 
 class _WallpaperTourState extends State<WallpaperTour> {
-  static const _dt = .062;
+  late final _interval = widget.fixed
+      ? WallpaperMotion.interval
+      : const Duration(milliseconds: 62);
 
   late final AppLifecycleListener _lifecycle;
   late final double _start = widget.scene.hour;
-  final _state = SceneState();
-  final _play = CatPlay();
   final _frame = ValueNotifier<_Frame?>(null);
-  late SceneEngine _engine;
-  late int _height;
+  late WallpaperMotion _motion;
   Timer? _timer;
   double _seconds = 0;
   bool _hidden = false, _visible = true, _busy = false;
@@ -89,19 +87,20 @@ class _WallpaperTourState extends State<WallpaperTour> {
   void initState() {
     super.initState();
     _measure();
-    _state.advance(widget.scene, snap: true);
     _lifecycle = AppLifecycleListener(
       onHide: () => _setHidden(true),
       onShow: () => _setHidden(false),
     );
-    _render();
+    _render(widget.scene);
   }
 
   void _measure() {
     int cells(int pixels) =>
         (pixels + widget.info.cell - 1) ~/ widget.info.cell;
-    _height = cells(widget.info.height);
-    _engine = SceneEngine(cells(widget.info.width), wallpaperRows(_height));
+    _motion = WallpaperMotion(
+      cells(widget.info.width),
+      cells(widget.info.height),
+    );
   }
 
   void _setHidden(bool hidden) {
@@ -125,10 +124,7 @@ class _WallpaperTourState extends State<WallpaperTour> {
 
   void _updateTimer() {
     if (_visible && !_hidden && !widget.paused) {
-      _timer ??= Timer.periodic(
-        const Duration(milliseconds: 62),
-        (_) => _step(),
-      );
+      _timer ??= Timer.periodic(_interval, (_) => _step());
     } else {
       _timer?.cancel();
       _timer = null;
@@ -136,35 +132,26 @@ class _WallpaperTourState extends State<WallpaperTour> {
   }
 
   void _step() {
-    _seconds += _dt;
+    if (widget.fixed) return _render(widget.scene);
+    _seconds += _interval.inMilliseconds / 1000;
     final now = WallpaperTour.at(widget.scene, _start, _seconds);
-    final blown = _dt * _state.wind;
-    _state
-      ..windRun = (_state.windRun ?? 0) + blown
-      ..windDrift = (_state.windDrift ?? 0) + blown * _state.blow
-      ..advance(now);
-    _play.tick(_dt);
-    widget.stop.value = (
+    widget.stop?.value = (
       hour: now.hour.floor(),
       sky: now.sky,
       night: now.hour < now.sunrise || now.hour >= now.sunset,
     );
-    _render();
+    _render(now);
   }
 
-  void _render() {
+  void _render(SceneParams scene) {
     // Nunca dos conversiones a la vez.
     if (_busy) return;
     _busy = true;
-    final colors = SceneColors(
-      _engine.render(_state, _seconds, play: _play, motes: true),
+    final (:pixels, :details, :colors) = _motion.step(
+      scene,
+      _interval.inMilliseconds / 1000,
     );
-    final details = [..._engine.details];
-    pixelImage(
-      wallpaperPixels(_engine, _height, colors),
-      _engine.width,
-      _height,
-    ).then((image) {
+    pixelImage(pixels, _motion.width, _motion.height).then((image) {
       _busy = false;
       if (!mounted) return image.dispose();
       final old = _frame.value;

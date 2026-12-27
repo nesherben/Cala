@@ -53,7 +53,7 @@ object Background {
     }
 
     private fun needed(context: Context) = CalaWidget.anyPlaced(context) ||
-        CalaWallpaper.isOn(context) || WeatherNotice.isOn(context)
+        CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context)
 
     /** Cada hora con avisos; cada tres solo para lo que se ve fuera de la aplicación. No reinicia la cuenta. */
     fun plan(context: Context) {

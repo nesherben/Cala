@@ -63,18 +63,34 @@ Uint32List wallpaperPixels(SceneEngine engine, int height, SceneColors colors) {
   final out = Uint32List(w * height)
     ..fillRange(0, w * height, ink(0))
     ..setAll(0, engine.pixels);
+  for (final p in _ground(w, top, height)) {
+    out[p] = light;
+  }
+  return out;
+}
+
+/// El último suelo calculado: el fondo animado lo pide ocho veces por segundo.
+((int, int, int), List<int>)? _lastGround;
+
+/// Los puntos claros del suelo, que no dependen de la hora ni del tiempo.
+List<int> _ground(int w, int top, int height) {
+  final size = (w, top, height);
+  if (_lastGround case (final last, final points) when last == size) {
+    return points;
+  }
+  final out = <int>{};
   final noise = Noise(SceneRandom(11));
   for (var y = top; y < height; y++) {
     // Empieza poco a poco: Cala se apoya en lo oscuro.
     final fade = math.min(1.0, (y - top) / 16);
     for (var x = 0; x < w; x++) {
       final vein = noise.at(x, y * 4) - .42;
-      if (vein * fade > bayerAt(x, y)) out[y * w + x] = light;
+      if (vein * fade > bayerAt(x, y)) out.add(y * w + x);
     }
   }
   final random = SceneRandom(23);
   void put(int x, int y) {
-    if (x >= 0 && x < w && y >= top && y < height) out[y * w + x] = light;
+    if (x >= 0 && x < w && y >= top && y < height) out.add(y * w + x);
   }
 
   for (var i = 0; i < w ~/ 13; i++) {
@@ -89,5 +105,7 @@ Uint32List wallpaperPixels(SceneEngine engine, int height, SceneColors colors) {
       }
     }
   }
-  return out;
+  final points = out.toList();
+  _lastGround = (size, points);
+  return points;
 }

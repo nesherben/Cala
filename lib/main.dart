@@ -7,10 +7,15 @@ import 'app.dart';
 import 'background.dart';
 import 'core/strings.dart';
 import 'ui/launch_curtain.dart';
+import 'wallpaper.dart';
 
 /// Con la app cerrada. Android la busca aquí por su nombre.
 @pragma('vm:entry-point')
 Future<void> refreshInBackground() => runInBackground();
+
+/// El fondo de pantalla animado, también con la app cerrada.
+@pragma('vm:entry-point')
+void animateWallpaper() => runWallpaper();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

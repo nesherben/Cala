@@ -92,6 +92,9 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   /// El que cambia solo o el fijo.
   bool _live = true;
 
+  /// En movimiento o quieto, en los dos. Empieza como se dejó.
+  bool _moving = false;
+
   /// Por dónde va el día de muestra del que cambia solo.
   final _stop = ValueNotifier<TourStop?>(null);
   _Part _part = _Part.hour;
@@ -121,6 +124,14 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
 
   /// Qué ha pasado al ponerlo.
   String? _told;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(wallpaperLookProvider).read().then((look) {
+      if (mounted) setState(() => _moving = look.moving);
+    });
+  }
 
   @override
   void dispose() {
@@ -154,6 +165,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     setState(() => _preparing = true);
     try {
       await wallpaper.prepare();
+      await ref.read(wallpaperLookProvider).write((moving: _moving, own: null));
       if (forecast != null) {
         await ref
             .read(widgetPublisherProvider)
@@ -166,11 +178,28 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
       }
       // Si se ha vuelto atrás entretanto, ya no se quiere.
       if (!mounted) return null;
-      return await wallpaper.openLive() ? null : tr.wallpaperByHand;
+      return _result(await wallpaper.openLive());
     } finally {
       if (mounted) setState(() => _preparing = false);
     }
   }
+
+  /// Uno a gusto y en movimiento: lo dibuja Cala, y Android pregunta en qué pantalla.
+  Future<String?> _openOwn(SceneParams scene, WallpaperInfo info) async {
+    final png = await renderWallpaper(scene, info);
+    await ref.read(wallpaperLookProvider).write((
+      moving: true,
+      own: scene,
+    ), png);
+    if (!mounted) return null;
+    return _result(await ref.read(wallpaperProvider).openLive());
+  }
+
+  String? _result(LiveResult r) => switch (r) {
+    LiveResult.set => tr.wallpaperDone,
+    LiveResult.asked => null,
+    LiveResult.failed => tr.wallpaperByHand,
+  };
 
   Future<String?> _set(
     SceneParams scene,
@@ -239,7 +268,8 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     final live = _live && info.live;
     final dream = live ? scene.bare : _dream(scene);
     final at = _lands.indexWhere((l) => l.kind == dream.land.kind);
-    final moving = live && !MediaQuery.disableAnimationsOf(context);
+    final still = MediaQuery.disableAnimationsOf(context);
+    final moving = live && !still;
     return PopScope(
       canPop: !_whole,
       onPopInvokedWithResult: (popped, _) {
@@ -263,8 +293,17 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                             count: _lands.length,
                             index: at,
                             still: _busy,
-                            page: (i) =>
-                                _Preview(_dream(scene, _lands[i]), info),
+                            page: (i) {
+                              final page = _dream(scene, _lands[i]);
+                              return i == at && _moving && info.live && !still
+                                  ? WallpaperTour(
+                                      page,
+                                      info,
+                                      fixed: true,
+                                      paused: _busy,
+                                    )
+                                  : _Preview(page, info);
+                            },
                             onChanged: (i) => _pick(scene, i),
                           ),
                     name: live ? null : tr.landscapeName(_lands[at]),
@@ -340,12 +379,22 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                   _asking = false;
                 }),
               ),
+            if (info.live && !_asking)
+              PixelOptions(
+                const [true, false],
+                stretch: true,
+                chosen: _moving,
+                label: (v) => v ? tr.wallpaperMoving : tr.wallpaperQuiet,
+                onChoose: (v) => _change(() => _moving = v),
+              ),
             if (live)
               Text(tr.wallpaperLiveText, style: pixelText(16, t.text))
             else if (_asking)
               ..._where(dream, info)
             else
               ..._choices(scene, dream),
+            if (_moving && info.live && !_asking)
+              Text(tr.wallpaperMovingText, style: pixelText(16, t.soft)),
             if (_told case final s?)
               Semantics(
                 liveRegion: true,
@@ -517,7 +566,11 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     PixelButton(
       _busy ? tr.wallpaperBusy : tr.wallpaperSet,
       filled: true,
-      onPressed: _busy ? null : () => _change(() => _asking = true),
+      onPressed: _busy
+          ? null
+          : _moving && info.live
+          ? () => _do(() => _openOwn(dream, info))
+          : () => _change(() => _asking = true),
     ),
     PixelButton(
       tr.wallpaperShare,

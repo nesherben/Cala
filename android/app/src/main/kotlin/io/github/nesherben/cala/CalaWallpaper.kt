@@ -2,10 +2,13 @@ package io.github.nesherben.cala
 
 import android.app.WallpaperColors
 import android.app.WallpaperManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
@@ -15,6 +18,7 @@ import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.service.wallpaper.WallpaperService
 import android.util.Log
 import android.view.SurfaceHolder
@@ -33,8 +37,9 @@ import org.json.JSONObject
 
 /**
  * Fondo de pantalla que cambia solo: la escena de cada hora, dibujada ya por la aplicación
- * junto a las de los widgets. Aquí solo se elige la de ahora: ni se anima ni se conecta, y
- * con la pantalla apagada o tapada no hace nada.
+ * junto a las de los widgets. Quieto, solo elige la de ahora. Animado, también la enseña
+ * primero, mientras arranca [WallpaperMotion]; puede ser además una escena a gusto de cada
+ * cual. Con la pantalla apagada o tapada no hace nada, y nunca se conecta.
  */
 class CalaWallpaper : WallpaperService() {
 
@@ -49,19 +54,49 @@ class CalaWallpaper : WallpaperService() {
 
         @Volatile
         private var colors: IntArray? = null
+        private val motion = WallpaperMotion(applicationContext) { frame ->
+            try {
+                on { show(it, frame.image, frame.colors, frame.details) }
+            } catch (e: Exception) {
+                Log.w("Cala", "Fondo sin dibujar", e)
+            }
+        }
+
+        /** Con el ahorro de batería se para y queda el quieto; al quitarlo, sigue. */
+        private val saving = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                move()
+                redraw()
+            }
+        }
+
+        /** En marcha o parada, según lo elegido y si se ve. */
+        private fun move() {
+            if (!isVisible) {
+                motion.stop()
+            } else if (WallpaperMotion.look(applicationContext).moving && motion.allowed) {
+                motion.start(cells(applicationContext))
+            } else {
+                motion.close()
+            }
+        }
 
         override fun onCreate(holder: SurfaceHolder) {
             super.onCreate(holder)
             scenes += this
             val context = applicationContext
+            context.registerReceiver(saving, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
             CalaWidget.worker.execute {
-                saveSize(context)
+                // Uno propio no necesita las imágenes de cada hora.
+                if (WallpaperMotion.look(context).own == null) saveSize(context)
                 Background.plan(context)
             }
         }
 
         override fun onDestroy() {
             scenes -= this
+            applicationContext.unregisterReceiver(saving)
+            motion.close()
             clock.removeCallbacksAndMessages(null)
             val context = applicationContext
             CalaWidget.worker.execute {
@@ -84,6 +119,14 @@ class CalaWallpaper : WallpaperService() {
         override fun onVisibilityChanged(visible: Boolean) {
             clock.removeCallbacksAndMessages(null)
             if (visible) draw()
+            move()
+        }
+
+        /** Hay imágenes nuevas o se ha elegido otro. */
+        fun renew() = Handler(Looper.getMainLooper()).post {
+            motion.reload()
+            move()
+            redraw()
         }
 
         fun redraw() {
@@ -112,19 +155,19 @@ class CalaWallpaper : WallpaperService() {
         }
 
         private fun paint(now: Long) {
-            val picked = pick(applicationContext, now)
-            val holder = surfaceHolder
-            // Con la gráfica desde Android 8: el dibujo por procesador sale mal en algún equipo.
-            val canvas = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                holder.lockHardwareCanvas()
+            val look = WallpaperMotion.look(applicationContext)
+            val picked = if (look.own != null) {
+                Picked(look.own, now + HOUR, look.colors ?: IntArray(5), null)
             } else {
-                holder.lockCanvas()
-            }) ?: return
-            try {
-                show(canvas, picked)
-            } finally {
-                holder.unlockCanvasAndPost(canvas)
+                pick(applicationContext, now)
             }
+            // Ya en marcha, la quieta sería un salto.
+            val moving = motion.last
+            val done = on {
+                if (moving != null) show(it, moving.image, moving.colors, moving.details)
+                else show(it, picked)
+            }
+            if (!done) return
             until = picked?.until ?: ((now / HOUR + 1) * HOUR)
             val tones = picked?.colors
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && !tones.contentEquals(colors)) {
@@ -133,12 +176,43 @@ class CalaWallpaper : WallpaperService() {
             }
         }
 
+        /** `false` si ahora no hay dónde dibujar. */
+        private fun on(paint: (Canvas) -> Unit): Boolean {
+            val holder = surfaceHolder
+            // Con la gráfica desde Android 8: el dibujo por procesador sale mal en algún equipo.
+            val canvas = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                holder.lockHardwareCanvas()
+            } else {
+                holder.lockCanvas()
+            }) ?: return false
+            try {
+                paint(canvas)
+            } finally {
+                holder.unlockCanvasAndPost(canvas)
+            }
+            return true
+        }
+
         private fun show(c: Canvas, picked: Picked?) {
             val plain = BitmapFactory.Options().apply { inScaled = false }
-            c.drawColor(NIGHT)
             val scene = picked?.file?.let { BitmapFactory.decodeFile(it.path, plain) }
                 ?: BitmapFactory.decodeResource(resources, R.drawable.widget_preview, plain)
-                ?: return
+            if (scene == null) {
+                c.drawColor(NIGHT)
+                return
+            }
+            val detail = picked?.detail
+            show(
+                c,
+                scene,
+                picked?.colors ?: IntArray(5),
+                IntArray(detail?.length() ?: 0) { detail!!.getInt(it) },
+            )
+            // Sin reciclarla: la gráfica la pinta después.
+        }
+
+        private fun show(c: Canvas, scene: Bitmap, colors: IntArray, details: IntArray) {
+            c.drawColor(NIGHT)
             // Un número entero de píxeles por punto, para que salga nítido.
             val scale = ceil(max(c.width / scene.width.toFloat(), c.height / scene.height.toFloat()) - .01f)
             val left = (c.width - scene.width * scale) / 2
@@ -151,19 +225,14 @@ class CalaWallpaper : WallpaperService() {
                 Paint().apply { isFilterBitmap = false },
             )
             // Lo más fino, encima: la mariposa o la luciérnaga.
-            val detail = picked?.detail
-            if (detail != null) {
-                val dot = ceil(scale / 2)
-                val paint = Paint()
-                for (i in 0 until detail.length() / 5) {
-                    fun at(k: Int) = detail.getInt(i * 5 + k)
-                    val x = left + (at(0) * scale / 2).roundToInt() + at(2) * dot
-                    val y = top + (at(1) * scale / 2).roundToInt() + at(3) * dot
-                    paint.color = picked.colors[at(4)]
-                    c.drawRect(x, y, x + dot, y + dot, paint)
-                }
+            val dot = ceil(scale / 2)
+            val paint = Paint()
+            for (i in details.indices step 5) {
+                val x = left + (details[i] * scale / 2).roundToInt() + details[i + 2] * dot
+                val y = top + (details[i + 1] * scale / 2).roundToInt() + details[i + 3] * dot
+                paint.color = colors[details[i + 4]]
+                c.drawRect(x, y, x + dot, y + dot, paint)
             }
-            // Sin reciclarla: la gráfica la pinta después.
         }
 
         /** Android 12 y siguientes tiñen con ellos el resto del sistema. */
@@ -181,7 +250,7 @@ class CalaWallpaper : WallpaperService() {
         private val scenes = CopyOnWriteArraySet<Scene>()
 
         /** Hay imágenes nuevas. */
-        fun refresh() = scenes.forEach { it.redraw() }
+        fun refresh() = scenes.forEach { it.renew() }
 
         private fun manager(context: Context): WallpaperManager? =
             context.getSystemService(WallpaperManager::class.java)
@@ -198,6 +267,10 @@ class CalaWallpaper : WallpaperService() {
                 false
             }
         }
+
+        /** Si además sigue a la previsión: uno a gusto de cada cual no la necesita. */
+        fun followsWeather(context: Context) =
+            isOn(context) && WallpaperMotion.look(context).own == null
 
         private fun sizeFile(context: Context) = File(context.filesDir, "widget_wall.json")
 
@@ -219,11 +292,16 @@ class CalaWallpaper : WallpaperService() {
             return Triple(w, h, max(1, cell))
         }
 
+        /** Medida del fondo, en puntos. */
+        private fun cells(context: Context): Pair<Int, Int> {
+            val (w, h, cell) = screen(context)
+            return Pair((w + cell - 1) / cell, (h + cell - 1) / cell)
+        }
+
         /** Con esto, la aplicación prepara también las imágenes del fondo. */
         fun saveSize(context: Context) {
             try {
-                val (w, h, cell) = screen(context)
-                val text = JSONArray(listOf((w + cell - 1) / cell, (h + cell - 1) / cell)).toString()
+                val text = JSONArray(cells(context).toList()).toString()
                 val file = sizeFile(context)
                 if (file.exists() && file.readText() == text) return
                 val draft = File(file.path + ".tmp")
@@ -280,8 +358,28 @@ class CalaWallpaper : WallpaperService() {
             )
         }
 
-        /** Abre la vista previa de Android, donde se acepta. */
-        fun open(context: Context): Boolean = listOf(
+        /** En la pantalla de inicio. */
+        private fun isHome(context: Context): Boolean = try {
+            manager(context)?.wallpaperInfo?.packageName == context.packageName
+        } catch (_: RuntimeException) {
+            false
+        }
+
+        /**
+         * Pone lo elegido: si Cala ya es el fondo, cambia en el sitio («set»); si no, abre la
+         * vista previa de Android, donde se acepta («open»). `null` si no se puede.
+         */
+        fun open(context: Context): String? {
+            if (WallpaperMotion.look(context).own != null) sizeFile(context).delete()
+            if (isHome(context)) {
+                Background.plan(context)
+                refresh()
+                return "set"
+            }
+            return if (preview(context)) "open" else null
+        }
+
+        private fun preview(context: Context): Boolean = listOf(
             Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
                 WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
                 ComponentName(context, CalaWallpaper::class.java),
