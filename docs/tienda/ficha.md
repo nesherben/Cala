@@ -1,6 +1,6 @@
 # Ficha de Google Play
 
-**Nombre (30 máx.):** Cala: Weather in Pixels (solo en Play; en el móvil la app se llama «Cala»)
+**Nombre (30 máx.):** Cala: El tiempo en píxeles (solo en Play; en el móvil la app se llama «Cala»)
 
 **Descripción breve (80 máx.):** El tiempo de tu ciudad en un paisaje de píxeles que cambia con el cielo.
 
