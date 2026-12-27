@@ -1,6 +1,6 @@
 # Ficha de Google Play
 
-**Nombre (30 máx.):** Cala: Weather (solo en Play; en el móvil la app se llama «Cala»)
+**Nombre (30 máx.):** Cala: Weather in Pixels (solo en Play; en el móvil la app se llama «Cala»)
 
 **Descripción breve (80 máx.):** El tiempo de tu ciudad en un paisaje de píxeles que cambia con el cielo.
 
@@ -14,15 +14,17 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Sol, nubes, niebla, lluvia, nieve y tormenta.
 - «¿Va a llover?» en una frase, para cada día.
 - Temperatura, sensación, lluvia, viento y rachas, humedad, índice UV, amanecer y anochecer.
-- La luna, en su fase de esa noche.
+- Calendario lunar: la luna de cada noche con su fase, aunque esté nublado, y la hora de los próximos cambios.
 - Hasta cinco ciudades.
-- Un paisaje para cada lugar: ciudad, montaña, desierto, selva, trópico, hielo, viñedos, canales y así hasta diecisiete, con Cala siempre presente. O elige el que más te guste.
+- Un paisaje para cada lugar: ciudad, montaña, desierto, selva, trópico, hielo, viñedos, canales y así hasta diecisiete, con Cala siempre presente. O elige el que más te guste. El pueblo crece con la gente que vive allí, de aldea a gran capital.
+- En las fiestas, el paisaje se adorna: Navidad, Halloween, San Juan y más.
 - Sonido de la cala, si lo enciendes: olas, viento, lluvia, truenos y grillos según el tiempo.
 - Comparte la escena como imagen.
 - Cala, el gato: acarícialo o haz que persiga una mariposa. Abre el paraguas si llueve, se esconde de los rayos y se abanica con el calor. Estornuda con el polen y se pone mascarilla si el aire está mal.
+- Cala también vive en tu pantalla de inicio: te pide comer, jugar o mimos y, con cariño, consigue regalos.
 - Calidad del aire y, en Europa y en temporada, polen.
 - En la costa, altura de las olas y temperatura del agua.
-- Dirección del viento, horas de sol y presión.
+- Dirección del viento, nubes, visibilidad, rocío o escarcha, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario. Cada uno, si quieres, con su ciudad.
 - El paisaje, de fondo de pantalla: uno que cambia cada hora con el tiempo de tu ciudad, o el que prepares tú con la hora, el tiempo y el paisaje que quieras.
@@ -39,7 +41,7 @@ Datos de Open-Meteo.com con licencia CC BY 4.0. Aire y polen: CAMS (Copernicus).
 
 ## Ficha en inglés
 
-**Nombre (30 máx.):** Cala: Weather
+**Nombre (30 máx.):** Cala: Weather in Pixels
 
 **Descripción breve (80 máx.):** Your city's weather in a pixel landscape that changes with the sky.
 
@@ -53,15 +55,17 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Sun, clouds, fog, rain, snow and thunderstorms.
 - “Will it rain?” answered in one sentence, for each day.
 - Temperature, feels like, rain, wind and gusts, humidity, UV index, sunrise and sunset.
-- The moon, in that night's phase.
+- Moon calendar: each night's moon and its phase, even when it is cloudy, and the time of the next changes.
 - Up to five cities.
-- A landscape for every place: city, mountains, desert, jungle, tropics, ice, vineyards, canals and more, seventeen in all, always with Cala the cat. Or pick your favourite.
+- A landscape for every place: city, mountains, desert, jungle, tropics, ice, vineyards, canals and more, seventeen in all, always with Cala the cat. Or pick your favourite. The town grows with the people who live there, from hamlet to great capital.
+- On holidays the landscape dresses up: Christmas, Halloween, Midsummer and more.
 - Sound of the cove, if you turn it on: waves, wind, rain, thunder and crickets to match the weather.
 - Share the scene as an image.
 - Cala the cat: pet it, or let it chase a butterfly. It opens an umbrella in the rain, hides from lightning and fans itself in the heat. It sneezes when there is pollen and wears a mask when the air is bad.
+- Cala lives on your home screen too: it asks for food, play or cuddles and, with enough love, earns gifts.
 - Air quality and, for Europe in season, pollen.
 - On the coast, wave height and water temperature.
-- Wind direction, hours of sunshine and pressure.
+- Wind direction, clouds, visibility, dew or frost, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Four home screen widgets: the weather, the weather with clock and date, the cat and the diary. Each can have its own city.
 - The landscape as your wallpaper: one that changes every hour with your city's weather, or your own, with the hour, weather and landscape you choose.
