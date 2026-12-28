@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/strings.dart';
 import 'core/units.dart';
 import 'data/background_refresh.dart';
+import 'domain/landscape.dart';
 import 'scene/lcd.dart';
 import 'ui/providers.dart';
 
@@ -17,6 +18,7 @@ Future<void> runInBackground() async {
   final box = ProviderContainer();
   try {
     lcd = await box.read(lcdStoreProvider).read();
+    townsOn = await box.read(townsStoreProvider).read();
     await BackgroundRefresh(
       location: box.read(locationProvider),
       places: box.read(placeStoreProvider),

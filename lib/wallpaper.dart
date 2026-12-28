@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/festive_store.dart';
 import 'data/landscape_store.dart';
 import 'data/lcd_store.dart';
+import 'data/towns_store.dart';
 import 'data/place_store.dart';
 import 'data/wallpaper_look.dart';
 import 'data/weather_cache.dart';
@@ -33,6 +34,7 @@ void runWallpaper() {
     festive: box.read(festiveStoreProvider),
     landscape: box.read(landscapeStoreProvider),
     lcd: box.read(lcdStoreProvider),
+    towns: box.read(townsStoreProvider),
     cache: box.read(weatherCacheProvider),
     clock: box.read(clockProvider),
     // Contesta cuando ya la ha copiado.
@@ -59,6 +61,7 @@ class LiveWallpaper {
     required this._festive,
     required this._landscape,
     required this._lcd,
+    required this._towns,
     required this._cache,
     required this._clock,
     required this._show,
@@ -69,6 +72,7 @@ class LiveWallpaper {
   final FestiveStore _festive;
   final LandscapeStore _landscape;
   final LcdStore _lcd;
+  final TownsStore _towns;
   final WeatherCache _cache;
   final DateTime Function() _clock;
   final Future<void> Function(ByteData frame) _show;
@@ -103,6 +107,7 @@ class LiveWallpaper {
   /// Hay previsión nueva, otra ciudad u otra escena elegida.
   Future<void> reload() async {
     lcd = await _lcd.read();
+    townsOn = await _towns.read();
     final own = (await _look.read()).own;
     final stored = own == null ? await _places.read() : null;
     final forecast = stored == null

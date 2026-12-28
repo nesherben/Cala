@@ -8,6 +8,7 @@ import '../../data/diary_store.dart';
 import '../../data/festive_store.dart';
 import '../../data/landscape_store.dart';
 import '../../data/lcd_store.dart';
+import '../../data/towns_store.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/notice_picture.dart';
@@ -337,6 +338,13 @@ class TestLandscapeStore implements LandscapeStore {
 class TestLcdStore implements LcdStore {
   @override
   Future<bool> read() async => false;
+  @override
+  Future<void> write(bool on) async {}
+}
+
+class TestTownsStore implements TownsStore {
+  @override
+  Future<bool> read() async => true;
   @override
   Future<void> write(bool on) async {}
 }

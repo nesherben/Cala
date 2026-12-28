@@ -91,6 +91,7 @@ class WidgetPublisher {
           festive,
           landscape,
           lcd,
+          townsOn,
         ));
         _done[name] = key;
         await _platform.invokeMethod<void>('updateWidget');
@@ -105,9 +106,10 @@ class WidgetPublisher {
 /// Fuera de la clase: una función anónima arrastraría objetos que no se pueden
 /// enviar a otro isolate.
 void _render(
-  (Map<String, dynamic>, String, Units, bool, LandscapeChoice, bool) job,
+  (Map<String, dynamic>, String, Units, bool, LandscapeChoice, bool, bool) job,
 ) {
   lcd = job.$6;
+  townsOn = job.$7;
   renderWidgetFiles(
     Forecast.fromJson(job.$1),
     Directory(job.$2),
@@ -190,7 +192,8 @@ int _hash(String s) => s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
 /// Corto, para los nombres de archivo.
 String _landId(Landscape l) =>
     '${l.kind.index}-${l.coast ? 1 : 0}${l.size}${l.height}'
-    '${l.style.index}${l.season.index}_${l.shore}_${l.green}';
+    '${l.style.index}${l.season.index}_${l.shore}_${l.green}'
+    '${l.town == null ? '' : '_${l.town!.name}'}';
 
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);

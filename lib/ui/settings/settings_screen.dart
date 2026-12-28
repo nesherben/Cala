@@ -10,6 +10,7 @@ import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../home/landscape_controller.dart';
 import '../home/lcd_controller.dart';
+import '../home/towns_controller.dart';
 import '../providers.dart';
 import '../rain/rain_alerts_controller.dart';
 import '../share/share_spot_controller.dart';
@@ -55,6 +56,13 @@ class SettingsScreen extends ConsumerWidget {
         onChanged: ref.read(lcdProvider.notifier).toggle,
       ),
       const _LandscapeCard(),
+      PixelSwitchCard(
+        icon: townBitmap,
+        title: tr.towns,
+        text: tr.townsNote,
+        on: ref.watch(townsProvider),
+        onChanged: ref.read(townsProvider.notifier).toggle,
+      ),
       PixelSwitchCard(
         icon: lanternBitmap,
         title: tr.festive,

@@ -636,6 +636,14 @@ class Strings {
     'Todo en un solo tono, para descansar la vista.',
     'Everything in a single tone, to rest your eyes.',
   );
+  String get towns =>
+      _t('Ciudades con fondo propio', 'Cities with their own scenery');
+  String get townsNote => _t(
+    'París, Tokio, Madrid y otras, con su perfil. Si lo apagas, sale el paisaje '
+        'que toque según el lugar. También en los widgets.',
+    'Paris, Tokyo, Madrid and others, with their skyline. Turn it off to get '
+        'the scenery based on the place. In the widgets too.',
+  );
   String get festive => _t('Fiestas y estaciones', 'Holidays and seasons');
   String get landscape => _t('Paisaje', 'Scenery');
   String get landscapeNote => _t(

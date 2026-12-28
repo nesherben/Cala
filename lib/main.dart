@@ -7,6 +7,8 @@ import 'app.dart';
 import 'background.dart';
 import 'core/strings.dart';
 import 'data/lcd_store.dart';
+import 'data/towns_store.dart';
+import 'domain/landscape.dart';
 import 'scene/lcd.dart';
 import 'ui/launch_curtain.dart';
 import 'wallpaper.dart';
@@ -27,6 +29,7 @@ Future<void> main() async {
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   lcd = await LcdStore().read();
+  townsOn = await TownsStore().read();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const ProviderScope(child: LaunchCurtain(child: CalaApp())));

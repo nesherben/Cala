@@ -13,6 +13,7 @@ import '../units/units_controller.dart';
 import 'feast_controller.dart';
 import 'landscape_controller.dart';
 import 'lcd_controller.dart';
+import 'towns_controller.dart';
 import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
@@ -66,6 +67,11 @@ class HomeController extends Notifier<HomeState> {
       if (state.forecast case final f?) _publish(f);
     });
     ref.listen(landscapeChoiceProvider, (_, _) {
+      if (state.forecast case final f?) _publish(f);
+    });
+    ref.listen(townsProvider, (_, _) async {
+      await ref.read(townsProvider.notifier).saved;
+      if (!ref.mounted) return;
       if (state.forecast case final f?) _publish(f);
     });
     ref.listen(lcdProvider, (_, _) async {

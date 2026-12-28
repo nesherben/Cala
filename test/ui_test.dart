@@ -13,6 +13,7 @@ import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
 import 'package:cala/data/landscape_store.dart';
 import 'package:cala/data/lcd_store.dart';
+import 'package:cala/data/towns_store.dart';
 import 'package:cala/scene/lcd.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/battery.dart';
@@ -333,6 +334,14 @@ class FakeLcdStore implements LcdStore {
   Future<void> write(bool value) async => on = value;
 }
 
+class FakeTownsStore implements TownsStore {
+  bool on = true;
+  @override
+  Future<bool> read() async => on;
+  @override
+  Future<void> write(bool value) async => on = value;
+}
+
 class FakeLandscapeStore implements LandscapeStore {
   LandscapeChoice choice = LandscapeChoice.auto;
   @override
@@ -523,6 +532,7 @@ class World {
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
   final lcdStore = FakeLcdStore();
+  final townsStore = FakeTownsStore();
   final landscapeStore = FakeLandscapeStore();
   final diary = FakeDiary();
   final file = FakeFile();
@@ -572,6 +582,7 @@ class World {
       shareStoreProvider.overrideWithValue(shareStore),
       festiveStoreProvider.overrideWithValue(festiveStore),
       lcdStoreProvider.overrideWithValue(lcdStore),
+      townsStoreProvider.overrideWithValue(townsStore),
       landscapeStoreProvider.overrideWithValue(landscapeStore),
       diaryStoreProvider.overrideWithValue(diary),
       diaryFileProvider.overrideWithValue(file),
@@ -1683,6 +1694,32 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, w);
     expect(drawn(), LandKind.mountain);
+  });
+
+  testWidgets('el fondo propio de las ciudades se puede quitar', (
+    tester,
+  ) async {
+    addTearDown(() => townsOn = true);
+    final w = World(place: madrid)
+      ..landscapeStore.choice = LandscapeChoice.city;
+    await open(tester, w);
+    Landscape drawn() =>
+        tester.widgetList<PixelScene>(find.byType(PixelScene)).last.params.land;
+    expect(drawn().town, Town.madrid);
+    await tapText(tester, 'Ajustes');
+    final before = w.publisher.published.length;
+    await tapText(tester, tr.towns);
+    expect(w.townsStore.on, isFalse);
+    // Los widgets se dibujan de nuevo.
+    expect(w.publisher.published.length, before + 1);
+    await goBack(tester);
+    expect(drawn().town, isNull);
+    expect(drawn().kind, LandKind.city);
+    await tapText(tester, 'Ajustes');
+    await tapText(tester, tr.towns);
+    expect(w.townsStore.on, isTrue);
+    await goBack(tester);
+    expect(drawn().town, Town.madrid);
   });
 
   testWidgets('la pantalla LCD lo deja todo en grises al momento', (

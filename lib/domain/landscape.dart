@@ -200,6 +200,10 @@ const _palmsUnder = 400.0, _palmsWarm = 15.0, _leafyFrom = 900.0;
 const _shoreDry = 1.0, _shoreFull = 50.0;
 const _iceUnder = -2.5, _coldUnder = 6.3, _hotFrom = 23.0;
 
+/// Si las ciudades de [Town] salen con su fondo; si no, con el paisaje calculado. Se lee de
+/// lo guardado al arrancar, como `lcd`, y se pasa a mano a los demás isolates.
+bool townsOn = true;
+
 /// El paisaje del lugar de [f] el día [date]. Si aún no se sabe cómo es, la cala.
 Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
   final site = f.site, people = site?.people ?? 0, up = site?.elevation;
@@ -316,7 +320,9 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
         : _step(up, const [1100, 1600]),
     style: _styleOf(countryOf(f.place.timezone)),
     season: seasonOf(f.place.lat, date),
-    town: kind == LandKind.city ? Town.at(f.place.lat, f.place.lon) : null,
+    town: townsOn && kind == LandKind.city
+        ? Town.at(f.place.lat, f.place.lon)
+        : null,
   );
 }
 

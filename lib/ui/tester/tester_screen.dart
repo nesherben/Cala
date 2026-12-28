@@ -63,6 +63,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       shareStoreProvider.overrideWithValue(TestShareStore()),
       festiveStoreProvider.overrideWithValue(TestFestiveStore()),
       lcdStoreProvider.overrideWithValue(TestLcdStore()),
+      townsStoreProvider.overrideWithValue(TestTownsStore()),
       landscapeStoreProvider.overrideWithValue(TestLandscapeStore()),
       forcedLandscapeProvider.overrideWith((_) => _lab.landscape),
       diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
@@ -86,7 +87,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
   );
 
   late final SoundPlayer _player;
-  final _wasLcd = lcd;
+  final _wasLcd = lcd, _wasTowns = townsOn;
 
   void _reland(VoidCallback change) {
     setState(change);
@@ -105,6 +106,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
     _player.lend(false);
     // Lo que se pruebe aquí no se queda.
     lcd = _wasLcd;
+    townsOn = _wasTowns;
     _colors.dispose();
     // Cuando ya no quede nada en pantalla que lo use.
     Future.microtask(_app.dispose);

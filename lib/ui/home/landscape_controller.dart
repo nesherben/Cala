@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/landscape.dart';
 import '../providers.dart';
 import 'home_controller.dart';
+import 'towns_controller.dart';
 
 /// Qué paisaje se quiere ver.
 final landscapeChoiceProvider =
@@ -49,6 +50,7 @@ final forcedLandscapeProvider = Provider<Landscape?>((_) => null);
 /// El del día y la ciudad que se miran.
 final landscapeProvider = Provider<Landscape>((ref) {
   final choice = ref.watch(landscapeChoiceProvider);
+  ref.watch(townsProvider);
   final view = ref.watch(homeProvider.select((s) => s.view));
   return ref.watch(forcedLandscapeProvider) ??
       (view == null

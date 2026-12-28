@@ -16,6 +16,7 @@ import '../data/drive_backup.dart';
 import '../data/festive_store.dart';
 import '../data/landscape_store.dart';
 import '../data/lcd_store.dart';
+import '../data/towns_store.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
 import '../data/location_service.dart';
@@ -85,6 +86,8 @@ final landscapeStoreProvider = Provider<LandscapeStore>(
 );
 final festiveStoreProvider = Provider<FestiveStore>((_) => FestiveStore());
 final lcdStoreProvider = Provider<LcdStore>((_) => LcdStore());
+
+final townsStoreProvider = Provider<TownsStore>((_) => TownsStore());
 final diaryStoreProvider = Provider<DiaryStore>(
   (_) => DiaryStore(getApplicationSupportDirectory),
 );
