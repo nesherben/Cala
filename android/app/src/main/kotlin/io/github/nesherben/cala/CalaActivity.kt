@@ -7,8 +7,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
-import android.location.Address
-import android.location.Geocoder
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
@@ -21,8 +19,6 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.util.Locale
-import java.util.TimeZone
 import kotlin.concurrent.thread
 
 class CalaActivity : FlutterActivity() {
@@ -30,6 +26,7 @@ class CalaActivity : FlutterActivity() {
 
     companion object {
         private const val ASK_NOTIFY = 4101
+        private const val ASK_PLACE = 4102
 
         /** Si la aplicación está abierta, aunque no se vea. */
         @Volatile
@@ -92,8 +89,6 @@ class CalaActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
-                    "timezone" -> result.success(TimeZone.getDefault().id)
-                    "placeName" -> placeName(call.arguments as List<*>, result)
                     "diaryTouch" -> {
                         result.success(diaryTouch)
                         diaryTouch = null
@@ -134,6 +129,15 @@ class CalaActivity : FlutterActivity() {
                     "setWeatherNotice" -> (call.arguments as Boolean).let { on ->
                         notify(on, result) { setNotice(on) }
                     }
+                    "setFollowHere" -> followHere(call.arguments as Boolean, result)
+                    "askPrecise" -> ask(
+                        ASK_PLACE,
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                        ),
+                        result,
+                    ) { true }
                     "saveText" -> TextFiles.save(
                         this,
                         call.argument<String>("name")!!,
@@ -163,9 +167,41 @@ class CalaActivity : FlutterActivity() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         if (ask) {
-            asking?.first?.success(false)
-            asking = result to turn
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFY)
+            ask(ASK_NOTIFY, arrayOf(Manifest.permission.POST_NOTIFICATIONS), result, turn)
+            return
+        }
+        result.success(turn())
+    }
+
+    private fun ask(
+        code: Int,
+        permissions: Array<String>,
+        result: MethodChannel.Result,
+        turn: () -> Boolean,
+    ) {
+        asking?.first?.success(false)
+        asking = result to turn
+        requestPermissions(permissions, code)
+    }
+
+    /**
+     * Para mirar dónde está el móvil con la aplicación cerrada. La explicación ya la ha dado la
+     * aplicación. El permiso va solo: junto a los otros, Android no lo da.
+     */
+    private fun followHere(on: Boolean, result: MethodChannel.Result) {
+        val turn = {
+            Background.setFollow(applicationContext, on)
+            Background.followsHere(applicationContext)
+        }
+        if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            Background.canLocate(this) && !Background.canLocateClosed(this)
+        ) {
+            ask(
+                ASK_PLACE,
+                arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+                result,
+                turn,
+            )
             return
         }
         result.success(turn())
@@ -190,7 +226,7 @@ class CalaActivity : FlutterActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != ASK_NOTIFY) return
+        if (requestCode != ASK_NOTIFY && requestCode != ASK_PLACE) return
         asking?.let { (result, turn) -> result.success(turn()) }
         asking = null
     }
@@ -209,45 +245,6 @@ class CalaActivity : FlutterActivity() {
         ambience?.release()
         ambience = null
         super.cleanUpFlutterEngine(flutterEngine)
-    }
-
-    /** El pueblo o la ciudad de unas coordenadas, o `null`. Contesta una sola vez. */
-    private fun placeName(args: List<*>, result: MethodChannel.Result) {
-        val main = Handler(Looper.getMainLooper())
-        fun reply(found: List<Address>?) = main.post {
-            // La primera puede ser una carretera o un paraje, sin ciudad.
-            val a = found?.firstOrNull { it.locality != null } ?: found?.firstOrNull()
-            result.success(a?.locality ?: a?.subAdminArea ?: a?.adminArea)
-        }
-        if (!Geocoder.isPresent()) {
-            reply(null)
-            return
-        }
-        val lat = args[0] as Double
-        val lon = args[1] as Double
-        val geocoder = Geocoder(applicationContext, Locale.forLanguageTag(args[2] as String))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            geocoder.getFromLocation(lat, lon, 5, object : Geocoder.GeocodeListener {
-                override fun onGeocode(addresses: MutableList<Address>) {
-                    reply(addresses)
-                }
-
-                override fun onError(errorMessage: String?) {
-                    reply(null)
-                }
-            })
-            return
-        }
-        // Hasta Android 12 espera a la red: fuera del hilo principal.
-        thread {
-            @Suppress("DEPRECATION")
-            val found = try {
-                geocoder.getFromLocation(lat, lon, 5)
-            } catch (_: Exception) {
-                null
-            }
-            reply(found)
-        }
     }
 
     /** Zonas donde deslizar desde el borde no es «atrás»: cuatro lados cada una, en píxeles. */

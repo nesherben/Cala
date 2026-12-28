@@ -7,10 +7,13 @@ import 'package:cala/core/strings.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
 import 'package:cala/domain/air.dart';
+import 'package:cala/domain/alert_plan.dart';
 import 'package:cala/data/diary_file.dart';
 import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
 import 'package:cala/data/landscape_store.dart';
+import 'package:cala/data/lcd_store.dart';
+import 'package:cala/scene/lcd.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/battery.dart';
 import 'package:cala/data/notice_picture.dart';
@@ -124,10 +127,20 @@ class FakeLocation implements LocationService {
   /// Dónde está ahora el móvil, si se ha movido.
   double? moved;
   int looked = 0;
+  bool following = false, allowed = true;
+  int followAsked = 0;
+  @override
+  Future<bool> follows() async => following;
+  @override
+  Future<bool> setFollows(bool on) async {
+    if (on) followAsked++;
+    return following = on && allowed;
+  }
+
   @override
   bool precise = false;
   @override
-  Future<Place?> current() async {
+  Future<Place?> current({bool closed = false}) async {
     looked++;
     return moved == null
         ? null
@@ -312,6 +325,14 @@ class FakeFestiveStore implements FestiveStore {
   Future<void> write(bool value) async => on = value;
 }
 
+class FakeLcdStore implements LcdStore {
+  bool on = false;
+  @override
+  Future<bool> read() async => on;
+  @override
+  Future<void> write(bool value) async => on = value;
+}
+
 class FakeLandscapeStore implements LandscapeStore {
   LandscapeChoice choice = LandscapeChoice.auto;
   @override
@@ -419,6 +440,22 @@ class FakeBattery implements Battery {
 }
 
 class FakeAlerts implements WeatherAlerts {
+  AlertPlan plan_ = usualPlan;
+  @override
+  Future<AlertPlan> plan() async => plan_;
+  @override
+  Future<void> setPlan(AlertPlan plan) async => plan_ = plan;
+  @override
+  Future<String?> lastDaily() async => null;
+  @override
+  Future<void> showDaily(
+    String title,
+    String text, {
+    required String id,
+    required DateTime until,
+    required String channel,
+    NoticePicture? picture,
+  }) async {}
   bool on = false, allowed = true;
   @override
   Future<bool> isOn() async => on;
@@ -485,6 +522,7 @@ class World {
   final look = FakeLook();
   final shareStore = FakeShareStore();
   final festiveStore = FakeFestiveStore();
+  final lcdStore = FakeLcdStore();
   final landscapeStore = FakeLandscapeStore();
   final diary = FakeDiary();
   final file = FakeFile();
@@ -533,6 +571,7 @@ class World {
       wallpaperProvider.overrideWithValue(wallpaper),
       shareStoreProvider.overrideWithValue(shareStore),
       festiveStoreProvider.overrideWithValue(festiveStore),
+      lcdStoreProvider.overrideWithValue(lcdStore),
       landscapeStoreProvider.overrideWithValue(landscapeStore),
       diaryStoreProvider.overrideWithValue(diary),
       diaryFileProvider.overrideWithValue(file),
@@ -1506,9 +1545,15 @@ void main() {
       await tapText(tester, 'Fuentes y privacidad');
       expect(find.text('Privacidad'), findsOneWidget);
       // El resumen está a la vista, y el texto entero al tocarlo.
-      expect(find.textContaining('nunca con la app cerrada'), findsNothing);
+      expect(
+        find.textContaining('solo si enciendes «Seguir mi ubicación»'),
+        findsNothing,
+      );
       await tapText(tester, 'Tu ubicación');
-      expect(find.textContaining('nunca con la app cerrada'), findsOneWidget);
+      expect(
+        find.textContaining('solo si enciendes «Seguir mi ubicación»'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -1620,6 +1665,9 @@ void main() {
     await open(tester, w);
     expect(w.publisher.landscapes.last, LandscapeChoice.auto);
     await tapText(tester, 'Ajustes');
+    // Plegado enseña el elegido.
+    expect(find.text('Montaña'), findsNothing);
+    await tapText(tester, 'Según el lugar');
     await tapText(tester, 'Montaña');
     expect(w.landscapeStore.choice, LandscapeChoice.mountain);
     expect(w.publisher.landscapes.last, LandscapeChoice.mountain);
@@ -1637,13 +1685,38 @@ void main() {
     expect(drawn(), LandKind.mountain);
   });
 
+  testWidgets('la pantalla LCD lo deja todo en grises al momento', (
+    tester,
+  ) async {
+    addTearDown(() => lcd = false);
+    final w = World(place: madrid);
+    await open(tester, w);
+    // Un solo tono: el verde manda un poco y el azul es el menor.
+    bool gray() =>
+        SceneTheme.notifierOf(tester.element(find.text(tr.lcd))).value.argb
+            .every((c) {
+              final r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+              return g - r >= 0 && g - r < 12 && r - b >= 0 && r - b < 36;
+            });
+    await tapText(tester, 'Ajustes');
+    expect(gray(), isFalse);
+    final before = w.publisher.published.length;
+    await tapText(tester, tr.lcd);
+    expect(w.lcdStore.on, isTrue);
+    expect(gray(), isTrue);
+    expect(w.publisher.published.length, before + 1);
+    await tapText(tester, tr.lcd);
+    expect(gray(), isFalse);
+    expect(w.lcdStore.on, isFalse);
+  });
+
   testWidgets('la fiesta es la de la ciudad y se puede quitar', (tester) async {
     final w = World(place: madrid)..now = DateTime.utc(2026, 12, 24, 11);
     await open(tester, w);
     expect(find.textContaining('Navidad'), findsOneWidget);
     expect(w.publisher.festive.last, isTrue);
     await tapText(tester, 'Ajustes');
-    await tapText(tester, 'Adornar el paisaje');
+    await tapText(tester, 'Fiestas y estaciones');
     expect(w.festiveStore.on, isFalse);
     await tapText(tester, 'Compartir con ubicación');
     expect(w.shareStore.on, isTrue);
@@ -2218,15 +2291,41 @@ void main() {
     final w = World(place: madrid)..alerts.allowed = false;
     await open(tester, w);
     await tapText(tester, 'Ajustes');
-    await tapText(tester, 'Avisar de lo que viene');
+    await tapText(tester, 'Avisos del tiempo');
     expect(w.alerts.on, isFalse);
     expect(find.textContaining('Android no deja'), findsOneWidget);
     await tapText(tester, 'Abrir ajustes de la app');
     expect(w.location.openedApp, isTrue);
     w.alerts.allowed = true;
-    await tapText(tester, 'Avisar de lo que viene');
+    await tapText(tester, 'Avisos del tiempo');
     expect(w.alerts.on, isTrue);
     expect(find.textContaining('Android no deja'), findsNothing);
+  });
+
+  testWidgets('el resumen y el horario se eligen con los avisos encendidos', (
+    tester,
+  ) async {
+    addTearDown(() => tr = const Strings('es'));
+    for (final (code, scale) in const [('es', 1.0), ('es', 2.0), ('en', 2.0)]) {
+      await tester.pumpWidget(const SizedBox());
+      final w = World(place: madrid);
+      await open(
+        tester,
+        w,
+        size: Size(scale == 1 ? 320 : 411, 914),
+        textScale: scale,
+        locales: [Locale(code)],
+      );
+      await tapText(tester, tr.settings);
+      expect(find.text(tr.alertsDaily), findsNothing);
+      await tapText(tester, tr.weatherAlerts);
+      await tapText(tester, tr.alertsDaily);
+      await tapText(tester, tr.alertsAir);
+      await tapText(tester, tr.clock(6));
+      await tapText(tester, tr.clock(23));
+      expect(w.alerts.plan_, (from: 6, to: 23, daily: true, air: false));
+      expectNoCuts(tester);
+    }
   });
 
   testWidgets('con avisos encendidos, el ahorro de batería si estorba', (
@@ -2247,7 +2346,7 @@ void main() {
       await tapText(tester, tr.settings);
       // Sin nada encendido, el ahorro no estorba.
       expect(find.text(tr.battery), findsNothing);
-      await tapText(tester, tr.weatherAlertsOn);
+      await tapText(tester, tr.weatherAlerts);
       expect(w.alerts.on, isTrue);
       expect(find.text(tr.battery), findsOneWidget);
       expectNoCuts(tester);
@@ -2262,15 +2361,73 @@ void main() {
     final w = World(place: madrid)..notice.allowed = false;
     await open(tester, w, size: const Size(360, 740));
     await tapText(tester, 'Ajustes');
-    await tapText(tester, 'Tenerlo siempre a mano');
+    await tapText(tester, 'El tiempo en una notificación');
     expect(w.notice.on, isFalse);
     expect(find.textContaining('Android no deja'), findsOneWidget);
     expectNoCuts(tester);
     w.notice.allowed = true;
-    await tapText(tester, 'Tenerlo siempre a mano');
+    await tapText(tester, 'El tiempo en una notificación');
     expect(w.notice.on, isTrue);
     expect(w.alerts.on, isFalse);
     expect(find.textContaining('Android no deja'), findsNothing);
+  });
+
+  testWidgets(
+    'seguir la ubicación: primero se explica y luego pregunta Android',
+    (tester) async {
+      final here = Place(
+        name: Place.hereName,
+        lat: 41,
+        lon: 2,
+        timezone: 'Europe/Madrid',
+        isHere: true,
+        spot: 'Sitges',
+      );
+      addTearDown(() => tr = const Strings('es'));
+      for (final (code, scale) in const [
+        ('es', 1.0),
+        ('es', 2.0),
+        ('en', 2.0),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        final w = World(place: here)..location.allowed = false;
+        await open(
+          tester,
+          w,
+          size: Size(scale == 1 ? 320 : 411, 914),
+          textScale: scale,
+          locales: [Locale(code)],
+        );
+        await tapText(tester, tr.settings);
+        await tapText(tester, tr.followHere);
+        expect(find.text(tr.followHereTitle), findsOneWidget);
+        expect(w.location.followAsked, 0);
+        expectNoCuts(tester);
+        // Decir que no, o tocar fuera, no pregunta nada.
+        await tapText(tester, tr.notNow);
+        expect(w.location.followAsked, 0);
+        await tapText(tester, tr.followHere);
+        await tapText(tester, tr.goOn);
+        expect(w.location.followAsked, 1);
+        expect(find.text(tr.followHereDenied), findsOneWidget);
+        expectNoCuts(tester);
+        w.location.allowed = true;
+        await tapText(tester, tr.followHere);
+        await tapText(tester, tr.goOn);
+        expect(w.location.following, isTrue);
+        expect(find.text(tr.followHereDenied), findsNothing);
+        // Apagarlo no necesita explicación.
+        await tapText(tester, tr.followHere);
+        expect(find.text(tr.followHereTitle), findsNothing);
+        expect(w.location.following, isFalse);
+      }
+    },
+  );
+
+  testWidgets('sin «Mi ubicación» no hay a quién seguir', (tester) async {
+    await open(tester, World(place: madrid));
+    await tapText(tester, 'Ajustes');
+    expect(find.text(tr.followHere), findsNothing);
   });
 
   testWidgets('aire y polen, solo si hay datos', (tester) async {

@@ -162,12 +162,11 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     val plateColor get() = back
 
     /** La tira del gato de esta hora. Pasados los dos primeros días, la de una hora igual. */
-    private val petStrip: String? = hour?.let { now ->
-        now.optString("pet").ifEmpty {
-            hours.firstOrNull { it.optString("pet") != "" && it.getInt("hour") == now.getInt("hour") }
-                ?.getString("pet")
-        }
+    private val petHour: JSONObject? = hour?.let { now ->
+        if (now.optString("pet") != "") return@let now
+        hours.firstOrNull { it.optString("pet") != "" && it.getInt("hour") == now.getInt("hour") }
     }
+    private val petStrip: String? = petHour?.getString("pet")
 
     /** Colores de la hora: fondo, casilla vacía, borde y texto. */
     val panel get() = back
@@ -269,6 +268,17 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
 
     /** Si a esta hora el gato puede pedir algo: ni duerme ni hay tormenta. */
     val petAsks get() = hour?.optBoolean("asks") == true
+
+    /** Si en reposo solo hace un gesto de vez en cuando. Va con su lámina, que puede ser de otro día. */
+    val petCalm get() = petHour?.optBoolean("calm") == true
+
+    /** Lo que viene al tocar el aire. */
+    val petLure get() = when (petHour?.optString("lure")) {
+        "firefly" -> R.string.pet_firefly
+        "drop" -> R.string.pet_drop
+        "flake" -> R.string.pet_flake
+        else -> R.string.pet_butterfly
+    }
 
     /** La fila [mood] de la lámina y cuántas imágenes trae. Solo se lee esa: entera ocupa mucho. */
     private fun petRow(name: String, mood: Int): Pair<Bitmap, Int>? {

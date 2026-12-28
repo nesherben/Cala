@@ -12,6 +12,7 @@ import '../dates.dart';
 import '../units/units_controller.dart';
 import 'feast_controller.dart';
 import 'landscape_controller.dart';
+import 'lcd_controller.dart';
 import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
@@ -65,6 +66,12 @@ class HomeController extends Notifier<HomeState> {
       if (state.forecast case final f?) _publish(f);
     });
     ref.listen(landscapeChoiceProvider, (_, _) {
+      if (state.forecast case final f?) _publish(f);
+    });
+    ref.listen(lcdProvider, (_, _) async {
+      // Antes: al acabar los widgets se avisa también al fondo.
+      await ref.read(lcdProvider.notifier).repaint();
+      if (!ref.mounted) return;
       if (state.forecast case final f?) _publish(f);
     });
     ref.listen(festiveProvider, (_, _) {

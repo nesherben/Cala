@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../scene/lcd.dart';
 import '../scene/scene_params.dart';
 import 'city_time.dart';
 import 'forecast.dart';
@@ -11,18 +12,21 @@ import 'sky_sign.dart';
 /// Cómo se ha estado. El nombre se guarda y lo usa `JournalWidget.kt`: no cambiarlo.
 /// Cada color es más oscuro que el anterior, para distinguirlos también por la luz.
 enum Mood {
-  great(0xffffd166),
-  good(0xff8fd694),
-  okay(0xff63aed4),
-  low(0xffa396e0),
-  bad(0xffdd6b78);
+  great(0xffffd166, 0xffd8e0bc),
+  good(0xff8fd694, 0xffbec7a2),
+  okay(0xff63aed4, 0xffa5af89),
+  low(0xffa396e0, 0xff8d9772),
+  bad(0xffdd6b78, 0xff78825f);
 
-  const Mood(this.color);
+  const Mood(this._color, this._lcd);
 
-  final int color;
+  /// [_lcd] es el de la pantalla LCD.
+  final int _color, _lcd;
+
+  int get color => lcd ? _lcd : _color;
 
   /// Para dibujar encima: oscuro en todos, y por eso ningún color lo es.
-  int get ink => 0xff231942;
+  int get ink => lcd ? 0xff10150f : 0xff231942;
 }
 
 /// El tiempo del momento en que se apunta el día. No dice la ciudad ni sus coordenadas,

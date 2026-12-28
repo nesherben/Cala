@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Los huecos de `cala_pet_calm`, por orden. -->
+    <array name="pet_calm">
+        <item>@id/pet_0</item>
+        <item>@id/pet_1</item>
+        <item>@id/pet_2</item>
+        <item>@id/pet_3</item>
+        <item>@id/pet_4</item>
+        <item>@id/pet_5</item>
+        <item>@id/pet_6</item>
+        <item>@id/pet_7</item>
+        <item>@id/pet_8</item>
+        <item>@id/pet_9</item>
+        <item>@id/pet_10</item>
+        <item>@id/pet_11</item>
+        <item>@id/pet_12</item>
+        <item>@id/pet_13</item>
+        <item>@id/pet_14</item>
+        <item>@id/pet_15</item>
+        <item>@id/pet_16</item>
+        <item>@id/pet_17</item>
+        <item>@id/pet_18</item>
+        <item>@id/pet_19</item>
+        <item>@id/pet_20</item>
+        <item>@id/pet_21</item>
+        <item>@id/pet_22</item>
+        <item>@id/pet_23</item>
+        <item>@id/pet_24</item>
+        <item>@id/pet_25</item>
+        <item>@id/pet_26</item>
+        <item>@id/pet_27</item>
+        <item>@id/pet_28</item>
+        <item>@id/pet_29</item>
+        <item>@id/pet_30</item>
+        <item>@id/pet_31</item>
+        <item>@id/pet_32</item>
+        <item>@id/pet_33</item>
+        <item>@id/pet_34</item>
+        <item>@id/pet_35</item>
+        <item>@id/pet_36</item>
+        <item>@id/pet_37</item>
+        <item>@id/pet_38</item>
+        <item>@id/pet_39</item>
+        <item>@id/pet_40</item>
+        <item>@id/pet_41</item>
+        <item>@id/pet_42</item>
+        <item>@id/pet_43</item>
+        <item>@id/pet_44</item>
+        <item>@id/pet_45</item>
+        <item>@id/pet_46</item>
+        <item>@id/pet_47</item>
+        <item>@id/pet_48</item>
+        <item>@id/pet_49</item>
+        <item>@id/pet_50</item>
+        <item>@id/pet_51</item>
+        <item>@id/pet_52</item>
+        <item>@id/pet_53</item>
+        <item>@id/pet_54</item>
+        <item>@id/pet_55</item>
+        <item>@id/pet_56</item>
+        <item>@id/pet_57</item>
+        <item>@id/pet_58</item>
+        <item>@id/pet_59</item>
+    </array>
+</resources>

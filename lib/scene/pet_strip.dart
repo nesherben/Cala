@@ -50,6 +50,24 @@ final _scenery = Scenery();
 /// Si a esta hora puede pedir algo: ni dormido ni con tormenta.
 bool petAsks(SceneState s) => s.storm < .5 && !_dozing(s);
 
+/// Si en reposo está tranquilo y solo hace un gesto de vez en cuando. Lo que manda el tiempo
+/// no para, y la lluvia o la nieve no pueden ir hacia atrás.
+bool petCalm(SceneState s) =>
+    s.storm < .5 &&
+    s.rain < .05 &&
+    s.snow < .05 &&
+    s.heat <= .5 &&
+    s.freeze <= .5 &&
+    !_dozing(s);
+
+/// Lo que viene al tocar el aire, para decirlo en voz alta; `null`, la mariposa.
+String? petLure(SceneState s) => switch (s) {
+  _ when s.snow > .4 => 'flake',
+  _ when s.rain > .4 => 'drop',
+  _ when s.night >= .5 => 'firefly',
+  _ => null,
+};
+
 bool _wet(SceneState s) => s.rain > .4 || s.snow > .4;
 
 /// De noche y a la hora de la siesta, si no se moja.
@@ -161,45 +179,32 @@ _Pose _rest(SceneState s, CatPlay cat, int i) {
   if (s.rain > .4) return (i * math.pi * 2 / 1.4 / petFrames, cat, null);
   if (s.heat > .5) return (i * 2.513 / petFrames, cat, null);
   if (s.freeze > .5) return (i * .3, cat, null);
+  // Las cuatro primeras imágenes son de calma: la cola va de un lado a otro, y el widget las
+  // repite de ida y vuelta. En las demás, el gesto, y la cola vuelve a su sitio.
+  cat.sway = i < 4 ? .036 + i / 6 : .536 + (i - 3) / 18;
   if (s.hour >= 7 && s.hour < 10 && s.night < .5) {
-    // Da los buenos días: la zarpa sube, saluda tres veces y baja.
-    const paw = [0.0, 0.0, .4, .8, .95, .8, .95, .8, .95, .5, 0.0, 0.0];
-    final wave = paw[i] > .7;
+    // Da los buenos días: la zarpa sube, saluda y baja.
+    const paw = [0.0, 0.0, 0.0, 0.0, .5, .8, .95, .95, .8, .8, .95, .4];
+    final wave = paw[i] > .7, out = (i ~/ 2).isEven;
     return (
       2 + i * .1,
       cat
         ..gaze = 0
-        ..nod = wave ? (i.isEven ? .7 : 1.4) : 0
-        ..reachFor(paw[i], _left - (i.isEven ? 1 : 3), _top + 8),
+        ..nod = wave ? (out ? .7 : 1.4) : 0
+        ..reachFor(paw[i], _left - (out ? 1 : 3), _top + 8),
       null,
     );
   }
   if (s.fair > .5 && s.mask < .5 && s.smog < .5 && s.night < .3) {
-    // Llega la mariposa, se posa, zarpa arriba y se va: fuera al empezar y al acabar.
-    return (
-      const [
-        5.4,
-        6.1,
-        6.7,
-        7.3,
-        8.1,
-        9.1,
-        10.0,
-        10.8,
-        11.1,
-        11.5,
-        12.1,
-        13.0,
-      ][i],
-      cat,
-      null,
-    );
+    // Llega la mariposa, se posa, zarpa arriba y se va. En la calma aún no ha llegado.
+    const visit = [6.1, 7.2, 8.1, 10.0, 10.9, 11.3, 12.1, 13.0];
+    return (i < 4 ? 5.4 : visit[i - 4], cat, null);
   }
   // Mira a un lado, mueve una oreja y mira al otro.
   return (
     2 + i * .1,
     cat
-      ..gaze = const [0, 0, -1, -1, -1, 0, 0, 0, 1, 1, 0, 0][i]
+      ..gaze = const [0, 0, 0, 0, -1, -1, 0, 0, 1, 1, 1, 0][i]
       ..flick = i == 6,
     null,
   );

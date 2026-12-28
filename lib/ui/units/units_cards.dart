@@ -39,6 +39,7 @@ class UnitsCards extends ConsumerWidget {
           child: PixelOptions(
             TemperatureUnit.values,
             chosen: units.temperature,
+            even: true,
             label: (u) => u.symbol,
             onChoose: (u) => choose(units.copy(temperature: u)),
           ),
@@ -53,6 +54,7 @@ class UnitsCards extends ConsumerWidget {
           child: PixelOptions(
             WindUnit.values,
             chosen: units.wind,
+            even: true,
             label: (u) => u.symbol,
             onChoose: (u) => choose(units.copy(wind: u)),
           ),
@@ -67,6 +69,7 @@ class UnitsCards extends ConsumerWidget {
           child: PixelOptions(
             RainUnit.values,
             chosen: units.rain,
+            even: true,
             label: (u) => u.symbol,
             onChoose: (u) => choose(units.copy(rain: u)),
           ),

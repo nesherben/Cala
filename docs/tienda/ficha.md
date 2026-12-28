@@ -28,8 +28,10 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario. Cada uno, si quieres, con su ciudad.
 - El paisaje, de fondo de pantalla: uno que cambia cada hora con el tiempo de tu ciudad, o el que prepares tú con la hora, el tiempo y el paisaje que quieras. Animado o quieto.
-- Los widgets se actualizan solos, y si quieres te avisa antes de que llueva o te deja el tiempo en una notificación.
+- Si quieres, los widgets siguen tu ubicación: cambian de ciudad contigo, también con la aplicación cerrada.
+- Los widgets se actualizan solos, y si quieres te avisa antes de que llueva, te resume el día o te deja el tiempo en una notificación.
 - Diario: marca cómo estás cada día y llena tu año de píxeles, con el tiempo que hacía. Con su widget y, si quieres, una copia en tu Google Drive.
+- Pantalla LCD: todo en un gris verdoso, para descansar la vista.
 - Unidades a tu gusto: °C o °F, km/h, mph, m/s o nudos, y mm o pulgadas.
 - El icono de la aplicación cambia de color con la hora y el tiempo.
 - Sin conexión, conserva la última previsión.
@@ -69,8 +71,10 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Four home screen widgets: the weather, the weather with clock and date, the cat and the diary. Each can have its own city.
 - The landscape as your wallpaper: one that changes every hour with your city's weather, or your own, with the hour, weather and landscape you choose. Moving or still.
-- Widgets update on their own and, if you want, Cala tells you before it rains or keeps the weather in a notification.
+- If you want, widgets follow your location: they switch city with you, even while the app is closed.
+- Widgets update on their own and, if you want, Cala tells you before it rains, sums up your day or keeps the weather in a notification.
 - Diary: mark how you feel each day and fill your year with pixels, along with the weather. It has its own widget and, if you want, a backup in your Google Drive.
+- LCD screen: everything in a greenish grey, to rest your eyes.
 - Units your way: °C or °F, km/h, mph, m/s or knots, and mm or inches.
 - The app icon changes colour with the time of day and the weather.
 - Offline, it keeps the latest forecast.
@@ -83,7 +87,7 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | Pregunta | Respuesta |
 |---|---|
 | ¿Recoge o comparte datos? | Sí: ubicación aproximada (redondeada), texto de la búsqueda de ciudades y nombre de la ciudad que se mira (también la de la ubicación), enviados al servicio del tiempo; desde la 1.20.0, la ubicación precisa, solo al servicio de mapas del móvil, para saber la ciudad |
-| ¿Con la aplicación cerrada? | Solo con un widget o el fondo que cambia puestos, o los avisos del tiempo o la notificación del tiempo encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. Nunca lee la ubicación en segundo plano |
+| ¿Con la aplicación cerrada? | Solo con un widget o el fondo que cambia puestos, o los avisos del tiempo o la notificación del tiempo encendidos: envía las coordenadas redondeadas de la última ciudad mirada y de las ciudades fijadas en un widget. La ubicación se lee en segundo plano solo con «Seguir mi ubicación» encendida (apagada al instalar) y el permiso «Permitir siempre» |
 | Copia del diario en Google Drive (desde la 1.14.0) | «Otro contenido generado por usuarios»: se recoge, no se comparte, opcional, para el funcionamiento de la aplicación. Va al Drive de cada persona, solo si la conecta. |
 | Finalidad | Funciones de la aplicación |
 | ¿Es obligatoria? | No: se puede buscar la ciudad |
@@ -91,6 +95,14 @@ Weather data by Open-Meteo.com, under the CC BY 4.0 licence. Air and pollen: CAM
 | ¿Se pueden borrar los datos? | Los del móvil, sí: al quitar la ciudad o desinstalar. Cala no guarda nada en servidores; Open-Meteo declara que puede registrar coordenadas e IP y que lo borra a los 90 días; MET Norway también declara que las registra |
 
 Respondido en Play el 25-12-2026, con la «Ubicación precisa» añadida el 27-12-2026: «Ubicación aproximada», «Ubicación precisa» e «Historial de búsquedas en aplicaciones», recogidos y compartidos, no temporales, opcionales y para el funcionamiento de la aplicación; cifrados y sin cuentas.
+
+### Permiso de ubicación en segundo plano
+
+Play lo pregunta en «Contenido de la aplicación», «Permisos de ubicación», al subir la primera versión que lo lleva. Texto para responder:
+
+- **Finalidad principal de la aplicación:** Cala muestra la previsión del tiempo de una ciudad, en la aplicación, en widgets de la pantalla de inicio y en avisos.
+- **Función que necesita la ubicación en segundo plano:** «Seguir mi ubicación». Los widgets del tiempo muestran siempre la ciudad donde está la persona aunque no abra la aplicación: al viajar, el widget cambia solo de ciudad. Está apagada al instalar, se consulta cada hora, más o menos, y no se guarda historial. Los datos son privados: Cala no tiene cuentas ni servidores, y en el móvil solo queda el último sitio, redondeado. Sin este permiso, el widget seguiría enseñando el tiempo de la ciudad anterior.
+- **Vídeo (30 segundos o menos):** encender «Seguir mi ubicación» en «Widgets», el aviso, «Continuar», «Permitir siempre» en Android y el widget en la ciudad nueva.
 
 Otras declaraciones: sin anuncios ni ID de publicidad, a partir de 13 años, clasificación para todas las edades, sin funciones de salud ni financieras, no gubernamental, no es actividad comercial y recursos sin etiqueta de IA (capturas reales; icono y gráfico, dibujados por el motor).
 

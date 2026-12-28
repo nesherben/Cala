@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../lcd.dart';
 import '../noise.dart';
 import '../scene_params.dart';
 
@@ -8,7 +9,7 @@ import '../scene_params.dart';
 const _most = 110;
 
 /// Motas de polen, verdes y de un punto, sobre la imagen ya coloreada: es el único
-/// color fuera de la paleta. No vale para las imágenes de cinco colores.
+/// color fuera de la paleta. En la pantalla LCD, grises. No vale para las imágenes de cinco colores.
 void paintPollen(
   Uint32List pixels,
   int width,
@@ -20,8 +21,14 @@ void paintPollen(
   final many = s.pollen * (1 - math.max(s.rain, s.snow)) * _most;
   if (many < .5) return;
   int mix(double day, double night) => lerp(day, night, s.night).round();
-  int color(double r, double g, double b) =>
-      0xFF000000 | mix(b, b * .7) << 16 | mix(g, g * .72) << 8 | mix(r, r * .7);
+  int color(double r, double g, double b) {
+    if (lcd) (r, g, b) = lcdTone(r, g, b);
+    return 0xFF000000 |
+        mix(b, b * .7) << 16 |
+        mix(g, g * .72) << 8 |
+        mix(r, r * .7);
+  }
+
   final light = color(196, 240, 96), deep = color(110, 200, 60);
   final k = width / 225, blown = s.drift(seconds);
   // Semilla propia: no toca el orden de lo demás.

@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/strings.dart';
 import '../../data/widget_pinner.dart';
 import '../../scene/bitmaps.dart';
+import '../../scene/lcd.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
+import '../widgets/follow_card.dart';
 import '../widgets/pixel_card.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
@@ -55,6 +57,7 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
           title: tr.widgetCity,
           text: tr.widgetCityText,
         ),
+        const FollowCard(),
         for (final (widget, icon, title, text, image) in [
           (
             HomeWidget.weather,
@@ -93,10 +96,12 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
                   crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
                     ExcludeSemantics(
-                      child: Image.asset(
-                        'android/app/src/main/res/${tr.code == 'es' ? 'drawable-es-nodpi' : 'drawable-nodpi'}/pick_$image.png',
-                        height: 110,
-                        filterQuality: FilterQuality.medium,
+                      child: _InTone(
+                        child: Image.asset(
+                          'android/app/src/main/res/${tr.code == 'es' ? 'drawable-es-nodpi' : 'drawable-nodpi'}/pick_$image.png',
+                          height: 110,
+                          filterQuality: FilterQuality.medium,
+                        ),
                       ),
                     ),
                     Semantics(
@@ -126,4 +131,16 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
       ],
     );
   }
+}
+
+/// Una imagen en color, del tono de lo demás con la pantalla LCD.
+class _InTone extends StatelessWidget {
+  const _InTone({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => lcd
+      ? ColorFiltered(colorFilter: ColorFilter.matrix(lcdMatrix), child: child)
+      : child;
 }

@@ -45,7 +45,7 @@ class DiaryStore {
     }
   }
 
-  static final _moods = [
+  static List<Object> get _moods => [
     for (final m in Mood.values)
       {'name': m.name, 'color': m.color, 'ink': m.ink, 'face': moodBitmaps[m]},
   ];

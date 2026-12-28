@@ -128,6 +128,8 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Sin nada que pedir, el juego depende de dónde se toque: cabeza, mimos; aire a los lados, mariposa; cuerpo, ovillo; suelo, pez. Con siete toques seguidos se echa una siesta. La franja de arriba abre la aplicación.
 - Su día: saluda con la zarpa por la mañana, sestea de 14 a 16, mira a los lados y duerme de noche. La lluvia, la tormenta, el calor y el frío mandan sobre eso.
 - Cada acción son doce imágenes seguidas que empiezan y acaban sentado: ni saltos ni cortes (`lib/scene/pet_strip.dart`). Hay una lámina por hora para 48 horas; después se repite la de la misma hora.
+- **Reposo tranquilo** (petición del usuario, 28-12-2026): si el tiempo no manda, está unos 15 segundos sentado, moviendo la cola, y después hace un gesto: saluda, espanta la mariposa o mira a los lados. Las cuatro primeras imágenes son la calma y el widget las repite de ida y vuelta, así que no gasta más memoria.
+- El lector de pantalla dice lo que viene al tocar el aire: mariposa, luciérnaga, gota o copo.
 - **Regalos** (1.17.1, petición del usuario del 26-12-2026: acabarlo). Cada cosa que pide y se le da suma cariño, que nunca baja. Con 3, 10 y 25 sale un bocadillo con un paquete; al tocarlo se abre y Cala estrena, para siempre, un collar con medalla, un cojín y una caja de cartón donde duerme. Los tres primeros deseos ya dan el collar.
 - El regalo se ve en cuanto se redibuja la lámina: unos segundos, con red. Jugar sin que lo pida no suma. En tormenta no hay cojín, porque se esconde tras la roca; con bufanda, el collar queda debajo.
 
@@ -192,7 +194,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 - Al instalar se eligen solas según el país del móvil. Valen para la app, los widgets y la imagen de compartir. Los datos se guardan siempre en las unidades del servicio.
 
 ### ☑ F19. Ajustes
-- **Se ve:** «Ajustes» en el pie, en lugar de «Unidades» (24-12-2026): cuatro botones en una fila quedaban estrechos. Dentro, las unidades y, debajo, lo general: adornar la cala, sonido y compartir con ubicación, cada uno con su explicación en una línea.
+- **Se ve:** «Ajustes» en el pie, en lugar de «Unidades» (24-12-2026): cuatro botones en una fila quedaban estrechos. Dentro, por temas (petición del usuario, 28-12-2026): «Aspecto», «Avisos», «Unidades» y «General». Cada cosa dice en una frase qué hace; el paisaje se abre al tocarlo.
 
 ### ☑ F12. Fuentes y privacidad, más visual
 - La cala arriba; lo que Cala no tiene (cuentas, anuncios, estadísticas) con dibujos; y una tarjeta por asunto con icono, título y resumen. Al tocarla se abre el texto completo, que es el mismo de antes.
@@ -290,11 +292,11 @@ Elegidos por el usuario el 24-12-2026.
 | Tormenta | Con cada rayo da un salto con la cola ahuecada y se esconde tras la roca, con los ojos asomando. Sale antes del siguiente y se sacude. Sin paraguas |
 | Sensación de 32 °C o más | Se tumba y se abanica con la cola, con un abanico de pliegues |
 | Sensación de 0 °C o menos | Tirita y echa vaho. Si nieva, a su lado hay un muñeco de dos bolas, con dos puntos por ojos y la sombra en trama al lado contrario de la luz, que crece durante el día y se deshace a medianoche |
-| Buen tiempo: 17 a 30 °C, sin lluvia, viento ni aire malo | Cada 30 s una mariposa se le posa en la cabeza, Cala levanta la zarpa y se va; si Cala se mueve antes, huye. De noche, una luciérnaga |
+| Buen tiempo: 17 a 30 °C, sin lluvia, viento ni aire malo | Cada 30 s una mariposa se le posa en la oreja, Cala levanta la zarpa y se va; si Cala se mueve antes, huye. De noche, una luciérnaga |
 
 - De día y con luna, un filo de luz marca el lado del gato que da a la luz. Los objetos llevan luz y sombra en trama; el gato sigue siendo una silueta lisa.
 - Al acariciarlo o jugar deja lo que hacía y atiende. Al acariciarlo con lluvia sigue sacudiéndose.
-- Valen también para su widget, que en reposo enseña cuatro momentos del estado de esa hora. De noche, sin lluvia ni nieve, ahí duerme. En los demás widgets y en el reloj, el gato solo posa.
+- Valen también para su widget, que en reposo enseña el estado de esa hora. De noche, sin lluvia ni nieve, ahí duerme. En los demás widgets y en el reloj, el gato solo posa.
 
 ### ☑ E12. Widgets que se actualizan solos
 - Petición del usuario del 24-12-2026. Antes solo pedían datos al abrir la app.
@@ -382,6 +384,23 @@ Elegidos por el usuario el 24-12-2026.
 - **Un solo ajuste (1.21.1):** los de lluvia y los de cambios se juntan en «Avisos del tiempo», con un solo canal de Android.
 - **Sin comprobar:** cómo queda en Android 11 o anterior y en capas de fabricantes; se ha visto en Android 15.
 - **Límite conocido:** el calor y la helada necesitan las horas del día anterior; con MET Norway, que no las da, no se avisa de ellos.
+
+### ☑ F31. Resumen del día, aire y horario
+- **Origen:** el usuario enseñó los avisos de la app del tiempo de su móvil y pidió lo que faltaba (28-12-2026).
+- **Cómo:** el horario y lo elegido están en `alert_plan.dart`; las reglas del aire, en `weather_news.dart`, y el resumen, en `background_refresh.dart`. Se guarda en el lado nativo, en `Background.kt`.
+- **Límite:** sin hora exacta, como los demás avisos: Android puede retrasarlos.
+- **Fuera:** el resumen semanal, que aporta poco y suma ruido.
+
+### ☑ F32. Pantalla LCD
+- **Se ve:** en «Ajustes», en «Aspecto»: un interruptor, apagado al instalar. Toda Cala pasa a un solo gris verdoso, como en las consolas de bolsillo antiguas; con la hora y el tiempo cambia la claridad, no el color. Vale para la app, los widgets, las notificaciones y el fondo de pantalla.
+- **Por qué:** para descansar la vista (petición del usuario, 28-12-2026). El tono es suyo también: gris con un poco de verde y con contraste, entre la primera Game Boy y la Pocket.
+- **Por dentro:** `lib/scene/lcd.dart`; se aplica al final de la paleta, así que el dibujo es el mismo.
+
+### ☑ F33. Seguir mi ubicación
+- **Se ve:** un interruptor en «Widgets» y en «Ajustes», solo si «Mi ubicación» está entre las ciudades. Apagado al instalar. Al encenderlo, Cala explica qué lee y para qué, y luego pregunta Android.
+- **Origen:** el sistema del usuario le avisa del tiempo al cambiar de ciudad; quiere que el widget se actualice solo (28-12-2026).
+- **Cómo:** en la actualización que ya había (`background_refresh.dart`), que pasa a ser cada hora. El permiso se pide en `CalaActivity.kt`.
+- **Límites:** Android decide cuándo la ejecuta, así que puede tardar algo más de una hora. Google Play revisa este permiso aparte (`tienda/ficha.md`).
 
 ### ☑ F27. Cinco tamaños de población (1.18)
 
@@ -527,6 +546,16 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Versión 1.22.0
+- «Seguir mi ubicación»: los widgets cambian solos de ciudad con la app cerrada (F33; petición del usuario, 28-12-2026).
+- Pantalla LCD: todo en un gris verdoso, para descansar la vista (F32; petición del usuario, 28-12-2026).
+- Ajustes ordenados por temas, con los interruptores a la derecha, botones del mismo ancho y textos más cortos (F19; petición del usuario, 28-12-2026).
+- En la pantalla principal, el icono del tiempo delante de su nombre (petición del usuario, 28-12-2026).
+- Mariposa nueva, porque no seguía las normas de estilo (petición del usuario, 28-12-2026): más sencilla, en las celdas de la escena, con un ala a la luz y otra en sombra, y posada en la oreja.
+- Resumen del día por la mañana y por la noche, avisos de aire muy malo, sol muy fuerte y polen alto, y horario de los avisos a elegir (F31; petición del usuario, 28-12-2026).
+- En su widget, Cala repetía el mismo gesto cada cuatro segundos. Ahora está tranquilo y lo hace de vez en cuando (petición del usuario, 28-12-2026).
+- El lector de pantalla decía «Soltar una mariposa» también cuando venía una luciérnaga, una gota o un copo.
 
 ### Versión 1.21.1
 - Notificaciones dibujadas enteras por Cala, también la del tiempo, que lleva el gato como icono (F25 y F30; peticiones del usuario, 27-12-2026).

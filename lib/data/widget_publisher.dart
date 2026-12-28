@@ -14,6 +14,7 @@ import '../domain/weather_icon.dart';
 import '../scene/bitmaps.dart';
 import '../scene/cat_play.dart';
 import '../scene/painters/digit_painter.dart';
+import '../scene/lcd.dart';
 import '../scene/palettes.dart';
 import '../scene/pet_strip.dart';
 import '../scene/scene_colors.dart';
@@ -75,6 +76,7 @@ class WidgetPublisher {
           forecast.fetchedAt,
           units.temperature,
           festive,
+          lcd,
           landscapeOf(forecast, landscape, forecast.fetchedAt),
           widgetSizes(folder).toString(),
           wallSize(folder),
@@ -88,6 +90,7 @@ class WidgetPublisher {
           units,
           festive,
           landscape,
+          lcd,
         ));
         _done[name] = key;
         await _platform.invokeMethod<void>('updateWidget');
@@ -102,14 +105,17 @@ class WidgetPublisher {
 /// Fuera de la clase: una función anónima arrastraría objetos que no se pueden
 /// enviar a otro isolate.
 void _render(
-  (Map<String, dynamic>, String, Units, bool, LandscapeChoice) job,
-) => renderWidgetFiles(
-  Forecast.fromJson(job.$1),
-  Directory(job.$2),
-  job.$3,
-  job.$4,
-  job.$5,
-);
+  (Map<String, dynamic>, String, Units, bool, LandscapeChoice, bool) job,
+) {
+  lcd = job.$6;
+  renderWidgetFiles(
+    Forecast.fromJson(job.$1),
+    Directory(job.$2),
+    job.$3,
+    job.$4,
+    job.$5,
+  );
+}
 
 typedef SceneSize = (int width, int height);
 
@@ -175,7 +181,7 @@ const _defaultHours = 36;
 
 /// Se sube al cambiar el dibujo o el índice: así, al actualizar la aplicación,
 /// no quedan imágenes de la versión anterior.
-const _version = 'v82';
+const _version = 'v84';
 
 /// Siempre la misma para el mismo nombre. `Object.hash` cambia en cada arranque
 /// y obligaría a dibujarlo todo de nuevo.
@@ -205,7 +211,7 @@ void renderWidgetFiles(
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
       '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
-      '${units.temperature.name}_${festive ? 1 : 0}_${gifts}_'
+      '${units.temperature.name}_${festive ? 1 : 0}${lcd ? 'g' : ''}_${gifts}_'
       '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
       '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
@@ -297,6 +303,9 @@ void renderWidgetFiles(
         'pet': ?pet,
         // A estas horas puede pedir algo (`PetWishes.kt`).
         if (pet != null && petAsks(state)) 'asks': true,
+        // Y en reposo, un gesto solo de vez en cuando.
+        if (pet != null && petCalm(state)) 'calm': true,
+        'lure': ?(pet == null ? null : petLure(state)),
         'wall': ?wide,
         if (detail != null && detail.isNotEmpty) 'wallDetail': detail,
         'time': time,

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../domain/alert_plan.dart';
 import '../domain/weather_news.dart';
 import 'notice_picture.dart';
 
@@ -72,6 +73,35 @@ class WeatherAlerts {
     ..._content(title, text, channel, picture),
     'until': until.millisecondsSinceEpoch,
     'last': '${kind.name} ${now.millisecondsSinceEpoch}',
+  });
+
+  /// El horario y lo que se ha elegido.
+  Future<AlertPlan> plan() async {
+    try {
+      return readPlan(await _platform.invokeMethod<String>('alertPlan'));
+    } catch (_) {
+      return usualPlan;
+    }
+  }
+
+  Future<void> setPlan(AlertPlan plan) =>
+      _platform.invokeMethod<void>('setAlertPlan', writePlan(plan));
+
+  /// El último resumen dado: qué día y cuál de los dos.
+  Future<String?> lastDaily() =>
+      _platform.invokeMethod<String>('lastDailyWeather');
+
+  Future<void> showDaily(
+    String title,
+    String text, {
+    required String id,
+    required DateTime until,
+    required String channel,
+    NoticePicture? picture,
+  }) => _platform.invokeMethod<void>('showDailyWeather', {
+    ..._content(title, text, channel, picture),
+    'until': until.millisecondsSinceEpoch,
+    'last': id,
   });
 
   static Map<String, Object?> _content(

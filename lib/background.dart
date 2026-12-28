@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/strings.dart';
 import 'core/units.dart';
 import 'data/background_refresh.dart';
+import 'scene/lcd.dart';
 import 'ui/providers.dart';
 
 /// Lo arranca `RefreshJob.kt`, sin pantalla. Pase lo que pase, dice que ha acabado:
@@ -15,7 +16,9 @@ Future<void> runInBackground() async {
   tr = Strings(pickLanguage(phone.locales.map((l) => l.languageCode)));
   final box = ProviderContainer();
   try {
+    lcd = await box.read(lcdStoreProvider).read();
     await BackgroundRefresh(
+      location: box.read(locationProvider),
       places: box.read(placeStoreProvider),
       units: box.read(unitsStoreProvider),
       festive: box.read(festiveStoreProvider),

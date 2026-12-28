@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'lcd.dart';
 import 'scene_params.dart';
 
 /// Cinco colores, de oscuro a claro, como 15 componentes RGB de 0 a 255.
@@ -26,6 +27,25 @@ class ScenePalette {
 
   /// Color en formato 0xAARRGGBB, para la interfaz.
   int argb(int i) => 0xFF000000 | red(i) << 16 | green(i) << 8 | blue(i);
+
+  /// Tal como se enseña: en la pantalla LCD, los mismos tonos en un solo color.
+  ScenePalette get shown {
+    if (!lcd) return this;
+    final low = lightOf(_c[0], _c[1], _c[2]);
+    final high = lightOf(_c[12], _c[13], _c[14]);
+    final out = <double>[];
+    for (var i = 0; i < 15; i += 3) {
+      final (r, g, b) = lcdTone(
+        _c[i],
+        _c[i + 1],
+        _c[i + 2],
+        low: low,
+        high: high,
+      );
+      out.addAll([r, g, b]);
+    }
+    return ScenePalette._(out);
+  }
 
   static final night = ScenePalette.hex(const [
     0x0b1026, 0x1b2350, 0x33427d, 0x7d90c0, 0xf6f0cf, //
@@ -88,6 +108,6 @@ class ScenePalette {
     }
     // El aire sucio agrisa, pero deja ver la hora y el cielo.
     if (s.smog > .01) p = p.mix(smog.mix(night, dark * .5), s.smog * .4);
-    return p;
+    return p.shown;
   }
 }

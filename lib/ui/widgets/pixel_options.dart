@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'scene_theme.dart';
@@ -11,6 +13,7 @@ class PixelOptions<T> extends StatelessWidget {
     required this.label,
     required this.onChoose,
     this.stretch = false,
+    this.even = false,
   });
 
   final List<T> values;
@@ -21,6 +24,9 @@ class PixelOptions<T> extends StatelessWidget {
   /// De margen a margen.
   final bool stretch;
 
+  /// En columnas iguales, tantas como quepan.
+  final bool even;
+
   @override
   Widget build(BuildContext context) {
     final buttons = [
@@ -28,6 +34,7 @@ class PixelOptions<T> extends StatelessWidget {
         PixelButton(
           label(v),
           framed: true,
+          tight: even,
           filled: v == chosen,
           onPressed: () => onChoose(v),
         ),
@@ -39,6 +46,7 @@ class PixelOptions<T> extends StatelessWidget {
         child: button,
       ),
     );
+    if (even) return _columns(context, buttons, option);
     if (stretch) return PixelRow(buttons, wrap: option);
     return Wrap(
       spacing: 8,
@@ -46,4 +54,29 @@ class PixelOptions<T> extends StatelessWidget {
       children: [for (final (i, b) in buttons.indexed) option(i, b)],
     );
   }
+
+  static Widget _columns(
+    BuildContext context,
+    List<PixelButton> buttons,
+    Widget Function(int, Widget) option,
+  ) => LayoutBuilder(
+    builder: (context, box) {
+      final n = buttons.length;
+      final widest = [for (final b in buttons) b.widthIn(context)]
+          .reduce(math.max);
+      var columns = ((box.maxWidth + 8) ~/ (widest + 8)).clamp(1, n);
+      // Ninguno solo en la última fila, si se puede evitar.
+      if (columns > 2 && n % columns == 1) columns--;
+      final width = (box.maxWidth - 8 * (columns - 1)) / columns;
+      return Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final (i, b) in buttons.indexed)
+            // Un pelo menos, por el redondeo.
+            SizedBox(width: width - .01, child: option(i, b)),
+        ],
+      );
+    },
+  );
 }

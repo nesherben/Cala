@@ -7,6 +7,7 @@ import '../../core/weather_failure.dart';
 import '../../data/diary_store.dart';
 import '../../data/festive_store.dart';
 import '../../data/landscape_store.dart';
+import '../../data/lcd_store.dart';
 import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/notice_picture.dart';
@@ -22,6 +23,7 @@ import '../../data/weather_repository.dart';
 import '../../data/widget_cities.dart';
 import '../../data/widget_publisher.dart';
 import '../../domain/air.dart';
+import '../../domain/alert_plan.dart';
 import '../../domain/city_time.dart';
 import '../../domain/diary.dart';
 import '../../domain/feast.dart';
@@ -278,8 +280,13 @@ class TestLocationService implements LocationService {
     );
   }
 
+  bool _follows = false;
   @override
-  Future<Place?> current() async => null;
+  Future<bool> follows() async => _follows;
+  @override
+  Future<bool> setFollows(bool on) async => _follows = on;
+  @override
+  Future<Place?> current({bool closed = false}) async => null;
   @override
   Future<String?> nameOf(Place place) async => 'Pueblo TEST';
   @override
@@ -323,6 +330,13 @@ class TestLandscapeStore implements LandscapeStore {
   Future<LandscapeChoice> read() async => LandscapeChoice.auto;
   @override
   Future<void> write(LandscapeChoice choice) async {}
+}
+
+class TestLcdStore implements LcdStore {
+  @override
+  Future<bool> read() async => false;
+  @override
+  Future<void> write(bool on) async {}
 }
 
 class TestFestiveStore implements FestiveStore {
@@ -401,6 +415,22 @@ class TestWeatherNotice implements WeatherNotice {
 }
 
 class TestWeatherAlerts implements WeatherAlerts {
+  AlertPlan plan_ = usualPlan;
+  @override
+  Future<AlertPlan> plan() async => plan_;
+  @override
+  Future<void> setPlan(AlertPlan plan) async => plan_ = plan;
+  @override
+  Future<String?> lastDaily() async => null;
+  @override
+  Future<void> showDaily(
+    String title,
+    String text, {
+    required String id,
+    required DateTime until,
+    required String channel,
+    NoticePicture? picture,
+  }) async {}
   bool _on = false;
 
   @override
@@ -482,6 +512,8 @@ class TestPublisher implements WidgetPublisher {
 }
 
 class TestWidgetCities implements WidgetCities {
+  @override
+  Future<bool> isPinned(Place place) async => false;
   @override
   Future<void> save(List<Place> places) async {}
   @override

@@ -19,7 +19,7 @@ enum LocationFailure implements Exception {
   };
 }
 
-/// Dónde está el móvil, solo cuando el usuario lo pide. La posición exacta no
+/// Dónde está el móvil, solo cuando el usuario lo pide o si ha encendido «Seguir mi ubicación». La posición exacta no
 /// sale de aquí más que para preguntar el nombre de la ciudad: no se guarda, y
 /// [Place] la redondea.
 class LocationService {
@@ -79,13 +79,35 @@ class LocationService {
     _asked = true;
     if (await Geolocator.getLocationAccuracy() ==
         LocationAccuracyStatus.reduced) {
-      await Geolocator.requestPermission();
+      // Sin `Geolocator`: pediría también la de con la app cerrada, y sin explicarla.
+      await _platform.invokeMethod<bool>('askPrecise');
+    }
+  }
+
+  /// Si se sigue al móvil con la app cerrada. Lo guarda el lado nativo, que también lo
+  /// consulta para programar las actualizaciones.
+  Future<bool> follows() async {
+    try {
+      return await _platform.invokeMethod<bool>('followHere') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Al encenderlo, Android pregunta: antes hay que haberlo explicado. Devuelve si ha
+  /// quedado encendido.
+  Future<bool> setFollows(bool on) async {
+    try {
+      return await _platform.invokeMethod<bool>('setFollowHere', on) ?? false;
+    } catch (_) {
+      return false;
     }
   }
 
   /// Dónde está el móvil si ya hay permiso; `null` si no se puede saber. Nunca
-  /// lo pide.
-  Future<Place?> current() async {
+  /// lo pide. Con la app cerrada ([closed]) Android espacia las lecturas: se espera más y
+  /// vale la última que tenga el móvil, aunque sea de otra aplicación, de hasta dos horas.
+  Future<Place?> current({bool closed = false}) async {
     try {
       final permission = await Geolocator.checkPermission();
       if (permission != LocationPermission.whileInUse &&
@@ -93,17 +115,17 @@ class LocationService {
         return null;
       }
       if (!await Geolocator.isLocationServiceEnabled()) return null;
-      return await _here();
+      return await _here(closed: closed);
     } catch (_) {
       return null;
     }
   }
 
-  Future<Place> _here() async {
+  Future<Place> _here({bool closed = false}) async {
     precise =
         await Geolocator.getLocationAccuracy() ==
         LocationAccuracyStatus.precise;
-    final spot = await _position();
+    final spot = await _position(closed: closed);
     final place = Place(
       name: Place.hereName,
       isHere: true,
@@ -119,7 +141,8 @@ class LocationService {
 
   /// Primero los servicios de Google y, si no contestan, el propio Android: hay
   /// móviles donde solo funciona uno de los dos.
-  Future<Position> _position() async {
+  Future<Position> _position({bool closed = false}) async {
+    final wait = Duration(seconds: closed ? 15 : 6);
     Position? recent;
     for (final system in const [false, true]) {
       final last = await Geolocator.getLastKnownPosition(
@@ -131,13 +154,13 @@ class LocationService {
       if (age < (precise ? 2 : 30) && (!precise || last.accuracy <= 300)) {
         return last;
       }
-      if (age < 30) recent ??= last;
+      if (age < (closed ? 120 : 30)) recent ??= last;
     }
     try {
-      return await _current(system: false);
+      return await _current(wait, system: false);
     } on TimeoutException {
       try {
-        return await _current(system: true);
+        return await _current(wait, system: true);
       } on TimeoutException {
         if (recent == null) rethrow;
         return recent;
@@ -145,14 +168,14 @@ class LocationService {
     }
   }
 
-  Future<Position> _current({required bool system}) =>
+  Future<Position> _current(Duration wait, {required bool system}) =>
       Geolocator.getCurrentPosition(
         locationSettings: AndroidSettings(
           forceLocationManager: system,
           // Con la mínima, algunos móviles no despiertan ninguna fuente; con la
           // máxima, bajo techo no llega a tiempo. Esta acierta a unos 100 m.
           accuracy: LocationAccuracy.medium,
-          timeLimit: const Duration(seconds: 6),
+          timeLimit: wait,
         ),
       );
 

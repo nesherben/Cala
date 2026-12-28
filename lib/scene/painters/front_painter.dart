@@ -234,34 +234,17 @@ const _happy = ['.#.', '#.#'];
 const _heart = ['.#.#.', '#####', '#####', '.###.', '..#..'];
 const _zed = ['#####', '...#.', '..#..', '.#...', '#####'];
 
-/// Alas de arriba grandes y de abajo pequeñas, con sus manchas; abiertas y a medio cerrar.
-/// En puntos finos, de claro a oscuro: `#`, `+`, `o` y `x`. La luz viene de la izquierda y
-/// junto al cuerpo hay sombra, para que no parezcan de papel.
+/// La mariposa, en celdas enteras: `#` es el ala a la luz, `o` la de sombra y `x` el
+/// cuerpo. Con las alas abiertas y cerradas; la última fila es la que se posa.
 const _butterfly = [
-  [
-    '...x...x...',
-    '....x.x....',
-    '.###.x.##+.',
-    '###+oxo+##+',
-    '#oo+oxo+oo+',
-    '###+oxo+##+',
-    '.##+oxo+++.',
-    '..+#oxo++..',
-    '.#o++x++oo.',
-    '.++o.x.o+o.',
-  ],
-  [
-    '...x...x...',
-    '....x.x....',
-    '...#.x.+...',
-    '..##.x.#+..',
-    '..##oxo++..',
-    '..#ooxoo+..',
-    '..##oxo++..',
-    '...#oxo+...',
-    '...+oxoo...',
-    '...++xo+...',
-  ],
+  ['##...oo', '###xooo', '..#xo..', '.##xoo.'],
+  ['.#...o.', '.##xoo.', '..#xo..', '..#xo..'],
+];
+
+/// Donde Cala mide menos, como en un fondo de puntos gordos: no se encoge, se simplifica.
+const _tinyButterfly = [
+  ['#...o', '##xoo', '.#xo.'],
+  ['.#.o.', '.#xo.', '..x..'],
 ];
 
 /// Gota y copo, en puntos finos.
@@ -974,13 +957,35 @@ void _paintVisit(
     side = from <= 8 ? -1 : 1;
     still = false;
   }
-  final bx = cx + 6 * c + far * (side * 34 + math.sin(seconds * 5) * 4) * c;
+  // La luciérnaga, en medio de la cabeza; la mariposa, en la punta de la oreja derecha,
+  // que entre las dos se confunde con ellas.
+  final day = s.night < .5;
+  final (seat, rise) = day
+      ? _earTip(s, cx, top, c, near: play.near)
+      : (cx + 6 * c, top);
+  final bx = seat + far * (side * 34 + math.sin(seconds * 5) * 4) * c;
   // Entra y sale por arriba, fuera de la imagen.
   final high = 22 + math.sin(seconds * 7) * 4 + 150 * far * far;
   // Con gorro se posa en lo alto.
-  final perch = _santa(s) ? 5.0 : .4;
-  final by = top - (perch + far * high) * c;
-  _visitor(b, s, seconds, bx, by, flaps: still ? 1.5 : 7);
+  final perch = day ? 0.0 : (_santa(s) ? 5.0 : .4) * c;
+  final by = rise - perch - far * high * c;
+  _visitor(b, s, seconds, bx, by, flaps: still ? 1.5 : 7, small: c < .8);
+}
+
+/// El centro de la mariposa posada en la oreja o, con el gorro de Navidad, que la tapa, en
+/// el pompón.
+(double, double) _earTip(
+  SceneState s,
+  double cx,
+  double top,
+  double c, {
+  required bool near,
+}) {
+  if (_santa(s)) {
+    return ((cx + 10.5 * c).floorToDouble(), (top - 2 * c).floorToDouble() - 4);
+  }
+  final column = near ? 16 : (10 * c).ceil();
+  return ((cx + column).floorToDouble(), top.floorToDouble() - 3);
 }
 
 void _paintCat(
@@ -1237,7 +1242,7 @@ void _paintCat(
       : 0.0;
   final reach = math.max(play?.reach ?? 0, shoo);
   final (aimX, aimY) = shoo > 0
-      ? (-.55, -.84)
+      ? (s.night < .5 ? .55 : -.55, -.84)
       : (play?.aimX ?? 0, play?.aimY ?? 0);
   if (reach > 0) {
     // La pata, del hombro a la lucecita, sin hueco con el cuello.
@@ -1880,10 +1885,10 @@ void _paintSplash(ToneBuffer b, double age, double cx, double y, double c) {
 
 /// Lo que persigue: una mariposa o, de noche, una luciérnaga.
 void paintLure(ToneBuffer b, SceneState s, double seconds, CatPlay play) =>
-    _visitor(b, s, seconds, play.x, play.y, flaps: 7);
+    _visitor(b, s, seconds, play.x, play.y, flaps: 7, small: play.scale < .8);
 
-/// La mariposa o, de noche, la luciérnaga, con el centro en [x], [y]. Más finas que el
-/// resto: a tamaño de celda serían tan grandes como la cabeza del gato.
+/// La mariposa o, de noche, la luciérnaga, con el centro en [x], [y]. La mariposa va en las
+/// celdas de la escena; la luciérnaga, la gota y el copo, en puntos finos.
 void _visitor(
   ToneBuffer b,
   SceneState s,
@@ -1891,6 +1896,7 @@ void _visitor(
   double x,
   double y, {
   required double flaps,
+  required bool small,
 }) {
   // Con mal tiempo no hay bichos: una gota gorda o un copo.
   if (s.snow > .4 || s.rain > .4) {
@@ -1898,7 +1904,12 @@ void _visitor(
     return;
   }
   if (s.night < .5) {
-    _fine(b, _butterfly[(seconds * flaps).floor() % 2], x, y);
+    _paintButterfly(
+      b,
+      (small ? _tinyButterfly : _butterfly)[(seconds * flaps).floor() % 2],
+      x,
+      y,
+    );
     return;
   }
   // La luz late despacio, sin apagarse del todo.
@@ -1920,6 +1931,33 @@ void _visitor(
       final ink = math.min(4, v - low > bayerAt(i, j) ? low + 1 : low);
       if (ink > 1) {
         b.details.add((x: px, y: py, dx: i, dy: j, ink: ink));
+      }
+    }
+  }
+}
+
+/// Un ala a la luz, otra en sombra y el borde oscuro, en tonos puros: sin trama.
+void _paintButterfly(ToneBuffer b, List<String> rows, double x, double y) {
+  final x0 = x.round() - rows.first.length ~/ 2,
+      y0 = y.round() + 3 - rows.length;
+  for (final border in const [true, false]) {
+    for (final (j, row) in rows.indexed) {
+      for (var i = 0; i < row.length; i++) {
+        final c = row[i], px = x0 + i, py = y0 + j;
+        if (c == '.') continue;
+        if (!border) {
+          b.put(px, py, switch (c) {
+            '#' => 1,
+            'o' => .75,
+            _ => 0,
+          });
+        } else if (c != 'x') {
+          b
+            ..put(px - 1, py, 0)
+            ..put(px + 1, py, 0)
+            ..put(px, py - 1, 0)
+            ..put(px, py + 1, 0);
+        }
       }
     }
   }

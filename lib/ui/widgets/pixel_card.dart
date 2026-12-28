@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/strings.dart';
 import '../../scene/bitmaps.dart';
 import 'motion.dart';
+import 'pixel_toggle.dart';
 import 'scene_theme.dart';
 import 'sky_icon.dart';
 
@@ -15,6 +16,7 @@ class PixelCard extends StatelessWidget {
     this.trailing,
     this.text,
     this.child,
+    this.head,
   });
 
   final List<String> icon;
@@ -25,11 +27,35 @@ class PixelCard extends StatelessWidget {
   final String? text;
   final Widget? child;
 
+  /// Envuelve lo de arriba, si se toca.
+  final Widget Function(Widget)? head;
+
   @override
   Widget build(BuildContext context) {
     final t = SceneTheme.of(context);
     // Con la letra muy grande, el sitio del dibujo es para el título: si no, se parte.
     final roomy = MediaQuery.textScalerOf(context).scale(10) < 17;
+    final top = Row(
+      spacing: 12,
+      children: [
+        if (roomy)
+          Container(
+            color: t.dim,
+            padding: const EdgeInsets.all(8),
+            child: PixelIcon(icon, color: t.text),
+          ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: pixelText(18, t.text, bold: true)),
+              if (text case final s?) Text(s, style: pixelText(15, t.soft)),
+            ],
+          ),
+        ),
+        ?trailing,
+      ],
+    );
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -37,28 +63,7 @@ class PixelCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            spacing: 12,
-            children: [
-              if (roomy)
-                Container(
-                  color: t.dim,
-                  padding: const EdgeInsets.all(8),
-                  child: PixelIcon(icon, color: t.text),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: pixelText(18, t.text, bold: true)),
-                    if (text case final s?)
-                      Text(s, style: pixelText(15, t.soft)),
-                  ],
-                ),
-              ),
-              ?trailing,
-            ],
-          ),
+          head?.call(top) ?? top,
           _Unfold(child: child),
         ],
       ),
@@ -85,6 +90,108 @@ class _Unfold extends StatelessWidget {
       child: body,
     );
   }
+}
+
+/// Lo que se enciende y se apaga: el dibujo, el nombre, qué hace y el interruptor. Se toca en
+/// cualquier parte de arriba. Debajo, si hace falta, lo que se elige.
+class PixelSwitchCard extends StatelessWidget {
+  const PixelSwitchCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.on,
+    required this.onChanged,
+    this.child,
+  });
+
+  final List<String> icon;
+  final String title, text;
+  final bool on;
+  final VoidCallback onChanged;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => PixelCard(
+    icon: icon,
+    title: title,
+    text: text,
+    trailing: PixelSwitch(on: on),
+    head: (top) => Semantics(
+      toggled: on,
+      label: title,
+      hint: text,
+      onTap: onChanged,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: top,
+        ),
+      ),
+    ),
+    child: child,
+  );
+}
+
+/// Plegada enseña lo elegido; al tocar arriba, se abre lo que hay para elegir.
+class PixelFoldCard extends StatefulWidget {
+  const PixelFoldCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.child,
+  });
+
+  final List<String> icon;
+  final String title, text;
+  final Widget child;
+
+  @override
+  State<PixelFoldCard> createState() => _PixelFoldCardState();
+}
+
+class _PixelFoldCardState extends State<PixelFoldCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => PixelCard(
+    icon: widget.icon,
+    title: widget.title,
+    text: widget.text,
+    trailing: _Arrow(open: _open),
+    head: (top) => MergeSemantics(
+      child: Semantics(
+        button: true,
+        expanded: _open,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _open = !_open),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: top,
+          ),
+        ),
+      ),
+    ),
+    child: _open ? widget.child : null,
+  );
+}
+
+class _Arrow extends StatelessWidget {
+  const _Arrow({required this.open});
+
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) => AnimatedRotation(
+    turns: open ? .5 : 0,
+    duration: motion(context),
+    child: PixelIcon(downBitmap, color: SceneTheme.of(context).soft, size: 18),
+  );
 }
 
 /// Lo importante a la vista, y el resto al tocar.
@@ -121,11 +228,7 @@ class _PixelDetailsState extends State<PixelDetails> {
             icon: widget.icon,
             title: widget.title,
             text: widget.text,
-            trailing: AnimatedRotation(
-              turns: _open ? .5 : 0,
-              duration: motion(context),
-              child: PixelIcon(downBitmap, color: t.soft, size: 18),
-            ),
+            trailing: _Arrow(open: _open),
             child: _open
                 ? Text(widget.details, style: pixelText(16, t.text))
                 : null,

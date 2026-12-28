@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/festive_store.dart';
 import 'data/landscape_store.dart';
+import 'data/lcd_store.dart';
 import 'data/place_store.dart';
 import 'data/wallpaper_look.dart';
 import 'data/weather_cache.dart';
@@ -14,6 +15,7 @@ import 'domain/city_time.dart';
 import 'domain/forecast.dart';
 import 'domain/landscape.dart';
 import 'domain/scene_mapping.dart';
+import 'scene/lcd.dart';
 import 'scene/scene_params.dart';
 import 'scene/wallpaper_motion.dart';
 import 'ui/providers.dart';
@@ -30,6 +32,7 @@ void runWallpaper() {
     places: box.read(placeStoreProvider),
     festive: box.read(festiveStoreProvider),
     landscape: box.read(landscapeStoreProvider),
+    lcd: box.read(lcdStoreProvider),
     cache: box.read(weatherCacheProvider),
     clock: box.read(clockProvider),
     // Contesta cuando ya la ha copiado.
@@ -55,6 +58,7 @@ class LiveWallpaper {
     required this._places,
     required this._festive,
     required this._landscape,
+    required this._lcd,
     required this._cache,
     required this._clock,
     required this._show,
@@ -64,6 +68,7 @@ class LiveWallpaper {
   final PlaceStore _places;
   final FestiveStore _festive;
   final LandscapeStore _landscape;
+  final LcdStore _lcd;
   final WeatherCache _cache;
   final DateTime Function() _clock;
   final Future<void> Function(ByteData frame) _show;
@@ -97,6 +102,7 @@ class LiveWallpaper {
 
   /// Hay previsión nueva, otra ciudad u otra escena elegida.
   Future<void> reload() async {
+    lcd = await _lcd.read();
     final own = (await _look.read()).own;
     final stored = own == null ? await _places.read() : null;
     final forecast = stored == null

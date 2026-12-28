@@ -200,6 +200,19 @@ const digitBitmaps = [
   ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
 ];
 
+/// Consola de bolsillo.
+const lcdBitmap = [
+  '.#######.',
+  '.#.....#.',
+  '.#.....#.',
+  '.#.....#.',
+  '.#######.',
+  '.##.####.',
+  '.#...#.#.',
+  '.##.####.',
+  '.#######.',
+];
+
 // Iconos de las pantallas de unidades y de privacidad.
 const thermometerBitmap = [
   '...###...',

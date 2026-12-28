@@ -1,9 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- La precisa, para no confundir la ciudad con la de al lado; Android deja dar solo la
-         aproximada. Nunca en segundo plano. -->
+         aproximada. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Solo para «Seguir mi ubicación», apagada al instalar: que los widgets cambien de
+         ciudad con la app cerrada. Se pide aparte y después de explicarlo. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <!-- Los avisos de lluvia y la notificación del tiempo, si se encienden: entonces pregunta. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Para actualizar con la app cerrada: saber si hay red y seguir tras reiniciar. -->

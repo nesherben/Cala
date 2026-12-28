@@ -12,6 +12,9 @@
     <string name="pet_wants_fish">Cala tiene hambre: darle un pez</string>
     <string name="pet_stroke">Hacerle mimos</string>
     <string name="pet_butterfly">Soltar una mariposa</string>
+    <string name="pet_firefly">Soltar una luciérnaga</string>
+    <string name="pet_drop">Que le caiga una gota</string>
+    <string name="pet_flake">Que le caiga un copo</string>
     <string name="pet_yarn">Tirarle un ovillo</string>
     <string name="pet_fish">Darle un pez</string>
     <string name="journal_label">Diario de Cala</string>

@@ -9,7 +9,9 @@ import '../../core/strings.dart';
 import '../../domain/landscape.dart';
 import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
+import '../../domain/sky_sign.dart';
 import '../../domain/sound_mix.dart';
+import '../../scene/bitmaps.dart';
 import '../../scene/palettes.dart';
 import '../../scene/pixel_scene.dart';
 import '../../scene/scene_colors.dart';
@@ -28,8 +30,10 @@ import '../update/update_controller.dart';
 import '../update/update_notice.dart';
 import '../widgets/motion.dart';
 import '../widgets/scene_theme.dart';
+import '../widgets/sky_icon.dart';
 import 'feast_controller.dart';
 import 'home_controller.dart';
+import 'lcd_controller.dart';
 import 'refresh_strip.dart';
 import 'home_state.dart';
 import 'weather_panel.dart';
@@ -51,7 +55,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// altura.
   static const _headerTop = 6.0;
 
-  final _colors = ValueNotifier(SceneColors(ScenePalette.day));
+  final _colors = ValueNotifier(SceneColors(ScenePalette.day.shown));
   final _headerKey = GlobalKey();
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
@@ -97,8 +101,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ((p.lat * 10).round(), (p.lon * 10).round());
 
   void _takeColors() {
-    final scene = ref.read(sceneProvider);
-    if (scene == null) return;
+    final scene =
+        ref.read(sceneProvider) ??
+        (ref.read(homeProvider).place == null
+            ? _welcomeScene()
+            : _emptyScene());
     final state = SceneState()..advance(scene, snap: true);
     _colors.value = SceneColors(ScenePalette.forState(state));
   }
@@ -139,6 +146,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // El permiso se puede haber quitado en los ajustes del móvil.
         unawaited(ref.read(weatherNoticeOnProvider.notifier).refresh());
         unawaited(ref.read(weatherAlertsOnProvider.notifier).refresh());
+        unawaited(ref.read(followHereProvider.notifier).refresh());
         unawaited(ref.read(batteryStateProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
         unawaited(ref.read(backupProvider.notifier).catchUp());
@@ -239,6 +247,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.listen(sceneProvider, (_, _) {
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) _takeColors();
     });
+    // Detrás de «Ajustes» no llega ninguna paleta nueva.
+    ref.listen(lcdProvider, (_, _) => _takeColors());
     // Al elegir la primera ciudad, la pantalla nueva empieza por arriba.
     ref.listen(homeProvider.select((s) => s.place == null), (_, none) {
       if (!none && _scroll.hasClients) _scroll.jumpTo(0);
@@ -474,9 +484,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           top: MediaQuery.paddingOf(context).top + _headerTop,
           left: _margin,
           right: 8,
-          child: _header(context, state, subtitle, degrees),
+          child: _header(
+            context,
+            state,
+            subtitle,
+            degrees,
+            _signOf(view, scene),
+          ),
         ),
       ],
+    );
+  }
+
+  /// El dibujo del tiempo de la hora que se mira, el mismo que en los widgets.
+  static SkySign? _signOf(ForecastView? view, SceneParams? scene) {
+    final point = view?.point;
+    if (point == null || scene == null) return null;
+    final middle = scene.hour + .5;
+    return SkySign.ofHour(
+      point,
+      dark: middle < scene.sunrise || middle > scene.sunset,
     );
   }
 
@@ -485,6 +512,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     HomeState state,
     String subtitle,
     int? degrees,
+    SkySign? sign,
   ) {
     final t = SceneTheme.of(context), place = state.place;
     final outline = pixelOutline(t.back),
@@ -516,10 +544,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       const SizedBox(height: 2),
       Swap(
-        subtitle,
-        child: Text(
-          subtitle,
-          style: pixelText(18, t.text).copyWith(shadows: outline),
+        (subtitle, sign),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            if (sign != null)
+              // A la altura de la primera línea, y crece con la letra.
+              SizedBox(
+                height: scaler.scale(18) * 1.25,
+                child: Center(
+                  widthFactor: 1,
+                  child: PixelIcon(
+                    signBitmaps[sign]!,
+                    color: t.text,
+                    outline: t.back,
+                    size: scaler.scale(18),
+                  ),
+                ),
+              ),
+            Flexible(
+              child: Text(
+                subtitle,
+                style: pixelText(18, t.text).copyWith(shadows: outline),
+              ),
+            ),
+          ],
         ),
       ),
     ];

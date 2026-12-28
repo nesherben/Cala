@@ -9,6 +9,7 @@ import 'cat_play.dart';
 import 'detail.dart';
 import 'detail_canvas.dart';
 import 'painters/digit_painter.dart';
+import 'lcd.dart';
 import 'palettes.dart';
 import 'pixel_sweep.dart';
 import 'scene_colors.dart';
@@ -79,6 +80,7 @@ class _PixelSceneState extends State<PixelScene> {
   PixelSweep? _sweep;
   bool _emptied = false;
   double _pixel = 2;
+  bool _lcd = lcd;
   bool _busy = false, _first = true, _still = false, _pending = false;
 
   @override
@@ -132,6 +134,7 @@ class _PixelSceneState extends State<PixelScene> {
     // Parada, por ejemplo fuera de la vista, también cambia los colores.
     if (!_moving &&
         (old.params != widget.params ||
+            _lcd != lcd ||
             old.temperatureTop != widget.temperatureTop)) {
       _renderStill();
     }
@@ -163,6 +166,7 @@ class _PixelSceneState extends State<PixelScene> {
       return;
     }
     _busy = true;
+    _lcd = lcd;
     if (_still) _state.windRun = _state.windDrift = null;
     final watch = Stopwatch()..start();
     final still = _first || !_moving;

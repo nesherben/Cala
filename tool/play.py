@@ -22,12 +22,14 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Notificaciones nuevas: cada una es un dibujo de Cala, con la escena de lo que viene.\n"
-    "Los avisos del tiempo van juntos en un solo ajuste: lluvia, tormenta, nieve, viento, calor, heladas o el sol que vuelve.\n"
-    "La notificación fija lleva ahora el icono del gato.",
-    "en-US": "New notifications: each one is a Cala drawing, with the scene that is on its way.\n"
-    "Weather alerts are now a single setting: rain, storms, snow, wind, heat, frost or the sun coming back.\n"
-    "The permanent notification now shows the cat icon.",
+    "es-ES": "Seguir mi ubicación: si la enciendes, los widgets cambian solos de ciudad contigo. Viene apagada.\n"
+    "Pantalla LCD: todo en un solo tono, para descansar la vista.\n"
+    "Resumen del día y avisos de aire, sol fuerte y polen, con horario a elegir.\n"
+    "Ajustes más ordenados, mariposa nueva y Cala más tranquila en su widget.",
+    "en-US": "Follow my location: turn it on and widgets switch city with you. Off by default.\n"
+    "LCD screen: everything in a single tone, to rest your eyes.\n"
+    "Daily summary and alerts for air, strong sun and pollen, at the hours you choose.\n"
+    "Tidier settings, a new butterfly and a calmer Cala in its widget.",
 }
 
 

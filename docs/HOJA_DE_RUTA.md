@@ -39,6 +39,17 @@ Las fechas dejan hueco para que pruebes y apruebes cada fase. Si vas más rápid
 
 Google puede tardar en revisar la primera versión. Para salir a producción pide 12 probadores durante 14 días seguidos y luego revisa la solicitud, normalmente en 7 días o menos.
 
+### Versión 1.22.0: antes del 9 de enero
+
+El 28-12-2026 el usuario decidió enviarla antes del 9 de enero, el día en que le han dicho que sale la app, después de haber pensado dejarla para más tarde. Riesgo avisado: «Seguir mi ubicación» lleva un permiso que Google revisa aparte y puede retrasar la salida. Pasos, por orden:
+
+1. Publicar la política de privacidad nueva (`docs/tienda/privacidad.html`): sale sola al llegar a `master`.
+2. Subir la versión a Play en borrador: la declaración del permiso solo se puede rellenar con una versión que lo lleve.
+3. En Play Console, rellenar la declaración con el texto de `docs/tienda/ficha.md` y el enlace al vídeo (`cala-background-location.mp4`, en el Drive del usuario): antes hay que dejar que lo abra quien tenga el enlace. Repasar también «Seguridad de los datos».
+4. Cambiar en la ficha las capturas rehechas.
+5. Enviarla a revisión y publicarla en GitHub.
+6. Probar «Seguir mi ubicación» en un móvil de verdad, moviéndose.
+
 ### Versión 1.18
 
 Pedida por el usuario el 26-12-2026. Una fase cada vez; cada una se enseña antes de programarla y se aprueba al acabar. El detalle está en `FUNCIONES.md`. El color por estación (F26) queda para otro día.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/battery.dart';
+import '../../domain/alert_plan.dart';
 import '../providers.dart';
 
 /// Si está encendido, y si Android no ha dejado encenderlo.
@@ -14,6 +15,11 @@ final weatherNoticeOnProvider = NotifierProvider<NotifyController, NotifyState>(
 
 final weatherAlertsOnProvider = NotifierProvider<NotifyController, NotifyState>(
   WeatherAlertsController.new,
+);
+
+/// «Seguir mi ubicación». Quien la enciende tiene que haberla explicado antes.
+final followHereProvider = NotifierProvider<NotifyController, NotifyState>(
+  FollowHereController.new,
 );
 
 /// Si el ahorro de batería estorba. Se vuelve a mirar al volver a la aplicación.
@@ -34,6 +40,38 @@ class BatteryController extends Notifier<BatteryState> {
   }
 }
 
+/// El horario y los avisos de más.
+final alertPlanProvider = NotifierProvider<AlertPlanController, AlertPlan>(
+  AlertPlanController.new,
+);
+
+class AlertPlanController extends Notifier<AlertPlan> {
+  bool _touched = false;
+
+  @override
+  AlertPlan build() {
+    unawaited(_load());
+    return usualPlan;
+  }
+
+  Future<void> _load() async {
+    final saved = await ref.read(weatherAlertsProvider).plan();
+    // Lo que se acaba de tocar manda sobre lo guardado.
+    if (ref.mounted && !_touched) state = saved;
+  }
+
+  Future<void> change({int? from, int? to, bool? daily, bool? air}) {
+    _touched = true;
+    state = (
+      from: from ?? state.from,
+      to: to ?? state.to,
+      daily: daily ?? state.daily,
+      air: air ?? state.air,
+    );
+    return ref.read(weatherAlertsProvider).setPlan(state);
+  }
+}
+
 class WeatherAlertsController extends NotifyController {
   @override
   Future<bool> isOn() => ref.read(weatherAlertsProvider).isOn();
@@ -48,7 +86,14 @@ class WeatherNoticeController extends NotifyController {
   Future<bool> set(bool on) => ref.read(weatherNoticeProvider).set(on);
 }
 
-/// Lo que necesita permiso para notificar.
+class FollowHereController extends NotifyController {
+  @override
+  Future<bool> isOn() => ref.read(locationProvider).follows();
+  @override
+  Future<bool> set(bool on) => ref.read(locationProvider).setFollows(on);
+}
+
+/// Lo que necesita un permiso para encenderse.
 abstract class NotifyController extends Notifier<NotifyState> {
   Future<bool> isOn();
   Future<bool> set(bool on);

@@ -22,6 +22,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.util.TimeZone
 
 /**
  * Actualizaciones con la aplicación cerrada: solo si hay un widget puesto, el fondo de Cala,
@@ -34,6 +35,7 @@ object Background {
     private const val CHANNEL = "news"
     private const val NOTICE = 1
     private const val NEWS = 3
+    private const val DAILY = 4
 
     private fun prefs(context: Context) =
         context.getSharedPreferences("background", Context.MODE_PRIVATE)
@@ -66,10 +68,31 @@ object Background {
             .areNotificationsEnabled()
     }
 
+    private fun granted(context: Context, permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    fun canLocate(context: Context) =
+        granted(context, Manifest.permission.ACCESS_COARSE_LOCATION) ||
+            granted(context, Manifest.permission.ACCESS_FINE_LOCATION)
+
+    /** También con la aplicación cerrada: desde Android 10 es un permiso aparte. */
+    fun canLocateClosed(context: Context) = canLocate(context) &&
+        (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            granted(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION))
+
+    /** «Seguir mi ubicación». Con el permiso quitado cuenta como apagado. */
+    fun followsHere(context: Context) =
+        prefs(context).getBoolean("follow", false) && canLocateClosed(context)
+
+    fun setFollow(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean("follow", on && canLocateClosed(context)).apply()
+        plan(context)
+    }
+
     private fun needed(context: Context) = CalaWidget.anyPlaced(context) ||
         CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context)
 
-    /** Cada hora con los avisos; cada tres para lo demás. No reinicia la cuenta. */
+    /** Cada hora con los avisos o si se sigue al móvil; cada tres para lo demás. No reinicia la cuenta. */
     fun plan(context: Context) {
         try {
             val jobs = context.getSystemService(JobScheduler::class.java)
@@ -78,7 +101,7 @@ object Background {
                 jobs.cancel(JOB)
                 return
             }
-            val every = if (alerts) HOUR else 3 * HOUR
+            val every = if (alerts || followsHere(context)) HOUR else 3 * HOUR
             if (jobs.getPendingJob(JOB)?.intervalMillis == every) return
             jobs.schedule(
                 JobInfo.Builder(JOB, ComponentName(context, RefreshJob::class.java))
@@ -117,6 +140,9 @@ object Background {
                 val main = Handler(Looper.getMainLooper())
                 CalaWidget.updateAll(context) { main.post { result.success(null) } }
             }
+            "timezone" -> result.success(TimeZone.getDefault().id)
+            "placeName" -> PlaceNames.find(context, call.arguments as List<*>, result)
+            "followHere" -> result.success(followsHere(context))
             "weatherNotice" -> result.success(WeatherNotice.isOn(context))
             "lastRainAlert" -> result.success(prefs(context).getLong("last", 0))
             "showRainAlert" -> {
@@ -126,8 +152,18 @@ object Background {
             "battery" -> result.success(battery(context))
             "weatherAlerts" -> result.success(alertsOn(context))
             "lastWeatherNews" -> result.success(prefs(context).getString("lastNews", null))
+            "alertPlan" -> result.success(prefs(context).getString("plan", null))
+            "setAlertPlan" -> {
+                prefs(context).edit().putString("plan", call.arguments as String).apply()
+                result.success(null)
+            }
+            "lastDailyWeather" -> result.success(prefs(context).getString("lastDaily", null))
+            "showDailyWeather" -> {
+                showUntil(context, call, DAILY, "lastDaily")
+                result.success(null)
+            }
             "showWeatherNews" -> {
-                showNews(context, call)
+                showUntil(context, call, NEWS, "lastNews")
                 result.success(null)
             }
             else -> return false
@@ -143,11 +179,12 @@ object Background {
         prefs(context).edit().putLong("last", start).apply()
     }
 
-    private fun showNews(context: Context, call: MethodCall) {
+    /** Enseña el aviso y anota en [key] cuál ha sido. */
+    private fun showUntil(context: Context, call: MethodCall, id: Int, key: String) {
         if (!alertsOn(context)) return
         val until = call.argument<Number>("until")!!.toLong()
-        show(context, call, NEWS, R.drawable.ic_cat, until)
-        prefs(context).edit().putString("lastNews", call.argument<String>("last")).apply()
+        show(context, call, id, R.drawable.ic_cat, until)
+        prefs(context).edit().putString(key, call.argument<String>("last")).apply()
     }
 
     private fun show(context: Context, call: MethodCall, id: Int, icon: Int, until: Long) {

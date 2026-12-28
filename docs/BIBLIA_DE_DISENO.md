@@ -29,7 +29,7 @@ Todo se dibuja así y en este orden, sea un monte, una casa o un objeto:
 - **Módulo constante.** Un píxel lógico se representa como un bloque cuadrado de 5×5 en el arte de referencia. En otros tamaños se conserva la misma cuadrícula y la proporción 1:1. Los puntos que determinan bloques visibles, sus anclajes y sus dimensiones son enteros: nunca colocar un píxel a media celda.
 - **Siluetas sencillas.** Los adornos se reconocen por su contorno y unos pocos bloques de color, no por volumen realista, curvas suaves o muchos brillos. Sencillo no es plano: los objetos llevan luz y sombra en trama. Reducir el detalle antes de reducir la legibilidad.
 - **La sombra se funde.** En lo redondo (tazas, cojines, ovillos, cuencos) la luz pasa a la sombra en trama a lo ancho de toda la forma, pasando por los tonos intermedios: ni dos bloques cortados, ni una franja estrecha de puntos. El corte seco es solo para las aristas de verdad: una caja, una casa, una roca.
-- **Paleta compartida.** La escena usa sus cinco tonos y la luz del sol o de la luna. No se introducen colores aislados (la única excepción son las motas verdes del polen) ni sombras que contradigan esa luz.
+- **Paleta compartida.** La escena usa sus cinco tonos y la luz del sol o de la luna. No se introducen colores aislados (la única excepción son las motas verdes del polen, del tono de los demás con la pantalla LCD) ni sombras que contradigan esa luz.
 - **Composición estable.** Cala, los paisajes y los adornos conservan sus posiciones relativas. Un detalle nuevo no debe tapar la cara, los objetos del tiempo ni elementos importantes de la escena.
 - **Movimiento sin saltos.** Los adornos respetan el estado de la escena y sus transiciones; no aparecen ni desaparecen de golpe al cambiar la hora o el tiempo.
 
@@ -47,7 +47,7 @@ Todo se dibuja así y en este orden, sea un monte, una casa o un objeto:
 - Cala es siempre el mismo gato: la silueta de la app manda. La de su widget (una vez y media mayor) y la de los widgets pequeños (14×15) la copian en celdas enteras, sin estirarla ni encogerla. Nada de mejillas redondas, ojos grandes ni contornos de luz: se probó y quedaba demasiado realista (petición del usuario, 26-12-2026).
 - En su widget, los ojos de la app se le ven también de día.
 - Lo que lleva al cuello va rodeado de gato por todas partes; si toca el borde, parece un hueco.
-- El accesorio se dibuja en la cuadrícula base de `ToneBuffer`, como el resto del gato. `details` es para elementos que deliberadamente necesitan un nivel más fino, como la mariposa y la luciérnaga; no para dar bordes suaves a una pieza normal. En los motivos nuevos y sus retoques no se usan puntos a media celda: todos los anclajes y bloques visibles caen en enteros.
+- El accesorio se dibuja en la cuadrícula base de `ToneBuffer`, como el resto del gato. `details` es para elementos que deliberadamente necesitan un nivel más fino, como la luciérnaga; no para dar bordes suaves a una pieza normal. En los motivos nuevos y sus retoques no se usan puntos a media celda: todos los anclajes y bloques visibles caen en enteros.
 - Tiene que leerse pequeño, sencillo y de un vistazo, dejando visible la expresión del gato.
 - El gorro de Navidad es la referencia de escala: dibujo de 13×7 celdas, ribete y pompón en bloques claros, cuerpo simple y calado hasta la frente. No se modela como tela real.
 - El paraguas sigue mandando sobre los gorros. Los cambios de postura del gato deben mantener el accesorio sujeto a la cabeza, sin flotación ni saltos.

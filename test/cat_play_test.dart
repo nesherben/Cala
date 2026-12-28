@@ -82,31 +82,48 @@ void main() {
   });
 
   test('de día viene una mariposa y de noche una luciérnaga', () {
-    final engine = SceneEngine(216, 278);
-    Set<int> inks(double hour) {
-      final s = SceneState()
-        ..advance(
-          SceneParams(
-            hour: hour,
-            sky: SkyKind.clear,
-            cloud: 0,
-            windKmh: 5,
-            feelsLike: 22,
-            sunrise: 7,
-            sunset: 20,
-          ),
-          snap: true,
-        );
-      engine.render(s, 10, play: CatPlay());
-      final x = engine.details.map((d) => d.dx);
-      // Menos de la mitad que la cabeza del gato.
-      expect(x.reduce(math.max) - x.reduce(math.min), lessThan(14));
-      return {for (final d in engine.details) d.ink};
+    SceneState at(double hour) => SceneState()
+      ..advance(
+        SceneParams(
+          hour: hour,
+          sky: SkyKind.clear,
+          cloud: 0,
+          windKmh: 5,
+          feelsLike: 22,
+          sunrise: 7,
+          sunset: 20,
+        ),
+        snap: true,
+      );
+    // En la pantalla y donde Cala mide menos.
+    for (final (w, h) in const [(216, 278), (108, 185)]) {
+      final engine = SceneEngine(w, h), day = at(13);
+      for (final seconds in [9.5, 10.0]) {
+        engine.render(day, seconds);
+        final alone = Uint32List.fromList(engine.pixels);
+        final play = CatPlay();
+        engine.render(day, seconds, play: play);
+        // En las celdas de la escena, sin puntos finos.
+        expect(engine.details, isEmpty);
+        // Lo que hay sobre las orejas.
+        final xs = <int>[], ys = <int>[];
+        for (var y = 0; y < play.top.floor(); y++) {
+          for (var x = 0; x < w; x++) {
+            if (engine.pixels[y * w + x] == alone[y * w + x]) continue;
+            xs.add(x);
+            ys.add(y);
+          }
+        }
+        // Más estrecha que la cabeza, y apoyada en la oreja: sin hueco debajo.
+        expect(xs.reduce(math.max) - xs.reduce(math.min), lessThan(9));
+        expect(ys.reduce(math.max), play.top.floor() - 1);
+      }
     }
-
-    // La mariposa lleva el cuerpo y el borde oscuros; la bola, solo luz.
-    expect(inks(13), containsAll([0, 2, 3, 4]));
-    expect(inks(23), {2, 3, 4});
+    // La bola, solo luz, y fina.
+    final engine = SceneEngine(216, 278)..render(at(23), 10, play: CatPlay());
+    final x = engine.details.map((d) => d.dx);
+    expect(x.reduce(math.max) - x.reduce(math.min), lessThan(14));
+    expect({for (final d in engine.details) d.ink}, {2, 3, 4});
     // Sin gato que juegue no viene nadie.
     engine.render(SceneState(), 10);
     expect(engine.details, isEmpty);
@@ -405,6 +422,52 @@ void main() {
       expect(petAsks(state(SkyKind.cloudy, hour: 15)), isFalse);
       expect(petAsks(state(SkyKind.clear, hour: 23)), isFalse);
       expect(petAsks(state(SkyKind.storm, hour: 12)), isFalse);
+    });
+
+    test('tranquilo, en la calma solo mueve la cola', () {
+      final across = petSheet.$1;
+      for (final (name, s) in [
+        ('saludo', state(SkyKind.cloudy, hour: 8.5)),
+        ('mariposa', state(SkyKind.clear, felt: 23)),
+        ('miradas', state(SkyKind.cloudy, felt: 12, hour: 17)),
+      ]) {
+        expect(petCalm(s), isTrue, reason: name);
+        final strip = petStrip(s, moods: const [PetMood.rest]);
+        // Lo que cambia respecto a la primera imagen, con la cola aparte.
+        int moved(int i) {
+          var n = 0;
+          for (var y = 0; y < petHeight; y++) {
+            for (var x = 0; x < 74; x++) {
+              if (strip[y * across + x] !=
+                  strip[y * across + i * petWidth + x]) {
+                n++;
+              }
+            }
+          }
+          return n;
+        }
+
+        for (var i = 1; i < 4; i++) {
+          expect(moved(i), 0, reason: '$name, imagen $i');
+        }
+        expect(moved(6), greaterThan(12), reason: name);
+      }
+      for (final (name, s) in [
+        ('lluvia', state(SkyKind.rain)),
+        ('tormenta', state(SkyKind.storm)),
+        ('nieve', state(SkyKind.snow, felt: 3)),
+        ('calor', state(SkyKind.clear, felt: 36)),
+        ('dormido', state(SkyKind.clear, hour: 23)),
+      ]) {
+        expect(petCalm(s), isFalse, reason: name);
+      }
+    });
+
+    test('se dice lo que viene al tocar el aire', () {
+      expect(petLure(state(SkyKind.clear)), isNull);
+      expect(petLure(state(SkyKind.clear, hour: 23)), 'firefly');
+      expect(petLure(state(SkyKind.rain, hour: 23)), 'drop');
+      expect(petLure(state(SkyKind.snow, felt: -5)), 'flake');
     });
 
     test('el widget cuenta cada estado con imágenes distintas', () {

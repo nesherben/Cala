@@ -95,6 +95,7 @@ class PixelButton extends StatelessWidget {
     required this.onPressed,
     this.framed = false,
     this.filled = false,
+    this.tight = false,
     this.shadows,
     this.semanticsLabel,
     this.icon,
@@ -106,6 +107,9 @@ class PixelButton extends StatelessWidget {
   final List<String>? icon;
   final VoidCallback? onPressed;
   final bool framed, filled;
+
+  /// Con menos margen a los lados, para que quepan más en una fila.
+  final bool tight;
   final List<Shadow>? shadows;
 
   /// Lo que lee TalkBack, si el texto solo no se entiende.
@@ -119,7 +123,8 @@ class PixelButton extends StatelessWidget {
           label,
           pixelText(17, Colors.white).copyWith(fontFamily: 'CalaPixel'),
         ) +
-        (icon == null ? 26 : 52),
+        (icon == null ? 26 : 52) -
+        (tight ? 12 : 0),
   );
 
   @override
@@ -139,7 +144,7 @@ class PixelButton extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: tight ? 6 : 12, vertical: 8),
         backgroundColor: filled ? t.text : null,
         foregroundColor: color,
         disabledForegroundColor: filled ? t.back : t.soft,

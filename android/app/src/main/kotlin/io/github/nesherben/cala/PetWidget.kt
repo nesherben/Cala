@@ -92,6 +92,17 @@ class PetWidget : CalaWidget() {
             R.id.pet_6, R.id.pet_7, R.id.pet_8, R.id.pet_9, R.id.pet_10, R.id.pet_11,
         )
 
+        /**
+         * En reposo, a 300 ms: la cola va y viene ocho veces, con las cuatro primeras imágenes de
+         * ida y vuelta, y después pasan las doce, con el gesto. Dieciocho segundos en total.
+         */
+        private val calmOrder = List(8) { listOf(0, 1, 2, 3, 2, 1) }.flatten() + (0..11)
+
+        private fun calmFrames(context: Context): List<Int> {
+            val ids = context.resources.obtainTypedArray(R.array.pet_calm)
+            return List(ids.length()) { ids.getResourceId(it, 0) }.also { ids.recycle() }
+        }
+
         @Volatile
         private var taps = 0
         private var eager = 0
@@ -118,11 +129,25 @@ class PetWidget : CalaWidget() {
                 val playful = painter.hasPet
                 val playing = mood != RESTING && mood != NAP
                 // Dentro de otra vista, para que cada vez empiece por la primera imagen.
+                val calm = mood == RESTING && wish == null && painter.petCalm && !still &&
+                    images.size == frames.size
                 val show = RemoteViews(
-                    context.packageName, if (playing) R.layout.cala_pet_quick else R.layout.cala_pet_slow,
+                    context.packageName,
+                    when {
+                        playing -> R.layout.cala_pet_quick
+                        calm -> R.layout.cala_pet_calm
+                        else -> R.layout.cala_pet_slow
+                    },
                 ).apply {
                     // Sin animaciones, siempre la misma imagen: jugando, la del centro.
                     val fixed = if (playing) images.size * 5 / 12 else 0
+                    if (calm) {
+                        // La misma imagen en varios huecos viaja una sola vez.
+                        calmFrames(context).forEachIndexed { i, view ->
+                            setImageViewBitmap(view, images[calmOrder[i]])
+                        }
+                        return@apply
+                    }
                     frames.forEachIndexed { i, view ->
                         setImageViewBitmap(view, images[if (still) fixed else i % images.size])
                     }
@@ -144,7 +169,8 @@ class PetWidget : CalaWidget() {
                     for ((view, game, name) in zones) {
                         setOnClickPendingIntent(view, touchIntent(context, game, wish != null))
                         // Si pide algo, se le concede toque donde se toque.
-                        if (name != 0) setContentDescription(view, context.getString(wish?.label ?: name))
+                        val label = if (name == R.string.pet_butterfly) painter.petLure else name
+                        if (name != 0) setContentDescription(view, context.getString(wish?.label ?: label))
                     }
                     setOnClickPendingIntent(R.id.pet_top, openIntent(context, painter.pin))
                     setOnClickPendingIntent(R.id.pet_frames, openIntent(context, painter.pin))

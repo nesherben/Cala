@@ -9,6 +9,7 @@ import 'package:cala/data/background_refresh.dart';
 import 'package:cala/data/diary_store.dart';
 import 'package:cala/data/festive_store.dart';
 import 'package:cala/data/landscape_store.dart';
+import 'package:cala/data/location_service.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/data/notice_picture.dart';
 import 'package:cala/data/place_store.dart';
@@ -17,6 +18,8 @@ import 'package:cala/data/weather_alerts.dart';
 import 'package:cala/data/weather_repository.dart';
 import 'package:cala/data/widget_cities.dart';
 import 'package:cala/data/widget_publisher.dart';
+import 'package:cala/domain/air.dart';
+import 'package:cala/domain/alert_plan.dart';
 import 'package:cala/domain/diary.dart';
 import 'package:cala/domain/forecast.dart';
 import 'package:cala/domain/place.dart';
@@ -42,10 +45,17 @@ HourPoint hour(
   double mm = 1,
   double temp = 12,
   double gust = 20,
+  double? aqi,
+  double? uv,
+  int? pollen,
 }) => HourPoint(
   timeUtc: noon.add(Duration(hours: i)),
   temp: temp,
   gustKmh: gust,
+  aqi: aqi,
+  uv: uv,
+  pollen: pollen,
+  pollenKind: pollen == null ? null : Pollen.olive,
   feelsLike: 11,
   humidity: 60,
   cloud: 50,
@@ -84,10 +94,36 @@ Forecast forecast(
 const dry = SkyKind.cloudy, wet = SkyKind.rain;
 
 class _Places implements PlaceStore {
+  SavedPlaces? places = (all: [valencia], active: 0);
+  final written = <SavedPlaces>[];
   @override
-  Future<SavedPlaces?> read() async => (all: [valencia], active: 0);
+  Future<SavedPlaces?> read() async => places;
   @override
-  Future<void> write(SavedPlaces places) async {}
+  Future<void> write(SavedPlaces places) async =>
+      written.add(this.places = places);
+}
+
+class _Location implements LocationService {
+  bool on = false;
+  int looked = 0;
+  Place? here;
+  String? town;
+  @override
+  bool precise = true;
+  @override
+  Future<bool> follows() async => on;
+  @override
+  Future<bool> setFollows(bool on) async => this.on = on;
+  @override
+  Future<Place?> current({bool closed = false}) async {
+    looked++;
+    return here;
+  }
+
+  @override
+  Future<String?> nameOf(Place place) async => town;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 class _Units implements UnitsStore {
@@ -114,8 +150,13 @@ class _Landscape implements LandscapeStore {
 class _Repository implements WeatherRepository {
   _Repository(this.load_);
   final WeatherLoad load_;
+  final asked = <Place>[];
   @override
-  Future<WeatherLoad> load(Place place) async => load_;
+  Future<WeatherLoad> load(Place place) async {
+    asked.add(place);
+    return load_;
+  }
+
   @override
   Future<Forecast?> saved(Place place) async => null;
   @override
@@ -139,6 +180,29 @@ class _Publisher implements WidgetPublisher {
 }
 
 class _Alerts implements WeatherAlerts {
+  AlertPlan plan_ = usualPlan;
+  String? dailyBefore;
+  final daily = <String>[];
+  @override
+  Future<AlertPlan> plan() async => plan_;
+  @override
+  Future<void> setPlan(AlertPlan plan) async => plan_ = plan;
+  @override
+  Future<String?> lastDaily() async => dailyBefore;
+  @override
+  Future<void> showDaily(
+    String title,
+    String text, {
+    required String id,
+    required DateTime until,
+    required String channel,
+    NoticePicture? picture,
+  }) async {
+    pictures.add(picture);
+    daily.add('$title. $text');
+    dailyBefore = id;
+  }
+
   bool on = true;
   DateTime? rainBefore;
   LastNews? newsBefore;
@@ -272,6 +336,31 @@ void main() {
       expect(at(late, 15, SkySign.clear), isNull);
       expect(at(DateTime.utc(2026, 12, 24, 10, 5), 8), isNull);
     });
+    test('aire, sol y polen, el primer día que llegan', () {
+      // De ayer a hoy, a las 12 en Valencia.
+      final midday = DateTime.utc(2026, 12, 24, 11, 5);
+      final shift = noon.difference(DateTime.utc(2026, 12, 24, 11)).inHours;
+      WeatherNews? at(
+        HourPoint Function(int i, bool today) make, {
+        bool air = true,
+      }) => weatherNews(
+        forecast([
+          for (var i = -36; i <= 30; i++) make(i - shift, i >= -11 && i < 13),
+        ]),
+        midday,
+        air: air,
+      );
+      final bad = at((i, d) => hour(i, dry, aqi: d ? 95 : 30));
+      expect((bad?.kind, bad?.value), (NewsKind.air, 95));
+      expect(at((i, d) => hour(i, dry, uv: d ? 8.6 : 5))?.kind, NewsKind.uv);
+      final pollen = at((i, d) => hour(i, dry, pollen: d ? 3 : 1));
+      expect((pollen?.kind, pollen?.plant), (NewsKind.pollen, Pollen.olive));
+      // Igual que ayer, por debajo, sin datos de ayer o apagado, nada.
+      expect(at((i, d) => hour(i, dry, aqi: 95, uv: 9, pollen: 3)), isNull);
+      expect(at((i, d) => hour(i, dry, aqi: 79, uv: 7, pollen: 2)), isNull);
+      expect(at((i, d) => hour(i, dry, aqi: d ? 95 : null)), isNull);
+      expect(at((i, d) => hour(i, dry, aqi: d ? 95 : 30), air: false), isNull);
+    });
     test('uno al día, salvo que venga algo más importante', () {
       final last = (kind: NewsKind.gale, at: now);
       bool worth(NewsKind k, int h) =>
@@ -286,12 +375,17 @@ void main() {
   group('con la app cerrada', () {
     late _Alerts alerts;
     late _Publisher publisher;
+    late _Location location;
+    late _Places places;
+    late _Repository repository;
     late Directory folder;
     setUp(() {
       folder = Directory.systemTemp.createTempSync('cala_cities');
       addTearDown(() => folder.deleteSync(recursive: true));
       alerts = _Alerts();
       publisher = _Publisher();
+      location = _Location();
+      places = _Places();
     });
     Future<void> run({
       DateTime? now,
@@ -299,13 +393,14 @@ void main() {
       List<HourPoint>? hours,
       Units units = const Units(),
     }) {
-      final repository = _Repository((
+      repository = _Repository((
         forecast: forecast(hours ?? [hour(0, dry), hour(1, wet)]),
         failure: failure,
         downloaded: failure == null,
       ));
       return BackgroundRefresh(
-        places: _Places(),
+        location: location,
+        places: places,
         units: _Units(),
         festive: _Festive(),
         landscape: _Landscape(),
@@ -317,6 +412,71 @@ void main() {
         usualUnits: units,
       ).run();
     }
+
+    group('seguir la ubicación', () {
+      Place at(double lat, [String? spot]) => Place(
+        name: Place.hereName,
+        lat: lat,
+        lon: -.38,
+        timezone: 'Europe/Madrid',
+        isHere: true,
+        spot: spot,
+      );
+      setUp(() {
+        places.places = (all: [at(39.47, 'València'), valencia], active: 0);
+        location
+          ..on = true
+          ..here = at(40.42)
+          ..town = 'Madrid';
+      });
+
+      test('al moverse, pide el tiempo del sitio nuevo y lo guarda', () async {
+        await run();
+        expect(repository.asked.first.name, 'Madrid');
+        expect(places.written.single.all.first.lat, 40.42);
+        expect(places.written.single.all.last, valencia);
+        expect(
+          File('${folder.path}/widget_cities.json').readAsStringSync(),
+          contains('Madrid'),
+        );
+      });
+
+      test('apagado, ni mira dónde está', () async {
+        location.on = false;
+        await run();
+        expect(location.looked, 0);
+        expect(places.written, isEmpty);
+      });
+
+      test('si nada la enseña, tampoco; fijada en un widget, sí', () async {
+        places.places = (all: places.places!.all, active: 1);
+        await run();
+        expect(location.looked, 0);
+        File('${folder.path}/widget_pins.json')
+            .writeAsStringSync('{"7":"here"}');
+        await run();
+        expect(places.written.single.all.first.name, 'Madrid');
+        expect(places.written.single.active, 1);
+      });
+
+      test('sin red se queda la de antes', () async {
+        await run(failure: WeatherFailure.offline);
+        expect(places.written, isEmpty);
+      });
+
+      test('cerca: solo cambia el nombre, y solo con la precisa', () async {
+        location
+          ..here = at(39.48)
+          ..town = 'Mislata'
+          ..precise = false;
+        await run();
+        expect(places.written, isEmpty);
+        location.precise = true;
+        await run();
+        expect(places.written.single.all.first.name, 'Mislata');
+        expect(places.written.single.all.first.lat, 39.47);
+      });
+    });
 
     test('prepara también la ciudad fija de un widget', () async {
       final id = WidgetCities.idOf(valencia);
@@ -407,6 +567,67 @@ void main() {
       await run(hours: [hour(0, dry), hour(1, SkyKind.storm)]);
       expect(alerts.rain, hasLength(1));
       expect(alerts.news, isEmpty);
+    });
+    test(
+      'el resumen de hoy por la mañana y el de mañana por la noche',
+      () async {
+        final all = [
+          for (var i = -60; i <= 40; i++)
+            i == 30 ? hour(i, wet) : hour(i, dry, chance: 5),
+        ];
+        DateTime at(int h) => DateTime(2026, 12, 24, h, 5).toUtc();
+        // Apagado de serie.
+        await run(now: at(9), hours: all);
+        expect(alerts.daily, isEmpty);
+        alerts.plan_ = readPlan('7 22 1 1');
+        for (final h in [6, 9, 10, 15, 20, 21, 22]) {
+          await run(now: at(h), hours: all);
+        }
+        expect(alerts.daily, hasLength(2));
+        expect(
+          alerts.daily.first,
+          'Hoy en Valencia, de 5° a 15°. Nubes y claros. Sin lluvia prevista.',
+        );
+        expect(
+          alerts.daily.last,
+          matches(r'^Mañana en Valencia, de 5° a 15°\. Lluvia .*\d+\.$'),
+        );
+        expect(alerts.pictures, everyElement(isNotNull));
+        // Con el resumen, los cambios de mañana no van aparte.
+        expect(alerts.news, isEmpty);
+      },
+    );
+    test('si hay un aviso, el resumen espera a la hora siguiente', () async {
+      alerts.plan_ = readPlan('8 22 1 1');
+      final all = [
+        for (var i = -60; i <= 40; i++) hour(i, dry, gust: i == 9 ? 72 : 20),
+      ];
+      await run(now: DateTime(2026, 12, 24, 9, 5).toUtc(), hours: all);
+      expect((alerts.news.length, alerts.daily.length), (1, 0));
+      await run(now: DateTime(2026, 12, 24, 10, 5).toUtc(), hours: all);
+      expect((alerts.news.length, alerts.daily.length), (1, 1));
+    });
+    test('el horario y lo elegido se guardan, y lo dañado no estorba', () {
+      const mine = (from: 6, to: 24, daily: true, air: false);
+      expect(readPlan(writePlan(mine)), mine);
+      expect(readPlan(null), usualPlan);
+      expect(readPlan('99 x'), usualPlan);
+      bool quiet(int h) =>
+          BackgroundRefresh.isQuiet(DateTime(2026, 12, 24, h), mine);
+      expect([0, 5, 6, 23].map(quiet), [true, true, false, false]);
+      // Con el horario más corto también cabe el de la noche.
+      const short = (from: 10, to: 20, daily: true, air: true);
+      expect(
+        [
+          9,
+          10,
+          12,
+          18,
+          19,
+          20,
+        ].map((h) => dailyAt(DateTime(2026, 12, 24, h), short)),
+        [null, Daily.today, null, null, Daily.tomorrow, null],
+      );
     });
     test('sin red no toca nada', () async {
       await run(failure: WeatherFailure.offline);

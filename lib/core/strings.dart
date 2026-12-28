@@ -5,6 +5,7 @@ import '../domain/feast.dart';
 import '../domain/forecast.dart';
 import '../domain/landscape.dart';
 import '../domain/wallpaper_spot.dart';
+import '../domain/alert_plan.dart';
 import '../domain/weather_news.dart';
 
 /// Quien firma la aplicación.
@@ -417,8 +418,8 @@ class Strings {
   );
   String get featureAlerts => _t('Avisos del tiempo', 'Weather alerts');
   String get featureAlertsText => _t(
-    'Si los enciendes, te avisa de lluvia, tormentas, nieve, calor o heladas.',
-    'Turn them on to hear about rain, storms, snow, heat or frost.',
+    'Si los enciendes, te avisa de lluvia, tormentas, calor o heladas, y te resume el día.',
+    'Turn them on to hear about rain, storms, heat or frost, and get a daily summary.',
   );
   String get featureLands =>
       _t('Un paisaje para cada lugar', 'A landscape for every place');
@@ -544,6 +545,64 @@ class Strings {
   String get updateSearch => _t('Buscar actualizaciones', 'Check for updates');
   String get update => _t('Actualizar', 'Update');
   String get install => _t('Instalar', 'Install');
+  String get goOn => _t('Continuar', 'Continue');
+  String get followHere => _t('Seguir mi ubicación', 'Follow my location');
+  String get followHereNote => _t(
+    'Los widgets cambian solos de ciudad al moverte, también con Cala cerrada.',
+    'Widgets switch city on their own as you move, even while Cala is closed.',
+  );
+  String get followHereTitle => _t(
+    'Tu ubicación, con Cala cerrada',
+    'Your location while Cala is closed',
+  );
+
+  /// Lo que Google Play obliga a decir antes de pedir el permiso.
+  List<String> get followHereWhy => [
+    _t(
+      'Cala recoge datos de ubicación para que los widgets, el fondo de '
+          'pantalla, la notificación y los avisos sean siempre de la ciudad '
+          'donde estás, incluso cuando la aplicación está cerrada o no se usa.',
+      'Cala collects location data so that widgets, the wallpaper, the '
+          'notification and alerts always show the city you are in, even when '
+          'the app is closed or not in use.',
+    ),
+    _t(
+      'Por qué: con la app cerrada, un widget no sabe que has cambiado de '
+          'ciudad y seguiría con el tiempo de la anterior. Por eso la mira '
+          'cada hora, más o menos.',
+      'Why: while the app is closed, a widget cannot tell you have changed '
+          'city and would keep showing the weather of the last one. So Cala '
+          'checks about once an hour.',
+    ),
+    _t(
+      'Tus datos son privados: Cala no tiene cuentas ni servidores. Solo '
+          'guarda en este móvil el último sitio, redondeado, sin historial. '
+          'No se vende ni se usa para anuncios.',
+      'Your data is private: Cala has no accounts and no servers. It only '
+          'keeps the last place, rounded, on this phone, with no history. It '
+          'is never sold or used for ads.',
+    ),
+    _t(
+      'Solo sale del móvil lo necesario: la posición redondeada, al servicio '
+          'del tiempo, para la previsión; y sin redondear, al de mapas del '
+          'móvil, para saber la ciudad.',
+      'Only what is needed leaves the phone: the rounded position goes to the '
+          'weather service, for the forecast; the unrounded one, to your '
+          'phone\'s map service, to find the city.',
+    ),
+    _t(
+      'Si sigues, Android te preguntará: elige «Permitir siempre». Puedes '
+          'apagarlo aquí cuando quieras.',
+      'If you continue, Android will ask: choose “Allow all the time”. You can '
+          'turn it off here whenever you like.',
+    ),
+  ];
+  String get followHereDenied => _t(
+    'Falta el permiso. En los ajustes de la app, entra en «Permisos» y '
+        '«Ubicación» y elige «Permitir siempre».',
+    'Permission is missing. In the app settings, open “Permissions” and '
+        '“Location” and choose “Allow all the time”.',
+  );
   String get notNow => _t('Ahora no', 'Not now');
   String get updateCancelled => _t('Descarga cancelada', 'Download cancelled');
   String get cancel => _t('Cancelar', 'Cancel');
@@ -558,8 +617,14 @@ class Strings {
   String get units => _t('Unidades', 'Units');
   String get settings => _t('Ajustes', 'Settings');
   String get general => 'General';
+  String get look => _t('Aspecto', 'Look');
+  String get notices => _t('Avisos', 'Notifications');
+  String get lcd => _t('Pantalla LCD', 'LCD screen');
+  String get lcdNote => _t(
+    'Todo en un solo tono, para descansar la vista.',
+    'Everything in a single tone, to rest your eyes.',
+  );
   String get festive => _t('Fiestas y estaciones', 'Holidays and seasons');
-  String get festiveOn => _t('Adornar el paisaje', 'Decorate the scenery');
   String get landscape => _t('Paisaje', 'Scenery');
   String get landscapeNote => _t(
     'Según el lugar, cambia con el clima, el mar, la altitud y la gente que '
@@ -591,28 +656,41 @@ class Strings {
   };
   String get weatherNotice =>
       _t('El tiempo en una notificación', 'Weather in a notification');
-  String get weatherNoticeOn => _t('Tenerlo siempre a mano', 'Keep it at hand');
   String get weatherNoticeNote => _t(
-    'Los grados y el cielo de ahora, y la escena al desplegarla. Se '
-        'renueva sola y no suena. Si la quitas, vuelve al día siguiente.',
-    'The temperature and sky right now, and the scene when you expand it. It '
-        'updates on its own and makes no sound. If you dismiss it, it comes '
-        'back the next day.',
+    'Los grados y el cielo de ahora, siempre a mano y sin sonido.',
+    'The temperature and sky right now, always at hand and silent.',
   );
   String get weatherAlerts => _t('Avisos del tiempo', 'Weather alerts');
-  String get weatherAlertsOn =>
-      _t('Avisar de lo que viene', 'Tell me what\'s coming');
   String get weatherAlertsNote => _t(
-    'La lluvia, hasta dos horas antes. Y tormenta, nieve, viento fuerte, mucho '
-        'calor, heladas, un cambio grande de temperatura o el sol tras un día '
-        'gris: de eso, uno al día como mucho, salvo que venga algo más '
-        'importante. Para la última ciudad que hayas mirado. De 22 a 8 no '
-        'suena.',
-    'Rain, up to two hours ahead. Plus storms, snow, strong wind, very hot '
-        'days, frost, a big change in temperature or sun after a grey day: one '
-        'of those a day at most, unless something more important is coming. For '
-        'the last city you viewed. Silent from 22:00 to 08:00.',
+    'Lluvia, tormenta, nieve, viento, calor, heladas y cambios grandes, en la '
+        'última ciudad que hayas mirado.',
+    'Rain, storms, snow, wind, heat, frost and big changes, for the last city '
+        'you viewed.',
   );
+  String get alertsDaily => _t('Resumen del día', 'Daily summary');
+  String get alertsDailyNote => _t(
+    'Por la mañana, el tiempo de hoy; por la noche, el de mañana. Android puede '
+        'retrasarlos.',
+    'Today\'s weather in the morning and tomorrow\'s in the evening. Android '
+        'may delay them.',
+  );
+  String get alertsAir =>
+      _t('Aire malo, sol fuerte y polen', 'Poor air, strong sun and pollen');
+  String get alertsFrom => _t('Avisar desde las', 'Notify from');
+  String get alertsTo => _t('Hasta las', 'Until');
+  String clock(int h) => '$h h';
+
+  /// «Hoy en Valencia, de 7° a 21°».
+  String dailyTitle(Daily which, String? city, int min, int max) {
+    final day = which == Daily.today
+        ? _t('Hoy', 'Today')
+        : _t('Mañana', 'Tomorrow');
+    final where = city == null ? day : _t('$day en $city', '$day in $city');
+    return _t('$where, de $min° a $max°', '$where, $min° to $max°');
+  }
+
+  String airIndex(int index, String level) =>
+      _t('índice $index, $level', 'index $index, $level');
   String newsTitle(NewsKind kind, String? city) {
     final what = switch (kind) {
       NewsKind.storm => _t('Viene tormenta', 'Storm coming'),
@@ -620,6 +698,9 @@ class Strings {
       NewsKind.gale => _t('Viene viento fuerte', 'Strong wind coming'),
       NewsKind.heat => _t('Viene mucho calor', 'Very hot weather coming'),
       NewsKind.frost => _t('Viene una helada', 'Frost coming'),
+      NewsKind.air => _t('Aire muy malo', 'Very poor air'),
+      NewsKind.uv => _t('Sol muy fuerte', 'Very strong sun'),
+      NewsKind.pollen => _t('Polen alto', 'High pollen'),
       NewsKind.colder => _t('Mañana refresca', 'Cooler tomorrow'),
       NewsKind.warmer => _t('Mañana sube la temperatura', 'Warmer tomorrow'),
       NewsKind.sun => _t('Mañana sale el sol', 'Sunny tomorrow'),
@@ -891,7 +972,6 @@ class Strings {
     '${_capital(_monthsEs[d.month - 1])} de ${d.year}',
     '${_monthsEn[d.month - 1]} ${d.year}',
   );
-  String get soundTitle => _t('Sonido', 'Sound');
   String get soundNote => _t(
     'Suena con la app abierta, al volumen multimedia.',
     'It plays while the app is open, at the media volume.',
@@ -901,8 +981,8 @@ class Strings {
     'The image will name the city your phone is in.',
   );
   String get festiveNote => _t(
-    'Según el país de la ciudad que mires.',
-    'Based on the country of the city you are viewing.',
+    'Adornan el paisaje según el país que mires.',
+    'They decorate the scenery, based on the country you are viewing.',
   );
   String get temperature => _t('Temperatura', 'Temperature');
   String get unitsNote => _t(
@@ -1094,7 +1174,8 @@ class Strings {
         'aproximada puede salir la ciudad de al lado. Se redondea a 2 decimales '
         '(cerca de un kilómetro) antes de guardarla en el móvil o enviarla al '
         'servicio del tiempo. Mientras la tengas elegida, se vuelve a mirar al usar la '
-        'app, nunca con la app cerrada.',
+        'app. Con la app cerrada, solo si enciendes «Seguir mi ubicación»: '
+        'entonces se mira cada hora, más o menos.',
     'Para decirte en qué ciudad estás, tu posición llega sin redondear al '
         'servicio de mapas del móvil, que suele ser el de Google. Cala no la '
         'guarda.',
@@ -1120,7 +1201,8 @@ class Strings {
         'approximate one, which may show the city next door. It is rounded to '
         '2 decimal places (about one kilometre) before it is saved on your '
         'phone or sent to the weather service. While it is selected, it is checked again '
-        'when you use the app, never while the app is closed.',
+        'when you use the app. While the app is closed, only if you turn on '
+        '“Follow my location”: then it is checked about once an hour.',
     'To tell you which city you are in, your position reaches your phone\'s '
         'map service, usually Google\'s, without rounding. Cala does not save '
         'it.',

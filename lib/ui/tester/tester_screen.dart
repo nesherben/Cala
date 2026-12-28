@@ -10,6 +10,7 @@ import '../../domain/air.dart';
 import '../../domain/feast.dart';
 import '../../domain/landscape.dart';
 import '../../domain/sky_kind.dart';
+import '../../scene/lcd.dart';
 import '../../scene/palettes.dart';
 import '../../scene/scene_colors.dart';
 import '../home/feast_controller.dart';
@@ -42,7 +43,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
   static const _tourHours = [9, 14, 19, 23];
 
   final _lab = TestLab();
-  final _colors = ValueNotifier(SceneColors(ScenePalette.night));
+  final _colors = ValueNotifier(SceneColors(ScenePalette.night.shown));
   late ProviderContainer _app = _newApp(ref.read(unitsProvider));
   var _navigator = GlobalKey<NavigatorState>();
   bool _open = true, _still = false, _empty = false, _update = false;
@@ -61,6 +62,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       unitsStoreProvider.overrideWithValue(TestUnitsStore(units)),
       shareStoreProvider.overrideWithValue(TestShareStore()),
       festiveStoreProvider.overrideWithValue(TestFestiveStore()),
+      lcdStoreProvider.overrideWithValue(TestLcdStore()),
       landscapeStoreProvider.overrideWithValue(TestLandscapeStore()),
       forcedLandscapeProvider.overrideWith((_) => _lab.landscape),
       diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
@@ -84,6 +86,7 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
   );
 
   late final SoundPlayer _player;
+  final _wasLcd = lcd;
 
   void _reland(VoidCallback change) {
     setState(change);
@@ -100,6 +103,8 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
   void dispose() {
     _tour?.cancel();
     _player.lend(false);
+    // Lo que se pruebe aquí no se queda.
+    lcd = _wasLcd;
     _colors.dispose();
     // Cuando ya no quede nada en pantalla que lo use.
     Future.microtask(_app.dispose);

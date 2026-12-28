@@ -14,6 +14,9 @@
     <string name="pet_wants_fish">Cala is hungry: give it a fish</string>
     <string name="pet_stroke">Stroke the cat</string>
     <string name="pet_butterfly">Release a butterfly</string>
+    <string name="pet_firefly">Release a firefly</string>
+    <string name="pet_drop">Let a raindrop fall</string>
+    <string name="pet_flake">Let a snowflake fall</string>
     <string name="pet_yarn">Throw a ball of yarn</string>
     <string name="pet_fish">Give it a fish</string>
     <string name="journal_label">Cala diary</string>

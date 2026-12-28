@@ -85,6 +85,10 @@ class WidgetCities {
     }
   });
 
+  /// Si algún widget se queda siempre en ella.
+  Future<bool> isPinned(Place place) async =>
+      _pinned((await _folder()).path).contains(idOf(place));
+
   /// La ciudad del widget tocado para abrir la aplicación. Solo contesta una vez.
   Future<String?> touched() async {
     try {

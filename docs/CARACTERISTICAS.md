@@ -38,6 +38,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - La bienvenida cuenta qué hace la app y, en la versión de Play, ofrece conectar con Google Drive para guardar o recuperar el diario.
 - Búsqueda con hasta 6 resultados. Se guardan hasta 5 ciudades (C13 de `FUNCIONES.md`).
 - Ubicación precisa, o la aproximada si es lo que se da; redondeada a 2 decimales al guardarla y al pedir el tiempo (petición del usuario, 27-12-2026: con la aproximada salía otra ciudad).
+- «Seguir mi ubicación», apagada al instalar: los widgets cambian solos de ciudad con la app cerrada (petición del usuario, 28-12-2026).
 - Si la búsqueda falla, se avisa y se ofrece «Usar mi ubicación».
 - **Hecha cuando:** funcionan permiso denegado, denegado para siempre y ubicación apagada.
 
@@ -65,6 +66,8 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Y también: los widgets del tiempo, el reloj y el gato pueden quedarse en una ciudad distinta de la de la app (F23 de `FUNCIONES.md`).
 - Y también: el paisaje como fondo de pantalla, el que cambia solo con la hora y el tiempo o uno a gusto de cada cual, animado o quieto (F24 de `FUNCIONES.md`).
 - Y también: avisos de lo destacado del tiempo, en el mismo ajuste que los de lluvia (F30 de `FUNCIONES.md`).
+- Y también: resumen del día, avisos de aire, sol fuerte y polen, y horario de los avisos a elegir (F31 de `FUNCIONES.md`; petición del usuario, 28-12-2026).
+- Y también: pantalla LCD, toda la app en un gris verdoso para descansar la vista, y ajustes ordenados por temas (F32 y F19 de `FUNCIONES.md`; petición del usuario, 28-12-2026).
 - Y también: el tiempo en una notificación fija y callada, y más juegos en el widget del gato (F25 y E8 de `FUNCIONES.md`).
 
 ### C9. Widget de pantalla de inicio
