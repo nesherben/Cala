@@ -77,11 +77,16 @@ def main():
             "status": "completed" if args.send else "draft",
             "releaseNotes": [{"language": k, "text": v} for k, v in NOTES.items()],
         }
+        releases = [release]
+        if not args.send:
+            # Un borrador no quita la versión que ya tienen los probadores.
+            track = edits.tracks().get(packageName=PACKAGE, editId=edit, track=args.track).execute()
+            releases += [r for r in track.get("releases", []) if r["status"] == "completed"]
         edits.tracks().update(
             packageName=PACKAGE,
             editId=edit,
             track=args.track,
-            body={"track": args.track, "releases": [release]},
+            body={"track": args.track, "releases": releases},
         ).execute()
         edits.commit(packageName=PACKAGE, editId=edit).execute()
         done = True
