@@ -22,16 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Doce fechas nuevas, del Día del Libro a las Gemínidas, y adornos de fiesta mejor integrados.\n"
-    "Seguir mi ubicación: si la enciendes, los widgets cambian solos de ciudad contigo. Viene apagada.\n"
-    "Pantalla LCD: todo en un solo tono, para descansar la vista.\n"
-    "Resumen del día y avisos de aire, sol fuerte y polen, con horario a elegir.\n"
-    "Ajustes más ordenados y mariposa nueva.",
-    "en-US": "Twelve new dates, from Book Day to the Geminids, and holiday decorations that blend in better.\n"
-    "Follow my location: turn it on and widgets switch city with you. Off by default.\n"
-    "LCD screen: everything in a single tone, to rest your eyes.\n"
-    "Daily summary and alerts for air, strong sun and pollen, at the hours you choose.\n"
-    "Tidier settings and a new butterfly.",
+    "es-ES": "Veinticinco ciudades con paisaje propio, de París, Tokio o Nueva York a Madrid, Roma o El Cairo.\n"
+    "Cada una con sus casas, sus árboles y su perfil, también en los widgets y en el fondo de pantalla.",
+    "en-US": "Twenty-five cities with their own landscape, from Paris, Tokyo or New York to Madrid, Rome or Cairo.\n"
+    "Each with its own houses, trees and skyline, in the widgets and the wallpaper too.",
 }
 
 

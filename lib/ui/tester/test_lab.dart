@@ -99,6 +99,7 @@ class TestLab {
   int people = 1, height = 1;
   LandStyle style = LandStyle.south;
   Season season = Season.summer;
+  Town? town;
 
   Landscape? get landscape => switch (land) {
     null => null,
@@ -109,6 +110,7 @@ class TestLab {
       height: height,
       style: style,
       season: season,
+      town: kind == LandKind.city ? town : null,
     ),
   };
 

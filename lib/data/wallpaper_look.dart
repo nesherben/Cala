@@ -95,6 +95,7 @@ Map<String, Object?> sceneToJson(SceneParams p) => {
     'season': p.land.season.name,
     'shore': p.land.shore,
     'green': p.land.green,
+    'town': p.land.town?.name,
   },
 };
 
@@ -131,6 +132,8 @@ SceneParams sceneFromJson(Map<String, dynamic> j) {
       season: Season.values.byName(land['season'] as String),
       shore: land['shore'] as int,
       green: land['green'] as int,
+      // Los guardados antes de la 1.23 no lo llevan.
+      town: Town.values.asNameMap()[land['town']],
     ),
   );
 }

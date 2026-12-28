@@ -137,6 +137,12 @@ const _townHouses = <House>[
   ((.795, 1, 13, 21, 4), true),
 ];
 
+/// Las de una ciudad con fondo propio: sitio, ancho y alto. En los formatos pequeños, una de
+/// cada dos, con la forma sencilla [tiny].
+List<House> _plots(int tiny, List<(double, double, double)> all) => [
+  for (final (i, (at, w, h)) in all.indexed) ((at, 1, w, h, tiny), i.isEven),
+];
+
 /// Las de los canales: estrechas, altas y pegadas.
 const _canalHouses = <House>[
   ((.47, 1, 10, 17, 10), true),
@@ -151,7 +157,91 @@ const _canalHouses = <House>[
 /// Qué casas hay en cada paisaje. En los pueblos, más cuanta más gente.
 List<House> housesOf(Landscape land) => switch (land.kind) {
   LandKind.cove => _someOf(land, (i) => _shapes[i]),
-  LandKind.city => _townHouses,
+  LandKind.city => switch (land.town) {
+    null => _townHouses,
+    // Lo grande está en la otra orilla: aquí, casas de vecinos.
+    Town.paris => _plots(1, [
+      (.507, 15, 15),
+      (.581, 13, 18),
+      (.668, 16, 15),
+      (.746, 14, 19),
+      (.82, 16, 14),
+    ]),
+    Town.newYork => _plots(0, [
+      (.507, 13, 17),
+      (.572, 13, 13),
+      (.668, 13, 18),
+      (.733, 13, 14),
+      (.8, 15, 18),
+    ]),
+    Town.london => _plots(0, [
+      (.507, 12, 17),
+      (.567, 12, 17),
+      (.67, 12, 17),
+      (.73, 12, 17),
+    ]),
+    Town.tokyo => _plots(1, [(.51, 15, 12), (.587, 11, 18), (.795, 13, 12)]),
+    Town.venice => _plots(1, [
+      (.507, 15, 15),
+      (.58, 13, 12),
+      (.668, 16, 14),
+      (.747, 13, 12),
+    ]),
+    Town.amsterdam => _plots(1, [
+      for (final (i, h) in const [
+        18.0,
+        22.0,
+        16.0,
+        21.0,
+        17.0,
+        23.0,
+        18.0,
+        15.0,
+        20.0,
+        17.0,
+      ].indexed)
+        (.5 + i * .051, 11, h),
+    ]),
+    Town.barcelona => _plots(0, [(.507, 14, 13), (.576, 13, 16)]),
+    Town.berlin => _plots(0, [(.507, 14, 15), (.576, 13, 12)]),
+    Town.madrid => _plots(1, [(.488, 13, 14)]),
+    Town.moscow || Town.beijing => _plots(1, [(.507, 14, 8), (.578, 13, 8)]),
+    Town.bangkok => _plots(1, [(.51, 14, 12), (.581, 12, 12)]),
+    Town.dubai => _plots(5, [(.507, 14, 11), (.578, 13, 8)]),
+    Town.sanFrancisco => _plots(2, [
+      (.507, 11, 13),
+      (.56, 11, 15),
+      (.668, 11, 13),
+      (.72, 11, 15),
+    ]),
+    Town.rio => _plots(0, [
+      (.51, 14, 11),
+      (.58, 13, 13),
+      (.668, 14, 11),
+      (.738, 12, 13),
+    ]),
+    Town.capeTown => _plots(1, [(.507, 17, 9), (.594, 9, 7), (.67, 18, 9)]),
+    Town.cairo => _plots(5, [(.507, 14, 11), (.576, 13, 8), (.668, 13, 8)]),
+    Town.jerusalem => _plots(5, [
+      (.507, 14, 11),
+      (.576, 13, 8),
+      (.668, 15, 8),
+      (.74, 12, 11),
+    ]),
+    Town.kyoto => _plots(1, [(.51, 16, 8), (.592, 10, 8), (.672, 17, 8)]),
+    Town.athens || Town.hongKong => _plots(0, [
+      (.507, 14, 11),
+      (.578, 12, 13),
+      (.668, 13, 11),
+      (.733, 13, 13),
+    ]),
+    Town.rome || Town.istanbul || Town.prague || Town.lisbon => _plots(1, [
+      (.507, 14, 11),
+      (.576, 13, 13),
+      (.668, 14, 11),
+      (.737, 12, 12),
+    ]),
+  },
   LandKind.mountain => _someOf(land, (i) => i == 2 ? 1 : 2),
   LandKind.country => _someOf(land, (_) => 1),
   LandKind.desert => _someOf(land, (_) => 5),

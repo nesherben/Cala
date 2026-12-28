@@ -393,8 +393,8 @@ class LandBrush {
     final wide = math.max(2.0, w.roundToDouble()),
         y = (base - h).roundToDouble();
     final fw = math.max(1.0, (wide * part).roundToDouble()), sw = wide - fw;
-    _face(left, y, fw, foot - y, front, nx: -.05);
-    _face(left + fw, y, sw, foot - y, side, nx: .03);
+    face(left, y, fw, foot - y, front, nx: -.05);
+    face(left + fw, y, sw, foot - y, side, nx: .03);
     if (rim) {
       rect(left, y, fw, 1, (front.$1 * 1.08, front.$2 * 1.08), ny: .05);
       rect(left + fw, y, sw, 1, (side.$1 * 1.15, side.$2 * 1.15), ny: .05);
@@ -483,7 +483,7 @@ class LandBrush {
   }
 
   /// Una pared sin contorno: en sombra bajo el alero, clara en medio y apagada hacia el pie.
-  void _face(double x, double y, double w, double h, Shade c, {double nx = 0}) {
+  void face(double x, double y, double w, double h, Shade c, {double nx = 0}) {
     for (var j = 0.0; j < h; j++) {
       final low = smoothstep(.6, 1, j / h) * .09, high = j < 1 ? .2 : 0.0;
       final tone = 1 - low - high;
@@ -558,12 +558,12 @@ class LandBrush {
       final reach = (j / steep).floorToDouble();
       rect(x + lw + mid - reach, y - up + j, reach * 2 + 1, 1, side);
     }
-    _face(x, y, lw, tall, front, nx: -.05);
-    _face(x + lw, y - 1, gw, tall + 1, side, nx: .03);
+    face(x, y, lw, tall, front, nx: -.05);
+    face(x + lw, y - 1, gw, tall + 1, side, nx: .03);
     if (footing case final c?) {
       final high = (tall * .45).roundToDouble();
-      _face(x, foot - high, lw, high, c, nx: -.05);
-      _face(x + lw, foot - high, gw, high, (c.$1 * .75, c.$2 * .55));
+      face(x, foot - high, lw, high, c, nx: -.05);
+      face(x + lw, foot - high, gw, high, (c.$1 * .75, c.$2 * .55));
     }
     // El faldón: a la luz en la cumbrera y cada vez más oscuro hacia el alero.
     for (var j = 0.0; j <= up; j++) {
@@ -612,11 +612,11 @@ class LandBrush {
     final up = (3.4 * k).roundToDouble(), room = (w * .42).roundToDouble();
     final rx = x + w - room - 1, half = (room * .55).roundToDouble();
     // El cuarto de arriba, algo apagado para que no se funda con el canto.
-    _face(rx, y - up, half, up, (front.$1 * .84, front.$2 * .8), nx: -.05);
-    _face(rx + half, y - up, room - half, up, (side.$1 * .84, side.$2 * .8));
+    face(rx, y - up, half, up, (front.$1 * .84, front.$2 * .8), nx: -.05);
+    face(rx + half, y - up, room - half, up, (side.$1 * .84, side.$2 * .8));
     rect(rx, y - up, room, 1, (front.$1 * .95, front.$2 * .9));
-    _face(x, y, fw, base - y, front, nx: -.05);
-    _face(x + fw, y, w - fw, base - y, side, nx: .03);
+    face(x, y, fw, base - y, front, nx: -.05);
+    face(x + fw, y, w - fw, base - y, side, nx: .03);
     rect(x, y, fw, 1, front, ny: .05);
     rect(x + fw, y, w - fw, 1, (side.$1 * 1.15, side.$2 * 1.15), ny: .05);
     if (beams && k >= .6) {
@@ -965,8 +965,8 @@ class LandBrush {
     dome(cx, base - h, w * .42, 6.5 * k, (.4, .2), .3);
     rect(cx - .5, base - h - 10 * k, 1, 4 * k, (.12, .4));
     rect(cx - 1.5 * k, base - h - 8.6 * k, 3 * k, 1, (.12, .4));
-    _face(x, base - h, w, h, wall, nx: -.1);
-    _face(x + w * .7, base - h, w * .3, h, wallSide, nx: .05);
+    face(x, base - h, w, h, wall, nx: -.1);
+    face(x + w * .7, base - h, w * .3, h, wallSide, nx: .05);
     rect(x - k, base - h, w + 2 * k, 1.4 * k, wall, ny: .14);
     // Puerta y óculo, centrados en la fachada.
     final fx = x + w * .35;

@@ -27,6 +27,51 @@ enum LandKind {
 /// Forma de los tejados y del edificio que manda, según la parte del mundo.
 enum LandStyle { south, north, east, asia, america }
 
+/// Ciudades con perfil propio, reinterpretado al estilo de la cala: dónde está el centro y
+/// hasta cuántos kilómetros vale.
+enum Town {
+  paris(48.857, 2.352, 15),
+  newYork(40.72, -73.98, 25),
+  tokyo(35.69, 139.75, 30),
+  london(51.507, -.128, 25),
+  cairo(30.03, 31.22, 25),
+  rome(41.893, 12.483, 15),
+  // Sin llegar a Oakland, al otro lado de la bahía.
+  sanFrancisco(37.765, -122.44, 11),
+  rio(-22.93, -43.25, 25),
+  venice(45.437, 12.335, 6),
+  istanbul(41.02, 28.98, 30),
+  moscow(55.752, 37.618, 30),
+  athens(37.972, 23.727, 15),
+  beijing(39.91, 116.4, 30),
+  amsterdam(52.372, 4.895, 10),
+  barcelona(41.39, 2.165, 9),
+  berlin(52.517, 13.39, 22),
+  prague(50.085, 14.42, 14),
+  madrid(40.42, -3.695, 12),
+  // Sin cruzar el río.
+  lisbon(38.74, -9.155, 6.6),
+  hongKong(22.3, 114.17, 18),
+  bangkok(13.752, 100.5, 25),
+  kyoto(35.005, 135.765, 12),
+  jerusalem(31.785, 35.22, 7),
+  dubai(25.17, 55.25, 18),
+  capeTown(-33.94, 18.45, 18);
+
+  const Town(this.lat, this.lon, this.reach);
+  final double lat, lon, reach;
+
+  /// La que hay en esas coordenadas, o `null`.
+  static Town? at(double lat, double lon) {
+    for (final t in values) {
+      final y = (lat - t.lat) * 111.2;
+      final x = (lon - t.lon) * 111.2 * math.cos(t.lat * math.pi / 180);
+      if (x * x + y * y <= t.reach * t.reach) return t;
+    }
+    return null;
+  }
+}
+
 enum Season { spring, summer, autumn, winter }
 
 /// Un paisaje con sus variantes. De la cala solo cambia el pueblo.
@@ -40,6 +85,7 @@ class Landscape {
     this.season = Season.summer,
     this.shore = 0,
     this.green = 0,
+    this.town,
   });
 
   static const cove = Landscape(LandKind.cove, coast: true);
@@ -60,6 +106,9 @@ class Landscape {
   /// y cipreses, 1 arboleda.
   final int shore, green;
 
+  /// Solo en el paisaje de ciudad.
+  final Town? town;
+
   /// El mismo con otra gente u otra estación, si ese paisaje las distingue.
   Landscape dressed({int? size, Season? season}) => Landscape(
     kind,
@@ -70,6 +119,7 @@ class Landscape {
     season: seasonsOf(kind).contains(season) ? season! : this.season,
     shore: shore,
     green: green,
+    town: town,
   );
 
   @override
@@ -82,11 +132,12 @@ class Landscape {
       other.style == style &&
       other.season == season &&
       other.shore == shore &&
-      other.green == green;
+      other.green == green &&
+      other.town == town;
 
   @override
   int get hashCode =>
-      Object.hash(kind, coast, size, height, style, season, shore, green);
+      Object.hash(kind, coast, size, height, style, season, shore, green, town);
 }
 
 /// Los tamaños de población que se distinguen en un paisaje.
@@ -265,6 +316,7 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
         : _step(up, const [1100, 1600]),
     style: _styleOf(countryOf(f.place.timezone)),
     season: seasonOf(f.place.lat, date),
+    town: kind == LandKind.city ? Town.at(f.place.lat, f.place.lon) : null,
   );
 }
 

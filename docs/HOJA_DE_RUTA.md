@@ -107,10 +107,10 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.21.1 de la app, publicada en GitHub y enviada a la prueba cerrada de Play el 27-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.23.0 de la app, con las ciudades, publicada en GitHub y enviada a la prueba cerrada de Play el 29-12-2026. La 1.22.0, con la ubicación en segundo plano, figura como publicada en esa prueba desde el 28-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
-- **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13).
+- **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13). Y veinticinco ciudades con fondo propio (F34), en la 1.23.0.
 - **Datos:** Open-Meteo, caché, uso sin conexión y búsqueda. MET Norway programado y apagado hasta tener el correo.
 - **Interfaz:** todo C1-C7 de `CARACTERISTICAS.md` y las funciones de `FUNCIONES.md`.
 - **Widgets:** tiempo, tiempo con reloj, gato y diario. El del tiempo, con imagen propia en cada tamaño; visto en 2×1, 4×1, 2×2 y 4×2, y con cambio de hora con la app cerrada. Todos menos el diario pueden tener su propia ciudad (F23).

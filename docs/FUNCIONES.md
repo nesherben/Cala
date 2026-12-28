@@ -428,7 +428,20 @@ Elegidos por el usuario el 24-12-2026.
 - **Agua:** con una semana seca asoman piedras y orilla seca; con mucha lluvia, la orilla queda cubierta. El nivel no se mueve: en él se apoyan el velero, el muelle, los reflejos y la pesca. En el mar, nada.
 - **Cada dato cambia una sola cosa:** los habitantes, las casas; la lluvia, la orilla.
 - **La cala:** la temperatura y la lluvia medias deciden su vegetación; los habitantes, su pueblo. Límites comprobados con 26 ciudades de costa (media de 2015 a 2024): secas, Almería, Alicante, Los Ángeles y Las Palmas; como siempre, Málaga, Barcelona, Lisboa o Atenas; de arboleda, Nápoles, Sídney o Santander. La app usa los tres últimos años enteros, así que una costa cerca del límite, como Altea, puede cambiar tras varios años secos.
-- No se añaden paisajes ni monumentos (decisión del usuario, 26-12-2026).
+- No se añaden paisajes ni monumentos (decisión del usuario, 26-12-2026; los fondos propios de ciudad los pidió el 28-12-2026: F34).
+
+### ☑ F34. Ciudades con fondo propio
+Pedido por el usuario el 28-12-2026. Para la 1.23.0; las 25, aprobadas el 29-12-2026.
+- **Reinterpretadas:** inspiradas en cada ciudad, con dibujo propio y sin nombrar monumentos en la app ni en la ficha.
+- **Integradas, no pegadas:** al fondo o entre los edificios, con su misma luz, su bruma, su nieve y su reflejo.
+- **París:** torre de hierro tras un puente de piedra y manzanas de tejado gris. **Nueva York:** figura con antorcha en su islote, puente colgante de piedra, rascacielos escalonados con remates distintos y casas de ladrillo en vez de las encaladas. **Tokio:** volcán nevado, pagoda y rótulos.
+- **Londres:** puente de dos torres con pasarela, palacio de agujas con su torre del reloj, una cúpula a lo lejos y casas de ladrillo. **El Cairo:** tres pirámides sobre la arena, casas de adobe, mezquita y palmeras. **Roma:** anfiteatro roto por un lado, pinos de copa plana y gran cúpula tras el puente. **San Francisco:** puente colgante de torres altas y casas de madera por la cuesta. **Río:** peñón con su cable, montes redondos y bloques blancos en la playa. **Venecia:** iglesia de cúpula, góndola, palacios y campanario. **Estambul:** mezquita de cúpulas en cascada con cuatro alminares y colina con torre redonda.
+- **Casas del muelle:** bajas donde tapaban lo de detrás.
+- **Moscú:** iglesia de bulbos y muralla con torres. **Atenas:** templo de columnas sobre una peña. **Pekín:** templo redondo de tres tejados y muralla por los montes. **Ámsterdam:** casas de frontón escalonado y molino. **Barcelona:** torres en aguja, monte y mástiles. **Berlín:** puerta de columnas con su carro y cúpulas. **Praga:** castillo en lo alto y puente con estatuas. **Madrid:** puerta de cinco vanos, edificio de cúpula y sierra nevada. **Lisboa:** colina de tejados con castillo y torre en el río. **Hong Kong:** junco, monte y torres finas. **Bangkok:** aguja por escalones, templo y barca larga. **Kioto:** pagoda en la ladera y puerta en el agua. **Jerusalén:** cúpula sobre la muralla y colina de olivos. **Dubái:** torres de viento y barca de vela. **Ciudad del Cabo:** montaña llana con su mantel de nubes.
+- **Perspectiva:** todo se mira desde el agua. Lo redondo por encima del horizonte se arquea hacia arriba en el centro, la pared del fondo queda más baja que la de delante y las casas de una cuesta encogen al alejarse (corrección del usuario, 28-12-2026, por el anfiteatro de Roma).
+- **Mismos tonos que las casas:** todo lo construido usa los cinco tonos limpios de una casa (hueco, tejado, sombra, costado y pared a la luz). Los intermedios salen punteados y parecen de otro dibujo, pero el paso de luz a sombra lleva un degradado corto, nunca un corte seco, y los vanos de puertas y arcos tienen jamba y penumbra (corrección del usuario, 29-12-2026); el grano queda para montes y lejanías. Los cristales, tan oscuros como los de las casas, y lo que llega al muelle se asienta con mata y sombra (corrección del usuario, 28-12-2026).
+- **Primer plano propio:** las ciudades no reutilizan las casas ni los árboles de los demás paisajes; cada una lleva sus fachadas, tejados y árboles, en `towns_front.dart` (idea del usuario, 28-12-2026).
+- **Se evitan por derechos:** la Ópera de Sídney, el Burj Khalifa, la Skytree, el Cristo de Río y las luces nocturnas de la Torre Eiffel; de noche, solo unas pocas luces nuestras.
 
 ## Propuestas
 
@@ -546,6 +559,11 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Cosas que no se reconocían en primer plano, dibujadas de nuevo: tulipanes, vides con racimos, bambú, palmas, macetas, espigas, embarcadero, calabaza, camellos y velas. También la mariposa, y el gorro de Navidad, que ahora encaja en la cabeza.
 - El viñedo, revisado con Zarza de Granadilla: parras en espaldera, sin hojas ni uvas en invierno; olivos con tronco e hileras nítidas. La bufanda de Cala se confundía con el mar y parecía un hueco: ahora es clara.
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
+
+### Sin publicar
+- Repaso de los adornos de las fiestas (E11; petición del usuario, 28-12-2026): la corona y el gorro de fiesta, centrados en la cabeza; Reyes, bambú, carpas, banderines y farolillos del agua, más grandes y claros; faroles en el barco dragón, que de noche no se veía, y un detalle propio para las fiestas que salían iguales.
+- Doce fechas nuevas (E11; petición del usuario, 28-12-2026): Makar Sankranti, Fiesta de los Faroles, Día del Libro, Walpurgis, Día de los Océanos, Día de Canadá, 14 de julio, Independencia de México, Bonfire Night, San Martín, Velitas y Gemínidas.
+- Con adornos de fiesta, el muelle ya no lleva sombrilla (petición del usuario, 28-12-2026).
 
 ### Versión 1.22.0
 - Repaso de los adornos de las fiestas (E11; petición del usuario, 28-12-2026): la corona y el gorro de fiesta, centrados en la cabeza; Reyes, bambú, carpas, banderines y farolillos del agua, más grandes y claros; faroles en el barco dragón, que de noche no se veía, y un detalle propio para las fiestas que salían iguales.
