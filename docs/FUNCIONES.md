@@ -107,7 +107,7 @@ Estados: ☐ pendiente, ☑ hecha y comprobada, ✗ descartada al desarrollar (c
 | Humo en las chimeneas | Sensación de 13 °C o menos; más humo hasta 4 °C |
 | Agua por el acantilado | Más de 0,3 mm por hora; al máximo con 6 mm |
 | Manga de viento en el embarcadero | Rachas de más de 20 km/h; tensa con 65 |
-| Sombrilla en el embarcadero | UV de 2 o más, sin lluvia a la vista ni mucho viento |
+| Sombrilla en el embarcadero | UV de 2 o más, sin lluvia a la vista ni mucho viento, y sin adornos de fiesta |
 | Barcas de pesca con farol | De noche, sin lluvia y con poco viento; más barcas cuanto más oscura la luna |
 | Luciérnagas | Noches templadas, húmedas y sin viento |
 
@@ -266,20 +266,20 @@ Pedido por el usuario el 24-12-2026: de todo el mundo, muy discretas, cada una e
 | Dónde | Fiestas y su adorno |
 |---|---|
 | Muchos países | Navidad (luces, ciprés con estrella y gorro, solo el 24 y el 25 de diciembre, o el 6 y el 7 de enero donde toca; hasta la 1.10.0 el árbol y las luces duraban un mes, y al usuario le sobraba), Nochevieja y Año Nuevo (fuegos sobre el mar y gorro de fiesta), San Valentín (corazones de humo), Carnaval (banderines y confeti), Pascua occidental y ortodoxa (huevos), Halloween (calabaza) |
-| Todo el mundo | Día del Gato, 8 de agosto (corona), y Perseidas (estrellas fugaces), salvo muy al sur |
-| Asia oriental | Año Nuevo lunar, Setsubun, Día del Gato japonés, Hinamatsuri, Día de los Niños (carpas), Nacimiento de Buda, barcos dragón, Tanabata (bambú con deseos), Obon (farolillos en el agua), Fiesta de la Luna, Chuseok |
-| India y sudeste asiático | Holi, Ganesh Chaturthi, Diwali, Songkran, Vesak, Loy Krathong |
+| Todo el mundo | Día del Gato, 8 de agosto (corona), Perseidas y Gemínidas, 13 y 14 de diciembre (estrellas fugaces), salvo muy al sur las primeras, y Día de los Océanos, 8 de junio (cola de ballena, solo con mar) |
+| Asia oriental | Año Nuevo lunar, Fiesta de los Faroles, Setsubun, Día del Gato japonés, Hinamatsuri, Día de los Niños (carpas), Nacimiento de Buda, barcos dragón, Tanabata (bambú con deseos), Obon (farolillos en el agua), Fiesta de la Luna, Chuseok |
+| India y sudeste asiático | Makar Sankranti (cometas), Holi, Ganesh Chaturthi, Diwali, Songkran, Vesak, Loy Krathong |
 | Países musulmanes | Ramadán, Eid al-Fitr, Eid al-Adha (farolillos) |
 | Irán y Asia Central | Nowruz |
 | Israel | Pésaj, Rosh Hashaná, Janucá (una luz más cada noche) |
 | Etiopía y Eritrea | Timkat, Enkutatash, Meskel (hoguera) |
-| América | Reyes, Inti Raymi, 4 de Julio, Pachamama, Día de Muertos, Acción de Gracias |
-| Europa | Reyes en España, San Patricio, San Juan (hoguera), solsticio nórdico, Virgen del Carmen, Santa Lucía |
+| América | Reyes, Inti Raymi, Día de Canadá, 4 de Julio, Pachamama, Independencia de México, Día de Muertos, Acción de Gracias, Velitas en Colombia |
+| Europa | Reyes en España, San Patricio, Día del Libro en España (libro y rosa), Walpurgis (hoguera), San Juan (hoguera), solsticio nórdico, 14 de julio en Francia, Virgen del Carmen, Bonfire Night en el Reino Unido, San Martín en Alemania, Austria y Suiza (farolillos), Santa Lucía |
 | Estaciones | Primavera, rama de almendro; verano, girasoles; otoño, hojas; invierno, farol en las puertas. Al revés en el sur y ninguna en los trópicos |
 
 - **Se lee:** el nombre de la fiesta bajo la hora, en la misma línea que la lluvia, y «Empieza el invierno» el primer día de cada estación.
 - **Fechas:** `lib/domain/almanac.dart` las calcula; `test/feast_test.dart` las compara con las publicadas de 2026 a 2035. Las musulmanas pueden variar un día en cada país, según se vea la luna. Loy Krathong y Holi tienen un día de margen y por eso duran dos o tres.
-- **Fuera:** Matariki (Nueva Zelanda), porque la fija una ley hasta 2052 y el cálculo falla algún año; y los eclipses, por decisión del usuario.
+- **Fuera:** las Fallas, porque el adorno va por países y saldría en toda España; Matariki (Nueva Zelanda), porque la fija una ley hasta 2052 y el cálculo falla algún año; y los eclipses, por decisión del usuario.
 - **Widgets:** en los pequeños quedan solo las luces, el fuego y lo que flota; el gato lleva su gorro en el suyo. En la esfera del reloj, nada: sus imágenes no dependen de la fecha.
 - **Modo de pruebas:** «Fiesta o estación» deja elegir cualquiera.
 
@@ -548,6 +548,9 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - La Z parecía un 2 («2arza») y la G, un 6: rehechas en la fuente propia (`tool/make_font.py`).
 
 ### Versión 1.22.0
+- Repaso de los adornos de las fiestas (E11; petición del usuario, 28-12-2026): la corona y el gorro de fiesta, centrados en la cabeza; Reyes, bambú, carpas, banderines y farolillos del agua, más grandes y claros; faroles en el barco dragón, que de noche no se veía, y un detalle propio para las fiestas que salían iguales.
+- Doce fechas nuevas (E11; petición del usuario, 28-12-2026): Makar Sankranti, Fiesta de los Faroles, Día del Libro, Walpurgis, Día de los Océanos, Día de Canadá, 14 de julio, Independencia de México, Bonfire Night, San Martín, Velitas y Gemínidas.
+- Con adornos de fiesta, el muelle ya no lleva sombrilla (petición del usuario, 28-12-2026).
 - «Seguir mi ubicación»: los widgets cambian solos de ciudad con la app cerrada (F33; petición del usuario, 28-12-2026).
 - Pantalla LCD: todo en un gris verdoso, para descansar la vista (F32; petición del usuario, 28-12-2026).
 - Ajustes ordenados por temas, con los interruptores a la derecha, botones del mismo ancho y textos más cortos (F19; petición del usuario, 28-12-2026).
@@ -657,7 +660,6 @@ Lo que no tiene prueba automática (widget nativo y copia de seguridad) se ha re
 - Repaso del dibujo con el vídeo de referencia delante; las reglas quedan en el apartado 7.1 bis de `ESPECIFICACIONES.md`. Los camellos de Reyes pisan la hierba, los farolillos cuelgan de una cuerda que se ve, las cabañas se distinguen del fondo, y los volcanes ya no parecen papel doblado. En invierno no hay espigas, amapolas ni tulipanes. El sol tapado por una casa o un monte no deja reflejo. Con cielo gris, el islote no se confunde con las nubes, y la niebla las deshace. Cala duerme con el gorro y la bufanda puestos, y con lluvia o nieve persigue una gota o un copo en vez de una mariposa. El gorro, la bufanda, las colinas del campo, el monte de la sabana y el cielo nublado de noche tenían manchas de un solo color: ahora un tono pasa al siguiente en trama.
 
 ## Descartado
-- **Monumentos por ciudad:** aplazados por el usuario el 26-12-2026. Quedaría revisar antes los derechos de imagen de los más modernos.
 
 | Qué | Por qué |
 |---|---|

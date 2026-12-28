@@ -57,7 +57,7 @@ Abres Cala y ves qué tiempo hace: un pueblo blanco, un faro, un velero y un gat
 - **El tiempo en una notificación**, si la enciendes: los grados y el cielo de ahora, y la escena al desplegarla, sin sonido.
 - **Diario:** marca cada día cómo estás y llena tu mes y tu año de píxeles. Guarda también el tiempo que hacía. Tiene su widget. Se queda en tu móvil y, en la versión de Google Play, puedes conectar tu Google Drive en la primera pantalla o junto al calendario, para no perderlo al cambiar de móvil. En las dos versiones puedes guardarlo en un archivo y traerlo en otro móvil.
 - **Comparte la escena** como imagen, con sus adornos y lo que lleve Cala según el tiempo. Si es de tu ubicación, tú decides si dice la ciudad.
-- **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
+- **Fiestas de todo el mundo:** adornos discretos según el país de la ciudad que mires, como Navidad, Reyes, el Día del Libro, Holi, Tanabata, Ramadán o el Día de Muertos. Y las cuatro estaciones, al revés en el hemisferio sur. Las fechas se calculan en el móvil para cualquier año. Se quitan en «Ajustes».
 - **Pantalla LCD:** toda Cala en un solo tono gris verdoso, como las consolas de bolsillo antiguas, para descansar la vista. Se enciende en «Ajustes».
 - **Tus unidades:** °C o °F, km/h, mph, m/s o nudos, mm o pulgadas.
 - **Seguir mi ubicación:** si la enciendes, los widgets cambian solos de ciudad contigo, también con la app cerrada. Viene apagada.
@@ -223,7 +223,7 @@ Open Cala and see what the weather is like: a white village, a lighthouse, a sai
 - **The weather in a notification**, if you turn it on: the temperature and sky right now, and the scene when you expand it, with no sound.
 - **Diary:** mark how you feel each day and fill your month and year with pixels. It also keeps the weather you had. It has its own widget. It stays on your phone and, in the Google Play version, you can connect your Google Drive on the first screen or next to the calendar, so you keep it when you change phones. In both versions you can save it to a file and bring it back on another phone.
 - **Share the scene** as an image, with its decorations and whatever Cala has for the weather. If it shows your location, you decide whether it names the city.
-- **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
+- **Holidays from around the world:** subtle decorations based on the country of the city you are viewing, such as Christmas, Book Day, Holi, Tanabata, Ramadan or the Day of the Dead. The four seasons too, reversed in the southern hemisphere. Your phone works out the dates for any year. You can turn them off in “Settings”.
 - **LCD screen:** all of Cala in a single greenish grey, like old handheld consoles, to rest your eyes. Turn it on in “Settings”.
 - **Your units:** °C or °F, km/h, mph, m/s or knots, mm or inches.
 - **Follow my location:** turn it on and widgets switch city with you, even while the app is closed. Off by default.

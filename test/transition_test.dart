@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cala/domain/feast.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/scene/scene_params.dart';
@@ -164,6 +165,40 @@ void main() {
       expect(changed(), greaterThan(15), reason: name);
       if (name != 'barcas') expect(first, lessThan(changed()), reason: name);
     }
+  });
+
+  test('con adornos de fiesta no hay sombrilla en el muelle', () {
+    final engine = SceneEngine(216, 278);
+    List<int> noon(Feast? feast, double uv) {
+      final state = SceneState()
+        ..advance(
+          SceneParams(
+            hour: 13,
+            sky: SkyKind.clear,
+            cloud: 0,
+            windKmh: 8,
+            sunrise: 7.6,
+            sunset: 18.4,
+            feast: feast,
+            uv: uv,
+          ),
+          snap: true,
+        );
+      engine.render(state, 4);
+      return [...engine.pixels];
+    }
+
+    for (final feast in Feast.values) {
+      final alone =
+          feast.isSeason ||
+          const {Feast.perseids, Feast.geminids}.contains(feast);
+      expect(
+        noon(feast, 8),
+        alone ? isNot(noon(feast, 0)) : noon(feast, 0),
+        reason: feast.name,
+      );
+    }
+    expect(noon(null, 8), isNot(noon(null, 0)));
   });
 
   test('el verde del polen no entra en las imágenes de cinco colores', () {

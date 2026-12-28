@@ -164,6 +164,42 @@ void paintFeastSky(
       }
     }
   }
+  if (s.has(Decor.kites)) {
+    // Dos cometas sobre el pueblo, con su cola y su hilo hasta los tejados.
+    final a = s.dress * _dry(s) * _calm(s), force = windForce(s.wind);
+    for (final (i, (at, up)) in const [(.47, .47), (.36, .62)].indexed) {
+      final x = at * b.width + math.sin(seconds * .7 + i * 2) * 3 * k;
+      final y = up * b.horizon + math.sin(seconds * 1.1 + i) * 2 * k;
+      final r = 7.5 * k, base = i.isEven ? .3 : .14;
+      final foot = .56 * b.width, low = b.horizon - 8 * k;
+      for (var t = 0.0; t < 1; t += .012) {
+        final sag = math.sin(t * math.pi) * 7 * k;
+        spark(lerp(x, foot, t), lerp(y, low, t) + sag, .2, a * .5);
+      }
+      for (var j = -r; j <= r; j++) {
+        final half = (1 - j.abs() / r) * r * .72;
+        for (var q = -half; q <= half; q++) {
+          // Cuatro paños: dos claros y dos algo más oscuros.
+          final fold = (q > 0) == (j > 0) ? 0.0 : (i.isEven ? .62 : .3);
+          spark(
+            x + q,
+            y + j,
+            lerp(base + fold, (base + fold) * .7, s.night),
+            a,
+          );
+        }
+      }
+      for (var j = 0.0; j < 11 * k; j++) {
+        final wave = math.sin(j / k * .8 - seconds * 4) * (1 + force) * k;
+        spark(
+          x + wave * j / (8 * k),
+          y + r + j,
+          j % (4 * k) < 1.6 * k ? base : .2,
+          a,
+        );
+      }
+    }
+  }
   if (s.has(Decor.kings)) {
     // La estrella, con una estela corta.
     final x = b.width * .4, y = b.horizon * .62;
@@ -266,19 +302,38 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
       });
     }
     if (s.has(Decor.bunting)) {
-      _line(b, s, noise, a, seconds, 9, (x, y, i, swing) {
-        for (var j = 0.0; j < 4.4 * k; j++) {
-          final half = (1 - j / (4.4 * k)) * 1.9 * k;
-          final left = (x - half + swing * j / 4).round();
-          final wide = math.max(1, (half * 2).round());
-          for (var q = 0; q < wide; q++) {
-            // La tela se comba: clara donde le da la luz y oscura en la punta.
-            final u = wide < 2 ? 0.0 : q / (wide - 1) * 2 - 1;
-            final fold = shine(x, y, u * .4, 0) - j / (4.4 * k) * .22;
-            final cloth = i.isEven ? lerp(.92, .74, n) : lerp(.36, .3, n);
-            _mix(b, left + q, y + 1 + j, (cloth + fold).clamp(0.0, 1.0), a);
-          }
-        }
+      // Pocos y grandes, claros y oscuros, con su borde para que no se pierdan en el cielo.
+      _line(b, s, noise, a, seconds, 4, (x, y, i, swing) {
+        final cloth = i.isEven ? 'A' : 'D';
+        _sprite(
+          b,
+          x - 2.5 * k + swing * .4,
+          y + 1,
+          [
+            cloth * 5,
+            cloth * 5,
+            '.${cloth * 3}.',
+            '.${cloth * 3}.',
+            '..$cloth..',
+            '..$cloth..',
+          ],
+          shine,
+          a,
+          dim: lerp(1, .8, n),
+        );
+      });
+    }
+    // Farolillos con otra forma, según de dónde sean.
+    for (final (decor, rows) in [
+      (Decor.fanous, _fanous),
+      (Decor.lotus, _lotus),
+      (Decor.silkLanterns, _silk),
+    ]) {
+      if (!s.has(decor)) continue;
+      _line(b, s, noise, a, seconds, 3, (x, y, i, swing) {
+        final left = x - rows.first.length / 2 * k + swing;
+        _sprite(b, left, y + 1, rows, shine, a, glow: n);
+        _halo(b, x + swing, y + 4 * k, 8 * k, a * n * .3);
       });
     }
     if (s.has(Decor.carp)) _paintCarp(b, s, seconds, a);
@@ -289,24 +344,52 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   if (s.has(Decor.afloat)) {
     // Farolillos en el agua, que la corriente mueve muy poco a poco.
     final r = SceneRandom(611);
-    for (var i = 0; i < (_tiny(b) ? 4 : 9); i++) {
+    for (var i = 0; i < (_tiny(b) ? 4 : 7); i++) {
       final near = r.next(), at = r.next(), late = r.next() * 9;
       final y = hy + (6 + near * near * 48) * k + math.sin(seconds + late) * .6;
       final x =
           (.03 + (at + i * .618) % 1 * .55) * b.width +
           math.sin(seconds * .16 + late) * 5 * k;
       if (y > b.height - 26 * k) continue;
-      final w = (2 + near) * k, a = s.dress * lerp(1, .4, s.rain);
+      final w = (3 + near * 1.4) * k, a = s.dress * lerp(1, .4, s.rain);
       _halo(b, x, y, 6 * k, a * n * .4);
       for (var j = 0; j < w; j++) {
         // La llama está abajo: arriba, el papel se apaga.
-        final tone = lerp(.98, .62, (1 - j / w) * lerp(.8, 1, n));
+        final tone = lerp(.9, .56, (1 - j / w) * lerp(.8, 1, n));
         _box(b, x - w / 2, y - w + j, w, 1, tone, a);
       }
       _box(b, x - w / 2 - 1, y, w + 2, 1, .05, a);
       for (var j = 2; j < 6 * k; j += 2) {
         _box(b, x - 1 + math.sin(j + seconds * 2), y + j, 2, 1, 1, a * n * .6);
       }
+    }
+  }
+  if (s.has(Decor.whale) && b.land.coast && !_tiny(b)) {
+    // Una ballena se sumerge: asoma la cola, despacio, y deja espuma. Solo en el mar.
+    final x = b.width * .345, y = hy + 21 * k;
+    final up = smoothstep(-.75, -.1, math.sin(seconds * .32 + .6));
+    final rows = (_tail.length * up).round();
+    if (rows > 0) {
+      _sprite(
+        b,
+        x - 8.5 * k,
+        y - rows * k,
+        _tail.sublist(0, rows),
+        shine,
+        s.dress,
+      );
+    }
+    for (var i = 0; i < 7; i++) {
+      final far = (i - 3) * 2.6 * k + math.sin(seconds * 1.4 + i) * k;
+      _box(
+        b,
+        x + far - k,
+        y + (i % 3) * k,
+        2.4 * k,
+        k * .8,
+        lerp(.95, .6, n),
+        s.dress * (.35 + up * .6),
+      );
     }
   }
   if (s.has(Decor.dragonBoat) && !_tiny(b)) _paintDragon(b, s, seconds);
@@ -346,44 +429,18 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     }
   }
   if (s.has(Decor.kings)) {
-    // Tres en fila por la hierba, camino del pueblo; más claros que ella, para verlos.
-    for (final (i, at) in const [.27, .38, .49].indexed) {
+    // Tres en fila por la hierba, camino del pueblo; más claros que ella, para verlos. Cada
+    // uno con su corona y su farolillo.
+    // Nunca por debajo de un píxel por celda: más pequeños perderían las patas.
+    final c = math.max(1.0, k);
+    for (final (i, at) in const [.17, .29, .41].indexed) {
       final x = at * w, step = math.sin(seconds * 2 + i * 2) > 0 ? 0 : 1;
-      final y = grassTop(b, noise, x) - 13 * k - step;
-      // Cada uno con su farolillo.
-      final lx = x + 16 * k, ly = y + 5 * k;
-      _halo(b, lx, ly, 11 * k, a * n * .38);
-      // Primero el contorno, que lo separa del mar.
-      for (final (j, row) in _camel.indexed) {
-        for (var q = 0; q < row.length; q++) {
-          if (row[q] != '#') continue;
-          _box(b, x + q * k - 1, y + j * k, k + 2, k, 0, a);
-          _box(b, x + q * k, y + j * k - 1, k, k + 2, 0, a);
-        }
-      }
-      for (var j = 0; j < _camel.length * k; j++) {
-        final row = _camel[math.min(_camel.length - 1, j ~/ k)];
-        for (var q = 0; q < row.length * k; q++) {
-          if (row[math.min(row.length - 1, q ~/ k)] == '#') {
-            // El farolillo les ilumina el pecho; el sol, el lomo.
-            final far = math.sqrt(
-              math.pow(x + q - lx, 2) + math.pow(y + j - ly, 2),
-            );
-            final lamp = math.max(0.0, 1 - far / (13 * k)) * n * .6;
-            // Las patas también se ven: no caen a la sombra del todo.
-            final back = math.max(-.1, 1 - 2 * j / (_camel.length * k));
-            final sun = shine(x + q, y + j, 0, back * .4);
-            _mix(
-              b,
-              x + q,
-              y + j,
-              (lerp(.62, .2, n) + lamp + sun).clamp(.03, 1.0),
-              a,
-            );
-          }
-        }
-      }
-      _box(b, lx, ly, 1.6 * k, 2 * k, 1, a);
+      final y = grassTop(b, noise, x + 8 * c) - 5 * k - 13 * c - step;
+      final lx = x + 15 * c, ly = y + 6 * c;
+      _halo(b, lx, ly + c, 11 * k, a * n * .4);
+      _sprite(b, x, y, _camel, shine, a, dim: lerp(.9, .62, n), cell: c);
+      _tuft(b, x - c, y + 16 * c, 14 * c, a);
+      _sprite(b, lx, ly, const ['AA', 'AA'], shine, a, glow: n, cell: c);
     }
   }
   if (s.has(Decor.sunflowers)) {
@@ -426,26 +483,70 @@ void paintFeastFront(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   }
 
   final alight = lerp(1, .25, s.rain);
+  void candle(double x, double y, double h, int i) {
+    _box(b, x - 2.2 * k, y - h - 1, 5 * k, h + 1, 0, room);
+    final wide = math.max(2, (3.4 * k).round());
+    for (var j = 0; j < h; j++) {
+      for (var q = 0; q < wide; q++) {
+        // Cilindro: un lado en sombra, y la cera brilla junto a la llama.
+        final u = q / (wide - 1) * 2 - 1, top = 1 - j / h;
+        final wax =
+            .56 + shine(x, y, u * .4, 0) + top * lerp(.12, .42 * alight, n);
+        _mix(b, (x - k).round() + q, y - h + j, wax.clamp(0.0, 1.0), room);
+      }
+    }
+    flame(x, y - h - .4 * k, i, alight);
+  }
+
+  // Lo que se pone en la roca, con el pie en ella.
+  void put(List<String> rows, double at, {double glow = 0}) {
+    final x = cx + at * k, y = rock(x) + 2 * k;
+    final wide = rows.first.length * k, left = x - wide / 2;
+    if (glow > 0) _halo(b, x, y - 5 * k, 10 * k, room * glow * .22);
+    _sprite(
+      b,
+      left,
+      y - rows.length * k,
+      rows,
+      shine,
+      room,
+      glow: glow,
+      dim: lerp(1, .74, n),
+    );
+    _tuft(b, left - k, y + k, wide + 2 * k, room);
+  }
+
+  final cup = s.has(Decor.cup);
   if (s.has(Decor.candles)) {
     for (final (i, (at, tall)) in const [
       (-17.5, 5.0),
       (-11.5, 8.0),
       (-5.5, 5.6),
     ].indexed) {
-      final x = cx + at * k, y = rock(x) + k, h = tall * k;
-      _box(b, x - 2.2 * k, y - h - 1, 5 * k, h + 1, 0, room);
-      final wide = math.max(2, (3.4 * k).round());
-      for (var j = 0; j < h; j++) {
-        for (var q = 0; q < wide; q++) {
-          // Cilindro: un lado en sombra, y la cera brilla junto a la llama.
-          final u = q / (wide - 1) * 2 - 1, top = 1 - j / h;
-          final wax =
-              .56 + shine(x, y, u * .4, 0) + top * lerp(.12, .42 * alight, n);
-          _mix(b, (x - k).round() + q, y - h + j, wax.clamp(0.0, 1.0), room);
-        }
-      }
-      flame(x, y - h - .4 * k, i, alight);
+      if (i == 2 && cup) continue;
+      final x = cx + at * k;
+      candle(x, rock(x) + k, tall * k, i);
     }
+  }
+  if (cup) put(_cup, -4.5);
+  if (s.has(Decor.book)) put(_book, -13);
+  if (s.has(Decor.masu)) put(_masu, -9);
+  if (s.has(Decor.rabbit)) put(_rabbit, -9, glow: n * .4);
+  if (s.has(Decor.wreath)) {
+    // La corona de luces de Santa Lucía, posada en la roca.
+    final x = cx - 11 * k, y = rock(x) + k;
+    for (final (i, dx) in const [-6.0, -2.0, 2.0, 6.0].indexed) {
+      candle(x + dx * k, y - 3 * k, 5 * k, i);
+    }
+    _sprite(
+      b,
+      x - 8.5 * k,
+      y - 4 * k,
+      _wreath,
+      shine,
+      room,
+      dim: lerp(1, .8, n),
+    );
   }
   if (s.has(Decor.menorah)) {
     // Una luz más cada noche, además de la de en medio. La víspera ya es la primera.
@@ -563,22 +664,167 @@ const _heart = [
   '...o...',
 ];
 
-/// Camello con su jinete, hacia la derecha.
+/// Camello con su jinete coronado, hacia la derecha.
 const _camel = [
-  '......##.......',
-  '......##.......',
-  '.....####...##.',
-  '.....####...###',
-  '....######..##.',
-  '...########.##.',
-  '.#############.',
-  '#.###########..',
-  '#.##########...',
-  '..##......##...',
-  '..##......##...',
-  '..##......##...',
-  '..##......##...',
+  '.....A.A........',
+  '.....AAA........',
+  '.....CCC........',
+  '....AAAA.....AA.',
+  '....AAAAA...AAAA',
+  '...AAAAAA...BB..',
+  '...DDDDDD...BB..',
+  '..BBBBBBBB.BBB..',
+  '.BBBBBBBBBBBB...',
+  'BBBBBBBBBBBB....',
+  'BBBBBBBBBBB.....',
+  'C.CC....CC......',
+  '..CC....CC......',
+  '..CC....CC......',
+  '..CC....CC......',
 ];
+
+/// Farol de metal y cristal, de Ramadán.
+const _fanous = ['..D..', '.DDD.', 'DDDDD', 'DAAAD', 'DABAD', 'DAAAD', '.DDD.'];
+
+/// Farolillo de papel con forma de loto.
+const _lotus = [
+  '...A...',
+  '.A.A.A.',
+  'AABABAA',
+  'ABABABA',
+  '.ABABA.',
+  '..CCC..',
+];
+
+/// Farol de seda coreano, de dos tonos.
+const _silk = [
+  '.EEE.',
+  'DDDDD',
+  'DDDDD',
+  'DDDDD',
+  'AAAAA',
+  'AAAAA',
+  'AAAAA',
+  '.EEE.',
+];
+
+/// Caja de madera con las judías que se tiran en Setsubun.
+const _masu = [
+  '...A.AA...',
+  '.AABAABAA.',
+  'BBBBBBBBBB',
+  'AAAAAACCCC',
+  'AAAAAACCCC',
+  'AAAAAACCCC',
+  'AAAAAACCCC',
+];
+
+/// Conejo de papel, el de la Luna.
+const _rabbit = [
+  '.AA.AB....',
+  '.AA.AB....',
+  '.AA.AB....',
+  '..AAAA....',
+  '.AAAAAB...',
+  '.AEAAAB...',
+  '.AAAAAABB.',
+  '..AAAAAABB',
+  '..AAAAAABB',
+  '..AAAAABBB',
+  '..AA.AABB.',
+];
+const _cup = ['AAABC', 'AAABC', 'AAABC', '.ABC.', '..B..', '..B..', '.ABC.'];
+
+/// Libro abierto y rosa, del Día del Libro.
+const _book = [
+  '.............BAB.',
+  '.............ACAB',
+  '.AAAA.AAAA...BAB.',
+  'AAAAACAAAAB...E..',
+  'ABBBACABBAB..EE..',
+  'AAAAACAAAAB...EE.',
+  'ABBBACABBAB...E..',
+  'AAAAACAAAAB...E..',
+  'DDDDDEDDDDD...E..',
+];
+
+/// Cola de ballena que se hunde.
+const _tail = [
+  '.DD...........DD.',
+  'DEEED.......DEEED',
+  '.EEEEED...DEEEEE.',
+  '...EEEEE.EEEEE...',
+  '.....EEEEEEE.....',
+  '......EEEEE......',
+  '......EEEE.......',
+  '......EEE........',
+  '......EEE........',
+];
+const _wreath = [
+  '..DCDCDCDCDCDCD..',
+  'DCDDCDDCDDCDDCDDC',
+  'CDDCDDCDDCDDCDDCD',
+  '..DCDCDCDCDCDCD..',
+];
+
+const _inks = {'A': .92, 'B': .7, 'C': .47, 'D': .24, 'E': .04};
+
+/// Una pieza en celdas enteras: de la A, clara, a la E, casi negra. Le da la luz del sol o de
+/// la luna y, con [glow], la A brilla desde dentro y se apaga hacia fuera. Sin contorno negro,
+/// que la recortaba del fondo: solo un borde a media tinta por los lados y por debajo.
+void _sprite(
+  ToneBuffer b,
+  double x,
+  double y,
+  List<String> rows,
+  _Shine shine,
+  double a, {
+  double glow = 0,
+  double dim = 1,
+  double? cell,
+}) {
+  final k = cell ?? b.unit, x0 = x.round(), y0 = y.round();
+  final w = math.max(1, (rows.first.length * k).round());
+  final h = math.max(1, (rows.length * k).round());
+  String at(int i, int j) => i < 0 || j < 0 || i >= w || j >= h
+      ? '.'
+      : rows[j * rows.length ~/ h][i * rows.first.length ~/ w];
+  for (var j = -1; j <= h; j++) {
+    for (var i = -1; i <= w; i++) {
+      final ink = _inks[at(i, j)];
+      if (ink == null) {
+        final near =
+            at(i - 1, j) != '.' || at(i + 1, j) != '.' || at(i, j - 1) != '.';
+        if (near) _mix(b, x0 + i, y0 + j, .08, a * .66);
+        continue;
+      }
+      final u = w < 4 ? 0.0 : i / (w - 1) * 2 - 1;
+      final v = h < 4 ? 0.0 : j / (h - 1) * 2 - 1;
+      // Lo oscuro es silueta: no coge luz.
+      final lit = ink < .1 ? 0.0 : shine(x + i, y + j, u * .35, -v * .3) * .6;
+      final tone = (ink + lit) * dim;
+      final inner = 1.04 - (u * u + v * v) * .13;
+      _mix(
+        b,
+        x0 + i,
+        y0 + j,
+        lerp(tone, ink > .6 ? inner : tone, glow).clamp(0.0, 1.0),
+        a,
+      );
+    }
+  }
+}
+
+/// Unas briznas por delante del pie de algo, para que esté metido en la hierba y no encima.
+void _tuft(ToneBuffer b, double x, double y, double w, double a) {
+  final k = b.unit;
+  for (var i = 0.0, n = 0; i <= w; i += 3 * k, n++) {
+    final tall = (1.6 + (n * 7 % 5) * .55) * k;
+    for (var j = 0.0; j < tall; j++) {
+      _mix(b, x + i + (n.isEven ? j : -j) * .22, y - j, 0, a);
+    }
+  }
+}
 
 /// Bombilla: de noche parpadea despacio, cada una a su tiempo.
 void _bulb(ToneBuffer b, SceneState s, num x, num y, int i, double seconds) {
@@ -631,40 +877,34 @@ void _paintCarp(ToneBuffer b, SceneState s, double seconds, double a) {
   final k = b.unit, x0 = b.span * .455, y0 = b.horizon - 46 * k;
   final force = windForce(s.wind), shine = _shine(b, s);
   _box(b, x0, y0 - 3 * k, 1.2 * k, 53 * k, lerp(.06, .72, s.night), a);
-  for (final (i, (long, day)) in const [
-    (23.0, .22),
-    (19.0, .98),
-    (15.0, .5),
-  ].indexed) {
-    final length = long * k, y = y0 + i * 10.5 * k;
+  // Dos, gordas y lisas: con escamas y tres seguidas parecían rayas.
+  for (final (i, (long, body)) in const [(23.0, .74), (18.0, .34)].indexed) {
+    final length = long * k, y = y0 + (3 + i * 17) * k;
     for (var j = 0.0; j < length; j++) {
       final t = j / length;
       final fall = (1 - force) * t * t * 6 * k;
       final wave = math.sin(seconds * 4 - t * 5 + i) * t * 1.4 * k;
-      // La cola se abre.
-      final half = (t > .8 ? 1.4 + (t - .8) * 11 : 3.6 - t * 2.4) * k;
+      // El cuerpo se estrecha y la cola se abre en dos.
+      final tail = t > .78;
+      final half = (tail ? 2 + (t - .78) * 18 : 5.2 - t * 4) * k;
+      final fork = t > .88 ? (t - .88) * 22 * k : -1.0;
+      final x = x0 + (s.blow < 0 ? -1 : 1.2 * k) + j * s.streamer;
       for (var v = -half; v <= half; v++) {
-        final edge = v.abs() > half - 1;
-        final scale = (j / k + v.abs() / k * .7).floor() % 4 == 2;
+        if (v.abs() < fork) continue;
+        final edge =
+            v.abs() > half - 1 || j < 1 || (tail && v.abs() < fork + 1);
         // Es un tubo: claro por arriba y en sombra por la panza.
-        final round =
-            shine(x0 + j * s.streamer, y + v, 0, -v / half * .4) +
-            math.sin(t * 9 - seconds * 4) * .06;
+        final round = shine(x, y + v, 0, -v / half * .4);
+        final band = t > .3 && t < .38 ? -.3 : 0.0;
         final tone = edge
-            ? .04
-            : (lerp(.3, .86, day) + round + (scale ? -.2 : 0)).clamp(0.0, 1.0);
-        _mix(
-          b,
-          x0 + (s.blow < 0 ? -1 : 1.2 * k) + j * s.streamer,
-          y + fall + wave + v,
-          lerp(tone, tone * .8, s.night),
-          a,
-        );
-      }
-      if (t > .1 && t < .16) {
-        _box(b, x0 - 1 + j * s.streamer, y - k, k, k, day > .4 ? 0 : 1, a);
+            ? math.max(.08, body - .42)
+            : (body + round + band).clamp(0.06, 1.0);
+        _mix(b, x, y + fall + wave + v, lerp(tone, tone * .85, s.night), a);
       }
     }
+    // El ojo, grande.
+    final ex = x0 + (s.blow < 0 ? -1 : 1) * 4 * k;
+    _box(b, ex - k, y - 2 * k, 2 * k, 2 * k, body > .5 ? 0 : 1, a);
   }
 }
 
@@ -749,7 +989,7 @@ void _paintDragon(ToneBuffer b, SceneState s, double seconds) {
   row(-20, 3, const [
     '##.....................................',
     '#######################################',
-    '.##o##o##o##o##o##o##o##o##o##o##o####.',
+    '.##ooo#ooo#ooo#ooo#ooo#ooo#ooo#ooo####.',
     '..###################################..',
   ]);
   row(17, 11, const [
@@ -763,6 +1003,17 @@ void _paintDragon(ToneBuffer b, SceneState s, double seconds) {
     '###....',
   ]);
   row(-21, 8, const ['#.#', '###', '.##', '.##', '.##']);
+  // Un farolillo en la proa y otro en la popa: de noche no se veía.
+  for (final (x, up) in const [(-22.0, 12.0), (15.0, 15.0)]) {
+    final lx = x0 + x * k, ly = y - up * k;
+    _box(b, lx + 1.5 * k, ly, k, up * k - 3 * k, .03, a);
+    _halo(b, lx + 2 * k, ly + 2 * k, 9 * k, a * s.night * .35);
+    _sprite(b, lx, ly, const ['AAA', 'AAA', 'AAA'], shine, a, glow: s.night);
+    for (var j = 6.0; j < 16 * k; j += 2) {
+      final wave = math.sin(j + seconds * 2);
+      _box(b, lx + k + wave, y + j, 2 * k, 1, 1, a * s.night * .55);
+    }
+  }
 }
 
 void _blob(
@@ -860,7 +1111,7 @@ void _paintBlossom(ToneBuffer b, SceneState s, Noise noise, double a) {
   branch(x0, y0, 1.25, 19 * k, 0);
 }
 
-/// Caña de bambú con las tiras de los deseos.
+/// Caña de bambú gruesa, con sus nudos, y las tiras de los deseos.
 void _paintBamboo(
   ToneBuffer b,
   SceneState s,
@@ -868,39 +1119,53 @@ void _paintBamboo(
   double seconds,
   double a,
 ) {
-  final k = b.unit, x0 = b.width * .33, y0 = grassTop(b, noise, x0) + 2 * k;
-  final force = windForce(s.wind), length = 58 * k;
+  final k = b.unit, x0 = b.width * .32, y0 = grassTop(b, noise, x0) + 2 * k;
+  final force = windForce(s.wind), n = s.night;
   final shine = _shine(b, s);
   final sway = math.sin(seconds * .8) * (.6 + force * 3) * k;
-  for (var j = 0.0; j < length; j++) {
-    final t = j / length;
-    final x = x0 + t * t * (13 * k + sway), y = y0 - j * (1 - t * t * .12);
-    _box(b, x, y, math.max(1, (2.4 - t * 1.4) * k), 1, 0, a);
-    // Filo de luz en la caña, cortado en cada nudo.
-    if (t > .22 && t < .7 && (j / k).floor() % 9 != 5) {
-      _box(b, x + (shine(x, y, 1, 0) > 0 ? 1.2 * k : 0), y, 1, 1, .3, a);
+  final tall = 54 * k;
+  double lean(double t) => t * t * (12 * k + sway);
+  final foot = y0.round();
+  for (var j = 0; j < tall; j++) {
+    final t = j / tall, x = (x0 + lean(t)).round(), y = foot - j;
+    final wide = math.max(1, ((3.8 - t * 1.8) * k).round());
+    final knot = (j / k).floor() % 10 == 9;
+    // Sombra solo por la derecha: con los dos bordes negros parecía pegado.
+    _box(b, x + wide, y, 1, 1, .06, a);
+    if (knot) {
+      _box(b, x, y, wide, 1, .06, a);
+      continue;
     }
-    if ((j / k).floor() % 9 != 5 || t < .3 || j % k >= 1) continue;
-    final side = (j / k).floor() % 18 < 9 ? 1 : -1;
-    // Hojas finas y, de la misma rama, su tira.
+    for (var q = 0; q < wide; q++) {
+      final u = wide < 2 ? 0.0 : q / (wide - 1) * 2 - 1;
+      final cane = .6 + shine(x + q + .5, y + .5, u * .5, 0);
+      _mix(b, x + q, y, (cane * lerp(1, .8, n)).clamp(.1, 1.0), a);
+    }
+  }
+  for (final (i, (at, side)) in const [
+    (.42, -1),
+    (.58, 1),
+    (.74, -1),
+    (.92, 1),
+  ].indexed) {
+    final x = x0 + lean(at) + (side > 0 ? 2 * k : 0), y = y0 - tall * at;
+    // La rama, dos hojas y, de la punta, su deseo.
     for (var q = 0.0; q < 8 * k; q++) {
       final u = q / (8 * k);
-      _box(
-        b,
-        x + side * q,
-        y + u * u * 3 * k,
-        1,
-        math.sin(u * 3.1) * 1.7 * k,
-        .12 * (1 - u),
-        a,
-      );
+      _box(b, x + side * q, y - math.sin(u * 3.1) * 2 * k, 1, k, 0, a);
+      final leaf = math.sin(u * 3.1) * 2 * k;
+      _box(b, x + side * q, y - 3 * k - u * 3 * k, 1, leaf, 0, a);
     }
-    final swing = math.sin(seconds * 1.7 + j) * (.4 + force * 2) * k;
-    final px = x + side * 5 * k, py = y + 2 * k;
-    for (var q = 0.0; q < 7 * k; q++) {
-      final tone = side > 0 ? lerp(1, .8, s.night) : lerp(.5, .42, s.night);
-      final fold = math.sin(q / k * 1.1 + swing) * .1 - q / (7 * k) * .16;
-      _box(b, px + swing * q / (7 * k), py + q, 2.4 * k, 1, tone + fold, a);
-    }
+    final swing = math.sin(seconds * 1.7 + i * 2) * (.4 + force * 1.6) * k;
+    final paper = i.isEven ? 'A' : 'B';
+    _sprite(
+      b,
+      x + side * 7 * k - 1.5 * k + swing,
+      y + k,
+      List.filled(8, paper * 3),
+      shine,
+      a,
+      dim: lerp(1, .85, n),
+    );
   }
 }

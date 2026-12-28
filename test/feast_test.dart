@@ -377,6 +377,33 @@ void main() {
     }
   });
 
+  test('las fechas añadidas en la 1.22, en su día y en su país', () {
+    FeastDay? on(String zone, int m, int d) => _on(zone, 40, 2027, m, d);
+    for (final (feast, zone, other, m, d) in [
+      (Feast.sankranti, 'Asia/Kolkata', 'Europe/Madrid', 1, 14),
+      (Feast.lanternFestival, 'Asia/Shanghai', 'Asia/Seoul', 2, 20),
+      (Feast.bookDay, 'Europe/Madrid', 'Europe/Paris', 4, 23),
+      (Feast.walpurgis, 'Europe/Berlin', 'Europe/Madrid', 4, 30),
+      (Feast.canadaDay, 'America/Toronto', 'America/New_York', 7, 1),
+      (Feast.bastille, 'Europe/Paris', 'Europe/Madrid', 7, 14),
+      (Feast.mexico, 'America/Mexico_City', 'America/New_York', 9, 15),
+      (Feast.bonfireNight, 'Europe/London', 'Europe/Dublin', 11, 5),
+      (Feast.saintMartin, 'Europe/Berlin', 'Europe/Madrid', 11, 11),
+      (Feast.littleCandles, 'America/Bogota', 'America/Lima', 12, 7),
+    ]) {
+      expect(on(zone, m, d)?.feast, feast, reason: zone);
+      expect(on(other, m, d)?.feast, isNot(feast), reason: other);
+    }
+    for (final zone in ['Europe/Madrid', 'America/New_York', 'Asia/Tokyo']) {
+      expect(on(zone, 6, 8)?.feast, Feast.oceansDay);
+      expect(on(zone, 12, 14)?.feast, Feast.geminids);
+    }
+    // En el norte de Europa, el 13 manda Santa Lucía.
+    expect(on('Europe/Stockholm', 12, 13)?.feast, Feast.saintLucy);
+    // La de los Faroles, el día 15 del año lunar.
+    expect(_number(chineseDate(2026, 1, 15)), 20260303);
+  });
+
   test('cada fiesta, solo en su país', () {
     // Holi y Diwali, en la India y no en España.
     expect(_on(_delhi.$1, _delhi.$2, 2027, 3, 22)?.feast, Feast.holi);

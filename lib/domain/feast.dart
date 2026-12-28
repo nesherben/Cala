@@ -10,6 +10,9 @@ enum Decor {
   crown,
   fireworks,
   lanterns,
+  fanous,
+  lotus,
+  silkLanterns,
   bunting,
   afloat,
   bonfire,
@@ -18,6 +21,13 @@ enum Decor {
   leaves,
   candles,
   menorah,
+  wreath,
+  cup,
+  book,
+  whale,
+  kites,
+  masu,
+  rabbit,
   pumpkin,
   gourd,
   eggs,
@@ -34,7 +44,7 @@ enum Decor {
 }
 
 /// Fiestas y estaciones, con lo poco que añade cada una a la cala. Las religiosas
-/// solo llevan luces, velas o farolillos: el gato no se disfraza.
+/// solo llevan luces, velas, farolillos o algo de su mesa: el gato no se disfraza.
 enum Feast {
   christmas({Decor.bulbs, Decor.tree, Decor.santaHat}),
   newYearEve({Decor.partyHat, Decor.fireworks}),
@@ -42,22 +52,22 @@ enum Feast {
   kings({Decor.kings}),
   timkat({Decor.candles, Decor.bunting}),
   lunarNewYear({Decor.lanterns, Decor.fireworks}),
-  setsubun({Decor.lanterns}),
+  setsubun({Decor.lanterns, Decor.masu}),
   valentine({Decor.heart}),
   carnival({Decor.bunting, Decor.confetti}),
-  ramadan({Decor.lanterns}),
-  eidFitr({Decor.lanterns, Decor.bulbs}),
-  eidAdha({Decor.lanterns, Decor.bulbs}),
+  ramadan({Decor.fanous}),
+  eidFitr({Decor.fanous, Decor.bulbs}),
+  eidAdha({Decor.fanous, Decor.bulbs}),
   hinamatsuri({Decor.lanterns, Decor.petals}),
   stPatrick({Decor.bunting}),
   nowruz({Decor.candles, Decor.petals}),
   holi({Decor.bunting, Decor.confetti}),
   easter({Decor.eggs}),
   songkran({Decor.bunting, Decor.splash}),
-  passover({Decor.candles}),
+  passover({Decor.candles, Decor.cup}),
   childrensDay({Decor.carp}),
-  buddha({Decor.lanterns}),
-  vesak({Decor.lanterns, Decor.afloat}),
+  buddha({Decor.lotus}),
+  vesak({Decor.lotus, Decor.afloat}),
   dragonBoat({Decor.dragonBoat}),
   sanJuan({Decor.bonfire}),
   midsummer({Decor.bunting, Decor.petals}),
@@ -72,16 +82,28 @@ enum Feast {
   ganesh({Decor.candles, Decor.petals}),
   ethiopianNewYear({Decor.petals}),
   meskel({Decor.bonfire}),
-  midAutumn({Decor.lanterns}),
-  chuseok({Decor.lanterns}),
+  midAutumn({Decor.lanterns, Decor.rabbit}),
+  chuseok({Decor.silkLanterns}),
   roshHashana({Decor.candles}),
   diwali({Decor.candles, Decor.bulbs, Decor.fireworks}),
   halloween({Decor.pumpkin}),
   dayOfTheDead({Decor.candles, Decor.petals}),
   loyKrathong({Decor.afloat}),
   thanksgiving({Decor.gourd}),
-  saintLucy({Decor.candles}),
+  saintLucy({Decor.wreath}),
   hanukkah({Decor.menorah}),
+  sankranti({Decor.kites}),
+  lanternFestival({Decor.lanterns, Decor.bulbs}),
+  bookDay({Decor.book}),
+  walpurgis({Decor.bonfire}),
+  oceansDay({Decor.whale}),
+  canadaDay({Decor.bunting, Decor.fireworks}),
+  bastille({Decor.bunting, Decor.fireworks}),
+  mexico({Decor.bunting, Decor.fireworks}),
+  bonfireNight({Decor.bonfire, Decor.fireworks}),
+  saintMartin({Decor.lanterns}),
+  littleCandles({Decor.candles, Decor.lanterns}),
+  geminids({Decor.shootingStars}),
   spring({Decor.blossom, Decor.petals}),
   summer({Decor.sunflowers}),
   autumn({Decor.leaves}),
@@ -92,6 +114,9 @@ enum Feast {
   final Set<Decor> decor;
 
   bool get isSeason => index >= spring.index;
+
+  /// Si se ve algo suyo de día: las estrellas fugaces solo salen de noche.
+  bool get dressesUp => !isSeason && decor.any((d) => d != Decor.shootingStars);
 }
 
 /// La fiesta de un día y por cuál de sus días va, desde el 1.
@@ -340,6 +365,20 @@ final _rules = <(Feast, _Where, _When)>[
   (Feast.thanksgiving, _set('US'), _weekday(11, 22, DateTime.thursday)),
   (Feast.thanksgiving, _set('CA'), _weekday(10, 8, DateTime.monday)),
   (Feast.saintLucy, _set('SE NO DK FI AX'), _yearly(12, 13)),
+  (Feast.sankranti, _set('IN'), _yearly(1, 14)),
+  (
+    Feast.lanternFestival,
+    _set('CN TW HK MO'),
+    _moving((y) => chineseDate(y, 1, 15)),
+  ),
+  (Feast.bookDay, _set('ES'), _yearly(4, 23)),
+  (Feast.walpurgis, _set('DE SE FI AX CZ EE'), _yearly(4, 30)),
+  (Feast.canadaDay, _set('CA'), _yearly(7, 1)),
+  (Feast.bastille, _set('FR'), _yearly(7, 14)),
+  (Feast.mexico, _set('MX'), _yearly(9, 15, 2)),
+  (Feast.bonfireNight, _set('GB'), _yearly(11, 5)),
+  (Feast.saintMartin, _set('DE AT CH'), _yearly(11, 11)),
+  (Feast.littleCandles, _set('CO'), _yearly(12, 7, 2)),
   // De muchos países.
   (Feast.eidFitr, _muslim, _islamic(10, 1, 3)),
   (Feast.eidAdha, _muslim, _islamic(12, 10, 4)),
@@ -357,4 +396,6 @@ final _rules = <(Feast, _Where, _When)>[
   // De todo el mundo.
   (Feast.catDay, null, _yearly(8, 8)),
   (Feast.perseids, null, _yearly(8, 12, 2)),
+  (Feast.oceansDay, null, _yearly(6, 8)),
+  (Feast.geminids, null, _yearly(12, 13, 2)),
 ];

@@ -41,6 +41,8 @@ Google puede tardar en revisar la primera versión. Para salir a producción pid
 
 ### Versión 1.22.0: antes del 9 de enero
 
+Lleva también las fechas nuevas (decisión del usuario, 28-12-2026), con el código 52. Las ciudades con fondo propio van en la 1.23.0.
+
 El 28-12-2026 el usuario decidió enviarla antes del 9 de enero, el día en que le han dicho que sale la app, después de haber pensado dejarla para más tarde. Riesgo avisado: «Seguir mi ubicación» lleva un permiso que Google revisa aparte y puede retrasar la salida. Pasos, por orden:
 
 1. Publicar la política de privacidad nueva (`docs/tienda/privacidad.html`): sale sola al llegar a `master`.

@@ -1362,8 +1362,8 @@ void _paintHat(
   final light = lerp(1, .85, s.night);
   final w = rows.first.length * c, h = rows.length * c;
   final width = w.round(), height = h.round();
-  final center = (hx + (rows.first.length ~/ 2) * c).round();
-  final x0 = center - width ~/ 2, y0 = (hy - up * c).round();
+  // La cabeza ocupa de la columna 2 a la 10: el centro es la 6.
+  final x0 = (hx + 6.5 * c - w / 2).round(), y0 = (hy - up * c).round();
   final sun = landLook(b, s, orbGlow(b, s)).light;
   int cell(int i, int j) {
     if (i < 0 || j < 0 || i >= width || j >= height) return 46;

@@ -134,9 +134,10 @@ void paintFishing(ToneBuffer b, SceneState s, double seconds) {
   }
 }
 
-/// Sombrilla del embarcadero: se abre según el índice UV.
+/// Sombrilla del embarcadero: se abre según el índice UV. Con adornos de fiesta se pliega.
 void paintParasol(ToneBuffer b, SceneState s) {
-  final k = b.unit, open = s.shade;
+  final party = (s.feast?.dressesUp ?? false) ? s.dress : 0.0;
+  final k = b.unit, open = s.shade * (1 - party);
   if (open < .02 || _tiny(b)) return;
   final a = smoothstep(0, .2, open);
   final x = b.span * .435, deck = b.horizon + 4 * k, top = deck - 15 * k;

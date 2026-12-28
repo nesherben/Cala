@@ -22,14 +22,16 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Seguir mi ubicación: si la enciendes, los widgets cambian solos de ciudad contigo. Viene apagada.\n"
+    "es-ES": "Doce fechas nuevas, del Día del Libro a las Gemínidas, y adornos de fiesta mejor integrados.\n"
+    "Seguir mi ubicación: si la enciendes, los widgets cambian solos de ciudad contigo. Viene apagada.\n"
     "Pantalla LCD: todo en un solo tono, para descansar la vista.\n"
     "Resumen del día y avisos de aire, sol fuerte y polen, con horario a elegir.\n"
-    "Ajustes más ordenados, mariposa nueva y Cala más tranquila en su widget.",
-    "en-US": "Follow my location: turn it on and widgets switch city with you. Off by default.\n"
+    "Ajustes más ordenados y mariposa nueva.",
+    "en-US": "Twelve new dates, from Book Day to the Geminids, and holiday decorations that blend in better.\n"
+    "Follow my location: turn it on and widgets switch city with you. Off by default.\n"
     "LCD screen: everything in a single tone, to rest your eyes.\n"
     "Daily summary and alerts for air, strong sun and pollen, at the hours you choose.\n"
-    "Tidier settings, a new butterfly and a calmer Cala in its widget.",
+    "Tidier settings and a new butterfly.",
 }
 
 
