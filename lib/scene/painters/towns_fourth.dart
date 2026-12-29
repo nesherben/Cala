@@ -94,16 +94,36 @@ extension FourthTowns on CityPainter {
 
   /// Fuerte de piedra oscura en el recodo del río, entre árboles.
   void _riverFort() {
-    final u = _scale(44), base = hy.toDouble();
-    _hill(.2 * b.span, .36 * b.span, 12 * u, (.5, .2), seed: 77);
-    _rampart(.05 * b.span, .37 * b.span, base, 14 * u, (.5, .28));
-    for (final at in const [.05, .15, .27, .37]) {
-      final x = at * b.span;
-      _rampart(x - 4 * u, x + 4 * u, base, 20 * u, (.5, .32));
-      _cap(x, base - 22 * u, 3.4 * u, 4 * u, (.96, .5), (.5, .28));
-      lampRect(x - .6 * u, base - 15 * u, 1.5 * u, 3.4 * u, .05, .2);
+    final u = _scale(46), base = hy.toDouble();
+    _hill(.2 * b.span, .36 * b.span, 10 * u, (.36, .15), seed: 77);
+    // El palacio, asomado por encima de la muralla.
+    final hall = .13 * b.span;
+    prism(hall, base - 10 * u, .16 * b.span, 14 * u, (.96, .5), (.25, .16));
+    for (var i = 0; i < 4; i++) {
+      _opening(
+        hall + (2.4 + i * 5) * u,
+        base - 13 * u,
+        3.4 * u,
+        7 * u,
+        round: true,
+      );
     }
-    rect(0, base - 2 * k, .46 * b.span, 2 * k, (.76, .32));
+    for (final at in const [.14, .21, .28]) {
+      final x = (at * b.span).roundToDouble();
+      _cap(x, base - 24 * u, 3.4 * u, 4.6 * u, (.98, .5), (.25, .18));
+      rect(x, base - 31 * u, 1, 2.4 * u, (.25, .2));
+    }
+    // La muralla, de piedra oscura con el borde claro, y sus torreones redondos.
+    _rampart(0, .43 * b.span, base, 14 * u, (.25, .16));
+    rect(0, base - 13 * u, .43 * b.span, 1, (.76, .36));
+    for (final at in const [.05, .175, .3, .42]) {
+      final x = (at * b.span).roundToDouble(), r = (5 * u).roundToDouble();
+      _rampart(x - r, x + r * .4, base, 19 * u, (.76, .42));
+      _rampart(x + r * .4, x + r + 1, base, 19 * u, (.08, .07));
+      rect(x - r, base - 17 * u, r * 1.4, 1, (.25, .16));
+      lampRect(x - 2 * u, base - 13 * u, 1.5 * u, 3.4 * u, .05, .2);
+    }
+    _opening(.2375 * b.span - 3 * u, base, 6 * u, 9 * u, round: true);
   }
 
   /// Mausoleo blanco: gran cúpula de bulbo, portal en arco y cuatro torres exentas.
@@ -195,11 +215,17 @@ extension FourthTowns on CityPainter {
       }
     });
     final u = _scale(44), base = hy.toDouble();
-    _rampart(0, .46 * b.span, base, 13 * u, (.6, .34));
+    // La muralla, un tono más oscura que las casas y con las torres a la luz.
+    _hill(.2 * b.span, .4 * b.span, 17 * u, (.36, .15), round: 4, seed: 23);
+    _rampart(0, .46 * b.span, base, 12 * u, (.5, .28));
+    rect(0, base - 11 * u, .46 * b.span, 1, (.96, .46));
+    rect(0, base - 2 * u, .46 * b.span, 2 * u, (.25, .15));
     for (final at in const [.03, .16, .29, .42]) {
-      final x = at * b.span;
-      _rampart(x - 4 * u, x + 3 * u, base, 18 * u, (.76, .42));
-      _rampart(x + 3 * u, x + 5 * u, base, 18 * u, (.3, .18));
+      final x = (at * b.span).roundToDouble();
+      _rampart(x - 5 * u, x + 2 * u, base, 18 * u, (.96, .46));
+      _rampart(x + 2 * u, x + 5 * u, base, 18 * u, (.25, .16));
+      rect(x - 5 * u, base - 15 * u, 7 * u, 1, (.5, .26));
+      lampRect(x - 2.4 * u, base - 12 * u, 1.5 * u, 3 * u, .05, .2);
     }
     _opening(.225 * b.span - 3 * u, base, 6 * u, 9 * u, round: true);
     for (final (at, h) in const [(.09, 21.0), (.12, 17.0), (.35, 22.0)]) {
@@ -389,24 +415,37 @@ extension FourthTowns on CityPainter {
 
   /// Obelisco y templo bajo de columnas, al otro lado del estanque.
   void _whiteObelisk() {
-    final u = _scale(60), base = hy.toDouble();
-    _hill(.2 * b.span, .4 * b.span, 9 * k, (.42, .17), seed: 17);
-    final x = (.3 * b.span).roundToDouble();
-    for (var j = 0.0; j < 46 * u; j++) {
-      final half = (1.7 + j / (46 * u) * 1.1) * u;
-      rect(x - half, base - 46 * u + j, half * 1.2, 1, (.98, .7));
-      rect(x + half * .2, base - 46 * u + j, half * .8, 1, (.5, .36));
-    }
-    _peak(x, base - 46 * u, 1.7 * u, 3.4 * u, lit: (.98, .7), dark: (.5, .36));
-    lampRect(x - .5, base - 50 * u, 1.2, 1.2, .5, .1);
-    final t = .12 * b.span;
-    face(t - 15 * u, base - 14 * u, 30 * u, 14 * u, (.5, .3));
-    _columns(t - 14 * u, base - 11 * u, 28 * u, 10 * u, 8, (.96, .6));
-    rect(t - 16 * u, base - 14 * u, 32 * u, 3 * u, (.96, .6));
-    rect(t - 11 * u, base - 17 * u, 22 * u, 3 * u, (.76, .46));
-    rect(t - 17 * u, base - 1.6 * u, 34 * u, 1.6 * u, (.96, .5));
-    for (final at in const [.2, .235, .36, .4, .44]) {
+    final u = _scale(62), base = (hy - 5 * k).roundToDouble();
+    _hill(.2 * b.span, .4 * b.span, 11 * k, (.42, .17), seed: 17);
+    for (final at in const [.215, .25, .345, .385, .43]) {
       tree(at * b.span, 9 * k, _land.season);
+    }
+    // La aguja, sobre su loma: se estrecha hacia arriba y acaba en pirámide.
+    final x = (.3 * b.span).roundToDouble(), tall = 47 * u;
+    for (var j = 0.0; j < tall; j++) {
+      final half = math.max(1.0, ((2 + j / tall * 1.4) * u).roundToDouble());
+      final lit = math.max(1.0, (half * 1.3).roundToDouble());
+      rect(x - half, base - tall + j, lit, 1, (.98, .7));
+      rect(x - half + lit, base - tall + j, half * 2 - lit, 1, (.27, .24));
+    }
+    _peak(x, base - tall, 2 * u, 4 * u, lit: (.98, .7), dark: (.27, .24));
+    lampRect(x - .5, base - tall - 5 * u, 1.2, 1.2, .5, .1);
+    rect(x - 6 * u, base, 12 * u, math.max(1, 1.4 * u), (.96, .5));
+    // El templete de columnas, con su escalera hasta el agua.
+    final t = (.115 * b.span).roundToDouble(), foot = hy - 4 * u;
+    face(t - 15 * u, foot - 14 * u, 30 * u, 14 * u, (.26, .2));
+    _columns(t - 15 * u, foot - 11 * u, 30 * u, 11 * u, 8, (.96, .6));
+    rect(t - 16.5 * u, foot - 14.5 * u, 33 * u, 3.6 * u, (.96, .6));
+    rect(t - 16.5 * u, foot - 11.4 * u, 33 * u, 1, (.5, .32));
+    rect(t - 11.5 * u, foot - 18 * u, 23 * u, 3.5 * u, (.76, .46));
+    for (var i = 0; i < 3; i++) {
+      rect(
+        t - (17 + i * 1.6) * u,
+        foot + i * 1.4 * u,
+        (34 + i * 3.2) * u,
+        math.max(1, 1.5 * u),
+        (i.isEven ? .96 : .6, i.isEven ? .5 : .3),
+      );
     }
   }
 
@@ -414,54 +453,91 @@ extension FourthTowns on CityPainter {
   void _greatDome() {
     final u = _scale(66, share: 1), cx = (.775 * b.span).roundToDouble();
     final base = _ground;
-    const pale = (.98, .66), side = (.5, .3), soft = (.76, .46);
-    // Las alas y sus pabellones.
-    prism(cx - 41 * u, base, 82 * u, 17 * u, soft, side, part: .95);
-    for (final dx in const [-41.0, 22.0]) {
-      prism(cx + dx * u, base, 19 * u, 20 * u, pale, side, part: .86);
-      _columns(cx + (dx + 1.4) * u, base - 16 * u, 14 * u, 11 * u, 5, pale);
-      gable(cx + dx * u, base - 20 * u, 19 * u, 3.6 * u, (.76, .24), eaves: .1);
+    const pale = (.98, .6), side = (.44, .28), soft = (.76, .42);
+    const gap = (.27, .17);
+    // Un solo cuerpo largo: zócalo, columnas de punta a punta y cornisa seguida.
+    void wing(double from, double wide, double tall, int columns) {
+      final x = cx + from * u, w = wide * u;
+      prism(x, base, w, tall * u, pale, side, part: .93);
+      final inner = (w * .93).roundToDouble();
+      _columns(
+        x + u,
+        base - (tall - 3) * u,
+        inner - 2 * u,
+        (tall - 7) * u,
+        k < .75 ? columns ~/ 2 : columns,
+        pale,
+      );
+      rect(x, base - (tall - 2.6) * u, inner, 1, soft);
+      rect(x, base - 4 * u, inner, 1, side);
     }
-    for (final dx in const [-19.0, 14.0]) {
-      for (var i = 0; i < 2; i++) {
-        lampRect(
-          cx + (dx + i * 3.4) * u,
-          base - 13 * u,
-          1.6 * u,
-          4 * u,
-          .05,
-          .2,
-        );
+
+    wing(-41, 82, 16, 20);
+    for (final dx in const [-42.0, 25.0]) {
+      wing(dx, 17, 18, 4);
+      gable(cx + dx * u, base - 18 * u, 17 * u, 4 * u, (.76, .24), eaves: .4);
+    }
+    // El cuerpo del centro, con su frontón.
+    prism(cx - 14 * u, base, 28 * u, 23 * u, pale, side, part: .92);
+    wing(-13, 25, 19, 6);
+    gable(cx - 14 * u, base - 19 * u, 27 * u, 5 * u, (.76, .24), eaves: .2);
+    // El tambor: dos anillos, el de abajo con columnas a la redonda.
+    void ring(double half, double y, double tall, Shade Function(double) tone) {
+      final r = (half * u).roundToDouble();
+      final top = (base - (y + tall) * u).roundToDouble();
+      final foot = (base - y * u).roundToDouble();
+      for (var i = -r; i <= r; i++) {
+        rect(cx + i, top, 1, math.max(1, foot - top), tone(i / r));
       }
     }
-    prism(cx - 13 * u, base, 26 * u, 21 * u, pale, side, part: .9);
-    _columns(cx - 11 * u, base - 17 * u, 20 * u, 12 * u, 6, pale);
-    gable(cx - 13 * u, base - 21 * u, 26 * u, 5 * u, (.76, .24), eaves: .2);
-    // El tambor de columnas y la cúpula, con su figura arriba.
-    prism(cx - 11 * u, base - 24 * u, 22 * u, 4 * u, pale, side, part: .7);
-    _columns(cx - 9.6 * u, base - 37 * u, 19 * u, 10 * u, 7, pale);
-    rect(cx - 10.6 * u, base - 38.4 * u, 21 * u, math.max(1, 1.6 * u), pale);
-    prism(cx - 8.4 * u, base - 38 * u, 17 * u, 3.6 * u, soft, side, part: .7);
-    _cap(cx, base - 41 * u, 8.6 * u, 12 * u, pale, side);
-    for (final v in const [-.5, -.05]) {
-      for (var t = 0.0; t < 1; t += .06) {
+
+    const shade = (.27, .2);
+    Shade plain(double v) => v > .6 ? shade : pale;
+    ring(13, 23, 2.4, plain);
+    ring(
+      11.4,
+      25.4,
+      9,
+      (v) => (math.asin(v) * 3.4 + 9.25) % 1 < (k < .75 ? .6 : .5)
+          ? plain(v)
+          : gap,
+    );
+    ring(12.6, 34.4, 1.8, plain);
+    ring(10.4, 36.2, 3, (v) => v > .6 ? shade : soft);
+    // La cúpula, ancha y llena, con los nervios siguiendo la curva.
+    final foot = (base - 39.2 * u).roundToDouble();
+    final r = 10 * u, tall = 13 * u;
+    for (var j = 0.0; j < tall; j++) {
+      final t = (j + .5) / tall, half = r * math.pow(1 - t * t, .56);
+      for (var i = -half.roundToDouble(); i <= half; i++) {
+        final v = i / math.max(1, half);
+        final rib =
+            k > .75 &&
+            half > 3 &&
+            (math.asin(v.clamp(-1, 1)) * 2 + 9.1) % 1 < .24;
         put(
-          cx + v * 8.6 * u * math.sqrt(1 - t * t),
-          base - (41 + 12 * t) * u,
-          soft,
+          cx + i,
+          foot - 1 - j,
+          v > .6
+              ? shade
+              : rib
+              ? soft
+              : pale,
         );
       }
     }
-    prism(cx - 1.8 * u, base - 52 * u, 4 * u, 5 * u, pale, side);
-    rect(cx - .4 * u, base - 62 * u, math.max(1, 1.2 * u), 5 * u, (.1, .3));
+    // La linterna y la figura.
+    ring(2.4, 51.4, 4.4, plain);
+    ring(3, 55.4, 1, plain);
+    rect(cx - .6 * u, base - 61 * u, math.max(1, 1.6 * u), 4.8 * u, (.2, .3));
     // La escalinata.
     for (var i = 0; i < 3; i++) {
       rect(
-        cx - (12 + i * 2) * u,
-        base - (4 - i * 1.4) * u,
-        (23 + i * 4) * u,
-        1.4 * u,
-        (i.isEven ? .96 : .76, .5),
+        cx - (9 + i * 2.4) * u,
+        base - (4.2 - i * 1.4) * u,
+        (17 + i * 4.8) * u,
+        math.max(1, 1.4 * u),
+        i.isEven ? (.98, .5) : (.6, .3),
       );
     }
   }

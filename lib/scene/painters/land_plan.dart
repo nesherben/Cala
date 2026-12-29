@@ -239,7 +239,27 @@ List<House> housesOf(Landscape land) => switch (land.kind) {
     ]),
     Town.budapest => _plots(1, const [(.506, 10, 13)]),
     Town.agra => _plots(5, const [(.506, 10, 8)]),
-    Town.washington => _plots(0, const [(.506, 10, 13)]),
+    Town.washington || Town.vienna => _plots(0, const [(.506, 10, 13)]),
+    Town.krakow || Town.bergen => _plots(1, const [(.506, 10, 13)]),
+    Town.kathmandu || Town.seoul => _plots(1, const [(.506, 11, 8)]),
+    Town.samarkand => _plots(5, const [(.506, 10, 8)]),
+    Town.quebec => _plots(1, [
+      (.507, 13, 12),
+      (.57, 13, 14),
+      (.668, 13, 12),
+      (.732, 13, 14),
+    ]),
+    Town.havana ||
+    Town.buenosAires => _plots(0, [(.507, 14, 14), (.576, 13, 17)]),
+    Town.cartagena || Town.cusco => _plots(1, [(.507, 14, 13), (.576, 13, 11)]),
+    Town.zanzibar => _plots(5, [(.507, 14, 12), (.576, 13, 15)]),
+    Town.hanoi => _plots(0, [
+      (.503, 10, 20),
+      (.552, 10, 25),
+      (.601, 9, 18),
+      (.668, 10, 23),
+      (.717, 10, 19),
+    ]),
     Town.marrakech => _plots(5, [(.507, 14, 11), (.576, 13, 8)]),
     Town.mexicoCity => _plots(0, [(.507, 14, 13), (.576, 12, 16)]),
     Town.sydney => _plots(0, [
@@ -336,6 +356,12 @@ int gableSteep(int kind) => kind == 7 ? 2 : 1;
   Town.budapest ||
   Town.agra ||
   Town.washington ||
+  Town.vienna ||
+  Town.krakow ||
+  Town.bergen ||
+  Town.kathmandu ||
+  Town.samarkand ||
+  Town.seoul ||
   Town.copenhagen => (.484, 16),
   _ => land.kind == LandKind.city ? (.648, 19) : (.624, 17),
 };

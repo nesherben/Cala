@@ -68,7 +68,20 @@ enum Town {
   marrakech(31.63, -7.99, 10),
   mexicoCity(19.42, -99.14, 20),
   sydney(-33.87, 151.21, 18),
-  washington(38.9, -77.03, 10);
+  washington(38.9, -77.03, 10),
+  vienna(48.208, 16.372, 12),
+  krakow(50.061, 19.937, 9),
+  bergen(60.392, 5.324, 9),
+  quebec(46.813, -71.21, 9),
+  havana(23.137, -82.36, 12),
+  cartagena(10.41, -75.52, 10),
+  cusco(-13.525, -71.97, 8),
+  buenosAires(-34.61, -58.39, 12),
+  kathmandu(27.71, 85.32, 7),
+  samarkand(39.654, 66.96, 8),
+  hanoi(21.03, 105.85, 12),
+  seoul(37.56, 126.98, 16),
+  zanzibar(-6.163, 39.195, 8);
 
   const Town(this.lat, this.lon, this.reach);
   final double lat, lon, reach;

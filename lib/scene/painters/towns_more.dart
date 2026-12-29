@@ -335,91 +335,149 @@ extension MoreTowns on CityPainter {
   /// Montes con una muralla que los recorre de torre en torre.
   void _ridgeWall() {
     final u = _scale(44), end = .46 * b.span;
+    _hill(.3 * b.span, .26 * b.span, 25 * u, (.6, .24), seed: 41);
     double crest(double x) {
       final t = x / b.span;
-      return (20 + 10 * math.sin(t * 13 + .4) + 5 * math.sin(t * 29)) * u;
+      final h = 17 + 9 * math.sin(t * 13 + .4) + 3 * math.sin(t * 29);
+      return h * u * (1 - smoothstep(.36, .5, t) * .7);
     }
 
     for (var x = 0.0; x < end; x++) {
-      final h = crest(x) * (1 - smoothstep(.36, .5, x / b.span) * .6);
+      final h = crest(x);
       for (var y = hy - h; y < hy; y++) {
         final g = gully(x, y, seed: 33);
         put(
           x,
           y,
-          (.5 + g.cut * .2 + (y - hy + h) / h * .1, .2 + g.cut * .08),
+          (.36 + g.cut * .22, .15 + g.cut * .08),
           nx: g.turn * 1.6,
           ny: .05,
         );
       }
-      final tooth = x.floor() % math.max(2, (3 * u).round()) == 0 ? 1 : 0;
-      rect(x, hy - h - 2 * u - tooth, 1, 3 * u + tooth, (.84, .4));
-      rect(x, hy - h + u, 1, 1, (.34, .16));
     }
-    for (final at in const [.075, .235, .36]) {
-      final x = at * b.span, h = crest(x) * (1 - smoothstep(.36, .5, at) * .6);
-      prism(x - 4 * u, hy - h + 2 * u, 8 * u, 10 * u, (.88, .42), (.48, .2));
-      rect(x - 4.8 * u, hy - h - 9 * u, 9.6 * u, math.max(1, 1.5 * u), (
-        .36,
-        .18,
-      ));
-      lampRect(x - 2 * u, hy - h - 4 * u, 1.6 * u, 2.4 * u, .2, .3);
+    // La muralla sube y baja con la cresta: almenas, paño claro y pie en sombra.
+    final tooth = math.max(1.0, (1.6 * u).roundToDouble());
+    final tall = math.max(2.0, (4.4 * u).roundToDouble());
+    for (var x = 0.0; x < end; x++) {
+      final y = (hy - crest(x)).roundToDouble();
+      final up = x % (tooth * 2) < tooth ? tooth : 0;
+      rect(x, y - tall - up, 1, tall + up, (.96, .4));
+      rect(x, y - tall + tooth, 1, 1, (.6, .26));
+      rect(x, y, 1, math.max(1, u), (.12, .07));
+    }
+    // Torres cuadradas, con almenas y dos troneras.
+    for (final at in const [.09, .255, .39]) {
+      final x = (at * b.span).roundToDouble(), y = hy - crest(x) + 2 * u;
+      final w = math.max(5.0, (11 * u).roundToDouble()), h = 14 * u;
+      final left = x - (w / 2).floor();
+      final fw = prism(left, y, w, h, (.96, .42), (.5, .2), part: .7);
+      final top = (y - h).roundToDouble();
+      for (var i = 0.0; i < w; i++) {
+        if (i % (tooth * 2) < tooth) {
+          rect(left + i, top - tooth, 1, tooth, i < fw ? (.96, .42) : (.5, .2));
+        }
+      }
+      rect(left, top + 1.6 * u, fw, 1, (.6, .26));
+      final glass = math.max(1.0, (1.8 * u).roundToDouble());
+      for (final part in k < .75 ? const [.5] : const [.27, .73]) {
+        lampRect(
+          left + (fw * part - glass / 2).roundToDouble(),
+          top + 4 * u,
+          glass,
+          3 * u,
+          .1,
+          .3,
+        );
+      }
     }
   }
 
   /// Templo redondo de tres tejados sobre terrazas de mármol.
   void _roundTemple() {
-    final u = _scale(66, share: 1), cx = (.79 * b.span).roundToDouble();
+    final u = _scale(62, share: 1), cx = (.79 * b.span).roundToDouble();
     final base = _ground;
-    // Tejados bajos a los lados.
-    for (final dx in const [-37.0, 36.0]) {
-      prism(cx + (dx - 9) * u, base, 18 * u, 13 * u, (.5, .28), (.3, .15));
-      _eaves(cx + dx * u, base - 11 * u, 13 * u, 8 * u, (.24, .12));
-    }
-    for (final (half, y) in const [(29.0, 0.0), (24.0, 4.0), (19.5, 8.0)]) {
-      for (var i = -half * u; i <= half * u; i++) {
-        final t = i / (half * u);
-        final post = (math.asin(t) * 9).abs() % 1 < .3;
-        rect(cx + i, base - (y + 4) * u, 1, 4 * u + 1, (
-          post ? .98 : .8 - math.max(0, t) * .24,
-          .46 - math.max(0, t) * .12,
-        ), nx: t * .14);
-      }
-    }
-    for (final (half, wall, y, roof) in const [
-      (13.0, 11.0, 12.0, 19.5),
-      (10.0, 7.0, 27.0, 15.0),
-      (7.0, 6.0, 38.0, 11.0),
+    for (final (dx, size) in const [
+      (-36.0, 15.0),
+      (-30.0, 11.0),
+      (35.0, 14.0),
     ]) {
-      for (var i = -half * u; i <= half * u; i++) {
-        final t = i / (half * u), post = (math.asin(t) * 3.2 + 9) % 1 < .3;
+      pine(cx + dx * u, size * u);
+    }
+    // Tres terrazas de mármol, cada una con su borde y su sombra.
+    for (final (half, y) in const [(30.0, 0.0), (24.5, 3.6), (19.0, 7.2)]) {
+      final top = (base - (y + 3.6) * u).roundToDouble();
+      final foot = (base - y * u).roundToDouble();
+      for (var i = -(half * u).roundToDouble(); i <= half * u; i++) {
+        final dark = i > half * u * .5;
+        rect(cx + i, top, 1, foot - top, dark ? (.5, .28) : (.76, .4));
         rect(
           cx + i,
-          base - (y + wall + 3) * u,
+          top,
           1,
-          (wall + 3) * u,
-          post ? (.25, .22) : (t > .45 ? .5 : .96, t > .45 ? .28 : .5),
-          nx: t * .16,
+          math.max(1, 1.2 * u),
+          dark ? (.76, .4) : (.98, .5),
         );
-        if (!post && y == 12 && (math.asin(t) * 3.2 + 9) % 1 > .5) {
-          lampRect(
-            cx + i,
-            base - (y + wall * .7) * u,
-            1,
-            wall * .5 * u,
-            .2,
-            .2,
-            on: .85,
-          );
+      }
+    }
+    // La escalinata, en medio.
+    final step = math.max(2.0, (4 * u).roundToDouble());
+    final flight = (10.8 * u).roundToDouble();
+    for (var j = 0.0; j < flight; j++) {
+      rect(cx - step, base - flight + j, step * 2, 1, (
+        j % 2 == 0 ? .98 : .76,
+        .5,
+      ));
+    }
+    // Tres cuerpos redondos, cada uno bajo un tejado ancho que vuela.
+    for (final (half, wall, y, roof, h, tip) in const [
+      (12.5, 8.0, 10.8, 21.0, 8.0, 10.0),
+      (9.5, 4.5, 25.5, 16.5, 7.0, 7.0),
+      (6.6, 4.0, 36.0, 12.0, 11.0, .6),
+    ]) {
+      final foot = (base - y * u).roundToDouble();
+      final top = (foot - (wall + 1.5) * u).roundToDouble();
+      final r = (half * u).roundToDouble();
+      for (var i = -r; i <= r; i++) {
+        final post = (math.asin(i / r) * 3.2 + 9.35) % 1 < .32;
+        rect(cx + i, top, 1, foot - top, post ? (.98, .5) : (.2, .14));
+        if (!post && y < 12) {
+          lampRect(cx + i, foot - wall * .7 * u, 1, wall * .5 * u, .1, .2);
         }
       }
-      _eaves(cx, base - (y + wall - 1.5) * u, roof * u, 7.5 * u, (
-        .25,
-        .3,
-      ), bow: 2 * u);
+      _roundRoof(cx, foot - wall * u, roof * u, tip * u, h * u);
     }
-    dome(cx, base - 54 * u, 2 * u, 3 * u, (.98, .6), .2);
-    rect(cx, base - 59 * u, 1, 3 * u, (.9, .5));
+    final ball = math.max(1.0, (1.4 * u).roundToDouble());
+    rect(cx - ball, base - 54.5 * u, ball * 2, 3.4 * u, (.98, .6));
+    rect(cx - ball / 2, base - 56.5 * u, ball, 2 * u, (.98, .6));
+  }
+
+  /// Tejado redondo que se abre hacia abajo, de [tip] a [half], con el alero combado y claro.
+  void _roundRoof(double cx, double foot, double half, double tip, double h) {
+    final r = half.roundToDouble(), base = foot.roundToDouble();
+    final bow = math.max(1.0, 1.8 * k);
+    for (var i = -r; i <= r; i++) {
+      final v = i / r, sag = bow * math.sqrt(1 - v * v);
+      // A qué altura empieza el tejado en esta columna.
+      final out = ((i.abs() - tip) / (r - tip)).clamp(0.0, 1.0);
+      final from = base - h * (1 - math.pow(out, .55));
+      final to = (base + sag).roundToDouble();
+      for (var y = from.roundToDouble(); y < to; y++) {
+        // Las tejas bajan abriéndose desde la punta.
+        final down = ((y - base + h) / h).clamp(0.0, 1.0);
+        final wide = tip + (r - tip) * math.pow(down, 1.8);
+        final rib = k > .75 && (i / math.max(1, wide) * 5 + 9.25) % 1 < .3;
+        put(
+          cx + i,
+          y,
+          v > .35 || i > wide * .4
+              ? (.08, .08)
+              : rib
+              ? (.5, .3)
+              : (.27, .17),
+        );
+      }
+      rect(cx + i, to, 1, 1, v > .4 ? (.5, .28) : (.92, .44));
+    }
   }
 
   // Ámsterdam.

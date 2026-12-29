@@ -55,6 +55,9 @@ void main() {
       ('Dos Hermanas', 37.283, -5.922),
       ('Malmö', 55.605, 13.0),
       ('Alexandria', 38.805, -77.047),
+      ('Mödling', 48.085, 16.283),
+      ('Incheon', 37.456, 126.705),
+      ('Bhaktapur', 27.672, 85.428),
     ]) {
       expect(Town.at(lat, lon), isNull, reason: name);
     }

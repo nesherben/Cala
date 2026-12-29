@@ -237,6 +237,84 @@ extension TownFronts on CityPainter {
         foot: odd ? _Foot.shop : _Foot.door,
         front: const [_white, _brickTone, _soft][i % 3],
       ),
+      Town.vienna => (
+        roof: _Roof.mansard,
+        panes: _Panes.arched,
+        foot: _Foot.door,
+        front: _white,
+      ),
+      Town.krakow => (
+        roof: _Roof.peak,
+        panes: _Panes.shutters,
+        foot: _Foot.arcade,
+        front: odd ? _soft : _white,
+      ),
+      Town.bergen => (
+        roof: _Roof.peak,
+        panes: _Panes.plain,
+        foot: _Foot.steps,
+        front: _white,
+      ),
+      Town.quebec => (
+        roof: _Roof.peak,
+        panes: _Panes.shutters,
+        foot: _Foot.steps,
+        front: odd ? _soft : _white,
+      ),
+      Town.havana => (
+        roof: _Roof.cornice,
+        panes: _Panes.balcony,
+        foot: _Foot.arcade,
+        front: odd ? _brickTone : _white,
+      ),
+      Town.cartagena => (
+        roof: _Roof.tiles,
+        panes: _Panes.balcony,
+        foot: _Foot.gate,
+        front: odd ? _soft : _white,
+      ),
+      Town.cusco => (
+        roof: _Roof.tiles,
+        panes: _Panes.balcony,
+        foot: _Foot.gate,
+        front: _white,
+      ),
+      Town.buenosAires => (
+        roof: _Roof.cornice,
+        panes: _Panes.shutters,
+        foot: _Foot.shop,
+        front: odd ? _brickTone : _white,
+      ),
+      Town.kathmandu => (
+        roof: _Roof.eaves,
+        panes: _Panes.lattice,
+        foot: _Foot.shop,
+        front: _soft,
+      ),
+      Town.samarkand => (
+        roof: _Roof.battlement,
+        panes: _Panes.arched,
+        foot: _Foot.gate,
+        front: _white,
+      ),
+      Town.hanoi => (
+        roof: _Roof.cornice,
+        panes: _Panes.balcony,
+        foot: _Foot.shop,
+        front: const [_white, _soft, _brickTone][i % 3],
+      ),
+      Town.seoul => (
+        roof: _Roof.eaves,
+        panes: _Panes.lattice,
+        foot: _Foot.gate,
+        front: _white,
+      ),
+      Town.zanzibar => (
+        roof: _Roof.battlement,
+        panes: _Panes.balcony,
+        foot: _Foot.gate,
+        front: odd ? _soft : _white,
+      ),
       Town.capeTown => (
         roof: _Roof.bell,
         panes: _Panes.shutters,
@@ -591,7 +669,20 @@ extension TownFronts on CityPainter {
         cypress(.49 * b.span, 14 * k);
       case Town.copenhagen:
         pine(x, size);
-      case Town.budapest || Town.washington:
+      case Town.bergen || Town.kathmandu || Town.seoul || Town.quebec:
+        pine(x, size);
+      case Town.samarkand:
+        cypress(x, size);
+      case Town.havana || Town.cartagena || Town.zanzibar:
+        palm(x, size);
+        palm(.488 * b.span, 19 * k);
+      case Town.cusco:
+        tree(x, size * .7, _land.season);
+        tree(.486 * b.span, 10 * k, _land.season);
+      case Town.buenosAires || Town.hanoi:
+        tree(x, size * .8, _land.season);
+        tree(.486 * b.span, 13 * k, _land.season);
+      case Town.budapest || Town.washington || Town.vienna || Town.krakow:
         pine(x, size);
         tree(.995 * b.span, 13 * k, _land.season);
       case Town.agra:

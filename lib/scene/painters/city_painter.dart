@@ -6,6 +6,8 @@ import '../scene_params.dart';
 import 'land_brush.dart';
 import 'land_plan.dart';
 
+part 'towns_fifth.dart';
+part 'towns_sixth.dart';
 part 'towns.dart';
 part 'towns_fourth.dart';
 part 'towns_front.dart';
@@ -316,6 +318,64 @@ class CityPainter extends LandBrush {
         _whiteObelisk();
         _quay();
         _greatDome();
+      case Town.vienna:
+        _far();
+        _oldWheel();
+        _quay();
+        _zigzagRoof();
+      case Town.krakow:
+        _far();
+        _riverCastle();
+        _quay();
+        _unevenTowers();
+      case Town.bergen:
+        _fjord();
+        _quay();
+        _woodenWharf();
+      case Town.quebec:
+        _farShore();
+        _cliffChateau();
+        _quay();
+      case Town.havana:
+        _far();
+        _harborLight();
+        _quay();
+        _arcadeDome();
+      case Town.cartagena:
+        _far();
+        _rampFort();
+        _quay();
+        _clockGate();
+      case Town.cusco:
+        _stoneSteps();
+        _quay();
+        _incaSquare();
+      case Town.buenosAires:
+        _far();
+        _ironFerry();
+        _quay();
+        _avenue();
+      case Town.kathmandu:
+        _highPeaks();
+        _quay();
+        _greatStupa();
+      case Town.samarkand:
+        _bluedome();
+        _quay();
+        _tiledPortal();
+      case Town.hanoi:
+        _lakeTower();
+        _quay();
+        _scholarGate();
+      case Town.seoul:
+        _mastHill();
+        _quay();
+        _palaceGate();
+      case Town.zanzibar:
+        _far();
+        _dhow();
+        _quay();
+        _verandas();
     }
     _clean = false;
     final roomy = k >= .6;
