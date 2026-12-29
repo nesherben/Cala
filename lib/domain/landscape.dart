@@ -56,7 +56,19 @@ enum Town {
   kyoto(35.005, 135.765, 12),
   jerusalem(31.785, 35.22, 7),
   dubai(25.17, 55.25, 18),
-  capeTown(-33.94, 18.45, 18);
+  capeTown(-33.94, 18.45, 18),
+  seville(37.389, -5.985, 7),
+  granada(37.177, -3.595, 5.5),
+  florence(43.77, 11.25, 6),
+  budapest(47.5, 19.06, 14),
+  edinburgh(55.95, -3.2, 8),
+  copenhagen(55.68, 12.57, 9),
+  lucerne(47.05, 8.305, 5),
+  agra(27.175, 78.03, 10),
+  marrakech(31.63, -7.99, 10),
+  mexicoCity(19.42, -99.14, 20),
+  sydney(-33.87, 151.21, 18),
+  washington(38.9, -77.03, 10);
 
   const Town(this.lat, this.lon, this.reach);
   final double lat, lon, reach;
@@ -204,6 +216,9 @@ const _iceUnder = -2.5, _coldUnder = 6.3, _hotFrom = 23.0;
 /// lo guardado al arrancar, como `lcd`, y se pasa a mano a los demás isolates.
 bool townsOn = true;
 
+/// Las que lo tienen aunque no lleguen a [_cityFrom].
+const _small = {Town.lucerne};
+
 /// El paisaje del lugar de [f] el día [date]. Si aún no se sabe cómo es, la cala.
 Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
   final site = f.site, people = site?.people ?? 0, up = site?.elevation;
@@ -215,7 +230,9 @@ Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
     kind = chosen;
   } else if (site == null || !site.peopleAsked || !f.seaAsked) {
     return Landscape.cove;
-  } else if (people >= _cityFrom) {
+  } else if (people >= _cityFrom ||
+      // Pequeñas, pero con fondo propio.
+      townsOn && _small.contains(Town.at(f.place.lat, f.place.lon))) {
     kind = LandKind.city;
   } else if (country == 'NL') {
     kind = LandKind.canals;

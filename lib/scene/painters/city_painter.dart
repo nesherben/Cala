@@ -7,8 +7,10 @@ import 'land_brush.dart';
 import 'land_plan.dart';
 
 part 'towns.dart';
+part 'towns_fourth.dart';
 part 'towns_front.dart';
 part 'towns_more.dart';
+part 'towns_third.dart';
 
 /// Ciudad: un perfil lejano, los edificios del centro, las casas del muelle y, según lo
 /// que haya, un puente sobre el río o las grúas del puerto.
@@ -261,6 +263,59 @@ class CityPainter extends LandBrush {
         _lionHill();
         _flatMountain();
         _quay();
+      case Town.seville:
+        _riverKeep();
+        _quay();
+        _bellTower();
+      case Town.granada:
+        _snowRange();
+        _redPalace();
+        _quay();
+      case Town.florence:
+        _houseBridge();
+        _ribbedDome();
+        _quay();
+      case Town.budapest:
+        _chainBridge();
+        _quay();
+        _riverPalace();
+      case Town.edinburgh:
+        _far();
+        _saltHill();
+        _rockCastle();
+        _quay();
+      case Town.copenhagen:
+        _far();
+        _twistedSpire();
+        _quay();
+        _harborRow();
+      case Town.lucerne:
+        _roofedBridge();
+        _twinSpires();
+        _quay();
+      case Town.agra:
+        _far();
+        _riverFort();
+        _quay();
+        _whiteTomb();
+      case Town.marrakech:
+        _atlas();
+        _quay();
+        _squareMinaret();
+      case Town.mexicoCity:
+        _twoVolcanoes();
+        _quay();
+        _twinBells();
+      case Town.sydney:
+        _far();
+        _halfSails();
+        _ironArch();
+        _quay();
+      case Town.washington:
+        _far();
+        _whiteObelisk();
+        _quay();
+        _greatDome();
     }
     _clean = false;
     final roomy = k >= .6;

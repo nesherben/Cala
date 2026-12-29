@@ -229,6 +229,50 @@ List<House> housesOf(Landscape land) => switch (land.kind) {
       (.74, 12, 11),
     ]),
     Town.kyoto => _plots(1, [(.51, 16, 8), (.592, 10, 8), (.672, 17, 8)]),
+    Town.seville ||
+    Town.granada => _plots(1, [(.507, 14, 11), (.576, 13, 13), (.668, 14, 10)]),
+    Town.florence => _plots(1, [
+      (.507, 14, 12),
+      (.576, 13, 14),
+      (.668, 15, 12),
+      (.744, 13, 14),
+    ]),
+    Town.budapest => _plots(1, const [(.506, 10, 13)]),
+    Town.agra => _plots(5, const [(.506, 10, 8)]),
+    Town.washington => _plots(0, const [(.506, 10, 13)]),
+    Town.marrakech => _plots(5, [(.507, 14, 11), (.576, 13, 8)]),
+    Town.mexicoCity => _plots(0, [(.507, 14, 13), (.576, 12, 16)]),
+    Town.sydney => _plots(0, [
+      (.507, 12, 12),
+      (.565, 12, 12),
+      (.668, 12, 12),
+      (.726, 12, 12),
+    ]),
+    Town.lucerne => _plots(1, [
+      (.507, 14, 13),
+      (.576, 13, 16),
+      (.668, 14, 13),
+      (.737, 12, 15),
+    ]),
+    Town.edinburgh => _plots(0, [
+      (.507, 13, 16),
+      (.57, 13, 19),
+      (.668, 13, 16),
+      (.732, 13, 18),
+    ]),
+    Town.copenhagen => _plots(1, [
+      for (final (i, h) in const [
+        20.0,
+        24.0,
+        19.0,
+        23.0,
+        21.0,
+        25.0,
+        20.0,
+        23.0,
+      ].indexed)
+        (.5 + i * .062, 13, h),
+    ]),
     Town.athens || Town.hongKong => _plots(0, [
       (.507, 14, 11),
       (.578, 12, 13),
@@ -287,5 +331,11 @@ int gableSteep(int kind) => kind == 7 ? 2 : 1;
 }
 
 /// El árbol que se adorna: sitio y alto.
-(double, double) feastTree(Landscape land) =>
-    land.kind == LandKind.city ? (.648, 19) : (.624, 17);
+(double, double) feastTree(Landscape land) => switch (land.town) {
+  // Lo grande ocupa el sitio de siempre.
+  Town.budapest ||
+  Town.agra ||
+  Town.washington ||
+  Town.copenhagen => (.484, 16),
+  _ => land.kind == LandKind.city ? (.648, 19) : (.624, 17),
+};

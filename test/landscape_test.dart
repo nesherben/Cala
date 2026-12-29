@@ -43,11 +43,12 @@ Forecast _at({
   bool asked = true,
   bool seaAsked = true,
   double lat = 40,
+  double lon = 0,
   double? rain,
   double? warmth,
   String timezone = 'Europe/Madrid',
 }) => Forecast(
-  place: Place(name: 'X', lat: lat, lon: 0, timezone: timezone),
+  place: Place(name: 'X', lat: lat, lon: lon, timezone: timezone),
   source: WeatherSource.openMeteo,
   fetchedAt: _day,
   expiresAt: _day,
@@ -594,5 +595,20 @@ void main() {
       _scene(const Landscape(LandKind.mountain), sky: SkyKind.fog),
     );
     expect(fog, isNot(contains(SoundLayer.horn)));
+  });
+
+  test('el fondo propio de una ciudad se puede apagar', () {
+    addTearDown(() => townsOn = true);
+    final paris = _at(people: 2000000, lat: 48.857, lon: 2.352);
+    final lucerne = _at(people: 80000, lat: 47.05, lon: 8.305, warmth: 9.5);
+    // Un pueblo a las afueras de una grande sigue siendo un pueblo.
+    final suburb = _at(people: 20000, lat: 48.8, lon: 2.4);
+    expect(_auto(paris).town, Town.paris);
+    expect(_auto(lucerne).town, Town.lucerne);
+    expect(_auto(suburb).kind, isNot(LandKind.city));
+    townsOn = false;
+    expect(_auto(paris).kind, LandKind.city);
+    expect(_auto(paris).town, isNull);
+    expect(_auto(lucerne).kind, isNot(LandKind.city));
   });
 }

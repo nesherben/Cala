@@ -1,8 +1,37 @@
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/scene/painters/land_plan.dart';
+import 'package:cala/domain/feast.dart';
+import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/scene/scene_engine.dart';
+import 'package:cala/scene/scene_params.dart';
+import 'package:cala/scene/snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('todas las ciudades admiten los adornos de cualquier fiesta', () {
+    final engine = SceneEngine(108, 100);
+    for (final t in Town.values) {
+      for (final f in Feast.values) {
+        paintSnapshot(
+          engine,
+          SceneParams(
+            hour: 21,
+            sky: SkyKind.clear,
+            cloud: 0,
+            windKmh: 5,
+            sunrise: 7,
+            sunset: 19,
+            moonPhase: .5,
+            celsius: 15,
+            feelsLike: 15,
+            feast: f,
+            land: Landscape(LandKind.city, size: 4, coast: true, town: t),
+          ),
+        );
+      }
+    }
+  });
+
   test('cada ciudad con fondo propio se reconoce en su centro y no fuera', () {
     for (final t in Town.values) {
       expect(Town.at(t.lat, t.lon), t);
@@ -23,6 +52,9 @@ void main() {
       ('Shenzhen', 22.543, 114.058),
       ('Potsdam', 52.391, 13.064),
       ('Oakland', 37.804, -122.271),
+      ('Dos Hermanas', 37.283, -5.922),
+      ('Malmö', 55.605, 13.0),
+      ('Alexandria', 38.805, -77.047),
     ]) {
       expect(Town.at(lat, lon), isNull, reason: name);
     }

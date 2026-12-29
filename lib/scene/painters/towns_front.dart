@@ -171,6 +171,72 @@ extension TownFronts on CityPainter {
         foot: _Foot.gate,
         front: _white,
       ),
+      Town.lucerne => (
+        roof: odd ? _Roof.peak : _Roof.tiles,
+        panes: _Panes.shutters,
+        foot: _Foot.arcade,
+        front: odd ? _soft : _white,
+      ),
+      Town.agra || Town.marrakech => (
+        roof: _Roof.battlement,
+        panes: _Panes.arched,
+        foot: _Foot.gate,
+        front: _white,
+      ),
+      Town.mexicoCity => (
+        roof: _Roof.cornice,
+        panes: _Panes.balcony,
+        foot: _Foot.arcade,
+        front: odd ? _brickTone : _white,
+      ),
+      Town.sydney => (
+        roof: _Roof.cornice,
+        panes: _Panes.balcony,
+        foot: _Foot.steps,
+        front: odd ? _soft : _white,
+      ),
+      Town.washington => (
+        roof: _Roof.mansard,
+        panes: _Panes.bay,
+        foot: _Foot.steps,
+        front: _brickTone,
+      ),
+      Town.seville => (
+        roof: odd ? _Roof.cornice : _Roof.tiles,
+        panes: _Panes.balcony,
+        foot: _Foot.gate,
+        front: _white,
+      ),
+      Town.granada => (
+        roof: _Roof.tiles,
+        panes: _Panes.shutters,
+        foot: odd ? _Foot.gate : _Foot.door,
+        front: _white,
+      ),
+      Town.florence => (
+        roof: _Roof.tiles,
+        panes: odd ? _Panes.arched : _Panes.shutters,
+        foot: _Foot.arcade,
+        front: odd ? _white : _soft,
+      ),
+      Town.budapest => (
+        roof: _Roof.mansard,
+        panes: _Panes.arched,
+        foot: _Foot.door,
+        front: _white,
+      ),
+      Town.edinburgh => (
+        roof: _Roof.peak,
+        panes: _Panes.bay,
+        foot: odd ? _Foot.shop : _Foot.steps,
+        front: odd ? _soft : _brickTone,
+      ),
+      Town.copenhagen => (
+        roof: odd ? _Roof.peak : _Roof.mansard,
+        panes: _Panes.plain,
+        foot: odd ? _Foot.shop : _Foot.door,
+        front: const [_white, _brickTone, _soft][i % 3],
+      ),
       Town.capeTown => (
         roof: _Roof.bell,
         panes: _Panes.shutters,
@@ -516,6 +582,34 @@ extension TownFronts on CityPainter {
         cypress(x, size);
         cypress(.49 * b.span, 12 * k);
         cypress(.502 * b.span, 9 * k);
+      case Town.seville:
+        // Naranjos.
+        tree(x, size * .8, Season.summer);
+        palm(.488 * b.span, 20 * k);
+      case Town.granada || Town.florence:
+        cypress(x, size);
+        cypress(.49 * b.span, 14 * k);
+      case Town.copenhagen:
+        pine(x, size);
+      case Town.budapest || Town.washington:
+        pine(x, size);
+        tree(.995 * b.span, 13 * k, _land.season);
+      case Town.agra:
+        cypress(x, size);
+        cypress(.985 * b.span, 14 * k);
+      case Town.marrakech:
+        palm(x, size);
+        palm(.485 * b.span, 22 * k);
+        palm(.985 * b.span, 20 * k);
+      case Town.lucerne || Town.sydney:
+        pine(x, size);
+        tree(.488 * b.span, 12 * k, _land.season);
+      case Town.mexicoCity:
+        tree(x, size * .8, _land.season);
+        tree(.488 * b.span, 13 * k, _land.season);
+      case Town.edinburgh:
+        pine(x, size);
+        tree(.488 * b.span, 11 * k, _land.season);
       case Town.rome:
         cypress(x, size);
         cypress(.49 * b.span, 13 * k);
