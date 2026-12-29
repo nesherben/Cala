@@ -120,11 +120,15 @@ extension SixthTowns on CityPainter {
     }
     final from = left - 3 * u, to = right + wide + 3 * u;
     final top = (base - high - beam).roundToDouble();
-    rect(from, top, to - from, math.max(1, u), iron);
+    rect(from, top, to - from, math.max(1, u), (.08, .5));
     rect(from, top + beam, to - from, math.max(1, u), iron);
     for (var x = from; x < to - beam; x += beam) {
       _stroke(x, top, x + beam, top + beam, _dark);
       _stroke(x, top + beam, x + beam, top, _dark);
+    }
+    // Luces de posición en las esquinas.
+    for (final x in [from, to]) {
+      lampRect(x, top - u, math.max(1, u), math.max(1, u), .08, .1);
     }
     final car = .21 * b.span;
     for (final dx in const [0.0, 13.0]) {

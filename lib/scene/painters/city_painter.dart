@@ -44,7 +44,23 @@ class CityPainter extends LandBrush {
 
   @override
   double use(Shade c, double nx, double ny) =>
-      super.use(_clean ? (_ease(c.$1), c.$2) : c, nx, ny);
+      super.use(_clean ? (_ease(c.$1), _dusk(c.$2)) : c, nx, ny);
+
+  /// Lo mismo de noche, con las tintas de entonces: la fachada principal, iluminada; las
+  /// casas, un tono por debajo; los costados, como el cielo, y los tejados, en silueta.
+  static double _dusk(double tone) {
+    const inks = [.05, .25, .5, .71];
+    // Entre qué tonos se pasa de una tinta a la siguiente.
+    const from = [.17, .33, .525], to = [.2, .38, .56];
+    if (tone >= inks.last) return tone;
+    for (var i = 2; i >= 0; i--) {
+      if (tone > from[i]) {
+        return inks[i] +
+            (inks[i + 1] - inks[i]) * smoothstep(from[i], to[i], tone);
+      }
+    }
+    return math.min(tone, inks.first);
+  }
 
   @override
   void lampRect(

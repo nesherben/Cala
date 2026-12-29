@@ -22,10 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Veinticinco ciudades con paisaje propio, de París, Tokio o Nueva York a Madrid, Roma o El Cairo.\n"
-    "Cada una con sus casas, sus árboles y su perfil, también en los widgets y en el fondo de pantalla.",
-    "en-US": "Twenty-five cities with their own landscape, from Paris, Tokyo or New York to Madrid, Rome or Cairo.\n"
-    "Each with its own houses, trees and skyline, in the widgets and the wallpaper too.",
+    "es-ES": "Ya son cincuenta las ciudades con paisaje propio: entran Sevilla, Sídney, Viena, La Habana, Cuzco, Seúl y otras.\n"
+    "Se pueden apagar en «Ajustes». De noche se ven más nítidas, y Venecia ya sale con su fondo.",
+    "en-US": "Fifty cities now have their own landscape: Seville, Sydney, Vienna, Havana, Cusco, Seoul and more join in.\n"
+    "You can turn them off in the settings. They look crisper at night, and Venice now shows its own.",
 }
 
 

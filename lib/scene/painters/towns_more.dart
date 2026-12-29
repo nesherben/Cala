@@ -441,10 +441,23 @@ extension MoreTowns on CityPainter {
         final post = (math.asin(i / r) * 3.2 + 9.35) % 1 < .32;
         rect(cx + i, top, 1, foot - top, post ? (.98, .5) : (.2, .14));
         if (!post && y < 12) {
-          lampRect(cx + i, foot - wall * .7 * u, 1, wall * .5 * u, .1, .2);
+          lampRect(
+            cx + i,
+            foot - wall * .7 * u,
+            1,
+            math.max(1, wall * .5 * u),
+            .1,
+            .2,
+          );
         }
       }
       _roundRoof(cx, foot - wall * u, roof * u, tip * u, h * u);
+      // En los pequeños el alero tapa las luces: se quedan al pie.
+      if (k < .75 && y < 12) {
+        for (var i = 1 - r; i < r; i += 2) {
+          lampRect(cx + i, foot - 1, 1, 1, .1, .2);
+        }
+      }
     }
     final ball = math.max(1.0, (1.4 * u).roundToDouble());
     rect(cx - ball, base - 54.5 * u, ball * 2, 3.4 * u, (.98, .6));

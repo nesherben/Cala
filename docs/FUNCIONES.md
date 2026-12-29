@@ -433,10 +433,11 @@ Elegidos por el usuario el 24-12-2026.
 ### ☑ F34. Ciudades con fondo propio
 Pedido por el usuario el 28-12-2026. Las 25 primeras, aprobadas el 29-12-2026 y publicadas en la 1.23.0.
 - **Interruptor:** «Ciudades con fondo propio», en «Ajustes», encendido al instalar. Apagado, sale el paisaje calculado, también en los widgets y en el fondo que cambia solo (petición del usuario, 29-12-2026).
-- **Segunda tanda (1.24.0), por aprobar:** Sevilla, Granada, Florencia, Budapest, Edimburgo, Copenhague, Lucerna, Agra, Marrakech, Ciudad de México, Sídney y Washington. En Sídney, las velas asoman a medias tras las casas (decisión del usuario).
-- **Tercera tanda, también en la 1.24.0 y por aprobar, hasta 50 y de países nuevos:** Viena, Cracovia, Bergen, Quebec, La Habana, Cartagena de Indias, Cuzco, Buenos Aires, Katmandú, Samarcanda, Hanói, Seúl y Zanzíbar.
+- **Segunda tanda (1.24.0), aprobada el 29-12-2026:** Sevilla, Granada, Florencia, Budapest, Edimburgo, Copenhague, Lucerna, Agra, Marrakech, Ciudad de México, Sídney y Washington. En Sídney, las velas asoman a medias tras las casas (decisión del usuario).
+- **Tercera tanda (1.24.0), aprobada el 29-12-2026, hasta 50 y de países nuevos:** Viena, Cracovia, Bergen, Quebec, La Habana, Cartagena de Indias, Cuzco, Buenos Aires, Katmandú, Samarcanda, Hanói, Seúl y Zanzíbar.
 - **Desde 100.000 habitantes**, como cualquier ciudad, salvo las pequeñas de la lista: Lucerna y Venecia (el buscador le da 51.298; en la 1.23.0 no salía su fondo).
 - **Rehechas el 29-12-2026 a petición del usuario:** Pekín y Washington, enteras; el fuerte de Agra y la muralla de Marrakech.
+- **De noche** (29-12-2026): los edificios llevan los mismos tonos lisos que de día: la fachada principal, iluminada; las casas, un tono por debajo, y los tejados, en silueta. Cambia también las 25 publicadas.
 - **Reinterpretadas:** inspiradas en cada ciudad, con dibujo propio y sin nombrar monumentos en la app ni en la ficha.
 - **Integradas, no pegadas:** al fondo o entre los edificios, con su misma luz, su bruma, su nieve y su reflejo.
 - **París:** torre de hierro tras un puente de piedra y manzanas de tejado gris. **Nueva York:** figura con antorcha en su islote, puente colgante de piedra, rascacielos escalonados con remates distintos y casas de ladrillo en vez de las encaladas. **Tokio:** volcán nevado, pagoda y rótulos.

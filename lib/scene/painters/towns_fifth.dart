@@ -62,7 +62,7 @@ extension FifthTowns on CityPainter {
     final steps = (r * 8).ceil();
     for (var i = 0; i < steps; i++) {
       final a = i * math.pi * 2 / steps;
-      put(cx + math.cos(a) * r, cy + math.sin(a) * r, (.08, .1));
+      put(cx + math.cos(a) * r, cy + math.sin(a) * r, (.08, .5));
       if (k > .75) {
         put(cx + math.cos(a) * r * .84, cy + math.sin(a) * r * .84, (.25, .16));
       }
@@ -74,7 +74,7 @@ extension FifthTowns on CityPainter {
       final y = (cy + math.sin(a) * r * 1.07 - u).roundToDouble();
       rect(x, y, 3.6 * u, 3 * u, (.98, .5));
       rect(x, y, 3.6 * u, 1, (.25, .16));
-      if (k > .75) lampRect(x + u, y + u, 1.4 * u, 1, .2, .1 + i * .02);
+      lampRect(x + u, y + u, 1.4 * u, 1, .2, .1 + i * .02);
     }
     for (final (at, h) in const [
       (.05, 13.0),
