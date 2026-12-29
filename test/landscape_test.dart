@@ -601,6 +601,9 @@ void main() {
     addTearDown(() => townsOn = true);
     final paris = _at(people: 2000000, lat: 48.857, lon: 2.352);
     final lucerne = _at(people: 80000, lat: 47.05, lon: 8.305, warmth: 9.5);
+    // El buscador solo le cuenta a Venecia la gente de las islas.
+    final venice = _at(people: 51298, lat: 45.44, lon: 12.33, warmth: 14);
+    expect(_auto(venice).town, Town.venice);
     // Un pueblo a las afueras de una grande sigue siendo un pueblo.
     final suburb = _at(people: 20000, lat: 48.8, lon: 2.4);
     expect(_auto(paris).town, Town.paris);

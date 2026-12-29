@@ -435,7 +435,7 @@ Pedido por el usuario el 28-12-2026. Las 25 primeras, aprobadas el 29-12-2026 y 
 - **Interruptor:** «Ciudades con fondo propio», en «Ajustes», encendido al instalar. Apagado, sale el paisaje calculado, también en los widgets y en el fondo que cambia solo (petición del usuario, 29-12-2026).
 - **Segunda tanda (1.24.0), por aprobar:** Sevilla, Granada, Florencia, Budapest, Edimburgo, Copenhague, Lucerna, Agra, Marrakech, Ciudad de México, Sídney y Washington. En Sídney, las velas asoman a medias tras las casas (decisión del usuario).
 - **Tercera tanda, también en la 1.24.0 y por aprobar, hasta 50 y de países nuevos:** Viena, Cracovia, Bergen, Quebec, La Habana, Cartagena de Indias, Cuzco, Buenos Aires, Katmandú, Samarcanda, Hanói, Seúl y Zanzíbar.
-- **Desde 100.000 habitantes**, como cualquier ciudad, salvo las pequeñas de la lista: Lucerna.
+- **Desde 100.000 habitantes**, como cualquier ciudad, salvo las pequeñas de la lista: Lucerna y Venecia (el buscador le da 51.298; en la 1.23.0 no salía su fondo).
 - **Rehechas el 29-12-2026 a petición del usuario:** Pekín y Washington, enteras; el fuerte de Agra y la muralla de Marrakech.
 - **Reinterpretadas:** inspiradas en cada ciudad, con dibujo propio y sin nombrar monumentos en la app ni en la ficha.
 - **Integradas, no pegadas:** al fondo o entre los edificios, con su misma luz, su bruma, su nieve y su reflejo.

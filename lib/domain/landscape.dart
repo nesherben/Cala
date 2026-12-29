@@ -230,7 +230,7 @@ const _iceUnder = -2.5, _coldUnder = 6.3, _hotFrom = 23.0;
 bool townsOn = true;
 
 /// Las que lo tienen aunque no lleguen a [_cityFrom].
-const _small = {Town.lucerne};
+const _small = {Town.lucerne, Town.venice};
 
 /// El paisaje del lugar de [f] el día [date]. Si aún no se sabe cómo es, la cala.
 Landscape landscapeOf(Forecast f, LandscapeChoice choice, DateTime date) {
