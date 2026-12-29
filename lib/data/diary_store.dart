@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../domain/diary.dart';
 import '../scene/bitmaps.dart';
 
-/// El diario, en un archivo de este móvil que también lee su widget.
+/// El diario, en un archivo de este móvil que también lee y escribe su widget.
 class DiaryStore {
   DiaryStore(this._folder);
 
@@ -109,17 +109,16 @@ class DiaryStore {
   }
 }
 
-/// Lo que se ha tocado en el widget del diario para abrir la app.
+/// Si se ha tocado el widget del diario para abrir la app.
 class DiaryLink {
   static const _platform = MethodChannel('cala/platform');
 
-  /// `null` si no se ha abierto desde ahí. Solo contesta una vez.
-  Future<({Mood? mood})?> take() async {
+  /// Si se ha abierto desde ahí. Solo contesta una vez.
+  Future<bool> take() async {
     try {
-      final name = await _platform.invokeMethod<String>('diaryTouch');
-      return name == null ? null : (mood: Mood.values.asNameMap()[name]);
+      return await _platform.invokeMethod<bool>('diaryTouch') ?? false;
     } catch (_) {
-      return null;
+      return false;
     }
   }
 }

@@ -1204,7 +1204,7 @@ class Strings {
         'nombre que escribes. También se envía el nombre de la ciudad que '
         'miras, incluida la de tu ubicación, para saber cuánta gente vive allí '
         'y elegir el paisaje. Con un widget o el fondo que cambia puestos, o los avisos o la '
-        'notificación del tiempo encendidos, también se pide con la app cerrada, cada una a tres horas, '
+        'notificación del tiempo encendidos, también se pide con la app cerrada, cada hora, más o menos, '
         'para la última ciudad que hayas mirado y las que hayas fijado en un '
         'widget.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
@@ -1232,7 +1232,7 @@ class Strings {
         'your location, is also sent, to find out how many people live there '
         'and choose the scenery. With a widget or the changing wallpaper on your home screen, or alerts or '
         'the weather notification turned on, '
-        'it is also requested while the app is closed, every one to three hours, '
+        'it is also requested while the app is closed, about once an hour, '
         'for the last city you viewed and any city you have set on a widget.',
     'Your cities and the latest forecast for each one are saved only on this '
         'phone. A city\'s data is deleted when you remove it, and everything is '

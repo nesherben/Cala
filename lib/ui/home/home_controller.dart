@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/weather_failure.dart';
+import '../../data/place_store.dart';
 import '../../data/weather_repository.dart';
 import '../../data/widget_cities.dart';
 import '../../domain/forecast.dart';
@@ -416,9 +417,42 @@ class HomeController extends Notifier<HomeState> {
         : state.copy(view: next);
   }
 
+  /// Con la app detrás, «Seguir mi ubicación» ha podido cambiar el sitio guardado: vale ese,
+  /// y no el de antes, que volvería a los widgets.
+  Future<void> _adoptHere() async {
+    if (!state.places.any((p) => p.isHere)) return;
+    await _writes;
+    final SavedPlaces? stored;
+    try {
+      stored = await ref.read(placeStoreProvider).read();
+    } catch (_) {
+      return;
+    }
+    if (!ref.mounted) return;
+    final i = state.places.indexWhere((p) => p.isHere);
+    final here = stored?.all.where((p) => p.isHere).firstOrNull;
+    if (i < 0 || here == null) return;
+    final old = state.places[i];
+    if (old.isSameSpot(here) && old.spot == here.spot) return;
+    final places = [...state.places]..[i] = here;
+    if (!identical(state.place, old)) {
+      state = state.copy(places: places);
+      return;
+    }
+    final saved = await _repository.saved(here);
+    if (saved == null || !ref.mounted || !identical(state.place, old)) return;
+    _show(here, (
+      forecast: saved,
+      failure: null,
+      downloaded: false,
+    ), places: places);
+  }
+
   /// Al volver a la aplicación.
   Future<void> resume() async {
     if (state.starting || state.place == null) return;
+    await _adoptHere();
+    if (!ref.mounted) return;
     _tick();
     // Desde un widget con su propia ciudad se abre esa.
     final touched = _placeOf(await _widgets.touched(), state.places);

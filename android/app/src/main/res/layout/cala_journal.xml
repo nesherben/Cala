@@ -13,6 +13,18 @@
         android:scaleType="fitXY"
         android:src="@drawable/journal_preview" />
 
+    <!-- El margen de abajo lo pone el widget: el botón ocupa solo el paisaje. -->
+    <FrameLayout
+        android:id="@+id/journal_top_box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <FrameLayout
+            android:id="@+id/journal_top"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
     <TextClock
         android:id="@+id/journal_time"
         style="@style/ClockText"

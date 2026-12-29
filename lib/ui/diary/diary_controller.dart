@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,6 +35,22 @@ class DiaryController extends Notifier<List<DiaryDay>?> {
       days = const [];
     }
     if (ref.mounted) state = days;
+  }
+
+  /// Vuelve a leerlo: con la app detrás, el widget ha podido marcar hoy.
+  Future<void> refresh() async {
+    await _ready;
+    if (!ref.mounted) return;
+    final before = state;
+    final List<DiaryDay> days;
+    try {
+      days = await ref.read(diaryStoreProvider).read();
+    } catch (_) {
+      return;
+    }
+    // Si entretanto se ha apuntado algo aquí, manda eso.
+    if (!ref.mounted || !identical(state, before)) return;
+    if (jsonEncode(days) != jsonEncode(before)) state = days;
   }
 
   /// Marca hoy, con el tiempo de ahora. `false` si no se ha podido guardar.
@@ -117,7 +134,7 @@ class DiaryController extends Notifier<List<DiaryDay>?> {
       }
       final repository = ref.read(repositoryProvider);
       if (here != null) return await repository.saved(here);
-      // Recién abierta desde el widget, la pantalla puede no haber leído aún nada.
+      // Recién abierta, la pantalla puede no haber leído aún nada.
       final stored = await ref.read(placeStoreProvider).read();
       if (stored == null) return null;
       final place =

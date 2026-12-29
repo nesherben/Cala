@@ -12,6 +12,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -31,6 +34,9 @@ import java.util.TimeZone
 object Background {
     private const val JOB = 1
     private const val JOB_NOW = 2
+    private const val JOB_SIZE = 3
+    const val JOB_NET = 4
+    private const val CALM = 600_000L
     private const val HOUR = 3_600_000L
     private const val CHANNEL = "news"
     private const val NOTICE = 1
@@ -92,20 +98,21 @@ object Background {
     private fun needed(context: Context) = CalaWidget.anyPlaced(context) ||
         CalaWallpaper.followsWeather(context) || WeatherNotice.isOn(context)
 
-    /** Cada hora con los avisos o si se sigue al móvil; cada tres para lo demás. No reinicia la cuenta. */
+    /** Cada hora, si algo lo enseña. No reinicia la cuenta. */
     fun plan(context: Context) {
         try {
             val jobs = context.getSystemService(JobScheduler::class.java)
-            val alerts = alertsOn(context)
-            if (!alerts && !needed(context)) {
+            if (!alertsOn(context) && !needed(context)) {
                 jobs.cancel(JOB)
+                jobs.cancel(JOB_NET)
                 return
             }
-            val every = if (alerts || followsHere(context)) HOUR else 3 * HOUR
-            if (jobs.getPendingJob(JOB)?.intervalMillis == every) return
+            // Si está en marcha también cuenta: volver a pedirla la cortaría.
+            if (jobs.getPendingJob(JOB_NET) == null) watchNetwork(context)
+            if (jobs.getPendingJob(JOB)?.intervalMillis == HOUR) return
             jobs.schedule(
                 JobInfo.Builder(JOB, ComponentName(context, RefreshJob::class.java))
-                    .setPeriodic(every)
+                    .setPeriodic(HOUR)
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setPersisted(true)
                     .build(),
@@ -115,12 +122,79 @@ object Background {
         }
     }
 
+    /**
+     * Espera a que el móvil pase del wifi a los datos, o al revés: suele querer decir que se ha
+     * movido. Sin red, a que vuelva. Vigila Android, sin Cala en marcha; al cumplirse, se
+     * pide la espera contraria.
+     */
+    fun watchNetwork(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        if (!alertsOn(context) && !needed(context)) return
+        try {
+            val manager = context.getSystemService(ConnectivityManager::class.java)
+            val now = manager.getNetworkCapabilities(manager.activeNetwork)
+            val request = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            if (now != null) {
+                request.addTransportType(
+                    if (now.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
+                        NetworkCapabilities.TRANSPORT_WIFI
+                    } else {
+                        NetworkCapabilities.TRANSPORT_CELLULAR
+                    },
+                )
+            }
+            // Con mala cobertura va y viene: con calma.
+            val since = System.currentTimeMillis() - prefs(context).getLong("tried", 0)
+            context.getSystemService(JobScheduler::class.java).schedule(
+                JobInfo.Builder(JOB_NET, ComponentName(context, RefreshJob::class.java))
+                    .setRequiredNetwork(request.build())
+                    .setMinimumLatency(if (since in 0 until CALM) CALM - since else 0)
+                    .setPersisted(true)
+                    .build(),
+            )
+        } catch (e: Exception) {
+            Log.w("Cala", "Sin vigilar la red", e)
+        }
+    }
+
     /** Una vez y en cuanto haya red: un widget acaba de estrenar ciudad. */
-    fun refreshNow(context: Context) {
+    fun refreshNow(context: Context) = once(context, JOB_NOW)
+
+    /** Un widget ha cambiado de tamaño. Si vuelve a cambiar, empieza otra vez. */
+    fun resized(context: Context) = once(context, JOB_SIZE)
+
+    /**
+     * Por si Android se ha saltado la de cada hora: lo miran los widgets, a los que avisa por
+     * otro lado cada media.
+     */
+    fun catchUp(context: Context) {
+        val since = System.currentTimeMillis() - prefs(context).getLong("tried", 0)
+        if (since !in 0..HOUR + HOUR / 6) refreshNow(context)
+    }
+
+    fun noteTry(context: Context) =
+        prefs(context).edit().putLong("tried", System.currentTimeMillis()).apply()
+
+    /** Los que se piden una sola vez, y no pueden perderse. */
+    fun isOnce(job: Int) = job == JOB_NOW || job == JOB_SIZE
+
+    /** Acaba [job]; con [again], se repite pronto. */
+    fun finished(service: JobService, params: JobParameters, again: Boolean) {
+        val net = params.jobId == JOB_NET
+        service.jobFinished(params, again && !net)
+        if (!net) return
+        // Después de acabar: pedirla en marcha la cortaría.
+        watchNetwork(service.applicationContext)
+        if (again) refreshNow(service.applicationContext)
+    }
+
+    private fun once(context: Context, job: Int) {
         try {
             context.getSystemService(JobScheduler::class.java).schedule(
-                JobInfo.Builder(JOB_NOW, ComponentName(context, RefreshJob::class.java))
+                JobInfo.Builder(job, ComponentName(context, RefreshJob::class.java))
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setBackoffCriteria(30_000, JobInfo.BACKOFF_POLICY_LINEAR)
                     .build(),
             )
         } catch (e: Exception) {
@@ -240,14 +314,18 @@ class RefreshJob : JobService() {
     private var running = 0
 
     override fun onStartJob(params: JobParameters): Boolean {
-        // Con la aplicación a la vista ya lo hace ella.
-        if (WeatherIcon.appVisible) return false
-        // El de cada hora y el de una ciudad nueva comparten servicio: de uno en uno.
-        if (engine != null) {
+        // Con la aplicación a la vista ya lo hace ella; lo pedido una vez, al salir.
+        if (WeatherIcon.appVisible && !Background.isOnce(params.jobId)) {
+            Handler(Looper.getMainLooper()).post { Background.finished(this, params, false) }
+            return true
+        }
+        // Todos comparten servicio: de uno en uno.
+        if (WeatherIcon.appVisible || engine != null) {
             jobFinished(params, true)
             return true
         }
         running = params.jobId
+        Background.noteTry(applicationContext)
         return try {
             val engine = FlutterEngine(applicationContext).also { this.engine = it }
             MethodChannel(engine.dartExecutor.binaryMessenger, "cala/platform")
@@ -257,7 +335,8 @@ class RefreshJob : JobService() {
                         // Después de contestar: no se puede cerrar desde dentro.
                         Handler(Looper.getMainLooper()).post {
                             close()
-                            jobFinished(params, false)
+                            // Sin red a medias, se repite dentro de un rato y no a la hora siguiente.
+                            Background.finished(this, params, call.arguments == true)
                         }
                     } else if (!Background.answer(applicationContext, call, result)) {
                         result.notImplemented()
@@ -273,14 +352,16 @@ class RefreshJob : JobService() {
         } catch (e: Exception) {
             Log.w("Cala", "Sin actualizar con la app cerrada", e)
             close()
-            false
+            Handler(Looper.getMainLooper()).post { Background.finished(this, params, false) }
+            true
         }
     }
 
-    /** Android lo corta: sin red o por tiempo. Ya tocará la próxima vez. */
+    /** Android lo corta: sin red o por tiempo. Lo pedido una vez se repite; lo demás ya tocará. */
     override fun onStopJob(params: JobParameters): Boolean {
         if (params.jobId == running) close()
-        return false
+        // La de la red también: si ha vuelto la de antes, sigue esperando a la otra.
+        return Background.isOnce(params.jobId) || params.jobId == Background.JOB_NET
     }
 
     private fun close() {

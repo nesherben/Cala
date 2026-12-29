@@ -387,7 +387,7 @@ void main() {
       location = _Location();
       places = _Places();
     });
-    Future<void> run({
+    Future<bool> run({
       DateTime? now,
       WeatherFailure? failure,
       List<HourPoint>? hours,
@@ -516,6 +516,31 @@ void main() {
       expect((list.first as Map)['name'], 'Valencia');
     });
 
+    test('deja el tiempo de cada hora para el widget del diario', () async {
+      final f = forecast([for (var i = -2; i < 6; i++) hour(i, dry)]);
+      final cities = WidgetCities(
+        () async => folder,
+        _Repository((forecast: f, failure: null, downloaded: true)),
+        publisher,
+      );
+      await cities.update(
+        [valencia],
+        f,
+        const Units(),
+        festive: true,
+        landscape: LandscapeChoice.auto,
+      );
+      final list = jsonDecode(
+        File('${folder.path}/diary_weather.json').readAsStringSync(),
+      ) as List;
+      final now = list.cast<Map<String, dynamic>>().firstWhere(
+        (h) => h['time'] == hour(0, dry).timeUtc.millisecondsSinceEpoch,
+      );
+      final w = DiaryWeather.fromJson(now['weather'] as Map<String, dynamic>);
+      expect((w.sky, w.temp), (dry, hour(0, dry).temp));
+      expect('$list', isNot(contains(RegExp('Valencia|lat|lon|timezone'))));
+    });
+
     test('deja al día el widget y avisa una sola vez', () async {
       await run();
       await run();
@@ -629,8 +654,9 @@ void main() {
         [null, Daily.today, null, null, Daily.tomorrow, null],
       );
     });
-    test('sin red no toca nada', () async {
-      await run(failure: WeatherFailure.offline);
+    test('sin red no toca nada y pide repetirlo; en pausa, no', () async {
+      expect(await run(failure: WeatherFailure.limited), isFalse);
+      expect(await run(failure: WeatherFailure.offline), isTrue);
       expect(publisher.done, isEmpty);
       expect(alerts.rain, isEmpty);
     });

@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../core/strings.dart';
 import '../core/units.dart';
+import '../core/weather_failure.dart';
 import '../domain/air.dart';
 import '../domain/alert_plan.dart';
 import '../domain/city_time.dart';
 import '../domain/forecast.dart';
+import '../domain/landscape.dart';
 import '../domain/place.dart';
 import '../domain/rain_alert.dart';
 import '../domain/rain_summary.dart';
@@ -60,19 +62,20 @@ class BackgroundRefresh {
   static bool isQuiet(DateTime local, [AlertPlan plan = usualPlan]) =>
       local.hour >= plan.to || local.hour < plan.from;
 
-  Future<void> run() async {
+  /// `true` si no se han podido pedir los datos y conviene repetirlo pronto.
+  Future<bool> run() async {
     var stored = await _places.read();
-    if (stored == null) return;
+    if (stored == null) return false;
     final here = await _moved(stored);
     if (here != null) stored = _with(stored, here);
     final load = await _repository.load(stored.all[stored.active]);
     // Sin red se queda lo que había: con datos viejos se avisaría mal.
-    if (load.failure != null) return;
+    if (load.failure case final e?) return e != WeatherFailure.limited;
     if (here != null) {
       // Entretanto se ha podido abrir la app y cambiar la lista: manda ella.
       final now = await _places.read();
-      if (now == null || now.active != stored.active) return;
-      if (!now.all.any((p) => p.isHere)) return;
+      if (now == null || now.active != stored.active) return false;
+      if (!now.all.any((p) => p.isHere)) return false;
       stored = _with(now, here);
       await _places.write(stored);
       // Del sitio anterior no queda nada.
@@ -95,6 +98,17 @@ class BackgroundRefresh {
       festive: festive,
       landscape: landscape,
     );
+    await _notify(forecast, units, festive, landscape);
+    return false;
+  }
+
+  /// Un aviso como mucho, si están encendidos y es hora.
+  Future<void> _notify(
+    Forecast forecast,
+    Units units,
+    bool festive,
+    LandscapeChoice landscape,
+  ) async {
     final now = _clock();
     if (!await _alerts.isOn()) return;
     final plan = await _alerts.plan();

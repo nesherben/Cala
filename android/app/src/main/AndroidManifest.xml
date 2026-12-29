@@ -284,6 +284,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/cala_journal"/>
         </receiver>
+        <!-- Las caras de ese widget. -->
+        <receiver
+            android:name=".JournalTouch"
+            android:exported="false"/>
         <!-- Presta a la otra aplicación la imagen que se comparte, y nada más. -->
         <provider
             android:name="androidx.core.content.FileProvider"

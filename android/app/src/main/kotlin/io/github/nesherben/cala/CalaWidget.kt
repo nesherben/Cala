@@ -40,8 +40,10 @@ open class CalaWidget : AppWidgetProvider() {
         }
     }
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         redraw(context)
+        Background.catchUp(context)
+    }
 
     override fun onAppWidgetOptionsChanged(
         context: Context,
@@ -62,13 +64,17 @@ open class CalaWidget : AppWidgetProvider() {
     /** Dibujar lleva su tiempo: fuera del hilo principal, sin que Android lo corte. */
     private fun redraw(context: Context) {
         val pending = goAsync()
-        updateAll(context.applicationContext) { pending.finish() }
+        val turn = ++asked
+        // Al arrastrar el borde llegan muchos avisos seguidos: basta con el último.
+        updateAll(context.applicationContext, { turn == asked }) { pending.finish() }
     }
 
     companion object {
         private const val ACTION_HOUR = "io.github.nesherben.cala.HOUR"
         private const val HOUR = 3_600_000L
         private val providers = listOf<Class<out CalaWidget>>(CalaWidget::class.java, ClockWidget::class.java, PetWidget::class.java, JournalWidget::class.java)
+        @Volatile
+        private var asked = 0
         internal val worker = Executors.newSingleThreadExecutor()
 
         fun anyPlaced(context: Context): Boolean {
@@ -76,9 +82,22 @@ open class CalaWidget : AppWidgetProvider() {
             return providers.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
         }
 
-        fun updateAll(context: Context, done: () -> Unit) {
+        /** Cada cosa por su lado: si una falla, las demás y la alarma siguen. */
+        private fun attempt(what: String, action: () -> Unit) {
+            try {
+                action()
+            } catch (e: Exception) {
+                Log.w("Cala", "$what sin actualizar", e)
+            } catch (e: OutOfMemoryError) {
+                // También puede pasar con la aplicación abierta: no debe cerrarla.
+                Log.w("Cala", "$what sin memoria", e)
+            }
+        }
+
+        fun updateAll(context: Context, wanted: () -> Boolean = { true }, done: () -> Unit) {
             worker.execute {
-                try {
+                if (!wanted()) return@execute done()
+                attempt("Widget") {
                     val manager = AppWidgetManager.getInstance(context)
                     val ids = listOf(CalaWidget::class.java, ClockWidget::class.java).flatMap { provider ->
                         manager?.getAppWidgetIds(ComponentName(context, provider))
@@ -92,24 +111,23 @@ open class CalaWidget : AppWidgetProvider() {
                     if (ids.isNotEmpty() || pets > 0 || journals > 0 || notice) {
                         Background.plan(context)
                         val painters = WidgetPins(context)
-                        if (pets > 0) PetWidget.update(context, painters)
+                        if (pets > 0) attempt("Mascota") { PetWidget.update(context, painters) }
                         // El diario es de todas las ciudades: sigue a la aplicación.
-                        if (journals > 0) JournalWidget.update(context, painters.app)
-                        ids.forEach { (id, clock) -> show(context, manager!!, id, painters.of(id), clock) }
-                        if (notice) WeatherNotice.show(context, painters.app)
-                        painters.used.forEach { it.saveSizes() }
+                        if (journals > 0) attempt("Diario") { JournalWidget.update(context, painters.app) }
+                        ids.forEach { (id, clock) ->
+                            attempt("Widget $id") { show(context, manager!!, id, painters.of(id), clock) }
+                        }
+                        if (notice) attempt("Notificación") { WeatherNotice.show(context, painters.app) }
+                        attempt("Medidas") {
+                            // Con otro tamaño hacen falta otras imágenes, sin esperar al próximo refresco.
+                            if (painters.used.count { it.saveSizes() } > 0) Background.resized(context)
+                        }
                         schedule(context, painters.used.mapNotNull { it.nextChange }.minOrNull())
                     }
-                } catch (e: Exception) {
-                    Log.w("Cala", "Widget sin actualizar", e)
-                } catch (e: OutOfMemoryError) {
-                    // También puede pasar con la aplicación abierta: no debe cerrarla.
-                    Log.w("Cala", "Widget sin memoria", e)
-                } finally {
-                    CalaWallpaper.refresh()
-                    WeatherIcon.update(context)
-                    done()
                 }
+                attempt("Fondo") { CalaWallpaper.refresh() }
+                WeatherIcon.update(context)
+                done()
             }
         }
 
@@ -167,6 +185,22 @@ open class CalaWidget : AppWidgetProvider() {
                     }
                 }
 
+            return fitted(options, 150, 70) { sizes ->
+                val detail = detail(sizes)
+                sizes.map { view(it.first, it.second, detail) }
+            }
+        }
+
+        /**
+         * Una vista por cada medida, en dp, que pueda usar el lanzador; [draw] las recibe todas
+         * juntas. [width] y [height], si no dice ninguna.
+         */
+        internal fun fitted(
+            options: Bundle,
+            width: Int,
+            height: Int,
+            draw: (List<Pair<Float, Float>>) -> List<RemoteViews>,
+        ): RemoteViews {
             // Desde Android 12 el lanzador da los tamaños exactos que va a usar.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 @Suppress("DEPRECATION")
@@ -174,20 +208,19 @@ open class CalaWidget : AppWidgetProvider() {
                     .getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
                     ?.filter { it.width > 0 && it.height > 0 }?.distinct()?.take(4)
                 if (!sizes.isNullOrEmpty()) {
-                    val detail = detail(sizes.map { it.width to it.height })
-                    return RemoteViews(sizes.associateWith { view(it.width, it.height, detail) })
+                    return RemoteViews(sizes.zip(draw(sizes.map { it.width to it.height })).toMap())
                 }
             }
             fun size(key: String, other: Int) =
                 options.getInt(key).let { if (it > 0) it else other }.toFloat()
 
-            val narrow = size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 150)
-            val tall = size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 70)
-            val wide = size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 150)
-            val low = size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 70)
-            val detail = detail(listOf(narrow to tall, wide to low))
+            val narrow = size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+            val tall = size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+            val wide = size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width)
+            val low = size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
             // Primero el apaisado y después el vertical.
-            return RemoteViews(view(wide, low, detail), view(narrow, tall, detail))
+            val (flat, upright) = draw(listOf(wide to low, narrow to tall))
+            return RemoteViews(flat, upright)
         }
 
         private fun RemoteViews.placeClock(box: ClockBox, color: Int, grid: Bitmap) {

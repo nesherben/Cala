@@ -115,15 +115,15 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
 
     /**
      * Anota las medidas junto a la carpeta de imágenes. La aplicación las lee al preparar
-     * las siguientes.
+     * las siguientes. `true` si han cambiado.
      */
-    fun saveSizes() {
+    fun saveSizes(): Boolean {
         val text = JSONArray(sizes.map { JSONArray(listOf(it.first, it.second)) }).toString()
         val file = File(folder.parentFile, "${folder.name}_sizes.json")
-        if (sizes.isEmpty() || file.exists() && file.readText() == text) return
+        if (sizes.isEmpty() || file.exists() && file.readText() == text) return false
         val draft = File(file.path + ".tmp")
         draft.writeText(text)
-        draft.renameTo(file)
+        return draft.renameTo(file)
     }
 
     /** Con [detail] menor que 1 sale más pequeño y el lanzador lo amplía. */
@@ -199,9 +199,9 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
 
     /**
      * Como las pantallas de la aplicación: arriba, la cala de ahora con un título; debajo, un
-     * panel liso que dibuja [body].
+     * panel liso que dibuja [body]. Si [long] no cabe, el título es [short].
      */
-    fun page(w: Int, h: Int, scene: Int, title: String, body: (Canvas) -> Unit): Bitmap {
+    fun page(w: Int, h: Int, scene: Int, long: String, short: String = long, body: (Canvas) -> Unit): Bitmap {
         density = screenDensity
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
@@ -214,14 +214,19 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         // A la derecha va el reloj, que lo escribe Android. El borde del título cierra los
         // huecos entre palabras: por ellos asomaban las nubes, del color de la letra.
         val clock = dp(70f)
-        label(c, title, dp(12f), dp(9f) - text.ascent(), w - dp(12f) - clock, text, 5f)
+        val title = if (text.measureText(long) <= w - dp(12f) - clock) long else short
+        // A la altura de ese reloj, que la pone `cala_journal.xml`.
+        val row = dp(18f)
+        label(c, title, dp(12f), centred(text, row), w - dp(12f) - clock, text, 5f)
         // Un tiempo de ayer no es «ahora».
         if (!stale) {
             val beside = w - clock - dp(60f)
             if (beside > dp(24f) + text.measureText(title)) {
-                drawSmallWeather(c, beside, dp(9f), notice = false)
+                drawSmallWeather(c, beside, row, notice = false)
             } else if (scene >= dp(56f)) {
-                drawSmallWeather(c, dp(12f), dp(34f), notice = false)
+                // Empieza donde el primer número de la fecha.
+                val ink = Rect().also { text.getTextBounds(title, 0, title.length, it) }
+                drawSmallWeather(c, dp(12f) + ink.left, dp(42f), notice = false)
             }
         }
         body(c)
@@ -336,21 +341,51 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
                 RectF(left, top, left + fw * dot, top + row.height * dot),
                 sharp,
             )
-            drawSmallWeather(c, dp(12f), dp(10f), notice = true)
+            drawSmallWeather(c, dp(12f), dp(18.5f), notice = true)
             rounded(out)
         }
         // La misma imagen repetida no ocupa más.
         return List(frames) { images[it / step] }
     }
 
-    /** En pequeño: el icono del cielo y los grados. Con [notice], también si son viejos. */
-    private fun drawSmallWeather(c: Canvas, left: Float, top: Float, notice: Boolean) {
+    /** Dónde escribir para que los números queden centrados en [middle]. */
+    private fun centred(paint: TextPaint, middle: Float): Float {
+        val ink = Rect().also { paint.getTextBounds("0", 0, 1, it) }
+        return middle - ink.exactCenterY()
+    }
+
+    /** En pequeño: el icono del cielo y los grados, centrados en [middle]. Con [notice], también si son viejos. */
+    private fun drawSmallWeather(c: Canvas, left: Float, middle: Float, notice: Boolean) {
         val now = hour ?: return
+        val dot = drawSkyIcon(c, now, left, middle)
+        val x = left.toInt().toFloat()
+        val text = textPaint(16f).apply { textSize = dp(16f) }
+        val temp = "${now.getInt("temp")}"
+        val at = x + dot * 9 + dp(5f)
+        val base = centred(text, middle)
+        label(c, "$temp°", at, base, dp(80f), text)
+        val letter = textPaint(8f).apply { textSize = dp(8f) }
+        label(c, index!!.optString("unit"), at + text.measureText(temp), base + dp(1f), dp(20f), letter)
+        if (stale && notice) {
+            val small = textPaint(12f).apply { textSize = dp(12f) }
+            label(c, staleShort, x, middle + dot * 4.5f + dp(16f), c.width - x * 2, small)
+        }
+    }
+
+    /** El cielo de esa hora, de 9×9 puntos y con contorno, centrado en [middle]. Devuelve el lado de cada punto. */
+    private fun drawSkyIcon(c: Canvas, now: JSONObject, left: Float, middle: Float): Float {
         val icon = index!!.getJSONObject("icons").getJSONArray(now.getString("kind"))
         val dot = max(1f, (dp(18f) / 9).toInt().toFloat())
         // Sin decimales: si no, se ven costuras entre los puntos.
         val x = left.toInt().toFloat()
-        val y = top.toInt().toFloat()
+        // Por lo dibujado: algunos no llegan a los bordes.
+        var first = 9
+        var last = 0
+        eachDot(icon) { _, j ->
+            first = min(first, j)
+            last = max(last, j)
+        }
+        val y = (middle - (first + last + 1) * dot / 2).roundToInt().toFloat()
         val paint = Paint()
         for (outline in listOf(true, false)) {
             paint.color = if (outline) back else ink
@@ -361,17 +396,7 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
                 c.drawRect(px - edge, py - edge, px + dot + edge, py + dot + edge, paint)
             }
         }
-        val text = textPaint(16f).apply { textSize = dp(16f) }
-        val temp = "${now.getInt("temp")}"
-        val at = x + dot * 9 + dp(5f)
-        val base = y + dot * 4.5f - (text.ascent() + text.descent()) / 2
-        label(c, "$temp°", at, base, dp(80f), text)
-        val letter = textPaint(8f).apply { textSize = dp(8f) }
-        label(c, index.optString("unit"), at + text.measureText(temp), base + dp(1f), dp(20f), letter)
-        if (stale && notice) {
-            val small = textPaint(12f).apply { textSize = dp(12f) }
-            label(c, staleShort, x, y + dot * 9 + dp(16f), c.width - x * 2, small)
-        }
+        return dot
     }
 
     /**
@@ -415,7 +440,7 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     /** Sin sitio para la línea del tiempo, la hora ocupa todo el alto. */
     private fun clockTop(heightDp: Float) = if (heightDp >= 60) 28f else 4f
 
-    /** Encima de la hora: los grados y la ciudad, o qué hay que hacer. */
+    /** Encima de la hora: el cielo, los grados y la ciudad, o qué hay que hacer. */
     private fun drawClockLine(c: Canvas, w: Int, heightDp: Float) {
         if (clockTop(heightDp) < 20) return
         // Sin crecer con la letra del sistema: el hueco es fijo.
@@ -425,12 +450,16 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
             else -> "${hour.getInt("temp")}°  ${if (stale) staleShort else city}"
         }
         val y = dp(8f) - paint.ascent()
-        label(c, text, dp(12f), y, w - dp(24f), paint)
+        // Un cielo de ayer no es el de ahora.
+        val x = if (hour == null || stale) dp(12f) else {
+            dp(12f) + drawSkyIcon(c, hour, dp(12f), y - centred(paint, 0f)) * 9 + dp(6f)
+        }
+        label(c, text, x, y, w - x - dp(12f), paint)
         if (hour == null) return
         // La unidad, en pequeño debajo del grado.
         val letter = textPaint(8f).apply { textSize = dp(8f) }
-        val x = dp(12f) + paint.measureText("${hour.getInt("temp")}")
-        label(c, index!!.optString("unit"), x, y + dp(1f), w - x, letter)
+        val under = x + paint.measureText("${hour.getInt("temp")}")
+        label(c, index!!.optString("unit"), under, y + dp(1f), w - under, letter)
     }
 
     /**

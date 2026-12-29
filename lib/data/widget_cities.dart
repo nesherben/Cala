@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/units.dart';
+import '../domain/diary.dart';
 import '../domain/forecast.dart';
 import '../domain/landscape.dart';
 import '../domain/place.dart';
@@ -63,6 +64,7 @@ class WidgetCities {
     required bool festive,
     required LandscapeChoice landscape,
   }) => _inOrder((root) async {
+    await _saveDiaryWeather(root, places, current);
     final pinned = _pinned(root);
     _clean(root, places);
     for (final place in places) {
@@ -84,6 +86,31 @@ class WidgetCities {
       }
     }
   });
+
+  /// El tiempo de cada hora, para marcar el día desde el widget del diario. Como en la app,
+  /// el del lugar del móvil si está en la lista y, si no, el de la última ciudad.
+  Future<void> _saveDiaryWeather(
+    String root,
+    List<Place> places,
+    Forecast current,
+  ) async {
+    try {
+      final here = places.where((p) => p.isHere).firstOrNull;
+      final forecast = here == null || current.place.isHere
+          ? current
+          : await _repository.saved(here);
+      final file = File('$root/diary_weather.json');
+      if (forecast == null) {
+        if (file.existsSync()) file.deleteSync();
+        return;
+      }
+      File('${file.path}.tmp')
+        ..writeAsStringSync(jsonEncode(diaryHours(forecast)), flush: true)
+        ..renameSync(file.path);
+    } catch (e) {
+      debugPrint('Tiempo del diario sin guardar: $e');
+    }
+  }
 
   /// Si algún widget se queda siempre en ella.
   Future<bool> isPinned(Place place) async =>

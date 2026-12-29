@@ -184,6 +184,16 @@ DiaryWeather? weatherAt(Forecast f, DateTime now) {
   );
 }
 
+/// Tres días de [weatherAt], por si no hay red, a la mitad de cada hora.
+List<Map<String, dynamic>> diaryHours(Forecast f) => [
+  for (final h in f.hours)
+    if (h.timeUtc.difference(f.fetchedAt) case final after
+        when after.inHours >= -1 && after.inHours < 72)
+      if (weatherAt(f, h.timeUtc.add(const Duration(minutes: 30)))
+          case final w?)
+        {'time': h.timeUtc.millisecondsSinceEpoch, 'weather': w.toJson()},
+];
+
 /// La hora que se vería igual con el sol del diario: mismo punto del día o de la noche.
 double _standardHour(double hour, double sunrise, double sunset) {
   // Sol de medianoche y noche polar.

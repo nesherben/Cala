@@ -22,10 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Ya son cincuenta las ciudades con paisaje propio: entran Sevilla, Sídney, Viena, La Habana, Cuzco, Seúl y otras.\n"
-    "Se pueden apagar en «Ajustes». De noche se ven más nítidas, y Venecia ya sale con su fondo.",
-    "en-US": "Fifty cities now have their own landscape: Seville, Sydney, Vienna, Havana, Cusco, Seoul and more join in.\n"
-    "You can turn them off in the settings. They look crisper at night, and Venice now shows its own.",
+    "es-ES": "Los widgets se actualizan solos cada hora, más o menos, y al cambiar de red, sin abrir la app.\n"
+    "Marca cómo estás desde el widget del diario, sin salir de la pantalla de inicio, y cámbialo de tamaño a tu gusto.\n"
+    "El del reloj enseña el icono del cielo.",
+    "en-US": "Widgets now refresh on their own about once an hour, and when your connection changes, without opening the app.\n"
+    "Mark how you feel right from the diary widget, without leaving your home screen, and resize it as you like.\n"
+    "The clock widget shows the sky icon.",
 }
 
 

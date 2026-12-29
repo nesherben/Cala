@@ -110,13 +110,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _colors.value = SceneColors(ScenePalette.forState(state));
   }
 
-  /// Si se ha tocado el widget del diario: lo abre y, con una cara, marca el día.
+  /// Lo apuntado desde el widget, y después su copia.
+  Future<void> _refreshDiary() async {
+    await ref.read(diaryProvider.notifier).refresh();
+    if (mounted) await ref.read(backupProvider.notifier).catchUp();
+  }
+
+  /// Si se ha tocado el widget del diario, lo abre.
   Future<void> _openDiary() async {
-    final touch = await ref.read(diaryLinkProvider).take();
-    if (touch == null || !mounted) return;
-    if (touch.mood case final mood?) {
-      unawaited(ref.read(diaryProvider.notifier).mark(mood));
-    }
+    if (!await ref.read(diaryLinkProvider).take() || !mounted) return;
     _takeColors();
     Navigator.of(context).popUntil((r) => r.isFirst);
     unawaited(
@@ -149,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         unawaited(ref.read(followHereProvider.notifier).refresh());
         unawaited(ref.read(batteryStateProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
-        unawaited(ref.read(backupProvider.notifier).catchUp());
+        unawaited(_refreshDiary());
       },
       onHide: () {
         _hidden = true;

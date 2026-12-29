@@ -412,7 +412,7 @@ class TestDiaryStore implements DiaryStore {
 
 class TestDiaryLink implements DiaryLink {
   @override
-  Future<({Mood? mood})?> take() async => null;
+  Future<bool> take() async => false;
 }
 
 class TestWeatherNotice implements WeatherNotice {

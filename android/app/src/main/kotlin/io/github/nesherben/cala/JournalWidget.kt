@@ -2,14 +2,18 @@ package io.github.nesherben.cala
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.util.Log
 import android.widget.RemoteViews
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -22,9 +26,8 @@ import org.json.JSONObject
 /** El mes del diario en píxeles, con la hora y el tiempo, y las cinco caras para marcar hoy. */
 class JournalWidget : CalaWidget() {
     companion object {
-        /** Con qué se abre la aplicación: el nombre de un estado, o [OPEN]. */
+        /** Dice a la aplicación que abra el diario. */
         const val EXTRA = "io.github.nesherben.cala.DIARY"
-        private const val OPEN = "open"
         private val slots = listOf(R.id.mood_0, R.id.mood_1, R.id.mood_2, R.id.mood_3, R.id.mood_4)
 
         fun update(context: Context, scenes: WidgetPainter) {
@@ -34,46 +37,133 @@ class JournalWidget : CalaWidget() {
             val painter = JournalPainter(context, scenes)
             for (id in ids) {
                 val options = manager.getAppWidgetOptions(id)
-                fun size(key: String, other: Int) =
-                    options.getInt(key).let { if (it > 0) it else other }.toFloat()
-                val upright = view(
-                    context, painter,
-                    size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 200),
-                    size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 220),
-                )
-                val flat = view(
-                    context, painter,
-                    size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 200),
-                    size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 220),
-                )
-                manager.updateAppWidget(id, RemoteViews(flat, upright))
+                fun views(half: Boolean) = fitted(options, 200, 220) { sizes ->
+                    sizes.map { view(context, painter, it.first, it.second, half) }
+                }
+                try {
+                    manager.updateAppWidget(id, views(false))
+                } catch (e: IllegalArgumentException) {
+                    // El lanzador pide más de lo que Android deja enviar.
+                    Log.w("Cala", "Diario demasiado grande", e)
+                    manager.updateAppWidget(id, views(true))
+                }
             }
         }
 
-        private fun view(context: Context, painter: JournalPainter, width: Float, height: Float) =
+        /** Con [half], a la mitad de detalle: el lanzador lo amplía. */
+        private fun view(context: Context, painter: JournalPainter, width: Float, height: Float, half: Boolean) =
             RemoteViews(context.packageName, R.layout.cala_journal).apply {
-                setImageViewBitmap(R.id.journal_month, painter.draw(width, height))
+                val month = painter.draw(width, height)
+                setImageViewBitmap(
+                    R.id.journal_month,
+                    if (half) Bitmap.createScaledBitmap(month, max(1, month.width / 2), max(1, month.height / 2), true) else month,
+                )
                 setTextColor(R.id.journal_time, painter.ink)
                 setInt(R.id.journal_time, "setBackgroundColor", painter.plate)
                 setContentDescription(R.id.journal_month, painter.description)
-                setOnClickPendingIntent(R.id.journal_month, open(context, 10, OPEN))
+                // Solo el paisaje abre la aplicación; los días no hacen nada.
+                setViewPadding(R.id.journal_top_box, 0, 0, 0, month.height - painter.scene)
+                setOnClickPendingIntent(R.id.journal_top, open(context))
+                setContentDescription(R.id.journal_top, context.getString(R.string.journal_label))
                 slots.forEachIndexed { i, slot ->
                     val mood = painter.moods.getOrNull(i)
-                    setOnClickPendingIntent(slot, open(context, 11 + i, mood ?: OPEN))
+                    // Sin archivo todavía no hay caras: lo crea la aplicación.
+                    setOnClickPendingIntent(slot, if (mood == null) open(context) else JournalTouch.intent(context, i, mood))
                     setContentDescription(slot, painter.moodName(mood))
                 }
             }
 
-        private fun open(context: Context, code: Int, what: String) = PendingIntent.getActivity(
+        private fun open(context: Context) = PendingIntent.getActivity(
             context,
-            code,
-            Intent(context, CalaActivity::class.java).putExtra(EXTRA, what),
+            10,
+            Intent(context, CalaActivity::class.java).putExtra(EXTRA, true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }
 }
 
-/** Dibuja lo que hay en `journal.json`, que escribe `diary_store.dart`. */
+/** Marca hoy al tocar una cara, sin abrir la aplicación. Aparte del widget: nadie de fuera puede llamarlo. */
+class JournalTouch : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val mood = intent.getStringExtra(EXTRA_MOOD) ?: return
+        val app = context.applicationContext
+        val pending = goAsync()
+        CalaWidget.worker.execute {
+            try {
+                mark(app, mood)
+                JournalWidget.update(app, WidgetPins(app).app)
+            } catch (e: Exception) {
+                // Sin espacio o con el archivo dañado: se queda como estaba.
+                Log.w("Cala", "Día sin marcar", e)
+            } catch (e: OutOfMemoryError) {
+                Log.w("Cala", "Diario sin memoria", e)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    /** Lo mismo que `DiaryController.mark`: cambia el estado, la hora y el tiempo, y deja la nota. */
+    private fun mark(context: Context, mood: String) {
+        val file = File(context.filesDir, "journal.json")
+        val data = JSONObject(file.readText())
+        val now = Calendar.getInstance()
+        val date = dayKey(now, now.get(Calendar.DAY_OF_MONTH))
+        val old = data.getJSONArray("days")
+        val days = JSONArray()
+        var note = ""
+        for (i in 0 until old.length()) {
+            val day = old.getJSONObject(i)
+            if (day.getString("date") == date) note = day.optString("note") else days.put(day)
+        }
+        days.put(
+            JSONObject().apply {
+                put("date", date)
+                put("minute", now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))
+                put("mood", mood)
+                if (note.isNotEmpty()) put("note", note)
+                weather(context, now.timeInMillis)?.let { put("weather", it) }
+            },
+        )
+        data.put("days", days)
+        // Aparte y de golpe: si algo falla, el diario de antes sigue entero.
+        val draft = File(context.filesDir, "journal.json.new")
+        FileOutputStream(draft).use {
+            it.write(data.toString().toByteArray())
+            it.fd.sync()
+        }
+        if (!draft.renameTo(file)) throw IOException("journal.json")
+    }
+
+    /** El de esta hora, que deja preparado `widget_cities.dart`; `null` si no llega hasta aquí. */
+    private fun weather(context: Context, now: Long): JSONObject? = try {
+        val hours = JSONArray(File(context.filesDir, "diary_weather.json").readText())
+        (0 until hours.length()).map { hours.getJSONObject(it) }
+            .firstOrNull { now - it.getLong("time") in 0 until 3_600_000L }?.getJSONObject("weather")
+    } catch (_: Exception) {
+        null
+    }
+
+    companion object {
+        private const val EXTRA_MOOD = "mood"
+
+        fun intent(context: Context, slot: Int, mood: String): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            // Uno por cara: Android los distingue por este número.
+            slot,
+            Intent(context, JournalTouch::class.java).putExtra(EXTRA_MOOD, mood)
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+}
+
+/** «2026-12-24», con cifras latinas, como se guarda, sea cual sea el idioma del móvil. */
+private fun dayKey(month: Calendar, day: Int) = String.format(
+    Locale.ROOT, "%04d-%02d-%02d", month.get(Calendar.YEAR), month.get(Calendar.MONTH) + 1, day,
+)
+
+/** Dibuja lo que hay en `journal.json`, que escriben `diary_store.dart` y [JournalTouch]. */
 private class JournalPainter(private val context: Context, private val scenes: WidgetPainter) {
     private class Mood(val color: Int, val ink: Int, val face: List<String>)
 
@@ -107,11 +197,10 @@ private class JournalPainter(private val context: Context, private val scenes: W
     /** «24 de diciembre». El orden de las palabras lo pone cada idioma. */
     private val date = SimpleDateFormat(context.getString(R.string.journal_date), locale)
         .format(today.time)
+    /** «24 dic», si no hay sitio. */
+    private val shortDate = SimpleDateFormat("d MMM", locale).format(today.time).replace(".", "")
 
-    /** Con cifras latinas, como se guarda, sea cual sea el idioma del móvil. */
-    private fun key(day: Int) = String.format(
-        Locale.ROOT, "%04d-%02d-%02d", today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1, day,
-    )
+    private fun key(day: Int) = dayKey(today, day)
 
     private val marked = days[key(today.get(Calendar.DAY_OF_MONTH))]?.optString("mood")
 
@@ -209,6 +298,10 @@ private class JournalPainter(private val context: Context, private val scenes: W
         round(x + line, y + line, side - 2 * line, scenes.panel)
     }
 
+    /** Alto del paisaje en el último dibujo, en píxeles. */
+    var scene = 0
+        private set
+
     fun draw(widthDp: Float, heightDp: Float): Bitmap {
         val w = max(1, (widthDp * density).toInt())
         val h = max(1, (heightDp * density).toInt())
@@ -224,23 +317,35 @@ private class JournalPainter(private val context: Context, private val scenes: W
         val now = today.get(Calendar.DAY_OF_MONTH)
         val lines = (start + count + 6) / 7
         val gap = 6 * density
-        // Casillas de un número entero de puntos, con uno de separación. La cala se queda con
-        // lo que sobre, y nunca con menos de lo que pide el título.
-        val room = min((w - 2 * pad) / 7, (h - faces - gap - 40 * density) / lines)
+        val free = h - faces - gap
+        val column = (w - 2 * pad) / 7
+        // La cala no baja de un cuarto del alto ni de lo que pide el título.
+        val title = 40 * density
+        val whole = (free - max(title, h * .25f)) / lines
+        // Si el mes no cabe con casillas legibles, las semanas que quepan, hasta la de hoy.
+        val least = min(18 * density, column)
+        val shown = if (whole >= least) lines else ((free - title) / least).toInt().coerceIn(0, lines)
+        val from = ((start + now - 1) / 7 - shown + 1).coerceIn(0, lines - shown)
+        // Casillas de un número entero de puntos, con uno de separación.
+        val room = min(column, if (shown == lines && whole >= least) whole else (free - title) / max(1, shown))
         val step = max(2, (room / dot).toInt()) * dot.toFloat()
         val side = step - dot
-        val scene = max(0f, h - faces - gap - step * lines).toInt()
+        // Lo que sobra a lo ancho se reparte entre las columnas.
+        val across = max(step, floor(min(column, step * 2.2f) / dot) * dot)
+        scene = max(0f, if (shown == 0) h - faces else free - step * shown).toInt()
         // El número va siempre. Si no hay sitio para los dos, el que sobra es el icono.
         val both = side >= 20 * density
         val roomy = side >= 27 * density
-        val left = floor((w - step * 7 + dot) / 2)
+        val left = floor((w - across * 6 - side) / 2)
         val top = floor(scene + gap)
 
-        return scenes.page(w, h, scene, date) { canvas ->
+        return scenes.page(w, h, scene, date, shortDate) { canvas ->
             for (day in 1..count) {
                 val at = start + day - 1
-                val x = left + at % 7 * step
-                val y = top + at / 7 * step
+                val week = at / 7 - from
+                if (week !in 0 until shown) continue
+                val x = left + at % 7 * across
+                val y = top + week * step
                 val entry = days[key(day)]
                 val mood = byName[entry?.optString("mood")]
                 if (mood != null) {

@@ -399,7 +399,7 @@ Elegidos por el usuario el 24-12-2026.
 ### ☑ F33. Seguir mi ubicación
 - **Se ve:** un interruptor en «Widgets» y en «Ajustes», solo si «Mi ubicación» está entre las ciudades. Apagado al instalar. Al encenderlo, Cala explica qué lee y para qué, y luego pregunta Android.
 - **Origen:** el sistema del usuario le avisa del tiempo al cambiar de ciudad; quiere que el widget se actualice solo (28-12-2026).
-- **Cómo:** en la actualización que ya había (`background_refresh.dart`), que pasa a ser cada hora. El permiso se pide en `CalaActivity.kt`.
+- **Cómo:** en la actualización que ya había (`background_refresh.dart`), cada hora. El permiso se pide en `CalaActivity.kt`.
 - **Límites:** Android decide cuándo la ejecuta, así que puede tardar algo más de una hora. Google Play revisa este permiso aparte (`tienda/ficha.md`).
 
 ### ☑ F27. Cinco tamaños de población (1.18)

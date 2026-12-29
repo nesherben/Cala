@@ -43,8 +43,8 @@ class CalaActivity : FlutterActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
     }
 
-    /** Lo tocado en el widget del diario, hasta que la aplicación lo pregunte. */
-    private var diaryTouch: String? = null
+    /** Si se ha tocado el widget del diario, hasta que la aplicación lo pregunte. */
+    private var diaryTouch = false
 
     /** Igual, la ciudad del widget tocado. */
     private var cityTouch: String? = null
@@ -52,7 +52,7 @@ class CalaActivity : FlutterActivity() {
     private fun noteTouch(intent: Intent) {
         // Al volver desde «Recientes», Android repite el último toque: no cuenta.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        intent.getStringExtra(JournalWidget.EXTRA)?.let { diaryTouch = it }
+        if (intent.getBooleanExtra(JournalWidget.EXTRA, false)) diaryTouch = true
         intent.getStringExtra(WidgetPins.EXTRA)?.let { cityTouch = it }
     }
 
@@ -91,7 +91,7 @@ class CalaActivity : FlutterActivity() {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
                     "diaryTouch" -> {
                         result.success(diaryTouch)
-                        diaryTouch = null
+                        diaryTouch = false
                     }
                     "cityTouch" -> {
                         result.success(cityTouch)

@@ -107,7 +107,7 @@ Añadidas al programar, el 23-12-2026:
 
 ## 5. Qué hay hecho ya
 
-Versión 1.24.0 de la app, con cincuenta ciudades y su interruptor, publicada en GitHub y enviada a la prueba cerrada de Play el 29-12-2026; la 1.23.0, con las 25 primeras, el mismo día. La 1.22.0, con la ubicación en segundo plano, figura como publicada en esa prueba desde el 28-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
+Versión 1.24.1 de la app, con los widgets repasados (se renuevan cada hora con la app cerrada, el diario se marca sin abrirla), publicada en GitHub y enviada a la prueba cerrada de Play el 29-12-2026; la 1.24.0, con cincuenta ciudades y su interruptor, y la 1.23.0, con las 25 primeras, el mismo día. La 1.22.0, con la ubicación en segundo plano, figura como publicada en esa prueba desde el 28-12-2026. Esfera 1.4.4, con diseño nuevo y paisaje a elegir, solo en GitHub, en la misma publicación. Desde ahora, cada versión sale a la vez en los dos sitios.
 
 - **Escena:** dibujo propio, con más detalle que el prototipo, y cambios sin saltos (E1 y E2 de `FUNCIONES.md`).
 - **Paisajes:** diecisiete, según el lugar o el que se elija (F22), con el viento moviendo la tierra hacia donde sopla (E13). Y cincuenta ciudades con fondo propio (F34), que se pueden apagar.

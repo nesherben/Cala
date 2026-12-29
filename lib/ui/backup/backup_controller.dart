@@ -111,11 +111,21 @@ class BackupController extends Notifier<BackupState> {
     await _ready;
     if (!ref.mounted) return;
     final note = state.note;
-    if (note == null || !note.auto || !note.pending) return;
+    if (note == null || !note.auto) return;
+    final days = await ref.read(diaryProvider.notifier).read();
     // El diario vacío no se sube: la copia se queda como está.
-    if ((await ref.read(diaryProvider.notifier).read()).isEmpty) return;
-    if (!ref.mounted || state.job != null) return;
+    if (!ref.mounted || days.isEmpty) return;
+    if (!note.pending && !_markedAfter(days.last, note.saved)) return;
+    if (state.job != null) return;
     await _run(BackupJob.save, () => _save(ask: false));
+  }
+
+  /// El widget marca hoy con la app cerrada, sin que nadie anote que falta copiarlo.
+  static bool _markedAfter(DiaryDay day, DateTime? saved) {
+    if (saved == null) return false;
+    final d = day.date;
+    // Solo se sabe el minuto: hasta que acaba.
+    return DateTime(d.year, d.month, d.day, 0, day.minute + 1).isAfter(saved);
   }
 
   Future<void> connect() => _run(BackupJob.connect, () async {

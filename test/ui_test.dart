@@ -422,11 +422,11 @@ class FakeDrive implements DriveBackup {
 }
 
 class FakeLink implements DiaryLink {
-  ({Mood? mood})? touch;
+  bool touched = false;
   @override
-  Future<({Mood? mood})?> take() async {
-    final t = touch;
-    touch = null;
+  Future<bool> take() async {
+    final t = touched;
+    touched = false;
     return t;
   }
 }
@@ -830,6 +830,44 @@ void main() {
     await tapText(tester, 'Usar mi ubicación');
     expect(find.text('18:30 hoy'), findsOneWidget);
     expect(w.store.place?.name, Place.hereName);
+  });
+
+  testWidgets('al volver vale el sitio guardado con la app detrás', (
+    tester,
+  ) async {
+    final w = World()
+      ..location.town = 'Sagunto'
+      ..location.precise = true;
+    await open(tester, w);
+    await tapText(tester, 'Usar mi ubicación');
+    expect(find.text('Sagunto'), findsOneWidget);
+    // Lo que hace `background_refresh.dart` al moverse.
+    final all = w.store.saved!.all;
+    final there = Place(
+      name: Place.hereName,
+      lat: 41,
+      lon: -1.1,
+      timezone: 'Europe/Madrid',
+      isHere: true,
+      spot: 'Teruel',
+    );
+    final box = ProviderScope.containerOf(
+      tester.element(find.byType(HourBars)),
+    );
+    await tester.runAsync(() => box.read(repositoryProvider).load(there));
+    w.store.saved = (
+      all: [for (final p in all) p.isHere ? there : p],
+      active: w.store.saved!.active,
+    );
+    w.publisher.published.clear();
+    w.now = w.now.add(const Duration(minutes: 2));
+    unawaited(box.read(homeProvider.notifier).resume());
+    await settle(tester);
+    expect(find.text('Teruel'), findsOneWidget);
+    expect(
+      w.publisher.published.map((f) => f.place.name),
+      everyElement('Teruel'),
+    );
   });
 
   testWidgets('al día siguiente vuelve a la hora actual', (tester) async {
@@ -2311,15 +2349,42 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('una cara del widget abre el diario con el día marcado', (
+  testWidgets('el paisaje del widget del diario lo abre sin marcar nada', (
     tester,
   ) async {
-    final w = World(place: madrid)..link.touch = (mood: Mood.great);
+    final w = World(place: madrid)..link.touched = true;
     await open(tester, w);
     await settle(tester);
-    expect(w.diary.days.values.single.mood, Mood.great);
-    expect(w.diary.days.values.single.weather, isNotNull);
+    expect(w.diary.days, isEmpty);
     expect(find.text('¿Cómo estás hoy?'), findsOneWidget);
+  });
+
+  testWidgets('al volver a la app se ve lo marcado en el widget', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    await open(tester, w);
+    await tapText(tester, 'Diario: ¿cómo estás hoy?');
+    await tapText(tester, 'Genial');
+    await tapText(tester, 'Volver');
+    await settle(tester);
+    expect(find.text('Diario: hoy, genial'), findsOneWidget);
+    final old = w.diary.days.values.single;
+    w.diary.days[old.date] = DiaryDay(
+      date: old.date,
+      minute: old.minute,
+      mood: Mood.bad,
+    );
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(tester);
+    expect(find.text('Diario: hoy, mal'), findsOneWidget);
   });
 
   testWidgets('los avisos del tiempo se encienden, o dicen por qué no', (

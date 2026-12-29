@@ -159,6 +159,21 @@ void main() {
     expect(notes.note!.saved, DateTime.utc(2026, 12, 25, 13, 30));
   });
 
+  test('lo marcado en el widget con la app cerrada también se copia', () async {
+    final c = await phone([day(24)]);
+    await backup(c).connect();
+    expect(notes.note!.pending, isFalse);
+    // Guardada el día 25. Lo de antes no se vuelve a subir.
+    final sent = google.methods.length;
+    await backup(c).catchUp();
+    expect(google.methods, hasLength(sent));
+    await DiaryStore(() async => folder).put(day(26));
+    // Al abrirla otra vez.
+    final again = await phone([]);
+    await backup(again).catchUp();
+    expect(google.days.last.date.day, 26);
+  });
+
   test('en un móvil nuevo conecta sin subir nada y restaura', () async {
     google.file = DriveBackup.encode([day(1), day(2)]);
     final before = google.file;
