@@ -122,6 +122,7 @@ open class CalaWidget : AppWidgetProvider() {
                             // Con otro tamaño hacen falta otras imágenes, sin esperar al próximo refresco.
                             if (painters.used.count { it.saveSizes() } > 0) Background.resized(context)
                         }
+                        if (painters.used.any { it.broken }) Background.repair(context)
                         schedule(context, painters.used.mapNotNull { it.nextChange }.minOrNull())
                     }
                 }

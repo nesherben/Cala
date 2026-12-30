@@ -198,6 +198,29 @@ String _landId(Landscape l) =>
 /// Desde aquí el widget avisa de que los datos son viejos.
 const staleAfter = Duration(hours: 24);
 
+/// De golpe: si Android corta la tarea a medias, no queda una imagen incompleta.
+void _save(String path, List<int> bytes) =>
+    File('$path.${DateTime.now().microsecondsSinceEpoch}.tmp')
+      ..writeAsBytesSync(bytes)
+      ..renameSync(path);
+
+/// Si están todas las imágenes de las que habla el índice.
+bool _complete(Directory folder, Map<dynamic, dynamic> index) {
+  final files = {
+    for (final f in folder.listSync()) f.uri.pathSegments.last,
+  };
+  return (index['hours'] as List).cast<Map<dynamic, dynamic>>().every(
+    (h) => files.containsAll([
+      ...(h['images'] as Map).values,
+      ?h['wall'],
+      ?h['pet'],
+    ]),
+  );
+}
+
+/// Cuánto se respeta una imagen que no es de este índice.
+const sparedFor = Duration(minutes: 5);
+
 /// Escribe las imágenes y, al final, el índice que las hace visibles.
 void renderWidgetFiles(
   Forecast f,
@@ -218,7 +241,8 @@ void renderWidgetFiles(
       '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
       '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}';
   try {
-    if ((jsonDecode(index.readAsStringSync()) as Map)['stamp'] == stamp) return;
+    final now = jsonDecode(index.readAsStringSync()) as Map;
+    if (now['stamp'] == stamp && _complete(folder, now)) return;
   } catch (_) {
     // Primera vez o archivo dañado: se genera.
   }
@@ -255,7 +279,8 @@ void renderWidgetFiles(
         final engine = engines[size] ??= SceneEngine(size.$1, size.$2);
         engine.render(state, 4);
         final id = '${size.$1}x${size.$2}', name = '${stamp}_${time}_$id.png';
-        File('${folder.path}/$name').writeAsBytesSync(
+        _save(
+          '${folder.path}/$name',
           encodeIndexedPng(engine.pixels, engine.width, engine.height, colors),
         );
         used.add(name);
@@ -269,7 +294,8 @@ void renderWidgetFiles(
         final engine = walls ??= SceneEngine(wall!.$1, wallpaperRows(wall.$2));
         // Quieta, pero con todo lo que se ve en la aplicación.
         engine.render(state, snapshotMoment(state), play: CatPlay());
-        File('${folder.path}/$wide').writeAsBytesSync(
+        _save(
+          '${folder.path}/$wide',
           encodeIndexedPng(
             wallpaperPixels(engine, wall!.$2, colors),
             engine.width,
@@ -292,7 +318,8 @@ void renderWidgetFiles(
       // El gato de su propio widget: después de dos días se repiten.
       final pet = hours.length < _petHours ? '${stamp}_${time}_pet.png' : null;
       if (pet != null) {
-        File('${folder.path}/$pet').writeAsBytesSync(
+        _save(
+          '${folder.path}/$pet',
           encodeIndexedPng(
             petStrip(state, gifts: gifts),
             petSheet.$1,
@@ -329,7 +356,8 @@ void renderWidgetFiles(
       });
     }
   }
-  final draft = File('${index.path}.tmp')
+  // Con nombre propio: la app y la tarea de fondo pueden estar en ello a la vez.
+  final draft = File('${index.path}.${DateTime.now().microsecondsSinceEpoch}.tmp')
     ..writeAsStringSync(
       jsonEncode({
         'stamp': stamp,
@@ -354,13 +382,15 @@ void renderWidgetFiles(
       flush: true,
     );
   draft.renameSync(index.path);
+  // Las recientes pueden ser de la otra, que aún no ha puesto su índice: sin ellas, el
+  // widget se quedaba sin paisaje. Se borran la próxima vez.
+  final old = DateTime.now().subtract(sparedFor);
   for (final file in folder.listSync().whereType<File>()) {
-    if (!used.contains(file.uri.pathSegments.last)) {
-      try {
-        file.deleteSync();
-      } on FileSystemException {
-        // Lo borrará la próxima vez.
-      }
+    if (used.contains(file.uri.pathSegments.last)) continue;
+    try {
+      if (file.lastModifiedSync().isBefore(old)) file.deleteSync();
+    } on FileSystemException {
+      // La próxima vez.
     }
   }
 }

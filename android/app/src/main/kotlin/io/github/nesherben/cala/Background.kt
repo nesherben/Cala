@@ -173,6 +173,14 @@ object Background {
         if (since !in 0..HOUR + HOUR / 6) refreshNow(context)
     }
 
+    /** Faltan imágenes: que se rehagan, con calma por si no hay manera. */
+    fun repair(context: Context) {
+        val since = System.currentTimeMillis() - prefs(context).getLong("repaired", 0)
+        if (since in 0 until CALM) return
+        prefs(context).edit().putLong("repaired", System.currentTimeMillis()).apply()
+        refreshNow(context)
+    }
+
     fun noteTry(context: Context) =
         prefs(context).edit().putLong("tried", System.currentTimeMillis()).apply()
 

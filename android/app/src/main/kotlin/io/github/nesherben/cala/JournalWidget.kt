@@ -319,15 +319,26 @@ private class JournalPainter(private val context: Context, private val scenes: W
         val gap = 6 * density
         val free = h - faces - gap
         val column = (w - 2 * pad) / 7
-        // La cala no baja de un cuarto del alto ni de lo que pide el título.
-        val title = 40 * density
-        val whole = (free - max(title, h * .25f)) / lines
-        // Si el mes no cabe con casillas legibles, las semanas que quepan, hasta la de hoy.
-        val least = min(18 * density, column)
-        val shown = if (whole >= least) lines else ((free - title) / least).toInt().coerceIn(0, lines)
-        val from = ((start + now - 1) / 7 - shown + 1).coerceIn(0, lines - shown)
+        // Qué cabe: el mes; si no, los últimos siete días; en los estrechos, solo hoy. La cala lleva la
+        // fecha y el tiempo debajo; si falta alto, solo la fecha.
+        val titles = listOf(WidgetPainter.WEATHER_ROOM, 40f, 28f).map { it * density }
+            .drop(if (scenes.hasWeather) 0 else 1)
+        // Tres celdas de un móvil pequeño miden lo que dos de uno grande: las distingue el alto.
+        val wide = column >= (if (heightDp >= 250) 22 else 24) * density
+        // En el mes, no baja de un cuarto del alto.
+        val whole = (free - max(titles[0], h * .25f)) / lines
+        // Como si tuviera seis semanas y tiempo: que no cambie de forma de un día a otro.
+        val month = wide && free - WidgetPainter.WEATHER_ROOM * density >= 6 * 20 * density
+        val single = !month && !wide
+        val least = (if (single) 28 else 20) * density
+        val title = if (month) titles[0] else titles.firstOrNull { free - it >= least }
+        val shown = if (month) lines else if (title != null) 1 else 0
         // Casillas de un número entero de puntos, con uno de separación.
-        val room = min(column, if (shown == lines && whole >= least) whole else (free - title) / max(1, shown))
+        val room = when {
+            month -> min(column, whole)
+            single -> min(min(w - 2 * pad, 96 * density), free - (title ?: 0f))
+            else -> min(column, free - (title ?: 0f))
+        }
         val step = max(2, (room / dot).toInt()) * dot.toFloat()
         val side = step - dot
         // Lo que sobra a lo ancho se reparte entre las columnas.
@@ -336,17 +347,20 @@ private class JournalPainter(private val context: Context, private val scenes: W
         // El número va siempre. Si no hay sitio para los dos, el que sobra es el icono.
         val both = side >= 20 * density
         val roomy = side >= 27 * density
-        val left = floor((w - across * 6 - side) / 2)
+        val left = floor((w - (if (single) 0f else across * 6) - side) / 2)
         val top = floor(scene + gap)
 
         return scenes.page(w, h, scene, date, shortDate) { canvas ->
-            for (day in 1..count) {
-                val at = start + day - 1
-                val week = at / 7 - from
-                if (week !in 0 until shown) continue
+            // Sin el mes, hoy va al final; los de antes pueden ser del mes pasado.
+            val span = if (month) 1..count else if (shown == 0) IntRange.EMPTY else if (single) now..now else now - 6..now
+            for (number in span) {
+                val at = if (month) start + number - 1 else number - span.first
                 val x = left + at % 7 * across
-                val y = top + week * step
-                val entry = days[key(day)]
+                val y = top + at / 7 * step
+                val other = (first.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, number - 1) }
+                val day = other.get(Calendar.DAY_OF_MONTH)
+                val date = dayKey(other, day)
+                val entry = days[date]
                 val mood = byName[entry?.optString("mood")]
                 if (mood != null) {
                     canvas.tile(x, y, side, mood.color)
@@ -358,16 +372,18 @@ private class JournalPainter(private val context: Context, private val scenes: W
                         val out = side - size / 2 - (if (roomy) 1.5f else 1f) * dot
                         canvas.icon(icon, x + out, y + out, size, mood)
                     }
-                } else if (day < now && since != null && key(day) > since) {
+                } else if (number < now && since != null && date > since) {
                     canvas.round(x, y, side, scenes.panelDim)
                 } else {
                     // Hoy, con el color del texto; lo que falta y lo anterior al diario, insinuado.
-                    canvas.frame(x, y, side, if (day == now) scenes.panelInk else scenes.panelDim)
+                    canvas.frame(x, y, side, if (number == now) scenes.panelInk else scenes.panelDim)
                 }
-                val color = mood?.ink ?: if (day == now) scenes.panelInk else scenes.panelSoft
+                val color = mood?.ink ?: if (number == now) scenes.panelInk else scenes.panelSoft
                 if (both) {
                     val inset = (if (roomy) 2f else 1.5f) * dot
-                    scenes.number(canvas, day, x + inset, y + inset, color)
+                    // En el de un solo día, a su medida.
+                    val size = if (single) max(9.5f * density, side * .26f) else 9.5f * density
+                    scenes.number(canvas, day, x + inset, y + inset, color, size)
                 } else {
                     scenes.numberIn(canvas, day, x, y, side, color)
                 }

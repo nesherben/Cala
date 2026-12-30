@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Los widgets se actualizan solos cada hora, más o menos, y al cambiar de red, sin abrir la app.\n"
-    "Marca cómo estás desde el widget del diario, sin salir de la pantalla de inicio, y cámbialo de tamaño a tu gusto.\n"
-    "El del reloj enseña el icono del cielo.",
-    "en-US": "Widgets now refresh on their own about once an hour, and when your connection changes, without opening the app.\n"
-    "Mark how you feel right from the diary widget, without leaving your home screen, and resize it as you like.\n"
-    "The clock widget shows the sky icon.",
+    "es-ES": "Arreglado: a veces los widgets se quedaban sin el paisaje de fondo.\n"
+    "El widget del diario se adapta a su tamaño: el mes, los últimos siete días o solo hoy, siempre con las cinco caras.\n"
+    "La temperatura va debajo de la fecha.",
+    "en-US": "Fixed: widgets sometimes lost their background scenery.\n"
+    "The diary widget now adapts to its size: the month, the last seven days or just today, always with the five faces.\n"
+    "The temperature sits below the date.",
 }
 
 

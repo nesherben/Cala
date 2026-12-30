@@ -18,11 +18,21 @@ import 'package:cala/scene/scene_params.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Como si hubiera pasado una hora: las recientes no se borran.
+void _age(Directory folder) {
+  for (final file in folder.listSync().whereType<File>()) {
+    file.setLastModifiedSync(DateTime.now().subtract(const Duration(hours: 1)));
+  }
+}
+
 void main() {
   testWidgets('el widget recibe una imagen válida por hora', (tester) async {
     final folder = Directory.systemTemp.createTempSync('cala');
     addTearDown(() => folder.deleteSync(recursive: true));
     File('${folder.path}/vieja.png').writeAsStringSync('x');
+    _age(folder);
+    // La puede estar preparando a la vez la tarea de fondo.
+    final other = File('${folder.path}/de_otra.png')..writeAsStringSync('x');
     final now = DateTime.utc(2026, 12, 23, 17, 30);
     final f = OpenMeteoApi.parse(
       File('test/data/open_meteo_madrid.json').readAsStringSync(),
@@ -46,6 +56,8 @@ void main() {
       now.add(const Duration(hours: 24)).millisecondsSinceEpoch,
     );
     expect(File('${folder.path}/vieja.png').existsSync(), isFalse);
+    expect(other.existsSync(), isTrue);
+    other.deleteSync();
     // Sin medidas: cuatro formatos el primer día y medio, y uno después.
     expect(folder.listSync().length, 36 * 4 + (hours.length - 36) + 48 + 1);
     expect([for (final h in hours) ?h['pet']], hasLength(48));
@@ -58,6 +70,7 @@ void main() {
     // Con el widget puesto, una imagen con sus medidas exactas por hora.
     final sizes = File('${folder.path}_sizes.json')
       ..writeAsStringSync('[[236,122],[5,5]]');
+    _age(folder);
     addTearDown(sizes.deleteSync);
     renderWidgetFiles(f, folder);
     final exact =
@@ -72,6 +85,10 @@ void main() {
       return (await codec.getNextFrame()).image;
     });
     expect((image!.width, image.height), (236, 122));
+    // Si falta alguna, se rehace aunque el índice sea el mismo.
+    final lost = File('${folder.path}/${images.first['236x122']}')..deleteSync();
+    renderWidgetFiles(f, folder);
+    expect(lost.existsSync(), isTrue);
     final total = folder.listSync().whereType<File>().fold(
       0,
       (n, f) => n + f.lengthSync(),

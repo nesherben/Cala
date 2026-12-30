@@ -127,7 +127,7 @@ Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que 
 | <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Widget del tiempo"> | El tiempo | Los grados y el cielo de ahora; más grande, también las próximas horas | desde 2×1 | la de la app o una fija |
 | <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Widget con reloj"> | Con reloj | La hora, la fecha, el cielo de ahora con su icono, los grados y las próximas horas | 4×2, ajustable | la de la app o una fija |
 | <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | Una mascota que vive en tu inicio, con la hora y el tiempo: te pide comer, jugar o mimos | 2×2 | la de la app o una fija |
-| <img src="docs/imagenes/widgets/diario.png" width="200" alt="Widget del diario"> | Diario | Tu mes en píxeles y las cinco caras para marcar hoy sin abrir la app | 3×3, ajustable desde 2×2 | la de la app |
+| <img src="docs/imagenes/widgets/diario.png" width="200" alt="Widget del diario"> | Diario | Tu mes en píxeles y las cinco caras para marcar hoy sin abrir la app. En pequeño, los últimos siete días o solo hoy | 3×3, ajustable desde 2×2 | la de la app |
 
 Para fijar otra ciudad, mantén pulsado el widget y toca su botón de ajustes. Todos llevan el paisaje de su ciudad; así se ve el del gato en cada uno:
 
@@ -276,7 +276,7 @@ Until Cala knows what the place is like, it shows the cove. In “Settings” yo
 | <img src="docs/imagenes/widgets/tiempo.png" width="200" alt="Weather widget"> | Weather | The temperature and sky right now; when larger, the next few hours too | from 2×1 | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/reloj.png" width="200" alt="Clock widget"> | With clock | The time, the date, the sky right now with its icon, the temperature and the next few hours | 4×2, resizable | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | A pet that lives on your home screen, with the time and the weather: it asks for food, play or strokes | 2×2 | the one in the app or a fixed one |
-| <img src="docs/imagenes/widgets/diario.png" width="200" alt="Diary widget"> | Diary | Your month in pixels and the five faces to mark today without opening the app | 3×3, resizable from 2×2 | the one in the app |
+| <img src="docs/imagenes/widgets/diario.png" width="200" alt="Diary widget"> | Diary | Your month in pixels and the five faces to mark today without opening the app. When small, the last seven days or just today | 3×3, resizable from 2×2 | the one in the app |
 
 To set another city, touch and hold the widget and tap its settings button.
 

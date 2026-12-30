@@ -174,13 +174,16 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
     val panelSoft get() = soft
     val panelInk get() = ink
 
+    /** Si hay tiempo que enseñar bajo un título: uno de ayer no es «ahora». */
+    val hasWeather get() = hour != null && !stale
+
     /** Lado de un punto de la escena, para que lo demás case con ella. */
     val dot get() = cell
 
-    /** El número de una casilla. No crece con la letra del sistema: no cabría. */
-    fun number(c: Canvas, value: Int, x: Float, y: Float, color: Int) {
+    /** El número de una casilla, de [size] píxeles. No crece con la letra del sistema: no cabría. */
+    fun number(c: Canvas, value: Int, x: Float, y: Float, color: Int, size: Float) {
         val text = textPaint(9f).apply {
-            textSize = 9.5f * screenDensity
+            textSize = size
             this.color = color
         }
         // Las cifras no tienen la altura de los acentos: se arriman arriba.
@@ -218,16 +221,10 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         // A la altura de ese reloj, que la pone `cala_journal.xml`.
         val row = dp(18f)
         label(c, title, dp(12f), centred(text, row), w - dp(12f) - clock, text, 5f)
-        // Un tiempo de ayer no es «ahora».
-        if (!stale) {
-            val beside = w - clock - dp(60f)
-            if (beside > dp(24f) + text.measureText(title)) {
-                drawSmallWeather(c, beside, row, notice = false)
-            } else if (scene >= dp(56f)) {
-                // Empieza donde el primer número de la fecha.
-                val ink = Rect().also { text.getTextBounds(title, 0, title.length, it) }
-                drawSmallWeather(c, dp(12f) + ink.left, dp(42f), notice = false)
-            }
+        // Siempre debajo, y empieza donde el primer número de la fecha.
+        if (hasWeather && scene >= dp(WEATHER_ROOM)) {
+            val ink = Rect().also { text.getTextBounds(title, 0, title.length, it) }
+            drawSmallWeather(c, dp(12f) + ink.left, dp(42f), notice = false)
         }
         body(c)
         return rounded(out)
@@ -639,6 +636,30 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         c.drawRect(x, y, x + dp(6f), y + dp(6f), paint)
     }
 
+    /** Si faltaba alguna imagen o estaba dañada: hay que rehacerlas. */
+    var broken = false
+        private set
+
+    /** La imagen de [hour] a la medida [exact] o, si no la hay, la de forma más parecida. */
+    private fun open(hour: JSONObject, exact: String, shape: Float, mutable: Boolean): Pair<String, Bitmap>? {
+        val images = hour.getJSONObject("images")
+        val names = images.keys().asSequence().sortedBy {
+            if (it == exact) -1f else abs(ln(it.substringBefore('x').toFloat() / it.substringAfter('x').toFloat()) - shape)
+        }
+        for (name in names) {
+            val file = File(folder, images.getString(name))
+            val options = BitmapFactory.Options().apply {
+                inScaled = false
+                inMutable = mutable
+            }
+            BitmapFactory.decodeFile(file.path, options)?.let { return name to it }
+            broken = true
+            // Dañada: sin ella, la aplicación sabe que falta.
+            file.delete()
+        }
+        return null
+    }
+
     /**
      * Pone la escena compuesta para esta medida. Si el widget acaba de cambiar de tamaño y
      * aún no existe, la de forma más parecida, ajustada hasta cubrirlo.
@@ -652,23 +673,11 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         pixel: Float,
         shade: ((Float, Float) -> Float)? = null,
     ) {
-        val images = now.getJSONObject("images")
         val exact = "${size.first}x${size.second}"
-        val name = if (images.has(exact)) {
-            exact
-        } else {
-            val shape = ln(w / h.toFloat())
-            images.keys().asSequence().minByOrNull {
-                abs(ln(it.substringBefore('x').toFloat() / it.substringAfter('x').toFloat()) - shape)
-            } ?: return
-        }
-        val scene = BitmapFactory.decodeFile(
-            File(folder, images.getString(name)).path,
-            BitmapFactory.Options().apply {
-                inScaled = false
-                inMutable = shade != null
-            },
-        ) ?: return
+        val shape = ln(w / h.toFloat())
+        // Si falta la de esta hora, la de la más cercana: nunca sin fondo.
+        val (name, scene) = hours.sortedBy { abs(it.getLong("time") - now.getLong("time")) }.asSequence()
+            .take(NEAR).firstNotNullOfOrNull { open(it, exact, shape, shade != null) } ?: return
         val scale = if (name == exact) {
             pixel
         } else {
@@ -813,18 +822,24 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         return out
     }
 
-    private companion object {
+    companion object {
+        /** Alto, en dp, que piden el título de [page] y el tiempo debajo. */
+        const val WEATHER_ROOM = 56f
+
         /** La trama de la escena, de 4 en 4. */
-        val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+        private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
 
         /** En qué queda cada tono tras los números: ninguno se acerca al de la letra. */
-        val DIMMED = floatArrayOf(0f, .75f, 1f, 1.4f, 1.9f)
+        private val DIMMED = floatArrayOf(0f, .75f, 1f, 1.4f, 1.9f)
+
+        /** En cuántas horas se busca una imagen si faltan. */
+        private const val NEAR = 12
 
         /** Imágenes por juego en las tiras de antes de la 1.17.0. */
-        const val OLD_FRAMES = 4
+        private const val OLD_FRAMES = 4
 
         /** El gato de la escena, para los avisos. */
-        val CAT = listOf(
+        private val CAT = listOf(
             ".#...#......",
             ".##.##......",
             ".#####......",

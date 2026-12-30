@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3×3 celdas, y se deja encoger hasta 2×2. Lo actualiza la app al marcar un día, y la alarma de cada hora al cambiar de fecha. -->
+<!-- 3×3 celdas, y se deja encoger hasta 2×2: enseña el mes, siete días o solo hoy, lo que quepa. Lo actualiza la app al marcar un día, y la alarma de cada hora al cambiar de fecha. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="180dp"
     android:minHeight="180dp"
