@@ -63,6 +63,7 @@ class WidgetPublisher {
     bool festive,
     LandscapeChoice landscape,
   ) async {
+    var busy = false;
     try {
       final root = await _folder();
       final folder = Directory('${root.path}/$name');
@@ -84,6 +85,8 @@ class WidgetPublisher {
         );
         // La carpeta se borra si nadie la usa, y puede volver a hacer falta.
         if (key == _done[name] && folder.existsSync()) return;
+        busy = true;
+        await _busy(true);
         await compute(_render, (
           forecast.toJson(),
           folder.path,
@@ -99,6 +102,17 @@ class WidgetPublisher {
     } catch (e) {
       // Sin espacio o sin widget disponible: se intentará en la próxima carga.
       debugPrint('Widget sin actualizar: $e');
+    } finally {
+      if (busy) await _busy(false);
+    }
+  }
+
+  /// Al cerrar la aplicación a medias, el lado nativo encarga lo que quede.
+  static Future<void> _busy(bool on) async {
+    try {
+      await _platform.invokeMethod<void>('publishing', on);
+    } catch (_) {
+      // Sin lado nativo, en las pruebas.
     }
   }
 }
@@ -138,7 +152,7 @@ List<SceneSize> widgetSizes(Directory folder) {
       File('${folder.path}_sizes.json').readAsStringSync(),
     ) as List;
     return [
-      for (final [int w, int h] in list.cast<List<dynamic>>().take(8))
+      for (final [int w, int h] in list.cast<List<dynamic>>().take(12))
         if (w >= 30 && h >= 20 && w <= 600 && h <= 600) (w, h),
     ];
   } catch (_) {
@@ -204,19 +218,20 @@ void _save(String path, List<int> bytes) =>
       ..writeAsBytesSync(bytes)
       ..renameSync(path);
 
-/// Si están todas las imágenes de las que habla el índice.
-bool _complete(Directory folder, Map<dynamic, dynamic> index) {
-  final files = {
-    for (final f in folder.listSync()) f.uri.pathSegments.last,
-  };
-  return (index['hours'] as List).cast<Map<dynamic, dynamic>>().every(
-    (h) => files.containsAll([
-      ...(h['images'] as Map).values,
-      ?h['wall'],
-      ?h['pet'],
-    ]),
-  );
-}
+/// Las imágenes de las que habla un índice.
+Set<String> _imagesOf(Map<dynamic, dynamic> index) => {
+  for (final h in (index['hours'] as List).cast<Map<dynamic, dynamic>>()) ...[
+    ...(h['images'] as Map).values.cast<String>(),
+    ?h['wall'] as String?,
+    ?h['pet'] as String?,
+  ],
+};
+
+/// Si están todas. Un apagón puede dejar alguna vacía: esa no cuenta.
+bool _complete(Directory folder, Map<dynamic, dynamic> index) => {
+  for (final f in folder.listSync().whereType<File>())
+    if (f.lengthSync() > 0) f.uri.pathSegments.last,
+}.containsAll(_imagesOf(index));
 
 /// Cuánto se respeta una imagen que no es de este índice.
 const sparedFor = Duration(minutes: 5);
@@ -240,9 +255,12 @@ void renderWidgetFiles(
       '${units.temperature.name}_${festive ? 1 : 0}${lcd ? 'g' : ''}_${gifts}_'
       '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
       '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}';
+  // Un widget puede estar dibujándose con el índice de antes: sus imágenes duran una vuelta más.
+  var before = const <String>{};
   try {
     final now = jsonDecode(index.readAsStringSync()) as Map;
     if (now['stamp'] == stamp && _complete(folder, now)) return;
+    before = _imagesOf(now);
   } catch (_) {
     // Primera vez o archivo dañado: se genera.
   }
@@ -386,7 +404,8 @@ void renderWidgetFiles(
   // widget se quedaba sin paisaje. Se borran la próxima vez.
   final old = DateTime.now().subtract(sparedFor);
   for (final file in folder.listSync().whereType<File>()) {
-    if (used.contains(file.uri.pathSegments.last)) continue;
+    final name = file.uri.pathSegments.last;
+    if (used.contains(name) || before.contains(name)) continue;
     try {
       if (file.lastModifiedSync().isBefore(old)) file.deleteSync();
     } on FileSystemException {

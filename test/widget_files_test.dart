@@ -72,7 +72,21 @@ void main() {
       ..writeAsStringSync('[[236,122],[5,5]]');
     _age(folder);
     addTearDown(sizes.deleteSync);
+    Set<String> names() => {
+      for (final f in folder.listSync()) f.uri.pathSegments.last,
+    };
+    final first = names()..remove('index.json');
     renderWidgetFiles(f, folder);
+    // Un widget puede estar aún con el índice de antes: sus imágenes duran una vuelta más.
+    final second = names();
+    expect(second, containsAll(first));
+    _age(folder);
+    renderWidgetFiles(f, folder, const Units(), false);
+    expect(names().intersection(first), isEmpty);
+    expect(names(), containsAll(second.difference(first)));
+    second.difference(first).where((n) => n != 'index.json').forEach(
+      (n) => File('${folder.path}/$n').deleteSync(),
+    );
     final exact =
         jsonDecode(File('${folder.path}/index.json').readAsStringSync()) as Map;
     expect(folder.listSync().length, 36 * 4 + hours.length + 48 + 1);
@@ -87,8 +101,12 @@ void main() {
     expect((image!.width, image.height), (236, 122));
     // Si falta alguna, se rehace aunque el índice sea el mismo.
     final lost = File('${folder.path}/${images.first['236x122']}')..deleteSync();
-    renderWidgetFiles(f, folder);
+    renderWidgetFiles(f, folder, const Units(), false);
     expect(lost.existsSync(), isTrue);
+    // Vacía, como tras un apagón, es como si faltara.
+    lost.writeAsBytesSync(const []);
+    renderWidgetFiles(f, folder, const Units(), false);
+    expect(lost.lengthSync(), greaterThan(0));
     final total = folder.listSync().whereType<File>().fold(
       0,
       (n, f) => n + f.lengthSync(),
@@ -170,7 +188,7 @@ void main() {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('cala/platform'),
       (call) async {
-        calls.add(call.method);
+        calls.add([call.method, ?call.arguments].join(' '));
         return null;
       },
     );
@@ -184,7 +202,9 @@ void main() {
     expect(File('${folder.path}/widget/index.json').existsSync(), isTrue);
     // La misma previsión no se vuelve a dibujar.
     await tester.runAsync(() => publisher.publish(f, const Units()));
-    expect(calls, ['updateWidget']);
+    // Si la app se cierra entre la primera y la última, lo acaba el lado nativo.
+    const once = ['publishing true', 'updateWidget', 'publishing false'];
+    expect(calls, once);
     // En otra unidad, sí.
     List<dynamic> hours() =>
         (jsonDecode(File('${folder.path}/widget/index.json').readAsStringSync())
@@ -197,7 +217,7 @@ void main() {
         const Units(temperature: TemperatureUnit.fahrenheit),
       ),
     );
-    expect(calls, hasLength(2));
+    expect(calls, [...once, ...once]);
     expect(hours().first['temp'], closeTo(celsius * 1.8 + 32, 1));
   });
 

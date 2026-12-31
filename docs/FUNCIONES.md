@@ -354,7 +354,7 @@ Elegidos por el usuario el 24-12-2026.
 ### ☑ F23. Una ciudad para cada widget
 - **Origen:** pregunta del usuario (24-12-2026): ¿elegir ciudad en el widget o solo la de la app? Las dos cosas: la de la app si no se toca nada.
 - **Se ve:** como en la fila «Ciudad del widget» de `ESPECIFICACIONES.md`. «Widgets», en la app, explica cómo se cambia.
-- **Cómo:** `WidgetCityActivity.kt` apunta la elección en `widget_pins.json`; `widget_cities.dart` deja la lista de ciudades en `widget_cities.json` y prepara una carpeta de imágenes por ciudad fijada, con la app abierta y con el trabajo de cada tres horas. Al elegir una nueva se pide un trabajo suelto, en cuanto haya red. Lo de las ciudades que ya no se usan se borra.
+- **Cómo:** `WidgetCityActivity.kt` apunta la elección en `widget_pins.json`; `widget_cities.dart` deja la lista de ciudades en `widget_cities.json` y prepara una carpeta de imágenes por ciudad fijada, con la app abierta y con el trabajo de cada hora. Al elegir una nueva se pide un trabajo suelto, en cuanto haya red. Lo de las ciudades que ya no se usan se borra.
 - **Privacidad:** no hay datos nuevos, pero con la app cerrada se pregunta por más de una ciudad: está dicho en la app y en la política.
 - **Comprobado:** en el emulador, Madrid, Merzouga y Valencia a la vez, y abrir la app en la ciudad tocada.
 

@@ -135,6 +135,8 @@ object Background {
             val now = manager.getNetworkCapabilities(manager.activeNetwork)
             val request = NetworkRequest.Builder()
                 .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                // Con una VPN encendida, la red es la suya.
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             if (now != null) {
                 request.addTransportType(
                     if (now.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
@@ -160,6 +162,11 @@ object Background {
 
     /** Una vez y en cuanto haya red: un widget acaba de estrenar ciudad. */
     fun refreshNow(context: Context) = once(context, JOB_NOW)
+
+    /** La aplicación se cierra preparando imágenes: con margen por si aún le da tiempo a acabar. */
+    fun finishLater(context: Context) {
+        if (needed(context)) once(context, JOB_NOW, 10_000)
+    }
 
     /** Un widget ha cambiado de tamaño. Si vuelve a cambiar, empieza otra vez. */
     fun resized(context: Context) = once(context, JOB_SIZE)
@@ -197,12 +204,13 @@ object Background {
         if (again) refreshNow(service.applicationContext)
     }
 
-    private fun once(context: Context, job: Int) {
+    private fun once(context: Context, job: Int, wait: Long = 0) {
         try {
             context.getSystemService(JobScheduler::class.java).schedule(
                 JobInfo.Builder(job, ComponentName(context, RefreshJob::class.java))
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setBackoffCriteria(30_000, JobInfo.BACKOFF_POLICY_LINEAR)
+                    .setMinimumLatency(wait)
                     .build(),
             )
         } catch (e: Exception) {
@@ -222,6 +230,8 @@ object Background {
                 val main = Handler(Looper.getMainLooper())
                 CalaWidget.updateAll(context) { main.post { result.success(null) } }
             }
+            // Solo importa con la aplicación abierta.
+            "publishing" -> result.success(null)
             "timezone" -> result.success(TimeZone.getDefault().id)
             "placeName" -> PlaceNames.find(context, call.arguments as List<*>, result)
             "followHere" -> result.success(followsHere(context))

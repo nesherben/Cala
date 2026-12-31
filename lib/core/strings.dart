@@ -581,10 +581,10 @@ class Strings {
     _t(
       'Por qué: con la app cerrada, un widget no sabe que has cambiado de '
           'ciudad y seguiría con el tiempo de la anterior. Por eso la mira '
-          'cada hora, más o menos.',
+          'cada hora, más o menos, y al cambiar de red.',
       'Why: while the app is closed, a widget cannot tell you have changed '
           'city and would keep showing the weather of the last one. So Cala '
-          'checks about once an hour.',
+          'checks about once an hour and when the network changes.',
     ),
     _t(
       'Tus datos son privados: Cala no tiene cuentas ni servidores. Solo '
@@ -1195,7 +1195,7 @@ class Strings {
         '(cerca de un kilómetro) antes de guardarla en el móvil o enviarla al '
         'servicio del tiempo. Mientras la tengas elegida, se vuelve a mirar al usar la '
         'app. Con la app cerrada, solo si enciendes «Seguir mi ubicación»: '
-        'entonces se mira cada hora, más o menos.',
+        'entonces se mira cada hora, más o menos, y al cambiar de red.',
     'Para decirte en qué ciudad estás, tu posición llega sin redondear al '
         'servicio de mapas del móvil, que suele ser el de Google. Cala no la '
         'guarda.',
@@ -1204,7 +1204,7 @@ class Strings {
         'nombre que escribes. También se envía el nombre de la ciudad que '
         'miras, incluida la de tu ubicación, para saber cuánta gente vive allí '
         'y elegir el paisaje. Con un widget o el fondo que cambia puestos, o los avisos o la '
-        'notificación del tiempo encendidos, también se pide con la app cerrada, cada hora, más o menos, '
+        'notificación del tiempo encendidos, también se pide con la app cerrada, cada hora, más o menos, y al cambiar de red, '
         'para la última ciudad que hayas mirado y las que hayas fijado en un '
         'widget.',
     'Tus ciudades y la última previsión de cada una se guardan solo en este '
@@ -1222,7 +1222,7 @@ class Strings {
         '2 decimal places (about one kilometre) before it is saved on your '
         'phone or sent to the weather service. While it is selected, it is checked again '
         'when you use the app. While the app is closed, only if you turn on '
-        '“Follow my location”: then it is checked about once an hour.',
+        '“Follow my location”: then it is checked about once an hour and when the network changes.',
     'To tell you which city you are in, your position reaches your phone\'s '
         'map service, usually Google\'s, without rounding. Cala does not save '
         'it.',
@@ -1232,7 +1232,7 @@ class Strings {
         'your location, is also sent, to find out how many people live there '
         'and choose the scenery. With a widget or the changing wallpaper on your home screen, or alerts or '
         'the weather notification turned on, '
-        'it is also requested while the app is closed, about once an hour, '
+        'it is also requested while the app is closed, about once an hour and when the network changes, '
         'for the last city you viewed and any city you have set on a widget.',
     'Your cities and the latest forecast for each one are saved only on this '
         'phone. A city\'s data is deleted when you remove it, and everything is '

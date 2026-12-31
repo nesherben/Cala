@@ -22,12 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Arreglado: a veces los widgets se quedaban sin el paisaje de fondo.\n"
-    "El widget del diario se adapta a su tamaño: el mes, los últimos siete días o solo hoy, siempre con las cinco caras.\n"
-    "La temperatura va debajo de la fecha.",
-    "en-US": "Fixed: widgets sometimes lost their background scenery.\n"
-    "The diary widget now adapts to its size: the month, the last seven days or just today, always with the five faces.\n"
-    "The temperature sits below the date.",
+    "es-ES": "Arreglado: al cambiar de ciudad y salir enseguida de Cala, los widgets se quedaban con la anterior.\n"
+    "El gato y los demás widgets se reparan solos si les falta una imagen, también cuando falla el servicio del tiempo.\n"
+    "La notificación del tiempo vuelve al reiniciar el móvil.",
+    "en-US": "Fixed: after changing city and leaving Cala right away, widgets stayed on the previous one.\n"
+    "The cat and the other widgets repair themselves if an image is missing, even when the weather service fails.\n"
+    "The weather notification comes back after restarting the phone.",
 }
 
 

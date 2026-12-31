@@ -24,6 +24,9 @@ import kotlin.concurrent.thread
 class CalaActivity : FlutterActivity() {
     private var ambience: Ambience? = null
 
+    /** Mientras se preparan las imágenes de los widgets. */
+    private var publishing = false
+
     companion object {
         private const val ASK_NOTIFY = 4101
         private const val ASK_PLACE = 4102
@@ -77,7 +80,12 @@ class CalaActivity : FlutterActivity() {
         WeatherIcon.appVisible = false
         ambience?.onStop()
         val context = applicationContext
-        CalaWidget.worker.execute { WeatherIcon.update(context) }
+        val halfway = publishing
+        CalaWidget.worker.execute {
+            WeatherIcon.update(context)
+            // Con «Atrás» se queda a medias, y los widgets, con la ciudad de antes.
+            if (halfway) Background.finishLater(context)
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -89,6 +97,10 @@ class CalaActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                    "publishing" -> {
+                        publishing = call.arguments == true
+                        result.success(null)
+                    }
                     "diaryTouch" -> {
                         result.success(diaryTouch)
                         diaryTouch = false

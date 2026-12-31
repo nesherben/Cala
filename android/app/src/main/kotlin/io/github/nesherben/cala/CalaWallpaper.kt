@@ -195,8 +195,15 @@ class CalaWallpaper : WallpaperService() {
 
         private fun show(c: Canvas, picked: Picked?) {
             val plain = BitmapFactory.Options().apply { inScaled = false }
-            val scene = picked?.file?.let { BitmapFactory.decodeFile(it.path, plain) }
-                ?: BitmapFactory.decodeResource(resources, R.drawable.widget_preview, plain)
+            val scene = picked?.file?.let { file ->
+                BitmapFactory.decodeFile(file.path, plain) ?: null.also {
+                    // Dañada o perdida: que se rehaga. La de uno a gusto de cada cual no se toca.
+                    if (file.parentFile?.name == "widget") {
+                        file.delete()
+                        Background.repair(applicationContext)
+                    }
+                }
+            } ?: BitmapFactory.decodeResource(resources, R.drawable.widget_preview, plain)
             if (scene == null) {
                 c.drawColor(NIGHT)
                 return

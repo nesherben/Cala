@@ -69,8 +69,9 @@ class BackgroundRefresh {
     final here = await _moved(stored);
     if (here != null) stored = _with(stored, here);
     final load = await _repository.load(stored.all[stored.active]);
-    // Sin red se queda lo que había: con datos viejos se avisaría mal.
-    if (load.failure case final e?) return e != WeatherFailure.limited;
+    final failure = load.failure;
+    // Sin datos nuevos no se cambia de sitio.
+    if (failure != null && here != null) return failure != WeatherFailure.limited;
     if (here != null) {
       // Entretanto se ha podido abrir la app y cambiar la lista: manda ella.
       final now = await _places.read();
@@ -98,6 +99,8 @@ class BackgroundRefresh {
       festive: festive,
       landscape: landscape,
     );
+    // Lo guardado basta para rehacer imágenes, pero con datos viejos se avisaría mal.
+    if (failure != null) return failure != WeatherFailure.limited;
     await _notify(forecast, units, festive, landscape);
     return false;
   }

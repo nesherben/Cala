@@ -654,10 +654,10 @@ void main() {
         [null, Daily.today, null, null, Daily.tomorrow, null],
       );
     });
-    test('sin red no toca nada y pide repetirlo; en pausa, no', () async {
+    test('sin red rehace lo guardado, no avisa y pide repetirlo; en pausa, no', () async {
       expect(await run(failure: WeatherFailure.limited), isFalse);
       expect(await run(failure: WeatherFailure.offline), isTrue);
-      expect(publisher.done, isEmpty);
+      expect(publisher.done, hasLength(2));
       expect(alerts.rain, isEmpty);
     });
     test('de noche no avisa', () {

@@ -29,7 +29,9 @@ open class CalaWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         when (intent.action) {
             ACTION_HOUR, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_LOCALE_CHANGED ->
+            Intent.ACTION_LOCALE_CHANGED,
+            // Al reiniciar, Android quita la notificación.
+            Intent.ACTION_BOOT_COMPLETED ->
                 redraw(context)
             // Las imágenes son de la versión anterior: se enseñan mientras se hacen otras.
             Intent.ACTION_MY_PACKAGE_REPLACED -> {

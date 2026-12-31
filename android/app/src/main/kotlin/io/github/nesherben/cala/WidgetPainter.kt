@@ -16,6 +16,7 @@ import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -230,7 +231,9 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         return rounded(out)
     }
 
-    val hasPet get() = petStrip != null
+    /** Si hay gato. Tras [pet], si de verdad se ha podido dibujar. */
+    var hasPet = petStrip != null
+        private set
 
     /** Lo de la notificación, o `null` sin el tiempo de ahora. */
     fun notice(): WeatherNotice.Content? {
@@ -282,6 +285,23 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         else -> R.string.pet_butterfly
     }
 
+    /** La lámina [name] o, si falta o está dañada, la de la hora más cercana. */
+    private fun openPet(name: String, mood: Int): Pair<Bitmap, Int>? {
+        val at = petHour!!.getLong("time")
+        val others = hours.filter { it.has("pet") }.sortedBy { abs(it.getLong("time") - at) }.map { it.getString("pet") }
+        for (one in (listOf(name) + others).distinct().take(NEAR)) {
+            val row = try {
+                petRow(one, mood)
+            } catch (_: IOException) {
+                null
+            }
+            if (row != null) return row
+            broken = true
+            File(folder, one).delete()
+        }
+        return null
+    }
+
     /** La fila [mood] de la lámina y cuántas imágenes trae. Solo se lee esa: entera ocupa mucho. */
     private fun petRow(name: String, mood: Int): Pair<Bitmap, Int>? {
         val path = File(folder, name).path
@@ -316,7 +336,10 @@ class WidgetPainter(private val context: Context, private val now: Long, pinned:
         density = screenDensity
         val w = max(1, dp(widthDp).toInt())
         val h = max(1, dp(heightDp).toInt())
-        val (row, frames) = petStrip?.let { petRow(it, mood) } ?: return listOf(draw(widthDp, heightDp))
+        val (row, frames) = petStrip?.let { openPet(it, mood) } ?: run {
+            hasPet = false
+            return listOf(draw(widthDp, heightDp))
+        }
         val screen = context.resources.displayMetrics
         val room = (screen.widthPixels.toLong() * screen.heightPixels * 11 / 10 / (w.toLong() * h)).toInt()
         val step = (1..frames).first { frames % it == 0 && (frames / it <= room || it == frames) }

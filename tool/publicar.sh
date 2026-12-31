@@ -21,16 +21,20 @@ name=${full%+*} code=${full#*+} python=${PYTHON:-$LOCALAPPDATA/Python/bin/python
 "$python" tool/play.py status
 ! gh release view "v$name" >/dev/null 2>&1 || { echo "v$name ya está en GitHub"; exit 1; }
 
+# El correo que pide MET Norway. Va dentro de la app: solo con el visto bueno del usuario.
+contact=${MET_CONTACT:-}
+[ -n "$contact" ] || echo "AVISO: sin MET_CONTACT, esta versión sale sin servicio de respaldo"
+
 out=$(mktemp -d)
 apk=build/app/outputs/flutter-apk/app-github-release.apk
 aab=build/app/outputs/bundle/playRelease/app-play-release.aab
 
 # Una detrás de otra: comparten la carpeta build.
-flutter build apk --release --flavor github
+flutter build apk --release --flavor github --dart-define=MET_CONTACT="$contact"
 cp "$apk" "$out/Cala-$name.apk"
-flutter build apk --release --flavor github --target-platform android-arm64
+flutter build apk --release --flavor github --target-platform android-arm64 --dart-define=MET_CONTACT="$contact"
 cp "$apk" "$out/Cala-$name-arm64.apk"
-flutter build appbundle --release --flavor play
+flutter build appbundle --release --flavor play --dart-define=MET_CONTACT="$contact"
 
 # La esfera va aparte: la que se dé o, si no, la de la última publicación.
 if [ -n "$watch" ]; then
