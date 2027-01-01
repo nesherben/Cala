@@ -18,19 +18,23 @@ typedef WallpaperFrame = ({
 /// por [height] puntos.
 class WallpaperMotion {
   WallpaperMotion(this.width, this.height)
-    : _engine = SceneEngine(width, wallpaperRows(height));
+    : _engine = SceneEngine(width, wallpaperRows(height)),
+      _pixels = Uint32List(width * height);
 
-  /// La mitad de imágenes por segundo que en la aplicación, para gastar menos.
-  static const interval = Duration(milliseconds: 125);
+  /// Las mismas dieciséis imágenes por segundo que en la aplicación.
+  static const interval = Duration(milliseconds: 62);
 
   final int width, height;
   final SceneEngine _engine;
+
+  /// Siempre la misma: una lista nueva en cada imagen hacía trabajar mucho a la memoria.
+  final Uint32List _pixels;
   final _state = SceneState();
   final _play = CatPlay();
   double _seconds = 0;
   bool _fresh = true;
 
-  /// La imagen siguiente, [dt] segundos después. De una hora a otra se pasa poco a poco; de
+  /// La imagen siguiente, [dt] segundos después; sus puntos valen hasta pedir otra. De una hora a otra se pasa poco a poco; de
   /// un paisaje a otro, de golpe.
   WallpaperFrame step(SceneParams scene, double dt) {
     final snap = _fresh || scene.land != _state.land;
@@ -50,7 +54,7 @@ class WallpaperMotion {
       _engine.render(_state, _seconds, play: _play, motes: true),
     );
     return (
-      pixels: wallpaperPixels(_engine, height, colors),
+      pixels: wallpaperPixels(_engine, height, colors, into: _pixels),
       details: [..._engine.details],
       colors: colors,
     );

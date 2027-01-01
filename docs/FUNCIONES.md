@@ -360,13 +360,14 @@ Elegidos por el usuario el 24-12-2026.
 
 ### ☑ F24. Fondo de pantalla
 - **Origen:** gente que usa la app pidió el paisaje de su ciudad como fondo; el usuario pidió además poder elegir hora, tiempo y escena en el fijo, y que ni la fila de iconos ni el reloj del móvil tapen nada (25-12-2026).
-- **El que cambia solo:** `CalaWallpaper.kt` elige la imagen de la hora entre las que prepara `widget_publisher.dart`. Quieto, no gasta nada; animado, `WallpaperMotion.kt` arranca Cala sin pantalla (`lib/wallpaper.dart`) y recibe ocho imágenes por segundo, la mitad que en la aplicación.
+- **El que cambia solo:** `CalaWallpaper.kt` elige la imagen de la hora entre las que prepara `widget_publisher.dart`. Quieto, no gasta nada; animado, `WallpaperMotion.kt` arranca Cala sin pantalla (`lib/wallpaper.dart`) y recibe dieciséis imágenes por segundo, como en la aplicación (eran ocho hasta la 1.24.4).
 - **Animado o quieto** (petición del usuario, 27-12-2026): vale para los dos fondos y de serie va quieto. Lo elegido se guarda en `wallpaper.json` (`wallpaper_look.dart`). Se para tapado, con la pantalla apagada, con el ahorro de batería y con «Quitar animaciones». Medido en el emulador: un 6,5 % de un núcleo a la vista y nada al pararse.
 - **Vista previa del que cambia:** `wallpaper_tour.dart`, un día de muestra a cámara rápida para ver cómo cambian la luz y el tiempo (petición del usuario, 26-12-2026).
 - **El fijo:** `wallpaper_screen.dart` y `dreamScene` (`scene_mapping.dart`), que cambia lo elegido y deja lo demás como en la portada.
 - **Vista previa a pantalla completa:** pedida por el usuario el 26-12-2026, junto con una pantalla más cómoda. Un panel abajo y el fondo entero detrás.
 - **Más para elegir** (petición del usuario, 27-12-2026): en el fijo, además de hora, tiempo y paisaje: gente, estación, luna y adornos. El que cambia solo no se configura: es tal cual la app (decisión del usuario, 27-12-2026). Las reglas, en `ESPECIFICACIONES.md`.
 - **A tu gusto, con la hora y el tiempo reales** (petición del usuario, 1-1-2027): gente que quiere otro paisaje sin perder el tiempo de verdad. Lo elegido va en `linked`, en `wallpaper.json`; `designedScene` (`scene_mapping.dart`) lo aplica a cada hora, igual en `widget_publisher.dart` (quieto) y en `lib/wallpaper.dart` (animado).
+- **Fluidez** (petición del usuario, 1-1-2027; 1.24.5): las vistas previas se dibujan en otro isolate (`paint_worker.dart`), y el motor tarda menos de la mitad por imagen sin cambiar un píxel: la hierba de delante se calcula una vez y el mar y el cielo piden el ruido por filas. El fondo animado reutiliza sus búferes: a 16 imágenes por segundo gasta lo que antes a 8 (en el emulador, un 5,4 % de un núcleo frente al 6,1 %).
 - **Composición:** `wallpaperPixels` (`snapshot.dart`). La escena ocupa el 77 % de arriba y el suelo sigue por debajo de los iconos.
 - **Límite:** sin comprobar en móviles de otras marcas, que pueden no ofrecer fondos animados: entonces solo sale el fijo.
 

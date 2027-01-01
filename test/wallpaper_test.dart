@@ -6,9 +6,14 @@ import 'package:cala/data/wallpaper_look.dart';
 import 'package:cala/domain/feast.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/domain/place.dart';
+import 'package:cala/domain/scene_mapping.dart';
 import 'package:cala/domain/sky_kind.dart';
+import 'package:cala/scene/scene_colors.dart';
+import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/scene/scene_params.dart';
+import 'package:cala/scene/snapshot.dart';
 import 'package:cala/scene/wallpaper_motion.dart';
+import 'package:cala/ui/wallpaper/paint_worker.dart';
 import 'package:cala/wallpaper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,7 +81,9 @@ void main() {
 
   test('se mueve, y cambia de hora poco a poco', () {
     final motion = WallpaperMotion(108, 240);
-    final a = motion.step(_scene, .125), b = motion.step(_scene, .125);
+    // Reutiliza los puntos: hay que quedarse con una copia.
+    Uint32List next() => Uint32List.fromList(motion.step(_scene, .125).pixels);
+    final a = next(), b = next();
     int apart(Uint32List x, Uint32List y) {
       var n = 0;
       for (var i = 0; i < x.length; i++) {
@@ -85,19 +92,50 @@ void main() {
       return n;
     }
 
-    expect(a.pixels.length, 108 * 240);
-    expect(apart(a.pixels, b.pixels), greaterThan(0));
-    expect(apart(a.pixels, b.pixels), lessThan(108 * 240 ~/ 3));
+    expect(a.length, 108 * 240);
+    expect(apart(a, b), greaterThan(0));
+    expect(apart(a, b), lessThan(108 * 240 ~/ 3));
   });
 
   test('la imagen viaja con sus colores y detalles', () {
     final frame = WallpaperMotion(108, 240).step(_scene, .125);
-    final data = packFrame(frame).buffer.asInt32List();
+    // Una más larga antes: no puede quedar nada de ella.
+    packFrame(WallpaperMotion(120, 260).step(_scene, .125));
+    final data = Int32List.sublistView(packFrame(frame));
     final n = frame.details.length;
     expect(data[0], n);
     expect(data[1] & 0xffffffff, frame.colors.argb.first & 0xffffffff);
     expect(data.length, 6 + n * 5 + 108 * 240);
     expect(data.last & 0xffffffff, frame.pixels.last);
+  });
+
+  test('las vistas previas salen de otro isolate, iguales que aquí', () async {
+    final worker = PaintWorker();
+    addTearDown(worker.close);
+    const info = (width: 1080, height: 2400, cell: 10, live: true);
+    Uint32List here(SceneParams scene) {
+      final engine = SceneEngine(108, wallpaperRows(240));
+      final colors = SceneColors(paintSnapshot(engine, scene));
+      return wallpaperPixels(engine, 240, colors);
+    }
+
+    final other = dreamScene(_scene, hour: 12, sky: SkyKind.clear);
+    // Con lo ya dibujado de la anterior, también al volver a ella.
+    for (final scene in [_scene, other, _scene]) {
+      final p = await worker.still(scene, info);
+      expect((p.width, p.height), (108, 240));
+      expect(p.pixels, orderedEquals(here(scene)));
+    }
+    final small = SceneEngine(86, 72);
+    paintSnapshot(small, other);
+    final thumb = await worker.small(other, 86, 72);
+    expect(thumb.pixels, orderedEquals(small.pixels));
+    // En movimiento: la segunda ya es otra, y con 0 se empieza de nuevo.
+    final a = await worker.next(_scene, info, 0);
+    final b = await worker.next(_scene, info, .062);
+    final c = await worker.next(_scene, info, 0);
+    expect(b.pixels, isNot(orderedEquals(a.pixels)));
+    expect(c.pixels, orderedEquals(a.pixels));
   });
 
   test('elige la hora de ahora y, pasada la previsión, una igual', () {

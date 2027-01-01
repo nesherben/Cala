@@ -38,19 +38,32 @@ void paintSea(
     final v = (y - hy) * (11 - d * 3) / k;
     final from = math.max(0, hy - 1 - ((y - hy) * 1.25).floor()) * w;
     final wave = 1 + d * 5 * k;
+    // Lo que no cambia en la fila, fuera: son la mitad de los puntos de cada imagen.
+    final (above: a0, below: a1, part: a2) = noise.row(v + turn);
+    final (above: c0, below: c1, part: c2) = noise.row(v * 1.3 + 31 - turn);
+    final shine = mirror * (1 - d * .45), rise = .9 + d, fall = d * d * .14;
     for (var x = 0; x < w; x++) {
-      final a = noise.soft((x - middle) * sx + 400 + east, v + turn);
-      final c = noise.soft(
-        (x - middle) * sx * 1.7 + 700 + west,
-        v * 1.3 + 31 - turn,
-      );
+      final across = (x - middle) * sx;
+      final a = noise.softIn(across + 400 + east, a0, a1, a2);
+      final c = noise.softIn(across * 1.7 + 700 + west, c0, c1, c2);
       final n = a * .6 + c * .4 - .5;
-      final rx = (x + n * wave * 4).round().clamp(0, w - 1);
-      var tone = lerp(deep, tones[from + rx], mirror * (1 - d * .45));
-      tone += n * swell * (.9 + d);
+      // Redondeado; lo negativo va a parar al borde.
+      final near = x + n * wave * 4 + .5;
+      final rx = near < 0
+          ? 0
+          : near >= w
+          ? w - 1
+          : near.toInt();
+      var tone = deep + (tones[from + rx] - deep) * shine;
+      tone += n * swell * rise;
       // Crestas finas.
       if (n > crest) tone += .16;
-      tones[row + x] = (tone - d * d * .14).clamp(.02, .92);
+      tone -= fall;
+      tones[row + x] = tone < .02
+          ? .02
+          : tone > .92
+          ? .92
+          : tone;
     }
   }
   if (glow == null) return;

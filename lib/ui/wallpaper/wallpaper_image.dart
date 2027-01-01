@@ -9,16 +9,18 @@ import '../../scene/scene_engine.dart';
 import '../../scene/scene_params.dart';
 import '../../scene/snapshot.dart';
 import '../share/share_card.dart';
+import 'paint_worker.dart';
 
-/// La escena a la medida de la pantalla, en puntos y sin ampliar. Sin textos: encima van la
-/// hora del móvil y los iconos.
-Future<ui.Image> paintWallpaper(SceneParams params, WallpaperInfo info) async {
-  final (:scene, :details, :colors) = await _paint(params, info);
+/// Lo dibujado en otro isolate, en puntos y sin ampliar. Sin textos: encima van la hora del
+/// móvil y los iconos.
+Future<ui.Image> paintedImage(Painted p) async {
+  final (:pixels, :width, :height, :details, :argb) = p;
+  final scene = await pixelImage(pixels, width, height);
   if (details.isEmpty) return scene;
   // Al doble, para que quepan los detalles.
   const cell = 2;
   final recorder = ui.PictureRecorder();
-  _enlarge(ui.Canvas(recorder), scene, details, colors, cell);
+  _enlarge(ui.Canvas(recorder), scene, details, argb, cell);
   final picture = recorder.endRecording();
   try {
     return await picture.toImage(scene.width * cell, scene.height * cell);
@@ -51,7 +53,7 @@ void _enlarge(
   ui.Canvas canvas,
   ui.Image scene,
   List<Detail> details,
-  SceneColors colors,
+  List<int> argb,
   int cell,
 ) {
   final w = scene.width.toDouble(), h = scene.height.toDouble();
@@ -61,17 +63,17 @@ void _enlarge(
     ui.Rect.fromLTWH(0, 0, w * cell, h * cell),
     ui.Paint()..filterQuality = ui.FilterQuality.none,
   );
-  drawDetails(canvas, details, colors.argb, cell);
+  drawDetails(canvas, details, argb, cell);
 }
 
-/// La misma, en PNG y ampliada a los píxeles exactos del móvil.
+/// La escena del fondo, en PNG y ampliada a los píxeles exactos del móvil.
 Future<Uint8List> renderWallpaper(
   SceneParams params,
   WallpaperInfo info,
 ) async {
   final (:scene, :details, :colors) = await _paint(params, info);
   final recorder = ui.PictureRecorder();
-  _enlarge(ui.Canvas(recorder), scene, details, colors, info.cell);
+  _enlarge(ui.Canvas(recorder), scene, details, colors.argb, info.cell);
   final picture = recorder.endRecording();
   final image = await picture.toImage(info.width, info.height);
   picture.dispose();

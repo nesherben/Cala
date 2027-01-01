@@ -207,10 +207,13 @@ class LiveWallpaper {
 
 /// Como lo lee el lado nativo, en enteros de 32 bits: cuántos detalles hay, los cinco
 /// colores, los detalles de cinco en cinco (sitio en medias celdas, el del punto y su color)
-/// y los puntos de la escena, en RGBA.
+/// y los puntos de la escena, en RGBA. Se escribe siempre en el mismo sitio: vale hasta la
+/// siguiente.
 ByteData packFrame(WallpaperFrame frame) {
   final (:pixels, :details, :colors) = frame;
-  final out = Uint32List(6 + details.length * 5 + pixels.length);
+  final size = 6 + details.length * 5 + pixels.length;
+  if (_packed.length < size) _packed = Uint32List(size + 500);
+  final out = _packed;
   out[0] = details.length;
   for (var i = 0; i < 5; i++) {
     out[1 + i] = colors.argb[i];
@@ -224,5 +227,7 @@ ByteData packFrame(WallpaperFrame frame) {
     out[at++] = d.ink;
   }
   out.setAll(at, pixels);
-  return ByteData.sublistView(out);
+  return ByteData.sublistView(out, 0, size);
 }
+
+var _packed = Uint32List(0);

@@ -25,13 +25,14 @@ double bayerAt(int x, int y) => _threshold[(y & 7) * 8 + (x & 7)];
 /// así que en cada entero de 32 bits el rojo es el byte bajo.
 void dither(ToneBuffer b, ScenePalette palette, Uint32List out) {
   final colors = paletteInks(palette);
-  final tones = b.tones;
-  for (var y = 0, p = 0; y < b.height; y++) {
+  final tones = b.tones, threshold = _threshold;
+  final w = b.width, h = b.height;
+  for (var y = 0, p = 0; y < h; y++) {
     final row = (y & 7) * 8;
-    for (var x = 0; x < b.width; x++, p++) {
+    for (var x = 0; x < w; x++, p++) {
       final v = tones[p] * 4;
       var i = v.toInt();
-      if (v - i > _threshold[row + (x & 7)]) i++;
+      if (v - i > threshold[row + (x & 7)]) i++;
       out[p] = colors[i > 4 ? 4 : i];
     }
   }

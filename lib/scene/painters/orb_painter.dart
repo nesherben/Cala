@@ -65,6 +65,7 @@ void paintOrb(ToneBuffer b, SceneState s, Glow g) {
   final bright = (g.moon ? .06 + .27 * light : .36) * dim * g.up;
   // Tapado queda solo un claro, tan luminoso como el borde del halo.
   final seen = smoothstep(.3, .78, dim) * (1 - smoothstep(0, 1, s.cover));
+  final tones = b.tones, w = b.width;
   final y0 = math.max(0, (g.y - halo).floor());
   final y1 = math.min(b.horizon, (g.y + halo).ceil());
   final x0 = math.max(0, (g.x - halo).floor());
@@ -75,10 +76,11 @@ void paintOrb(ToneBuffer b, SceneState s, Glow g) {
       final d = math.sqrt(x * x + y * y);
       if (d >= halo) continue;
       final fall = d < r ? 1.0 : 1 - (d - r) / (halo - r);
-      b.add(px, py, fall * fall * bright);
+      final p = py * w + px, tone = tones[p] + fall * fall * bright;
+      tones[p] = tone > 1 ? 1 : tone;
       if (d < r && seen > 0) {
         final disc = g.moon ? _moonTone(x / r, y / r, s.moonPhase, light) : 1.0;
-        b.put(px, py, lerp(b.tones[py * b.width + px], disc, seen));
+        tones[p] = lerp(tones[p], disc, seen);
       }
     }
   }

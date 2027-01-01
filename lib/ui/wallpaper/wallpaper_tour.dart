@@ -12,6 +12,7 @@ import '../../scene/detail_canvas.dart';
 import '../../scene/scene_params.dart';
 import '../../scene/wallpaper_motion.dart';
 import '../share/share_card.dart';
+import 'paint_worker.dart';
 
 /// Lo que se ve en un momento del recorrido.
 typedef TourStop = ({int hour, SkyKind sky, bool night});
@@ -21,6 +22,7 @@ typedef TourStop = ({int hour, SkyKind sky, bool night});
 /// [fixed], siempre la misma escena y al ritmo del fondo animado.
 class WallpaperTour extends StatefulWidget {
   const WallpaperTour(
+    this.worker,
     this.scene,
     this.info, {
     super.key,
@@ -29,6 +31,7 @@ class WallpaperTour extends StatefulWidget {
     this.fixed = false,
   });
 
+  final PaintWorker worker;
   final SceneParams scene;
   final WallpaperInfo info;
 
@@ -71,14 +74,11 @@ class WallpaperTour extends StatefulWidget {
 typedef _Frame = ({ui.Image image, List<Detail> details, List<int> argb});
 
 class _WallpaperTourState extends State<WallpaperTour> {
-  late final _interval = widget.fixed
-      ? WallpaperMotion.interval
-      : const Duration(milliseconds: 62);
+  static const _interval = WallpaperMotion.interval;
 
   late final AppLifecycleListener _lifecycle;
   late final double _start = widget.scene.hour;
   final _frame = ValueNotifier<_Frame?>(null);
-  late WallpaperMotion _motion;
   Timer? _timer;
   double _seconds = 0;
   bool _hidden = false, _visible = true, _busy = false;
@@ -86,21 +86,11 @@ class _WallpaperTourState extends State<WallpaperTour> {
   @override
   void initState() {
     super.initState();
-    _measure();
     _lifecycle = AppLifecycleListener(
       onHide: () => _setHidden(true),
       onShow: () => _setHidden(false),
     );
-    _render(widget.scene);
-  }
-
-  void _measure() {
-    int cells(int pixels) =>
-        (pixels + widget.info.cell - 1) ~/ widget.info.cell;
-    _motion = WallpaperMotion(
-      cells(widget.info.width),
-      cells(widget.info.height),
-    );
+    unawaited(_render(widget.scene, first: true));
   }
 
   void _setHidden(bool hidden) {
@@ -118,7 +108,6 @@ class _WallpaperTourState extends State<WallpaperTour> {
   @override
   void didUpdateWidget(WallpaperTour old) {
     super.didUpdateWidget(old);
-    if (old.info != widget.info) _measure();
     _updateTimer();
   }
 
@@ -132,7 +121,10 @@ class _WallpaperTourState extends State<WallpaperTour> {
   }
 
   void _step() {
-    if (widget.fixed) return _render(widget.scene);
+    if (widget.fixed) {
+      unawaited(_render(widget.scene));
+      return;
+    }
     _seconds += _interval.inMilliseconds / 1000;
     final now = WallpaperTour.at(widget.scene, _start, _seconds);
     widget.stop?.value = (
@@ -140,24 +132,21 @@ class _WallpaperTourState extends State<WallpaperTour> {
       sky: now.sky,
       night: now.hour < now.sunrise || now.hour >= now.sunset,
     );
-    _render(now);
+    unawaited(_render(now));
   }
 
-  void _render(SceneParams scene) {
-    // Nunca dos conversiones a la vez.
+  Future<void> _render(SceneParams scene, {bool first = false}) async {
+    // Nunca dos a la vez: si el móvil no llega, se salta alguna.
     if (_busy) return;
     _busy = true;
-    final (:pixels, :details, :colors) = _motion.step(
-      scene,
-      _interval.inMilliseconds / 1000,
-    );
-    pixelImage(pixels, _motion.width, _motion.height).then((image) {
-      _busy = false;
-      if (!mounted) return image.dispose();
-      final old = _frame.value;
-      _frame.value = (image: image, details: details, argb: colors.argb);
-      old?.image.dispose();
-    });
+    final (:pixels, :width, :height, :details, :argb) = await widget.worker
+        .next(scene, widget.info, first ? 0 : _interval.inMilliseconds / 1000);
+    final image = await pixelImage(pixels, width, height);
+    _busy = false;
+    if (!mounted) return image.dispose();
+    final old = _frame.value;
+    _frame.value = (image: image, details: details, argb: argb);
+    old?.image.dispose();
   }
 
   @override

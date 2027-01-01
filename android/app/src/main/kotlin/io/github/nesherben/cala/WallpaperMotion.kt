@@ -19,7 +19,7 @@ import java.nio.ByteOrder
 import org.json.JSONObject
 
 /**
- * El fondo animado: arranca Cala sin pantalla y recibe de ella ocho imágenes por segundo
+ * El fondo animado: arranca Cala sin pantalla y recibe de ella dieciséis imágenes por segundo
  * (`lib/wallpaper.dart`). Solo mientras el fondo está a la vista: tapado o con la pantalla
  * apagada no se dibuja nada y, al rato, se suelta también la memoria. Todo en el hilo
  * principal, salvo [last], que también lee el que dibuja el fondo quieto.
@@ -88,7 +88,8 @@ class WallpaperMotion(private val context: Context, private val show: (Frame) ->
                 }
             }
         }
-        BasicMessageChannel(messenger, "cala/wallpaper/frames", BinaryCodec.INSTANCE)
+        // Sin copiarla: solo se lee mientras se recibe.
+        BasicMessageChannel(messenger, "cala/wallpaper/frames", BinaryCodec.INSTANCE_DIRECT)
             .setMessageHandler { data, reply ->
                 try {
                     if (data != null) receive(data)

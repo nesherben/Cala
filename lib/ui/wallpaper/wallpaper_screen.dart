@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -12,9 +13,7 @@ import '../../domain/feast.dart';
 import '../../domain/sky_kind.dart';
 import '../../domain/wallpaper_spot.dart';
 import '../../scene/bitmaps.dart';
-import '../../scene/scene_engine.dart';
 import '../../scene/scene_params.dart';
-import '../../scene/snapshot.dart';
 import '../dates.dart';
 import '../home/feast_controller.dart';
 import '../home/home_controller.dart';
@@ -31,6 +30,7 @@ import '../widgets/edge_drag.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 import '../share/share_card.dart';
+import 'paint_worker.dart';
 import 'preparing.dart';
 import 'wallpaper_image.dart';
 import 'wallpaper_tour.dart';
@@ -289,6 +289,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     if (scene == null || info == null) {
       return Scaffold(backgroundColor: t.back);
     }
+    final worker = ref.watch(paintWorkerProvider);
     final live = _live && info.live;
     final dream = live ? scene.bare : _dream(scene);
     final at = _lands.indexWhere((l) => l.kind == dream.land.kind);
@@ -310,9 +311,15 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 Expanded(
                   child: _Stage(
                     preview: moving
-                        ? WallpaperTour(dream, info, stop: _stop, paused: _busy)
+                        ? WallpaperTour(
+                            worker,
+                            dream,
+                            info,
+                            stop: _stop,
+                            paused: _busy,
+                          )
                         : live
-                        ? _Preview(dream, info)
+                        ? _Preview(worker, dream, info)
                         : _Pager(
                             count: _lands.length,
                             index: at,
@@ -321,12 +328,18 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                               final page = _dream(scene, _lands[i]);
                               return i == at && _moving && info.live && !still
                                   ? WallpaperTour(
+                                      worker,
                                       page,
                                       info,
                                       fixed: true,
                                       paused: _busy,
                                     )
-                                  : _Preview(page, info);
+                                  : _Preview(
+                                      worker,
+                                      page,
+                                      info,
+                                      beside: i != at,
+                                    );
                             },
                             onChanged: (i) => _pick(scene, i),
                           ),
@@ -462,6 +475,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
 
   /// Una cosa cada vez, para que el panel tape poco. Solo sale lo que ese paisaje distingue.
   List<Widget> _choices(SceneParams scene, SceneParams dream) {
+    final worker = ref.watch(paintWorkerProvider);
     final sizes = sizesOf(dream.land.kind),
         seasons = seasonsOf(dream.land.kind);
     final parts = [
@@ -530,7 +544,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
           width: 92,
           height: 72,
           label: (i) => tr.landscapeName(_lands[i]),
-          picture: (i) => _Thumb(_dream(scene, _lands[i])),
+          picture: (i) => _Thumb(worker, _dream(scene, _lands[i])),
           onChoose: (i) => _pick(scene, i),
         ),
         _Part.people => _Strip(
@@ -541,6 +555,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
           height: 72,
           label: (i) => tr.townSize(sizes[i]),
           picture: (i) => _Thumb(
+            worker,
             dreamScene(dream, land: dream.land.dressed(size: sizes[i])),
           ),
           onChoose: (i) => _change(() => _people = sizes[i]),
@@ -553,6 +568,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
           height: 72,
           label: (i) => tr.seasonName(seasons[i]),
           picture: (i) => _Thumb(
+            worker,
             dreamScene(dream, land: dream.land.dressed(season: seasons[i])),
           ),
           onChoose: (i) => _change(() => _season = seasons[i]),
@@ -577,8 +593,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
             null => tr.wallpaperPlain,
             final feast => tr.feastName(feast),
           },
-          picture: (i) =>
-              _Thumb(dreamScene(dream, feast: decors[i], festive: false)),
+          picture: (i) => _Thumb(
+            worker,
+            dreamScene(dream, feast: decors[i], festive: false),
+          ),
           onChoose: (i) => _change(
             () => _decor = decors[i] == today && today != null
                 ? null
@@ -1165,9 +1183,13 @@ class _HourSlider extends StatelessWidget {
 
 /// Una imagen que se repinta al cambiar la escena.
 abstract class _Painted extends StatefulWidget {
-  const _Painted(this.scene);
+  const _Painted(this.worker, this.scene, {this.beside = false});
 
+  final PaintWorker worker;
   final SceneParams scene;
+
+  /// Al lado del que se ve: puede esperar a que se deje de tocar.
+  final bool beside;
 
   Future<ui.Image> paint();
   FilterQuality get quality;
@@ -1178,12 +1200,13 @@ abstract class _Painted extends StatefulWidget {
 
 /// Cómo quedará, a pantalla completa.
 class _Preview extends _Painted {
-  const _Preview(super.scene, this.info);
+  const _Preview(super.worker, super.scene, this.info, {super.beside});
 
   final WallpaperInfo info;
 
   @override
-  Future<ui.Image> paint() => paintWallpaper(scene, info);
+  Future<ui.Image> paint() async =>
+      paintedImage(await worker.still(scene, info));
 
   @override
   FilterQuality get quality => FilterQuality.none;
@@ -1191,13 +1214,12 @@ class _Preview extends _Painted {
 
 /// Un paisaje en pequeño, con la hora y el tiempo elegidos.
 class _Thumb extends _Painted {
-  const _Thumb(super.scene);
+  const _Thumb(super.worker, super.scene);
 
   @override
-  Future<ui.Image> paint() {
-    final engine = SceneEngine(86, 72);
-    paintSnapshot(engine, scene);
-    return pixelImage(engine.pixels, engine.width, engine.height);
+  Future<ui.Image> paint() async {
+    final p = await worker.small(scene, 86, 72);
+    return pixelImage(p.pixels, p.width, p.height);
   }
 
   @override
@@ -1206,6 +1228,8 @@ class _Thumb extends _Painted {
 
 class _PaintedState extends State<_Painted> {
   ui.Image? _image;
+  Timer? _rest;
+  bool _busy = false;
 
   @override
   void initState() {
@@ -1216,21 +1240,34 @@ class _PaintedState extends State<_Painted> {
   @override
   void didUpdateWidget(_Painted old) {
     super.didUpdateWidget(old);
-    if (old.scene != widget.scene) _paint();
+    if (old.scene == widget.scene) return;
+    _rest?.cancel();
+    if (widget.beside) {
+      _rest = Timer(const Duration(milliseconds: 200), _paint);
+    } else {
+      _paint();
+    }
   }
 
+  /// De uno en uno: si entretanto ha cambiado, se enseña este y se va a por el último. Así
+  /// la vista previa sigue al dedo aunque el móvil no llegue a dibujarlos todos.
   Future<void> _paint() async {
+    if (_busy) return;
+    _busy = true;
     final scene = widget.scene;
     final image = await widget.paint();
-    if (!mounted || scene != widget.scene) return image.dispose();
+    _busy = false;
+    if (!mounted) return image.dispose();
     setState(() {
       _image?.dispose();
       _image = image;
     });
+    if (scene != widget.scene && !(_rest?.isActive ?? false)) await _paint();
   }
 
   @override
   void dispose() {
+    _rest?.cancel();
     _image?.dispose();
     super.dispose();
   }

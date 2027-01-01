@@ -22,10 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Fondo de pantalla a tu gusto: un interruptor nuevo para que lleve tu paisaje con la hora y el tiempo reales de tu ciudad.\n"
-    "El aviso de batería solo sale si el ahorro del móvil está encendido, y te lleva a apagarlo.",
-    "en-US": "Make-your-own wallpaper: a new switch keeps your scenery with the real time and weather of your city.\n"
-    "The battery notice only shows when your phone's battery saver is on, and takes you to turn it off.",
+    "es-ES": "Más fluido: el fondo de pantalla animado se mueve con el doble de imágenes por segundo y sin gastar más.\n"
+    "Elegir hora, tiempo y paisaje en «Fondo de pantalla» va más suave, y dibujar el paisaje cuesta menos de la mitad.",
+    "en-US": "Smoother: the moving wallpaper now shows twice as many frames per second without using more battery.\n"
+    "Picking the hour, weather and scenery in Wallpaper is smoother, and drawing the landscape takes less than half the work.",
 }
 
 

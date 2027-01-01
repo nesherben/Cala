@@ -8,7 +8,7 @@ import 'orb_painter.dart';
 
 /// Capa 1: degradado del cielo, con bancos de nubes cuanto más cubierto.
 void paintSky(ToneBuffer b, SceneState s, Noise noise) {
-  final night = s.night, w = b.width, k = b.unit;
+  final night = s.night, w = b.width, k = b.unit, tones = b.tones;
   final heavy = smoothstep(.35, .95, s.cloud);
   final amount = .1 + heavy * .62,
           // De noche, las nubes son algo más claras que el cielo: si no, arriba queda negro.
@@ -26,12 +26,15 @@ void paintSky(ToneBuffer b, SceneState s, Noise noise) {
     final row = y * w, v = y * sy;
     // Los bancos se aplastan hacia el horizonte.
     final reach = amount * (.55 + .45 * g);
+    final (:above, :below, :part) = noise.row(v);
     for (var x = 0; x < w; x++) {
-      final n = noise.soft(x * sx, v);
-      b.tones[row + x] = ((base + (n - .5) * reach - darken) * dirty).clamp(
-        0.0,
-        .9,
-      );
+      final n = noise.softIn(x * sx, above, below, part);
+      final tone = (base + (n - .5) * reach - darken) * dirty;
+      tones[row + x] = tone < 0
+          ? 0
+          : tone > .9
+          ? .9
+          : tone;
     }
   }
 }

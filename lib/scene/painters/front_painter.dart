@@ -287,24 +287,11 @@ void paintForeground(
   final w = b.width, k = b.unit;
   final breeze = -.6 * k;
   double top(num x) => grassTop(b, noise, x);
-  _paintBank(b, s, noise, top);
+  (_banks[b] ??= _Bank(b, noise, top)).paint(b, s);
   if (b.land.kind != LandKind.cove) {
     _paintNear(b, s, noise, seconds, top);
     _paintSeat(b, s, noise, seconds, play);
     return;
-  }
-  // Briznas: finas, torcidas y algo vencidas.
-  final r = SceneRandom(2024);
-  final blades = (w / k * 1.7).round();
-  for (var i = 0; i < blades; i++) {
-    final x = r.next() * w, tall = r.next();
-    final length = (3 + tall * tall * tall * 17) * k;
-    final lean = r.range(-.35, .35) * length;
-    final y = top(x) + 2;
-    for (var j = 0.0; j < length; j++) {
-      final t = j / length;
-      b.put(x + lean * t * t + breeze * t * t * tall * 2, y - j, 0);
-    }
   }
   // Juncos altos a los lados.
   final force = windForce(s.wind);
@@ -370,8 +357,9 @@ void _paintSeat(
     ..rect(cx + 6 * k, cy - 6 * k, 6 * k, 2 * k, 0);
   final c = k * 1.3, y = cy - 25 * c;
   // La roca y la hierba, un pelo por encima de cero: así se sabe qué es gato.
-  for (var p = 0; p < b.tones.length; p++) {
-    if (b.tones[p] == 0) b.tones[p] = _ground;
+  final tones = b.tones;
+  for (var p = 0; p < tones.length; p++) {
+    if (tones[p] == 0) tones[p] = _ground;
   }
   if (play == null && k < .6) {
     // La loma sube hasta sus patas: entre las dos no puede asomar el agua.
@@ -813,45 +801,93 @@ void _fir(ToneBuffer b, double x, double base, double size, double push) {
 
 /// La orilla de cerca, en tres planos para que no parezca un recorte: el agua que se
 /// oscurece en trama, una mata de hierba a media luz y, delante, el suelo.
-void _paintBank(
-  ToneBuffer b,
-  SceneState s,
-  Noise noise,
-  double Function(num) top,
-) {
-  final w = b.width, h = b.height, k = b.unit;
-  final roof = const {
-    LandKind.city,
-    LandKind.desert,
-    LandKind.ice,
-  }.contains(b.land.kind);
-  final back = lerp(.27, .13, s.night);
-  for (var x = 0; x < w; x++) {
-    final y0 = top(x), side = math.pow((x / w - .5).abs() * 2, 2).toDouble();
-    // Menos en el centro, para que el gato se siga distinguiendo.
-    final shade = (9 + 24 * side) * k;
-    // Hierba tupida: matas anchas con las puntas desiguales, columna a columna.
-    final clump = noise.soft(x * 2.4 / k, 150);
-    final tip = noise.at((x * 37 / k).floor(), 171);
-    final behind = roof
-        ? y0
-        : y0 - (2 + clump * 9 * (.6 + side * .6) + tip * 4) * k;
-    final front = roof ? y0 : y0 - (clump * 2.5 + tip * 3.4) * k;
-    for (var y = math.max(0, (y0 - shade - 12 * k).floor()); y < h; y++) {
-      final p = y * w + x;
-      if (y >= front) {
-        b.tones[p] = 0;
-      } else if (y >= behind) {
-        // Más clara en la punta y perdiéndose hacia abajo.
-        final t = (y - behind) / math.max(1, front - behind);
-        b.tones[p] = back * (1 - t * .7);
-      } else {
-        final near = 1 - ((behind - y) / shade).clamp(0.0, 1.0);
-        b.tones[p] *= 1 - near * near * (.35 + side * .35);
+/// No se mueve y solo la noche la aclara u oscurece: se calcula una vez para cada búfer.
+class _Bank {
+  _Bank(ToneBuffer b, Noise noise, double Function(num) top)
+    : _dims = Float64List(b.tones.length),
+      _tips = Uint8List(b.tones.length) {
+    final w = b.width, h = b.height, k = b.unit;
+    final roof = const {
+      LandKind.city,
+      LandKind.desert,
+      LandKind.ice,
+    }.contains(b.land.kind);
+    _from = b.tones.length;
+    for (var x = 0; x < w; x++) {
+      final y0 = top(x), side = math.pow((x / w - .5).abs() * 2, 2).toDouble();
+      // Menos en el centro, para que el gato se siga distinguiendo.
+      final shade = (9 + 24 * side) * k;
+      // Hierba tupida: matas anchas con las puntas desiguales, columna a columna.
+      final clump = noise.soft(x * 2.4 / k, 150);
+      final tip = noise.at((x * 37 / k).floor(), 171);
+      final behind = roof
+          ? y0
+          : y0 - (2 + clump * 9 * (.6 + side * .6) + tip * 4) * k;
+      final front = roof ? y0 : y0 - (clump * 2.5 + tip * 3.4) * k;
+      final first = math.max(0, (y0 - shade - 12 * k).floor());
+      for (var y = 0; y < h; y++) {
+        final p = y * w + x;
+        if (y < first) {
+          _dims[p] = 1;
+          continue;
+        }
+        _from = math.min(_from, y * w);
+        if (y >= front) {
+          _dims[p] = 0;
+        } else if (y >= behind) {
+          // Más clara en la punta y perdiéndose hacia abajo.
+          final t = (y - behind) / math.max(1, front - behind);
+          _dims[p] = 1 - t * .7;
+          _tips[p] = 1;
+        } else {
+          final near = 1 - ((behind - y) / shade).clamp(0.0, 1.0);
+          _dims[p] = 1 - near * near * (.35 + side * .35);
+        }
+      }
+    }
+    if (b.land.kind == LandKind.cove) _growBlades(b, top);
+  }
+
+  /// Cuánto queda del tono que hubiera o, en las puntas ([_tips]), de la luz de la hierba.
+  final Float64List _dims;
+  final Uint8List _tips;
+
+  /// El primer punto que cambia.
+  late int _from;
+
+  /// Las briznas de la cala: finas, torcidas y algo vencidas.
+  void _growBlades(ToneBuffer b, double Function(num) top) {
+    final w = b.width, h = b.height, k = b.unit, breeze = -.6 * k;
+    final r = SceneRandom(2024);
+    final blades = (w / k * 1.7).round();
+    for (var i = 0; i < blades; i++) {
+      final x = r.next() * w, tall = r.next();
+      final length = (3 + tall * tall * tall * 17) * k;
+      final lean = r.range(-.35, .35) * length;
+      final y = top(x) + 2;
+      for (var j = 0.0; j < length; j++) {
+        final t = j / length;
+        final px = (x + lean * t * t + breeze * t * t * tall * 2).floor();
+        final py = (y - j).floor();
+        if (px < 0 || px >= w || py < 0 || py >= h) continue;
+        final p = py * w + px;
+        _dims[p] = 0;
+        _tips[p] = 0;
+        _from = math.min(_from, p);
       }
     }
   }
+
+  void paint(ToneBuffer b, SceneState s) {
+    final back = lerp(.27, .13, s.night);
+    final tones = b.tones, dims = _dims, tips = _tips;
+    for (var p = _from; p < tones.length; p++) {
+      tones[p] = (tips[p] == 1 ? back : tones[p]) * dims[p];
+    }
+  }
 }
+
+final _banks = Expando<_Bank>();
 
 /// Cuánto baja, en celdas, al echarse.
 const _lying = 12;

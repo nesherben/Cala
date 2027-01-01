@@ -14,6 +14,9 @@ class SceneRandom {
   double range(double a, double b) => a + (b - a) * next();
 }
 
+/// Dónde empiezan las dos filas entre las que cae un punto, y cuánto hay de una a otra.
+typedef NoiseRow = ({int above, int below, double part});
+
 /// Ruido suave de 256×256, de 0 a 1, que se repite por los bordes.
 class Noise {
   Noise(SceneRandom random) {
@@ -59,6 +62,26 @@ class Noise {
     final u = x - x0, v = y - y0;
     final top = _lerp(at(x0, y0), at(x0 + 1, y0), u);
     return _lerp(top, _lerp(at(x0, y0 + 1), at(x0 + 1, y0 + 1), u), v);
+  }
+
+  /// La fila [y], para pedir con [softIn] muchos puntos seguidos: da lo mismo que [soft] y
+  /// cuesta bastante menos.
+  NoiseRow row(double y) {
+    final y0 = y.floor();
+    return (
+      above: (y0 & 255) * size,
+      below: ((y0 + 1) & 255) * size,
+      part: y - y0,
+    );
+  }
+
+  @pragma('vm:prefer-inline')
+  double softIn(double x, int above, int below, double part) {
+    final x0 = x.floor(), u = x - x0;
+    final i = x0 & 255, j = (x0 + 1) & 255, v = _values;
+    final a = v[above + i], c = v[below + i];
+    final top = a + (v[above + j] - a) * u;
+    return top + (c + (v[below + j] - c) * u - top) * part;
   }
 
   static double _smooth(double t) => t * t * (3 - 2 * t);

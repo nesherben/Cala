@@ -51,8 +51,14 @@ double snapshotMoment(SceneState s) {
 int wallpaperRows(int height) => (height * .77).round();
 
 /// Lo dibujado en [engine], con el suelo hasta completar [height] filas: vetas suaves y
-/// matas sueltas en los dos tonos más oscuros, para que no quede vacío ni estorbe.
-Uint32List wallpaperPixels(SceneEngine engine, int height, SceneColors colors) {
+/// matas sueltas en los dos tonos más oscuros, para que no quede vacío ni estorbe. Con
+/// [into], se escribe ahí en vez de en una lista nueva.
+Uint32List wallpaperPixels(
+  SceneEngine engine,
+  int height,
+  SceneColors colors, {
+  Uint32List? into,
+}) {
   // La escena sale en RGBA de bytes; en enteros, el rojo es el byte bajo.
   int ink(int i) {
     final c = colors.argb[i];
@@ -60,8 +66,8 @@ Uint32List wallpaperPixels(SceneEngine engine, int height, SceneColors colors) {
   }
 
   final w = engine.width, top = engine.height, light = ink(1);
-  final out = Uint32List(w * height)
-    ..fillRange(0, w * height, ink(0))
+  final out = (into ?? Uint32List(w * height))
+    ..fillRange(w * top, w * height, ink(0))
     ..setAll(0, engine.pixels);
   for (final p in _ground(w, top, height)) {
     out[p] = light;
@@ -69,7 +75,7 @@ Uint32List wallpaperPixels(SceneEngine engine, int height, SceneColors colors) {
   return out;
 }
 
-/// El último suelo calculado: el fondo animado lo pide ocho veces por segundo.
+/// El último suelo calculado: el fondo animado lo pide en cada imagen.
 ((int, int, int), List<int>)? _lastGround;
 
 /// Los puntos claros del suelo, que no dependen de la hora ni del tiempo.
