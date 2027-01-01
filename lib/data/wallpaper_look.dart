@@ -4,20 +4,26 @@ import 'dart:typed_data';
 
 import '../domain/feast.dart';
 import '../domain/landscape.dart';
+import '../domain/scene_mapping.dart';
 import '../domain/sky_kind.dart';
 import '../scene/palettes.dart';
 import '../scene/scene_colors.dart';
 import '../scene/scene_params.dart';
 
 /// Cómo es el fondo que dibuja `CalaWallpaper.kt`: si se mueve y, si es uno a gusto de cada
-/// cual, su escena; con [own] a `null`, la de la ciudad de la aplicación.
-typedef WallpaperLook = ({bool moving, SceneParams? own});
+/// cual, su escena; con [own] a `null`, la de la ciudad de la aplicación, con el paisaje de
+/// [linked] si se ha elegido otro.
+typedef WallpaperLook = ({
+  bool moving,
+  SceneParams? own,
+  WallpaperDesign? linked,
+});
 
 /// Lo elegido, en un archivo que también lee el lado nativo.
 class WallpaperLookStore {
   WallpaperLookStore(this._folder);
 
-  static const none = (moving: false, own: null);
+  static const none = (moving: false, own: null, linked: null);
 
   final Future<Directory> Function() _folder;
 
@@ -29,6 +35,7 @@ class WallpaperLookStore {
       return (
         moving: j['moving'] as bool,
         own: own == null ? null : sceneFromJson(own),
+        linked: designFromJson(j['linked'] as Map<String, dynamic>?),
       );
     } catch (_) {
       // Sin elegir, dañado o de otra versión: el quieto de siempre.
@@ -45,13 +52,14 @@ class WallpaperLookStore {
       await draft.rename('$path/$name');
     }
 
-    final own = look.own;
+    final own = look.own, linked = look.linked;
     if (png != null) await save('wallpaper_own.png', png);
     await save(
       'wallpaper.json',
       utf8.encode(
         jsonEncode({
           'moving': look.moving,
+          if (linked != null) 'linked': designToJson(linked),
           if (own != null) ...{
             'own': sceneToJson(own),
             // Android tiñe con ellos el resto del sistema.
@@ -64,6 +72,25 @@ class WallpaperLookStore {
     );
   }
 }
+
+Map<String, Object?> designToJson(WallpaperDesign d) => {
+  'land': d.land?.name,
+  'people': d.people,
+  'season': d.season?.name,
+  // Sin la clave, los adornos de cada día; con `null`, ninguno.
+  if (d.decor case (final feast,)) 'decor': feast?.name,
+};
+
+WallpaperDesign? designFromJson(Map<String, dynamic>? j) => j == null
+    ? null
+    : (
+        land: LandscapeChoice.values.asNameMap()[j['land']],
+        people: j['people'] as int?,
+        season: Season.values.asNameMap()[j['season']],
+        decor: j.containsKey('decor')
+            ? (Feast.values.asNameMap()[j['decor']],)
+            : null,
+      );
 
 Map<String, Object?> sceneToJson(SceneParams p) => {
   'hour': p.hour,

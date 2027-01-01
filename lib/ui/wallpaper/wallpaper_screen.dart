@@ -25,6 +25,7 @@ import '../rain/rain_alerts_controller.dart';
 import '../units/units_controller.dart';
 import '../widgets/motion.dart';
 import '../widgets/pixel_options.dart';
+import '../widgets/pixel_toggle.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/edge_drag.dart';
 import '../widgets/scene_theme.dart';
@@ -49,8 +50,11 @@ class WallpaperButton extends ConsumerWidget {
   );
 }
 
-/// Lo que se puede elegir en el fijo. El que cambia solo es la escena de la aplicación.
+/// Lo que se puede elegir en el de a gusto. El que cambia solo es la escena de la aplicación.
 enum _Part { hour, sky, land, people, season, moon, decor }
+
+/// Lo que no se elige con la hora y el tiempo reales.
+const _real = {_Part.hour, _Part.sky, _Part.moon};
 
 /// Los adornos que se ofrecen: uno de cada clase, y no las cuarenta fiestas.
 const _decors = [
@@ -100,6 +104,9 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   final _stop = ValueNotifier<TourStop?>(null);
   _Part _part = _Part.hour;
 
+  /// El de a gusto sigue la hora y el tiempo de verdad.
+  bool _linked = false;
+
   /// Se está preguntando en qué pantalla va.
   bool _asking = false;
 
@@ -115,12 +122,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   (Feast?,)? _decor;
 
   bool get _changed =>
-      _hour != null ||
-      _sky != null ||
+      !_linked && (_hour != null || _sky != null || _moon != null) ||
       _land != null ||
       _people != null ||
       _season != null ||
-      _moon != null ||
       _decor != null;
 
   /// Qué ha pasado al ponerlo.
@@ -130,7 +135,20 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   void initState() {
     super.initState();
     ref.read(wallpaperLookProvider).read().then((look) {
-      if (mounted) setState(() => _moving = look.moving);
+      if (!mounted) return;
+      setState(() {
+        _moving = look.moving;
+        // El enlazado se abre como se dejó, para seguir cambiándolo.
+        if (look.linked case final design?) {
+          _live = false;
+          _linked = true;
+          _part = _Part.land;
+          _land = design.land;
+          _people = design.people;
+          _season = design.season;
+          _decor = design.decor;
+        }
+      });
     });
   }
 
@@ -160,13 +178,17 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   }
 
   /// Primero se preparan las imágenes a su medida: así la vista previa ya sale bien.
-  Future<String?> _openLive() async {
+  Future<String?> _openLive([WallpaperDesign? design]) async {
     final wallpaper = ref.read(wallpaperProvider);
     final forecast = ref.read(homeProvider).forecast;
     setState(() => _preparing = true);
     try {
       await wallpaper.prepare();
-      await ref.read(wallpaperLookProvider).write((moving: _moving, own: null));
+      await ref.read(wallpaperLookProvider).write((
+        moving: _moving,
+        own: null,
+        linked: design,
+      ));
       if (forecast != null) {
         await ref
             .read(widgetPublisherProvider)
@@ -191,6 +213,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     await ref.read(wallpaperLookProvider).write((
       moving: true,
       own: scene,
+      linked: null,
     ), png);
     if (!mounted) return null;
     return _result(await ref.read(wallpaperProvider).openLive());
@@ -229,10 +252,10 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
         : landscapeOf(view.forecast, land, view.day.date);
     return dreamScene(
       scene.bare,
-      hour: _hour,
-      sky: _sky,
+      hour: _linked ? null : _hour,
+      sky: _linked ? null : _sky,
       land: place.dressed(size: _people, season: _season),
-      moon: _moon,
+      moon: _linked ? null : _moon,
       feast: _decor?.$1,
       festive: _decor == null,
     );
@@ -388,17 +411,25 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 label: (v) => v ? tr.wallpaperMoving : tr.wallpaperQuiet,
                 onChoose: (v) {
                   _change(() => _moving = v);
-                  ref.read(batteryStateProvider.notifier).refresh();
+                  ref.read(batterySavingProvider.notifier).refresh();
                 },
               ),
             if (live)
               Text(tr.wallpaperLiveText, style: pixelText(16, t.text))
             else if (_asking)
               ..._where(dream, info)
-            else
+            else ...[
+              if (info.live)
+                PixelToggle(
+                  tr.wallpaperLinked,
+                  atEnd: true,
+                  on: _linked,
+                  onChanged: () => _change(() => _linked = !_linked),
+                ),
               ..._choices(scene, dream),
+            ],
             if (_moving && info.live && !_asking)
-              if (ref.watch(batteryStateProvider).saving) ...[
+              if (ref.watch(batterySavingProvider)) ...[
                 Text(
                   tr.wallpaperSaving,
                   style: pixelText(16, t.text, bold: true),
@@ -438,7 +469,7 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
         if (switch (p) {
           _Part.people => sizes.isNotEmpty,
           _Part.season => seasons.isNotEmpty,
-          _ => true,
+          _ => !_linked || !_real.contains(p),
         })
           p,
     ];
@@ -583,6 +614,15 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
       filled: true,
       onPressed: _busy
           ? null
+          : _linked
+          ? () => _do(
+              () => _openLive((
+                land: _land,
+                people: _people,
+                season: _season,
+                decor: _decor,
+              )),
+            )
           : _moving && info.live
           ? () => _do(() => _openOwn(dream, info))
           : () => _change(() => _asking = true),

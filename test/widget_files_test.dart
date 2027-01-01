@@ -181,6 +181,44 @@ void main() {
     expect(ground, hasLength(2));
   });
 
+  test('un paisaje a gusto cambia el fondo y no los widgets', () {
+    final root = Directory.systemTemp.createTempSync('cala');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final folder = Directory('${root.path}/widget');
+    File('${folder.path}_wall.json').writeAsStringSync('[108,240]');
+    final f = OpenMeteoApi.parse(
+      File('test/data/open_meteo_madrid.json').readAsStringSync(),
+      Place(name: 'Madrid', lat: 40.42, lon: -3.7, timezone: 'Europe/Madrid'),
+      DateTime.utc(2026, 12, 23, 17, 30),
+    );
+    (Map<dynamic, dynamic>, List<int>, List<int>) draw() {
+      renderWidgetFiles(f, folder);
+      final index =
+          jsonDecode(File('${folder.path}/index.json').readAsStringSync())
+              as Map;
+      final hour = (index['hours'] as List).first as Map;
+      List<int> read(Object? name) =>
+          File('${folder.path}/$name').readAsBytesSync();
+      return (
+        index,
+        read(hour['wall']),
+        read((hour['images'] as Map).values.first),
+      );
+    }
+
+    final (index, wall, widget) = draw();
+    File('${root.path}/wallpaper.json').writeAsStringSync(
+      '{"moving":false,"linked":{"land":"desert","people":null,"season":null}}',
+    );
+    final (other, otherWall, sameWidget) = draw();
+    expect(other['stamp'], isNot(index['stamp']));
+    expect(otherWall, isNot(orderedEquals(wall)));
+    expect(sameWidget, orderedEquals(widget));
+    // Una escena fija no cuenta: esa no sigue el tiempo.
+    File('${root.path}/wallpaper.json').writeAsStringSync('{"moving":true}');
+    expect(draw().$1['stamp'], index['stamp']);
+  });
+
   testWidgets('publicar genera los archivos y avisa al widget', (tester) async {
     final folder = Directory.systemTemp.createTempSync('cala');
     addTearDown(() => folder.deleteSync(recursive: true));

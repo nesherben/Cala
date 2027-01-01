@@ -22,6 +22,7 @@ import '../scene/scene_engine.dart';
 import '../scene/scene_params.dart';
 import '../scene/snapshot.dart';
 import 'indexed_png.dart';
+import 'wallpaper_look.dart';
 
 /// Deja preparado el widget de inicio: una escena por cada hora que queda de
 /// previsión, compuesta a la medida del widget, y un índice con los datos. El widget
@@ -81,6 +82,7 @@ class WidgetPublisher {
           landscapeOf(forecast, landscape, forecast.fetchedAt),
           widgetSizes(folder).toString(),
           wallSize(folder),
+          wallDesign(folder),
           petGifts(folder),
         );
         // La carpeta se borra si nadie la usa, y puede volver a hacer falta.
@@ -173,6 +175,19 @@ SceneSize? wallSize(Directory folder) {
   }
 }
 
+/// El paisaje a gusto del fondo que sigue la hora y el tiempo (`wallpaper_look.dart`), o
+/// `null` si es el de la aplicación.
+WallpaperDesign? wallDesign(Directory folder) {
+  try {
+    final j = jsonDecode(
+      File('${folder.parent.path}/wallpaper.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    return designFromJson(j['linked'] as Map<String, dynamic>?);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Los regalos que tiene ya la mascota del inicio, que anota `PetWishes.kt`. Son los mismos
 /// en todas las ciudades.
 int petGifts(Directory folder) {
@@ -248,13 +263,15 @@ void renderWidgetFiles(
   final index = File('${folder.path}/index.json');
   final exact = widgetSizes(folder), wall = wallSize(folder);
   final gifts = petGifts(folder);
+  final design = wall == null ? null : wallDesign(folder);
   // Si el índice actual ya es de esta previsión, no hay nada que hacer.
   final stamp =
       '${_version}_${f.fetchedAt.millisecondsSinceEpoch}_'
       '${f.place.lat}_${f.place.lon}_${_hash(f.place.name)}_'
       '${units.temperature.name}_${festive ? 1 : 0}${lcd ? 'g' : ''}_${gifts}_'
       '${_landId(landscapeOf(f, landscape, f.fetchedAt))}_'
-      '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}';
+      '${[...exact, ?wall].map((s) => '${s.$1}x${s.$2}').join('-')}'
+      '${design == null ? '' : '_${_hash('${designToJson(design)}')}'}';
   // Un widget puede estar dibujándose con el índice de antes: sus imágenes duran una vuelta más.
   var before = const <String>{};
   try {
@@ -310,8 +327,15 @@ void renderWidgetFiles(
       List<int>? detail;
       if (wide != null) {
         final engine = walls ??= SceneEngine(wall!.$1, wallpaperRows(wall.$2));
+        // Los colores son los mismos: no dependen del paisaje.
+        final shown = design == null
+            ? state
+            : (SceneState()..advance(
+                designedScene(scene, f, day.date, design),
+                snap: true,
+              ));
         // Quieta, pero con todo lo que se ve en la aplicación.
-        engine.render(state, snapshotMoment(state), play: CatPlay());
+        engine.render(shown, snapshotMoment(shown), play: CatPlay());
         _save(
           '${folder.path}/$wide',
           encodeIndexedPng(

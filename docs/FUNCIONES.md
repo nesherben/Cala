@@ -366,6 +366,7 @@ Elegidos por el usuario el 24-12-2026.
 - **El fijo:** `wallpaper_screen.dart` y `dreamScene` (`scene_mapping.dart`), que cambia lo elegido y deja lo demás como en la portada.
 - **Vista previa a pantalla completa:** pedida por el usuario el 26-12-2026, junto con una pantalla más cómoda. Un panel abajo y el fondo entero detrás.
 - **Más para elegir** (petición del usuario, 27-12-2026): en el fijo, además de hora, tiempo y paisaje: gente, estación, luna y adornos. El que cambia solo no se configura: es tal cual la app (decisión del usuario, 27-12-2026). Las reglas, en `ESPECIFICACIONES.md`.
+- **A tu gusto, con la hora y el tiempo reales** (petición del usuario, 1-1-2027): gente que quiere otro paisaje sin perder el tiempo de verdad. Lo elegido va en `linked`, en `wallpaper.json`; `designedScene` (`scene_mapping.dart`) lo aplica a cada hora, igual en `widget_publisher.dart` (quieto) y en `lib/wallpaper.dart` (animado).
 - **Composición:** `wallpaperPixels` (`snapshot.dart`). La escena ocupa el 77 % de arriba y el suelo sigue por debajo de los iconos.
 - **Límite:** sin comprobar en móviles de otras marcas, que pueden no ofrecer fondos animados: entonces solo sale el fijo.
 
@@ -379,7 +380,7 @@ Elegidos por el usuario el 24-12-2026.
 
 ### ☑ F30. Cambios del tiempo y ahorro de batería (1.21)
 - **Origen:** petición del usuario del 27-12-2026: un aviso con los cambios o lo destacado, y avisar de que se desactive el ahorro de batería.
-- **Cómo:** las reglas están en `weather_news.dart` y los textos y el orden con los de lluvia, en `background_refresh.dart`. El ahorro lo mira `battery.dart`. No pide a Android saltarse el ahorro con una ventana: Google Play limita ese permiso; se abren los ajustes.
+- **Cómo:** las reglas están en `weather_news.dart` y los textos y el orden con los de lluvia, en `background_refresh.dart`. El ahorro lo mira `battery.dart`. Desde la 1.24.4, en «Ajustes» sale solo con el ahorro del móvil encendido, haya avisos o no (decisión del usuario, 1-1-2027). No pide a Android saltarse el ahorro con una ventana: Google Play limita ese permiso; se abren los ajustes.
 - **Dibujo (rehecho en la 1.21.1):** `notice_picture.dart` da la escena de lo que viene y `NoticeCard.kt` dibuja la notificación entera, también la del tiempo. Origen: el usuario la quería «completamente rediseñada» y no la de Android con cosas dentro.
 - **Un solo ajuste (1.21.1):** los de lluvia y los de cambios se juntan en «Avisos del tiempo», con un solo canal de Android.
 - **Sin comprobar:** cómo queda en Android 11 o anterior y en capas de fabricantes; se ha visto en Android 15.

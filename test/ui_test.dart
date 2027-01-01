@@ -440,10 +440,10 @@ class FakeNotice implements WeatherNotice {
 }
 
 class FakeBattery implements Battery {
-  BatteryState state = (held: false, saving: false);
+  bool on = false;
   int opened = 0;
   @override
-  Future<BatteryState> read() async => state;
+  Future<bool> saving() async => on;
   @override
   Future<void> openSaver() async => opened++;
 }
@@ -2048,12 +2048,12 @@ void main() {
     // De serie, quieto: gasta menos.
     expect(find.textContaining('Gasta algo más'), findsNothing);
     await tapText(tester, 'Ver y poner');
-    expect(w.look.look, (moving: false, own: null));
+    expect(w.look.look, (moving: false, own: null, linked: null));
     await tapText(tester, 'Animado');
     expect(find.textContaining('Gasta algo más'), findsOneWidget);
     expectNoCuts(tester);
     await tapText(tester, 'Ver y poner');
-    expect(w.look.look, (moving: true, own: null));
+    expect(w.look.look, (moving: true, own: null, linked: null));
     // El propio animado lo dibuja Cala: no pregunta en qué pantalla, lo hace Android.
     await tapText(tester, 'Uno a tu gusto');
     expectNoCuts(tester);
@@ -2080,7 +2080,7 @@ void main() {
   testWidgets('animado con el ahorro de batería: lo dice y lleva a apagarlo', (
     tester,
   ) async {
-    final w = World(place: madrid)..battery.state = (held: true, saving: true);
+    final w = World(place: madrid)..battery.on = true;
     w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
     await open(tester, w, size: const Size(360, 740));
     await tapText(tester, 'Fondo de pantalla');
@@ -2141,6 +2141,9 @@ void main() {
         }
         await tapText(tester, tr.wallpaperSet);
         expectNoCuts(tester);
+        await tapText(tester, tr.cancel);
+        await tapText(tester, tr.wallpaperLinked);
+        expectNoCuts(tester);
         expect(tester.takeException(), isNull);
       }
     },
@@ -2178,6 +2181,70 @@ void main() {
     expect(tester.widget<Slider>(find.byType(Slider)).value, greaterThan(18));
     await tapText(tester, 'Como ahora');
     expect(find.text('Como ahora'), findsNothing);
+  });
+
+  testWidgets('el fondo a tu gusto, con la hora y el tiempo reales', (
+    tester,
+  ) async {
+    final w = World(place: madrid);
+    w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+    await open(tester, w, size: const Size(360, 740));
+    await tapText(tester, 'Fondo de pantalla');
+    await tapText(tester, 'Uno a tu gusto');
+    for (final s in ['Hora', 'Tiempo', 'Luna']) {
+      expect(find.text(s), findsOneWidget);
+    }
+    await tapText(tester, tr.wallpaperLinked);
+    // Lo que es de verdad no se elige.
+    for (final s in ['Hora', 'Tiempo', 'Luna']) {
+      expect(find.text(s), findsNothing);
+    }
+    expect(find.text('Como ahora'), findsNothing);
+    final vines = find.bySemanticsLabel(
+      tr.landscapeName(LandscapeChoice.vineyard),
+    );
+    await tester.scrollUntilVisible(
+      vines,
+      60,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pump();
+    await tester.tap(vines);
+    await settle(tester);
+    expect(find.text('Como ahora'), findsOneWidget);
+    expectNoCuts(tester);
+    final before = w.publisher.published.length;
+    await tapText(tester, 'Poner de fondo');
+    // Lo dibuja Cala también quieto: es Android quien pregunta dónde.
+    expect(find.text('Los dos'), findsNothing);
+    expect(w.look.look, (
+      moving: false,
+      own: null,
+      linked: (
+        land: LandscapeChoice.vineyard,
+        people: null,
+        season: null,
+        decor: null,
+      ),
+    ));
+    expect(w.publisher.published.length, before + 1);
+    expect(w.wallpaper.prepared, isTrue);
+    expect(w.wallpaper.previews, 1);
+    expect(w.wallpaper.png, isNull);
+    // Al volver está como se dejó.
+    await goBack(tester);
+    await tapText(tester, 'Fondo de pantalla');
+    expect(find.text(tr.wallpaperLinked), findsOneWidget);
+    expect(find.text('Hora'), findsNothing);
+    expect(find.text('Como ahora'), findsOneWidget);
+    // El que cambia solo vuelve al paisaje de la aplicación.
+    await tapText(tester, 'Que cambie solo');
+    await tapText(tester, 'Ver y poner');
+    expect(w.look.look.linked, isNull);
+    // Sin enlazar, todo se elige otra vez.
+    await tapText(tester, 'Uno a tu gusto');
+    await tapText(tester, tr.wallpaperLinked);
+    expect(find.text('Hora'), findsOneWidget);
   });
 
   testWidgets('el fondo a tu gusto cambia de paisaje al deslizar', (
@@ -2430,14 +2497,14 @@ void main() {
     }
   });
 
-  testWidgets('con avisos encendidos, el ahorro de batería si estorba', (
+  testWidgets('el aviso de batería, solo con el ahorro encendido', (
     tester,
   ) async {
     addTearDown(() => tr = const Strings('es'));
     for (final (code, scale) in const [('es', 1.0), ('es', 2.0), ('en', 2.0)]) {
       await tester.pumpWidget(const SizedBox());
       final w = World(place: madrid)
-        ..battery.state = (held: true, saving: false);
+        ..alerts.on = true;
       await open(
         tester,
         w,
@@ -2446,14 +2513,18 @@ void main() {
         locales: [Locale(code)],
       );
       await tapText(tester, tr.settings);
-      // Sin nada encendido, el ahorro no estorba.
       expect(find.text(tr.battery), findsNothing);
-      await tapText(tester, tr.weatherAlerts);
-      expect(w.alerts.on, isTrue);
+      // Se enciende fuera: se mira al volver. No hace falta tener avisos.
+      w.alerts.on = false;
+      w.battery.on = true;
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
       expect(find.text(tr.battery), findsOneWidget);
       expectNoCuts(tester);
-      await tapText(tester, tr.openAppSettings);
-      expect(w.location.openedApp, isTrue);
+      await tapText(tester, tr.openSaver);
+      expect(w.battery.opened, 1);
     }
   });
 

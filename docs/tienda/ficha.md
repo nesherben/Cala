@@ -27,7 +27,7 @@ Desliza el dedo por las horas y verás cómo amanece, se nubla, llueve o cae la 
 - Dirección del viento, nubes, visibilidad, estado del suelo, horas de sol y presión.
 - Detalles según el tiempo: humo con frío, juncos que se doblan con el viento, barcas de pesca en las noches oscuras.
 - Cuatro widgets para la pantalla de inicio: el tiempo, el tiempo con reloj y fecha, el gato y el diario. Cada uno, si quieres, con su ciudad.
-- El paisaje, de fondo de pantalla: uno que cambia cada hora con el tiempo de tu ciudad, o el que prepares tú con la hora, el tiempo y el paisaje que quieras. Animado o quieto.
+- El paisaje, de fondo de pantalla: uno que cambia cada hora con el tiempo de tu ciudad, o el que prepares tú con la hora, el tiempo y el paisaje que quieras, o solo tu paisaje con el tiempo real. Animado o quieto.
 - Si quieres, los widgets siguen tu ubicación: cambian de ciudad contigo, también con la aplicación cerrada.
 - Los widgets se actualizan solos, y si quieres te avisa antes de que llueva, te resume el día o te deja el tiempo en una notificación.
 - Diario: marca cómo estás cada día y llena tu año de píxeles, con el tiempo que hacía. Con su widget y, si quieres, una copia en tu Google Drive.
@@ -70,7 +70,7 @@ Slide your finger across the hours and watch the sun rise, the clouds gather, th
 - Wind direction, clouds, visibility, ground conditions, hours of sunshine and pressure.
 - Details that follow the weather: smoke when it is cold, reeds bending in the wind, fishing boats on dark nights.
 - Four home screen widgets: the weather, the weather with clock and date, the cat and the diary. Each can have its own city.
-- The landscape as your wallpaper: one that changes every hour with your city's weather, or your own, with the hour, weather and landscape you choose. Moving or still.
+- The landscape as your wallpaper: one that changes every hour with your city's weather, or your own, with the hour, weather and landscape you choose, or just your landscape with the real weather. Moving or still.
 - If you want, widgets follow your location: they switch city with you, even while the app is closed.
 - Widgets update on their own and, if you want, Cala tells you before it rains, sums up your day or keeps the weather in a notification.
 - Diary: mark how you feel each day and fill your year with pixels, along with the weather. It has its own widget and, if you want, a backup in your Google Drive.

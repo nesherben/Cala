@@ -1,18 +1,14 @@
 import 'package:flutter/services.dart';
 
-/// [held]: Android frena a Cala con la app cerrada para gastar menos. [saving]: el ahorro de
-/// batería de todo el móvil está encendido.
-typedef BatteryState = ({bool held, bool saving});
-
 class Battery {
   static const _platform = MethodChannel('cala/platform');
 
-  Future<BatteryState> read() async {
+  /// Si el ahorro de batería de todo el móvil está encendido.
+  Future<bool> saving() async {
     try {
-      final now = await _platform.invokeMapMethod<String, bool>('battery');
-      return (held: now?['held'] ?? false, saving: now?['saving'] ?? false);
+      return await _platform.invokeMethod<bool>('batterySaving') ?? false;
     } catch (_) {
-      return (held: false, saving: false);
+      return false;
     }
   }
 

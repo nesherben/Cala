@@ -65,7 +65,7 @@ Abres la app y ves qué tiempo hace en tu ciudad en un paisaje de píxeles que c
 - Y también: paisajes según el lugar, con Cala siempre presente. Son diecisiete: cala, ciudad, montaña, campo, desierto, selva, norte, trópico, sabana, arrozales, hielo, viñedo, bosque, atlántico, estepa, altiplano y canales (F22 de `FUNCIONES.md`).
 - Y también: cincuenta ciudades con fondo propio, que se puede apagar en los ajustes (petición del usuario, 28 y 29-12-2026; F34 de `FUNCIONES.md`).
 - Y también: los widgets del tiempo, el reloj y el gato pueden quedarse en una ciudad distinta de la de la app (F23 de `FUNCIONES.md`).
-- Y también: el paisaje como fondo de pantalla, el que cambia solo con la hora y el tiempo o uno a gusto de cada cual, animado o quieto (F24 de `FUNCIONES.md`).
+- Y también: el paisaje como fondo de pantalla, el que cambia solo con la hora y el tiempo o uno a gusto de cada cual, que también puede seguir la hora y el tiempo reales, animado o quieto (F24 de `FUNCIONES.md`).
 - Y también: avisos de lo destacado del tiempo, en el mismo ajuste que los de lluvia (F30 de `FUNCIONES.md`).
 - Y también: resumen del día, avisos de aire, sol fuerte y polen, y horario de los avisos a elegir (F31 de `FUNCIONES.md`; petición del usuario, 28-12-2026).
 - Y también: pantalla LCD, toda la app en un gris verdoso para descansar la vista, y ajustes ordenados por temas (F32 y F19 de `FUNCIONES.md`; petición del usuario, 28-12-2026).

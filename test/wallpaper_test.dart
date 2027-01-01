@@ -50,12 +50,26 @@ void main() {
     addTearDown(() => folder.deleteSync(recursive: true));
     final store = WallpaperLookStore(() async => folder);
     expect(await store.read(), WallpaperLookStore.none);
-    await store.write((moving: true, own: _scene), Uint8List(3));
-    expect(await store.read(), (moving: true, own: _scene));
+    await store.write((moving: true, own: _scene, linked: null), Uint8List(3));
+    expect(await store.read(), (moving: true, own: _scene, linked: null));
     expect(File('${folder.path}/wallpaper_own.png').lengthSync(), 3);
     // El que cambia solo no arrastra la escena de antes.
-    await store.write((moving: true, own: null));
-    expect(await store.read(), (moving: true, own: null));
+    await store.write((moving: true, own: null, linked: null));
+    expect(await store.read(), (moving: true, own: null, linked: null));
+    for (final decor in <(Feast?,)?>[null, (null,), (Feast.halloween,)]) {
+      final look = (
+        moving: false,
+        own: null,
+        linked: (
+          land: LandscapeChoice.rice,
+          people: 2,
+          season: Season.autumn,
+          decor: decor,
+        ),
+      );
+      await store.write(look);
+      expect(await store.read(), look);
+    }
     File('${folder.path}/wallpaper.json').writeAsStringSync('{"moving":');
     expect(await store.read(), WallpaperLookStore.none);
   });
@@ -98,6 +112,28 @@ void main() {
     expect(now!.hour, 18);
     expect(now.temperature, isNull);
     expect(until, DateTime.utc(2026, 12, 23, 18));
+    // Con otro paisaje, la hora y el tiempo siguen siendo los de verdad.
+    final (other, end) = sceneAt(
+      f,
+      DateTime.utc(2026, 12, 23, 17, 40),
+      festive: true,
+      landscape: LandscapeChoice.auto,
+      design: (
+        land: LandscapeChoice.vineyard,
+        people: 2,
+        season: Season.autumn,
+        decor: (null,),
+      ),
+    );
+    expect(end, until);
+    expect(other!.land.kind, LandKind.vineyard);
+    expect((other.land.size, other.land.season), (2, Season.autumn));
+    expect(now.feast, isNotNull);
+    expect(other.feast, isNull);
+    expect(
+      (other.hour, other.sky, other.celsius, other.moonPhase, other.sunset),
+      (now.hour, now.sky, now.celsius, now.moonPhase, now.sunset),
+    );
     final (later, _) = at(DateTime.utc(2027, 2, 1, 17, 40));
     expect(later!.hour, 18);
   });

@@ -149,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         unawaited(ref.read(weatherNoticeOnProvider.notifier).refresh());
         unawaited(ref.read(weatherAlertsOnProvider.notifier).refresh());
         unawaited(ref.read(followHereProvider.notifier).refresh());
-        unawaited(ref.read(batteryStateProvider.notifier).refresh());
+        unawaited(ref.read(batterySavingProvider.notifier).refresh());
         unawaited(ref.read(updateProvider.notifier).check());
         unawaited(_refreshDiary());
       },

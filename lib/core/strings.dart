@@ -750,14 +750,12 @@ class Strings {
   String get gustsOf => _t('rachas de ', 'gusts of ');
 
   // Ahorro de batería.
-  String get battery => _t('Que lleguen a su hora', 'So they arrive on time');
+  String get battery => _t('Ahorro de batería', 'Battery saver');
   String get batteryNote => _t(
-    'Android frena a Cala para ahorrar batería, y los avisos y el tiempo de '
-        'fuera de la app pueden llegar tarde. Para quitarle ese ahorro, abre '
-        'sus ajustes, entra en «Batería» y elige «Sin restricciones».',
-    'Android holds Cala back to save battery, so alerts and the weather outside '
-        'the app may arrive late. To lift that, open its settings, go to '
-        '“Battery” and choose “Unrestricted”.',
+    'El ahorro de batería del móvil está encendido: los widgets, el fondo y '
+        'los avisos pueden ir con retraso hasta que lo apagues.',
+    'Your phone\'s battery saver is on: widgets, the wallpaper and alerts may '
+        'run late until you turn it off.',
   );
   String get wallpaperSaving => _t(
     'El ahorro de batería del móvil está encendido: el fondo se queda quieto '
@@ -1019,6 +1017,8 @@ class Strings {
     'Every hour, with the light and weather of the city you view in Cala. '
         'What you see is a sample day, sped up.',
   );
+  String get wallpaperLinked =>
+      _t('Con la hora y el tiempo reales', 'With the real time and weather');
   String get wallpaperMoving => _t('Animado', 'Moving');
   String get wallpaperQuiet => _t('Quieto', 'Still');
   String get wallpaperMovingText => _t(

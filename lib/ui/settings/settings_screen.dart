@@ -142,19 +142,13 @@ class _LandscapeCard extends ConsumerWidget {
   }
 }
 
-/// Solo si hay algo encendido que Android pueda retrasar para ahorrar batería.
+/// Solo con el ahorro de batería del móvil encendido: frena los widgets y los avisos.
 class _BatteryCard extends ConsumerWidget {
   const _BatteryCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final on = [
-      weatherNoticeOnProvider,
-      weatherAlertsOnProvider,
-    ].map((p) => ref.watch(p).on).toList().contains(true);
-    if (!on || !ref.watch(batteryStateProvider).held) {
-      return const SizedBox.shrink();
-    }
+    if (!ref.watch(batterySavingProvider)) return const SizedBox.shrink();
     return PixelCard(
       icon: clockBitmap,
       title: tr.battery,
@@ -163,9 +157,9 @@ class _BatteryCard extends ConsumerWidget {
         children: [
           PageText(tr.batteryNote),
           PixelButton(
-            tr.openAppSettings,
+            tr.openSaver,
             framed: true,
-            onPressed: ref.read(locationProvider).openAppSettings,
+            onPressed: ref.read(batteryProvider).openSaver,
           ),
         ],
       ),

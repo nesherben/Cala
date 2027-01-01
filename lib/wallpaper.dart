@@ -83,7 +83,13 @@ class LiveWallpaper {
 
   /// La escena propia o, si no, de dónde sale la de cada hora.
   SceneParams? _own;
-  ({Forecast forecast, bool festive, LandscapeChoice land})? _source;
+  ({
+    Forecast forecast,
+    bool festive,
+    LandscapeChoice land,
+    WallpaperDesign? design,
+  })?
+  _source;
 
   /// La de ahora y hasta cuándo vale.
   SceneParams? _scene;
@@ -108,7 +114,7 @@ class LiveWallpaper {
   Future<void> reload() async {
     lcd = await _lcd.read();
     townsOn = await _towns.read();
-    final own = (await _look.read()).own;
+    final look = await _look.read(), own = look.own;
     final stored = own == null ? await _places.read() : null;
     final forecast = stored == null
         ? null
@@ -119,6 +125,7 @@ class LiveWallpaper {
             forecast: forecast,
             festive: await _festive.read(),
             land: await _landscape.read(),
+            design: look.linked,
           );
     _own = own;
     _until = null;
@@ -154,6 +161,7 @@ class LiveWallpaper {
         now,
         festive: source.festive,
         landscape: source.land,
+        design: source.design,
       );
       _scene = scene;
       _until = end;
@@ -169,6 +177,7 @@ class LiveWallpaper {
   DateTime now, {
   required bool festive,
   required LandscapeChoice landscape,
+  WallpaperDesign? design,
 }) {
   final city = CityTime(f.place.timezone);
   SceneParams? scene;
@@ -179,7 +188,7 @@ class LiveWallpaper {
       if (slot.point == null || passed.isNegative) continue;
       final inside = passed.inMilliseconds % Duration.millisecondsPerDay;
       if (inside >= Duration.millisecondsPerHour) continue;
-      scene = sceneFor(
+      final real = sceneFor(
         city,
         f.place,
         day,
@@ -187,6 +196,7 @@ class LiveWallpaper {
         feast: festive ? feastAt(city, f.place, day) : null,
         land: landscapeOf(f, landscape, day.date),
       ).bare;
+      scene = design == null ? real : designedScene(real, f, day.date, design);
       end = now.add(
         Duration(milliseconds: Duration.millisecondsPerHour - inside),
       );

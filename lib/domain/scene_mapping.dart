@@ -64,6 +64,32 @@ SceneParams sceneFor(
   );
 }
 
+/// Lo elegido para un fondo a gusto que sigue la hora y el tiempo de verdad. Lo que va a
+/// `null` se queda como en la aplicación; en [decor], `(null,)` es sin adornos.
+typedef WallpaperDesign = ({
+  LandscapeChoice? land,
+  int? people,
+  Season? season,
+  (Feast?,)? decor,
+});
+
+/// La escena [base], de la previsión [f] y el día [date], con el paisaje de [d].
+SceneParams designedScene(
+  SceneParams base,
+  Forecast f,
+  DateTime date,
+  WallpaperDesign d,
+) {
+  final choice = d.land;
+  final land = choice == null ? base.land : landscapeOf(f, choice, date);
+  return dreamScene(
+    base.bare,
+    land: land.dressed(size: d.people, season: d.season),
+    feast: d.decor?.$1,
+    festive: d.decor == null,
+  );
+}
+
 /// La escena [base] con lo que se elija a mano; lo demás se queda como estaba.
 SceneParams dreamScene(
   SceneParams base, {

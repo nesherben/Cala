@@ -22,12 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Arreglado: al cambiar de ciudad y salir enseguida de Cala, los widgets se quedaban con la anterior.\n"
-    "El gato y los demás widgets se reparan solos si les falta una imagen, también cuando falla el servicio del tiempo.\n"
-    "La notificación del tiempo vuelve al reiniciar el móvil.",
-    "en-US": "Fixed: after changing city and leaving Cala right away, widgets stayed on the previous one.\n"
-    "The cat and the other widgets repair themselves if an image is missing, even when the weather service fails.\n"
-    "The weather notification comes back after restarting the phone.",
+    "es-ES": "Fondo de pantalla a tu gusto: un interruptor nuevo para que lleve tu paisaje con la hora y el tiempo reales de tu ciudad.\n"
+    "El aviso de batería solo sale si el ahorro del móvil está encendido, y te lleva a apagarlo.",
+    "en-US": "Make-your-own wallpaper: a new switch keeps your scenery with the real time and weather of your city.\n"
+    "The battery notice only shows when your phone's battery saver is on, and takes you to turn it off.",
 }
 
 

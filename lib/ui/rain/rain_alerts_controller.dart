@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/battery.dart';
 import '../../domain/alert_plan.dart';
 import '../providers.dart';
 
@@ -22,20 +21,20 @@ final followHereProvider = NotifierProvider<NotifyController, NotifyState>(
   FollowHereController.new,
 );
 
-/// Si el ahorro de batería estorba. Se vuelve a mirar al volver a la aplicación.
-final batteryStateProvider = NotifierProvider<BatteryController, BatteryState>(
+/// Si el móvil está ahorrando batería. Se vuelve a mirar al volver a la aplicación.
+final batterySavingProvider = NotifierProvider<BatteryController, bool>(
   BatteryController.new,
 );
 
-class BatteryController extends Notifier<BatteryState> {
+class BatteryController extends Notifier<bool> {
   @override
-  BatteryState build() {
+  bool build() {
     unawaited(refresh());
-    return (held: false, saving: false);
+    return false;
   }
 
   Future<void> refresh() async {
-    final now = await ref.read(batteryProvider).read();
+    final now = await ref.read(batteryProvider).saving();
     if (ref.mounted) state = now;
   }
 }

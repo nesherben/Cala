@@ -56,15 +56,6 @@ object Background {
         plan(context)
     }
 
-    /** Si Android frena a Cala con la app cerrada, y si todo el móvil está ahorrando. */
-    private fun battery(context: Context): Map<String, Boolean> {
-        val power = context.getSystemService(PowerManager::class.java)
-        return mapOf(
-            "held" to !power.isIgnoringBatteryOptimizations(context.packageName),
-            "saving" to power.isPowerSaveMode,
-        )
-    }
-
     /** Con el permiso quitado en los ajustes, los avisos cuentan como apagados. */
     fun canNotify(context: Context): Boolean {
         val asked = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -241,7 +232,8 @@ object Background {
                 showRain(context, call)
                 result.success(null)
             }
-            "battery" -> result.success(battery(context))
+            "batterySaving" ->
+                result.success(context.getSystemService(PowerManager::class.java).isPowerSaveMode)
             "weatherAlerts" -> result.success(alertsOn(context))
             "lastWeatherNews" -> result.success(prefs(context).getString("lastNews", null))
             "alertPlan" -> result.success(prefs(context).getString("plan", null))
