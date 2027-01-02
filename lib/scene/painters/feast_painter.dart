@@ -224,7 +224,7 @@ void paintFeastShore(ToneBuffer b, SceneState s, Noise noise, double seconds) {
   final shine = _shine(b, s);
   final hy = b.horizon;
   double base(double at, double w, double drop) =>
-      ground(b, noise, at * b.span + w * k / 2) + drop * k;
+      houseBase(b, noise, at * b.span, w * k, drop);
 
   if (s.has(Decor.bulbs)) {
     var i = 0;

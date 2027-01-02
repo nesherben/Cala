@@ -15,6 +15,18 @@ const wall = (.96, .56), wallSide = (.76, .3);
 /// Sitio de una casa: esquina, ancho, alto y suelo.
 typedef Plot = (double, double, double, double, double);
 
+/// De qué es la muralla de una ciudadela, con el tono del muro y el del torreón.
+enum _Wall {
+  stone((.7, .36), (.88, .46)),
+  blocks((.66, .34), (.84, .44)),
+  mud((.62, .32), (.84, .44)),
+  logs((.6, .3), (.76, .38)),
+  tiled((.78, .4), (.92, .48));
+
+  const _Wall(this.wall, this.tower);
+  final Shade wall, tower;
+}
+
 /// Lo que comparten todos los paisajes: roca, árboles y casas, con su relieve.
 class LandBrush {
   LandBrush(this.b, this.noise) : k = b.unit, hy = b.horizon;
@@ -510,20 +522,24 @@ class LandBrush {
       }
     }
     if (!green || k < .6) return;
-    for (final (at, r) in [(x - 1.4 * k, 1.5), (x + w + .6 * k, 2.1)]) {
-      final wide = r * k * (.8 + noise.at(at.round() * 13, 7) * .5);
-      for (var j = -wide; j <= wide * .6; j++) {
-        for (var i = -wide * 1.3; i <= wide * 1.3; i++) {
-          final n = noise.at(((at + i) * 9).round(), ((j + 40) * 11).round());
-          if (i * i / 1.7 + j * j > wide * wide * (.6 + n * .5)) continue;
-          put(
-            at + i,
-            y0 + j,
-            j < -wide * .2 && i < wide * .4 ? (.38, .17) : (.22, .1),
-            nx: i / wide * .12,
-            ny: .04,
-          );
-        }
+    _clump(x - 1.4 * k, y0, 1.5);
+    _clump(x + w + .6 * k, y0, 2.1);
+  }
+
+  /// Una mata de radio [r] con el pie en [y0].
+  void _clump(double at, int y0, double r) {
+    final wide = r * k * (.8 + noise.at(at.round() * 13, 7) * .5);
+    for (var j = -wide; j <= wide * .6; j++) {
+      for (var i = -wide * 1.3; i <= wide * 1.3; i++) {
+        final n = noise.at(((at + i) * 9).round(), ((j + 40) * 11).round());
+        if (i * i / 1.7 + j * j > wide * wide * (.6 + n * .5)) continue;
+        put(
+          at + i,
+          y0 + j,
+          j < -wide * .2 && i < wide * .4 ? (.38, .17) : (.22, .1),
+          nx: i / wide * .12,
+          ny: .04,
+        );
       }
     }
   }
@@ -795,7 +811,7 @@ class LandBrush {
     final (at, drop, w0, h0, kind) = house;
     final w = (w0 * k).roundToDouble(), h = (h0 * k).roundToDouble();
     final x = (at * b.span).roundToDouble();
-    final base = (floor(x + w / 2) + drop * k).roundToDouble(), y = base - h;
+    final base = houseBase(b, noise, x, w, drop).roundToDouble(), y = base - h;
     final place = (x, y, w, h, base);
     if (k < .6 && const {0, 1, 2, 5, 6, 7}.contains(kind)) {
       return _tinyHouse((x + w / 2).round(), kind);
@@ -874,66 +890,164 @@ class LandBrush {
   }
 
   /// Las casas del lugar. En los formatos pequeños, una por bancal: más se amontonan. La
-  /// ciudadela lleva la muralla por delante y, en la cala, casas bajas entre el muro y la roca.
+  /// ciudadela lleva además la muralla.
   void town() {
-    final roomy = k >= .6;
     for (final (h, always) in housesOf(b.land)) {
-      if (roomy || always) house(h);
+      if (k >= .6 || always) house(h);
     }
-    if (isCitadel(b.land)) {
-      if (b.land.kind == LandKind.cove && roomy) {
-        for (final (at, w, kind) in const [
-          (.575, 12.0, 0),
-          (.64, 11.0, 5),
-          (.76, 12.0, 0),
-        ]) {
-          final up = cliffHeight(b, noise, at * b.span) / k;
-          house((at, (up - 11).roundToDouble(), w, 9, kind));
-        }
-      }
-      _rampart();
-    }
+    if (isCitadel(b.land)) _rampart();
   }
 
-  /// La muralla: baja, junto al agua y por delante de todo. Así ninguna almena asoma sobre
-  /// un tejado, que parecían picos de las casas.
-  ///
-  /// Manda sobre el pueblo: el muro es tan alto como una casa y los torreones, más. Acaba en
-  /// el último de ellos.
+  /// La muralla: a la derecha del pueblo, sube la colina en escalera. Los tramos son llanos y
+  /// desiguales: se cortan donde la ladera sube. Queda por debajo de las casas, para que se vea
+  /// sin taparlas, y cada tramo llega hasta el pie del anterior, así que no hay ninguno suelto.
   void _rampart() {
-    final tiny = k < .6;
-    final tooth = tiny ? 1 : (2 * k).round();
-    final high = tiny ? 4 : (12 * k).round(),
-        wide = tiny ? 4 : (12 * k).round();
-    const towers = [.505, .685, .865];
-    final from = (towers.first * b.span).round();
-    _curtain(from, (towers.last * b.span).round(), high, tooth, (.7, .36));
-    for (final at in towers) {
-      final x = (at * b.span).round();
-      final tall = high + (tiny ? 2 : (7 * k).round());
-      _curtain(x, x + wide, tall, tooth, (.88, .46), round: true);
+    final tiny = k < .6, make = _wallOf(b.land.kind);
+    final most = tiny ? 4.0 : 16 * k, least = tiny ? 2.0 : 6 * k;
+    // El pie de las casas que tiene encima.
+    final homes = [
+      for (final ((at, drop, w, _, _), always) in housesOf(b.land))
+        if (!tiny || always)
+          (
+            from: at * b.span - 2 * k,
+            to: at * b.span + (w + 2) * k,
+            foot: houseBase(b, noise, at * b.span, w * k, drop),
+          ),
+    ];
+    // Hasta dónde puede subir en una columna.
+    double crest(int x) {
+      final up = cliffHeight(b, noise, x.toDouble());
+      double y = hy - math.min(up * .66, up - 5 * k);
+      for (final h in homes) {
+        if (x >= h.from && x <= h.to) y = math.max(y, h.foot + 3 * k);
+      }
+      return math.min(y, hy.toDouble() - least);
+    }
+
+    bool free(num from, num to) =>
+        homes.every((h) => to < h.from || from > h.to);
+
+    final thick = tiny ? 4 : (10 * k).round();
+    var x0 = (.755 * b.span).round(), foot = 0, last = -b.width;
+    while (x0 < b.width) {
+      var x1 = x0, high = crest(x0), low = high;
+      while (x1 < b.width && x1 - x0 < 24 * k) {
+        final y = crest(x1);
+        final over = math.max(low, y) - math.min(high, y) > 4 * k;
+        if (over && x1 - x0 >= 8 * k) break;
+        high = math.min(high, y);
+        low = math.max(low, y);
+        x1++;
+      }
+      // Lo que sobra al final no da para otro tramo.
+      if (b.width - x1 < 6 * k) x1 = b.width;
+      final top = low.round(), end = math.min(hy, (low + most).round());
+      _curtain(x0, x1, top, end, make);
+      final tower = last < 0 || x0 - last >= 20 * k && free(x0, x0 + thick);
+      if (tower) {
+        final up = tiny ? 1 : (5 * k).round();
+        final to = math.min(hy, math.max(foot, end + (tiny ? 0 : k.round())));
+        _curtain(x0, x0 + thick, top - up, to, make, tower: true);
+        // Las matas tapan la junta con el suelo; en lo seco, no.
+        if (!tiny && make != _Wall.mud) {
+          _clump(x0 - .6 * k, _rootOf(x0, top, to, make), 1.7);
+          _clump(x0 + thick + k, _rootOf(x0 + thick, top, to, make), 2.3);
+        }
+        last = x0;
+      } else if (foot > end) {
+        // El escalón, macizo.
+        _curtain(x0, x0 + math.max(2, (4 * k).round()), top, foot, make);
+      }
+      foot = end;
+      x0 = x1;
     }
   }
 
-  /// Un lienzo almenado de [high] filas sobre el agua; el torreón se apaga hacia la derecha.
+  /// De qué es la muralla en cada paisaje.
+  _Wall _wallOf(LandKind kind) => switch (kind) {
+    LandKind.north || LandKind.forest || LandKind.jungle => _Wall.logs,
+    LandKind.desert || LandKind.savanna || LandKind.steppe => _Wall.mud,
+    LandKind.plateau => _Wall.blocks,
+    LandKind.rice => _Wall.tiled,
+    _ => _Wall.stone,
+  };
+
+  /// Fila en la que el terreno tapa el muro: sube y baja a trozos, así que el pie nunca es
+  /// una línea recta. En lo seco, la arena se amontona en lomas suaves.
+  int _rootOf(int x, int top, int end, _Wall make) {
+    if (k < .6) return end;
+    final soft = noise.soft(x * 2.2 / k, 210);
+    final rough = make == _Wall.mud
+        ? 0.0
+        : noise.at((x / (2 * k)).floor() * 7, 211) * 3 * k;
+    final bite = ((soft - .25) * 15 * k + rough).clamp(0.0, (end - top) * .5);
+    return end - bite.round();
+  }
+
+  /// Un lienzo de [top] a [end]; el torreón es más claro y se apaga hacia la derecha.
   void _curtain(
     int x0,
     int x1,
-    int high,
-    int tooth,
-    Shade stone, {
-    bool round = false,
+    int top,
+    int end,
+    _Wall make, {
+    bool tower = false,
   }) {
-    final top = (hy - high).round();
-    for (var x = x0; x < x1; x++) {
-      final up = ((x - x0) ~/ tooth).isEven ? tooth : 0;
-      final turn = round ? math.max(0.0, (x - x0) / (x1 - x0) - .4) * .8 : 0.0;
-      for (var y = top - up; y < hy; y++) {
-        final low = ((y - top) / high).clamp(0.0, 1.0);
-        final sill =
-            y >= top + tooth && y < top + tooth + math.max(1, k.round());
-        final dim = turn + low * .24 + (sill ? .26 : 0);
-        put(x, y, (stone.$1 - dim, math.max(.08, stone.$2 - dim * .6)));
+    final tiny = k < .6, tooth = tiny ? 1 : math.max(1, (2 * k).round());
+    final line = math.max(1, k.round()), high = math.max(1, end - top);
+    final stone = tower ? make.tower : make.wall;
+    // El alero de tejas sobresale a los lados del torreón.
+    final eaves = make == _Wall.tiled && tower && !tiny ? line : 0;
+    for (var x = x0 - eaves; x < x1 + eaves; x++) {
+      final i = x - x0;
+      final up = switch (make) {
+        // Troncos en punta, de tres en tres.
+        _Wall.logs => tiny ? i % 2 : (i % (3 * line) ~/ line == 1 ? line : 0),
+        // El barro, con almenas anchas y separadas.
+        _Wall.mud => i % (tooth * 3) < tooth ? tooth : 0,
+        _Wall.tiled || _Wall.blocks => 0,
+        _Wall.stone => (i ~/ tooth).isEven ? tooth : 0,
+      };
+      final turn = tower ? math.max(0.0, i / (x1 - x0) - .4) * .8 : 0.0;
+      final root = _rootOf(x, top, end, make);
+      for (var y = top - up; y < root; y++) {
+        final down = y - top, low = (down / high).clamp(0.0, 1.0);
+        var dim = turn + low * .24;
+        // El tejadillo del torreón, más alto.
+        final tiles = (tower && !tiny ? 4 : 2) * line;
+        switch (make) {
+          case _Wall.stone || _Wall.mud:
+            // La sombra bajo las almenas.
+            if (down >= tooth && down < tooth + line) dim += .26;
+          case _Wall.logs:
+            // La junta entre troncos y el travesaño que los ata.
+            if (!tiny && i % (3 * line) ~/ line == 2) dim += .36;
+            if (down >= 3 * line && down < 4 * line) dim += .16;
+          case _Wall.blocks:
+            // Sillares grandes, a soga, con el remate a la luz.
+            final row = down ~/ (4 * line);
+            final joint =
+                down % (4 * line) >= 3 * line ||
+                (i + row * 3 * line) % (6 * line) < line;
+            if (!tiny && joint && down >= line) dim += .24;
+            if (down < line) dim -= .16;
+          case _Wall.tiled:
+            if (down < tiles) {
+              // El tejadillo, con la cumbrera clara.
+              put(x, y, down < line ? const (.4, .2) : const (.2, .09));
+              continue;
+            }
+            if (i < 0 || x >= x1) continue;
+        }
+        put(x, y, (
+          (stone.$1 - dim).clamp(.06, 1),
+          math.max(.08, stone.$2 - dim * .6),
+        ));
+      }
+      if (tiny) continue;
+      // La sombra con la que apoya.
+      for (var j = 0; j < 2 * line; j++) {
+        b.dim(x, root + j, .24 * (1 - j / (2 * line)));
       }
     }
   }
@@ -942,7 +1056,12 @@ class LandBrush {
   void _tinyHouse(int cx, int kind) {
     final flat = kind == 0 || kind == 5, wide = k < .42 ? 6 : 8;
     final tall = k < .42 ? 3 : 4, lit = wide ~/ 2 + 1;
-    final x = cx - wide ~/ 2, base = floor(cx.toDouble()).round() + 1;
+    final x = cx - wide ~/ 2;
+    // Hasta el punto más bajo de su trozo de ladera, para que no quede una esquina en el aire.
+    var base = 0;
+    for (var i = x; i < x + wide; i++) {
+      base = math.max(base, floor(i.toDouble()).round() + 1);
+    }
     final y = base - tall;
     rect(x, y, lit, tall, wall);
     rect(x + lit, y, wide - lit, tall, wallSide);

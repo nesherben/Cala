@@ -410,7 +410,7 @@ Elegidos por el usuario el 24-12-2026.
 |---|---|---|
 | Aldea | Menos de 1.000 | Dos casas sueltas; en la cala, sin ermita |
 | Pueblo | De 1.000 a 20.000 | El de hoy, con su iglesia, molino o faro |
-| Ciudadela | De 20.000 a 100.000 | Las casas del pueblo tras una muralla de tres torreones junto al agua, por delante de todo: el muro es tan alto como una casa, y los torreones, más. En la cala, además, casas entre el muro y la roca (petición del usuario, 27-12-2026) |
+| Ciudadela | De 20.000 a 100.000 | Las casas del pueblo y, a su derecha, una muralla que sube la colina en escalera sin tapar ninguna, de piedra, troncos, barro, sillares o con tejadillo según el paisaje (petición del usuario, 2-1-2027; antes cruzaba por delante de las casas) |
 | Urbe | De 100.000 a 1.000.000 | Paisaje de ciudad, con edificios medianos |
 | Gran capital | Más de 1.000.000 | Paisaje de ciudad, con rascacielos |
 

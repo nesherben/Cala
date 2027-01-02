@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../domain/landscape.dart';
 import '../noise.dart';
 import '../scene_params.dart';
@@ -110,6 +112,20 @@ double ground(ToneBuffer b, Noise noise, double x) =>
     b.horizon - cliffHeight(b, noise, x);
 
 typedef House = ((double, double, double, double, int), bool);
+
+/// Fila en la que se apoya una casa que empieza en [x] y mide [w], las dos en píxeles. Baja
+/// [drop] desde el suelo de su centro y, si aun así una esquina quedase en el aire, hasta
+/// pisar el punto más bajo de la ladera. La usan la casa, el humo y los adornos.
+double houseBase(ToneBuffer b, Noise noise, double x, double w, double drop) {
+  final base = ground(b, noise, x + w / 2) + drop * b.unit;
+  // El muelle de la ciudad es llano: las de detrás van más arriba a propósito.
+  if (b.land.kind == LandKind.city) return base;
+  var low = base;
+  for (var i = 0.0; i <= w; i++) {
+    low = math.max(low, ground(b, noise, x + i) + b.unit);
+  }
+  return low;
+}
 
 /// Las casas de la cala: sitio, bajada, ancho, alto y forma, y si salen también en los formatos
 /// pequeños. En cada bancal, una grande delante y otra más pequeña detrás, a su derecha.

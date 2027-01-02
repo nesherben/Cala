@@ -28,7 +28,7 @@ void paintSmoke(ToneBuffer b, SceneState s, Noise noise, double seconds) {
     final (at, drop, w, _, _) = house;
     final (dx, up) = chimneyOf(house);
     final x0 = at * b.span + dx * k;
-    final y0 = ground(b, noise, at * b.span + w * k / 2) + (drop - up) * k;
+    final y0 = houseBase(b, noise, at * b.span, w * k, drop) - up * k;
     for (var q = 0; q < 9; q++) {
       final age = (q / 9 + seconds * .11 + i * .37) % 1;
       final r = (.9 + age * 2.6) * k;

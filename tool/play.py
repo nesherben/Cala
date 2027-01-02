@@ -22,10 +22,10 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Más fluido: el fondo de pantalla animado se mueve con el doble de imágenes por segundo y sin gastar más.\n"
-    "Elegir hora, tiempo y paisaje en «Fondo de pantalla» va más suave, y dibujar el paisaje cuesta menos de la mitad.",
-    "en-US": "Smoother: the moving wallpaper now shows twice as many frames per second without using more battery.\n"
-    "Picking the hour, weather and scenery in Wallpaper is smoother, and drawing the landscape takes less than half the work.",
+    "es-ES": "Paisajes repasados: las casas ya pisan bien la ladera, sin esquinas en el aire.\n"
+    "La muralla de las ciudades medianas ya no tapa las casas: sube la colina en escalera y cambia con el paisaje, de piedra, troncos, barro, sillares o tejadillo.",
+    "en-US": "Landscapes polished: houses now sit properly on the hillside, with no corners in the air.\n"
+    "The wall around mid-sized towns no longer hides the houses: it climbs the hill in steps and changes with the scenery: stone, logs, mud, large blocks or a tiled top.",
 }
 
 

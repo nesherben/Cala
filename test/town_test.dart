@@ -1,5 +1,8 @@
 import 'package:cala/domain/landscape.dart';
+import 'package:cala/scene/painters/land_painter.dart';
 import 'package:cala/scene/painters/land_plan.dart';
+import 'package:cala/scene/scenery.dart';
+import 'package:cala/scene/tone_buffer.dart';
 import 'package:cala/domain/feast.dart';
 import 'package:cala/domain/sky_kind.dart';
 import 'package:cala/scene/scene_engine.dart';
@@ -28,6 +31,59 @@ void main() {
             land: Landscape(LandKind.city, size: 4, coast: true, town: t),
           ),
         );
+      }
+    }
+  });
+
+  test('ninguna casa de la ladera queda en el aire', () {
+    final noise = Scenery().noise;
+    for (final (w, h) in const [
+      (150, 64),
+      (110, 130),
+      (216, 278),
+      (411, 300),
+    ]) {
+      for (final kind in LandKind.values) {
+        // El muelle de la ciudad es llano, y las de detrás van más arriba a propósito.
+        if (kind == LandKind.city) continue;
+        final b = ToneBuffer(w, h, land: Landscape(kind, size: 2));
+        for (final ((at, drop, wide, _, _), _) in housesOf(b.land)) {
+          final x = at * b.span, size = wide * b.unit;
+          final base = houseBase(b, noise, x, size, drop);
+          for (var i = 0.0; i <= size; i++) {
+            expect(
+              ground(b, noise, x + i),
+              lessThanOrEqualTo(base),
+              reason: '${kind.name}, $w×$h, casa en $at',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('la muralla no tapa ninguna casa', () {
+    final noise = Scenery().noise;
+    for (final kind in LandKind.values) {
+      if (!isCitadel(Landscape(kind, size: 2))) continue;
+      final town = Landscape(kind, coast: kind == LandKind.cove);
+      final walled = town.dressed(size: 2);
+      final a = landRelief(ToneBuffer(216, 278, land: town), noise);
+      final c = landRelief(ToneBuffer(216, 278, land: walled), noise);
+      var wall = 0;
+      for (var i = 0; i < a.tones.length; i++) {
+        if (a.tones[i] != c.tones[i]) wall++;
+      }
+      expect(wall, greaterThan(200), reason: '${kind.name} sin muralla');
+      for (final ((at, drop, w, h, _), _) in housesOf(walled)) {
+        final x = (at * a.span).round(),
+            base = houseBase(a, noise, at * a.span, w * a.unit, drop).round();
+        for (var y = base - (h * a.unit).round(); y < base - 1; y++) {
+          for (var i = x; i < x + w * a.unit; i++) {
+            final p = y * a.width + i;
+            expect(c.tones[p], a.tones[p], reason: '${kind.name}, casa en $at');
+          }
+        }
       }
     }
   });
