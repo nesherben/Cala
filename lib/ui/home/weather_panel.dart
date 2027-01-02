@@ -527,8 +527,8 @@ class _DayRowState extends State<_DayRow> {
         return Stack(
           children: [
             ?row,
-            for (final (way, more) in [(-1, at > 4), (1, at < _end - 4)])
-              if (more)
+            for (final (way, left) in [(-1, at), (1, _end - at)])
+              if (left > .5)
                 Positioned(
                   left: way < 0 ? 0 : null,
                   right: way > 0 ? 0 : null,
@@ -541,6 +541,8 @@ class _DayRowState extends State<_DayRow> {
                       painter: _EdgeShade(
                         SceneTheme.of(context).dim,
                         way,
+                        // Salen poco a poco: del todo, a algo más de medio día del final.
+                        math.min(1, left / 48),
                         MediaQuery.devicePixelRatioOf(context),
                       ),
                     ),
@@ -740,10 +742,13 @@ class FailureNotice extends ConsumerWidget {
 /// dentro, y también arriba y abajo para no acabar en seco. [way] es −1 a la izquierda y 1 a la
 /// derecha.
 class _EdgeShade extends CustomPainter {
-  const _EdgeShade(this.color, this.way, this.density);
+  const _EdgeShade(this.color, this.way, this.strength, this.density);
 
   final Color color;
   final int way;
+
+  /// De 0, ningún punto, a 1.
+  final double strength;
   final double density;
 
   static const _bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -760,7 +765,7 @@ class _EdgeShade extends CustomPainter {
       final x = way < 0 ? i * dot : size.width - (i + 1) * dot;
       for (var j = 0; j < rows; j++) {
         final ends = math.min(1.0, (math.min(j, rows - 1 - j) + 1) / 9);
-        final full = .75 * (1 - i / columns) * ends;
+        final full = .75 * strength * (1 - i / columns) * ends;
         if (full <= (_bayer[j % 4 * 4 + i % 4] + .5) / 16) continue;
         canvas.drawRect(Rect.fromLTWH(x, j * dot, dot, dot), paint);
       }
@@ -769,5 +774,8 @@ class _EdgeShade extends CustomPainter {
 
   @override
   bool shouldRepaint(_EdgeShade old) =>
-      old.color != color || old.way != way || old.density != density;
+      old.color != color ||
+      old.way != way ||
+      old.density != density ||
+      old.strength != strength;
 }

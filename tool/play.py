@@ -24,10 +24,10 @@ SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
     "es-ES": "En «Widgets», la lista de los que tienes puestos: toca uno para cambiarle la ciudad, y se actualiza en un par de segundos.\n"
     "Mantén pulsado el icono de Cala: buscar ciudad, diario, tus widgets y fondo de pantalla.\n"
-    "La fila de los días lleva puntos en los extremos mientras queden días por ver.",
+    "La fila de los días lleva puntos en los extremos mientras queden días por ver, y salen poco a poco al deslizar.",
     "en-US": "“Widgets” now lists the ones on your home screen: tap one to change its city, and it updates in a couple of seconds.\n"
     "Touch and hold the Cala icon: search for a city, diary, your widgets and wallpaper.\n"
-    "The row of days has dots at its ends while there are more days to see.",
+    "The row of days has dots at its ends while there are more days to see, and they come and go gradually.",
 }
 
 
