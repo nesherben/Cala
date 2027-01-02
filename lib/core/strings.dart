@@ -1,11 +1,11 @@
 import '../domain/air.dart';
+import '../domain/alert_plan.dart';
 import '../domain/backup.dart';
 import '../domain/diary.dart';
 import '../domain/feast.dart';
 import '../domain/forecast.dart';
 import '../domain/landscape.dart';
 import '../domain/wallpaper_spot.dart';
-import '../domain/alert_plan.dart';
 import '../domain/weather_news.dart';
 
 /// Quien firma la aplicación.
@@ -1111,12 +1111,19 @@ class Strings {
   );
 
   String get widgetCity => _t('Cada uno, su ciudad', 'A city for each');
-  String get widgetCityText => _t(
-    'Siguen a la ciudad que mires. Para dejar uno fijo en otra, mantén pulsado '
-        'el widget y toca su botón de ajustes.',
-    'They follow the city you are viewing. To keep one on another city, touch '
-        'and hold the widget and tap its settings button.',
-  );
+  String widgetCityText({required bool placed}) => placed
+      ? _t(
+          'Siguen a la ciudad que mires. Toca uno para dejarlo fijo en otra.',
+          'They follow the city you are viewing. Tap one to keep it on another.',
+        )
+      : _t(
+          'Siguen a la ciudad que mires. Cuando pongas uno, aquí podrás '
+              'dejarlo fijo en otra.',
+          'They follow the city you are viewing. Once you add one, you can '
+              'keep it on another city from here.',
+        );
+  String get widgetFollows => _t('la de la app', 'same as the app');
+  String get changeWidgetCity => _t('Cambiar la ciudad', 'Change the city');
 
   // Fuentes y privacidad.
   String get more => _t('Más', 'More');

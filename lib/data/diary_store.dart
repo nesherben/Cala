@@ -108,17 +108,3 @@ class DiaryStore {
     return done;
   }
 }
-
-/// Si se ha tocado el widget del diario para abrir la app.
-class DiaryLink {
-  static const _platform = MethodChannel('cala/platform');
-
-  /// Si se ha abierto desde ahí. Solo contesta una vez.
-  Future<bool> take() async {
-    try {
-      return await _platform.invokeMethod<bool>('diaryTouch') ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-}

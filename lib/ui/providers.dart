@@ -3,22 +3,21 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/trusted_client.dart';
-import '../data/battery.dart';
-import '../data/weather_alerts.dart';
-import '../data/back_gesture.dart';
 import '../data/air_quality_api.dart';
-import '../data/climate_api.dart';
+import '../data/app_link.dart';
 import '../data/app_version.dart';
+import '../data/back_gesture.dart';
 import '../data/backup_store.dart';
+import '../data/battery.dart';
+import '../data/climate_api.dart';
 import '../data/diary_file.dart';
 import '../data/diary_store.dart';
 import '../data/drive_backup.dart';
 import '../data/festive_store.dart';
-import '../data/landscape_store.dart';
-import '../data/lcd_store.dart';
-import '../data/towns_store.dart';
 import '../data/geocoding_api.dart';
 import '../data/image_sharer.dart';
+import '../data/landscape_store.dart';
+import '../data/lcd_store.dart';
 import '../data/location_service.dart';
 import '../data/marine_api.dart';
 import '../data/met_norway_api.dart';
@@ -27,15 +26,17 @@ import '../data/place_store.dart';
 import '../data/share_store.dart';
 import '../data/sound_player.dart';
 import '../data/sound_store.dart';
+import '../data/towns_store.dart';
 import '../data/units_store.dart';
 import '../data/updater.dart';
 import '../data/wallpaper.dart';
 import '../data/wallpaper_look.dart';
+import '../data/weather_alerts.dart';
 import '../data/weather_cache.dart';
 import '../data/weather_notice.dart';
 import '../data/weather_repository.dart';
-import '../data/widget_pinner.dart';
 import '../data/widget_cities.dart';
+import '../data/widget_pinner.dart';
 import '../data/widget_publisher.dart';
 
 /// Correo que MET Norway exige en cada petición. Se pasa al compilar:
@@ -98,7 +99,7 @@ final driveBackupProvider = Provider<DriveBackup?>(
 );
 final diaryFileProvider = Provider<DiaryFile>((_) => DiaryFile());
 final backupStoreProvider = Provider<BackupStore>((_) => BackupStore());
-final diaryLinkProvider = Provider<DiaryLink>((_) => DiaryLink());
+final appLinkProvider = Provider<AppLink>((_) => AppLink());
 final weatherAlertsProvider = Provider<WeatherAlerts>((_) => WeatherAlerts());
 final batteryProvider = Provider<Battery>((_) => Battery());
 final weatherNoticeProvider = Provider<WeatherNotice>((_) => WeatherNotice());
@@ -108,6 +109,11 @@ final soundPlayerProvider = Provider<SoundPlayer>((_) => SoundPlayer());
 final widgetPinnerProvider = Provider<WidgetPinner>((_) => WidgetPinner());
 final canAddWidgetsProvider = FutureProvider<bool>(
   (ref) => ref.watch(widgetPinnerProvider).canAdd(),
+);
+
+/// Se vuelve a mirar al volver a la aplicación.
+final placedWidgetsProvider = FutureProvider<List<PlacedWidget>>(
+  (ref) => ref.watch(widgetPinnerProvider).placed(),
 );
 
 final wallpaperProvider = Provider<Wallpaper>((_) => Wallpaper());

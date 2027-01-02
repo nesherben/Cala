@@ -68,6 +68,14 @@ class BackgroundRefresh {
     if (stored == null) return false;
     final here = await _moved(stored);
     if (here != null) stored = _with(stored, here);
+    final units = await _units.read() ?? _usualUnits;
+    final festive = await _festive.read(), landscape = await _landscape.read();
+    await _cities.preview(
+      stored.all,
+      units,
+      festive: festive,
+      landscape: landscape,
+    );
     final load = await _repository.load(stored.all[stored.active]);
     final failure = load.failure;
     // Sin datos nuevos no se cambia de sitio.
@@ -84,8 +92,6 @@ class BackgroundRefresh {
       await _cities.save(stored.all);
     }
     final forecast = load.forecast;
-    final units = await _units.read() ?? _usualUnits;
-    final festive = await _festive.read(), landscape = await _landscape.read();
     await _publisher.publish(
       forecast,
       units,

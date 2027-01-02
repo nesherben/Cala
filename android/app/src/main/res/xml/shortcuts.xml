@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo que sale al mantener pulsado el icono. Va en todos los alias. El valor es el nombre de la
+     pantalla en `app_link.dart`. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search"
+        android:icon="@drawable/shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search"
+        android:shortcutLongLabel="@string/shortcut_search_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.nesherben.cala"
+            android:targetClass="io.github.nesherben.cala.IconActivity">
+            <extra android:name="io.github.nesherben.cala.OPEN" android:value="search"/>
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="diary"
+        android:icon="@drawable/shortcut_diary"
+        android:shortcutShortLabel="@string/shortcut_diary"
+        android:shortcutLongLabel="@string/shortcut_diary_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.nesherben.cala"
+            android:targetClass="io.github.nesherben.cala.IconActivity">
+            <extra android:name="io.github.nesherben.cala.OPEN" android:value="diary"/>
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="widgets"
+        android:icon="@drawable/shortcut_widgets"
+        android:shortcutShortLabel="@string/shortcut_widgets"
+        android:shortcutLongLabel="@string/shortcut_widgets_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.nesherben.cala"
+            android:targetClass="io.github.nesherben.cala.IconActivity">
+            <extra android:name="io.github.nesherben.cala.OPEN" android:value="widgets"/>
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="wallpaper"
+        android:icon="@drawable/shortcut_wallpaper"
+        android:shortcutShortLabel="@string/shortcut_wallpaper"
+        android:shortcutLongLabel="@string/shortcut_wallpaper_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.nesherben.cala"
+            android:targetClass="io.github.nesherben.cala.IconActivity">
+            <extra android:name="io.github.nesherben.cala.OPEN" android:value="wallpaper"/>
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -57,6 +57,50 @@ class WidgetPublisher {
     });
   }
 
+  /// Solo lo de ahora de una ciudad fija recién elegida, sin esperar turno: lo demás viene
+  /// detrás, con [publish].
+  Future<void> preview(
+    Forecast forecast,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+    required String city,
+  }) async {
+    try {
+      final folder = Directory('${(await _folder()).path}/widget_$city');
+      // Al dibujarse por primera vez, el widget anota sus medidas.
+      for (var i = 0; i < 2; i++) {
+        if (!await _first(folder, forecast, units, festive, landscape)) return;
+        // Si [publish] acababa justo entonces, su índice se ha perdido: que lo repase.
+        _done.remove('widget_$city');
+      }
+    } catch (e) {
+      debugPrint('Widget sin adelantar: $e');
+    }
+  }
+
+  /// `true` si hacía falta y el widget ya lo enseña.
+  Future<bool> _first(
+    Directory folder,
+    Forecast forecast,
+    Units units,
+    bool festive,
+    LandscapeChoice landscape,
+  ) async {
+    final drawn = await compute(_render, (
+      forecast.toJson(),
+      folder.path,
+      units,
+      festive,
+      landscape,
+      lcd,
+      townsOn,
+      DateTime.now(),
+    ));
+    if (drawn) await _platform.invokeMethod<void>('updateWidget');
+    return drawn;
+  }
+
   Future<void> _publish(
     String name,
     Forecast forecast,
@@ -89,6 +133,8 @@ class WidgetPublisher {
         if (key == _done[name] && folder.existsSync()) return;
         busy = true;
         await _busy(true);
+        // Dibujarlo todo tarda: primero, lo que se ve.
+        await _first(folder, forecast, units, festive, landscape);
         await compute(_render, (
           forecast.toJson(),
           folder.path,
@@ -97,6 +143,7 @@ class WidgetPublisher {
           landscape,
           lcd,
           townsOn,
+          null,
         ));
         _done[name] = key;
         await _platform.invokeMethod<void>('updateWidget');
@@ -121,17 +168,28 @@ class WidgetPublisher {
 
 /// Fuera de la clase: una función anónima arrastraría objetos que no se pueden
 /// enviar a otro isolate.
-void _render(
-  (Map<String, dynamic>, String, Units, bool, LandscapeChoice, bool, bool) job,
+bool _render(
+  (
+    Map<String, dynamic>,
+    String,
+    Units,
+    bool,
+    LandscapeChoice,
+    bool,
+    bool,
+    DateTime?,
+  )
+  job,
 ) {
   lcd = job.$6;
   townsOn = job.$7;
-  renderWidgetFiles(
+  return renderWidgetFiles(
     Forecast.fromJson(job.$1),
     Directory(job.$2),
     job.$3,
     job.$4,
     job.$5,
+    job.$8,
   );
 }
 
@@ -251,13 +309,48 @@ bool _complete(Directory folder, Map<dynamic, dynamic> index) => {
 /// Cuánto se respeta una imagen que no es de este índice.
 const sparedFor = Duration(minutes: 5);
 
-/// Escribe las imágenes y, al final, el índice que las hace visibles.
-void renderWidgetFiles(
+/// Lo que distingue un dibujo de otro sin contar la hora de la previsión.
+String _look(String stamp) =>
+    stamp.replaceFirst(_firstMark, '').replaceFirst(RegExp(r'_\d+_'), '_');
+
+/// Empieza así el sello de un índice con solo las imágenes de ahora.
+const _firstMark = 'ahora_';
+
+/// Si [index] trae la imagen de la hora [now], con el aspecto de [stamp].
+bool _shows(
+  Directory folder,
+  Map<dynamic, dynamic> index,
+  String stamp,
+  DateTime now,
+) {
+  if (_look(index['stamp'] as String) != _look(stamp)) return false;
+  for (final h in (index['hours'] as List).cast<Map<dynamic, dynamic>>()) {
+    if (!_near(h['time'] as int, now)) continue;
+    final images = (h['images'] as Map).values;
+    return images.isNotEmpty &&
+        images.every((n) {
+          final file = File('${folder.path}/$n');
+          return file.existsSync() && file.lengthSync() > 0;
+        });
+  }
+  return false;
+}
+
+/// La hora que empieza en [time] es la de [now] o la siguiente, por si cambia entretanto.
+bool _near(int time, DateTime now) {
+  final to = time - now.millisecondsSinceEpoch;
+  return to.abs() < Duration.millisecondsPerHour;
+}
+
+/// Escribe las imágenes y, al final, el índice que las hace visibles. Con [now], solo las de
+/// esa hora y la siguiente, y nada si ya se ve una igual. `true` si ha cambiado algo.
+bool renderWidgetFiles(
   Forecast f,
   Directory folder, [
   Units units = const Units(),
   bool festive = true,
   LandscapeChoice landscape = LandscapeChoice.auto,
+  DateTime? now,
 ]) {
   folder.createSync(recursive: true);
   final index = File('${folder.path}/index.json');
@@ -275,9 +368,10 @@ void renderWidgetFiles(
   // Un widget puede estar dibujándose con el índice de antes: sus imágenes duran una vuelta más.
   var before = const <String>{};
   try {
-    final now = jsonDecode(index.readAsStringSync()) as Map;
-    if (now['stamp'] == stamp && _complete(folder, now)) return;
-    before = _imagesOf(now);
+    final old = jsonDecode(index.readAsStringSync()) as Map;
+    if (now != null && _shows(folder, old, stamp, now)) return false;
+    if (old['stamp'] == stamp && _complete(folder, old)) return false;
+    before = _imagesOf(old);
   } catch (_) {
     // Primera vez o archivo dañado: se genera.
   }
@@ -305,11 +399,14 @@ void renderWidgetFiles(
       final colors = SceneColors(ScenePalette.forState(state));
       final time = slot.timeUtc.millisecondsSinceEpoch;
       final images = <String, String>{};
+      final drawn = now == null || _near(time, now);
       for (final size in {
-        ...exact,
-        if (hours.length < _defaultHours) ...defaultWidgetSizes,
-        // Sin medidas aún, uno solo para los días siguientes.
-        if (exact.isEmpty) defaultWidgetSizes.last,
+        if (drawn) ...{
+          ...exact,
+          if (hours.length < _defaultHours) ...defaultWidgetSizes,
+          // Sin medidas aún, uno solo para los días siguientes.
+          if (exact.isEmpty) defaultWidgetSizes.last,
+        },
       }) {
         final engine = engines[size] ??= SceneEngine(size.$1, size.$2);
         engine.render(state, 4);
@@ -321,7 +418,7 @@ void renderWidgetFiles(
         used.add(name);
         images[id] = name;
       }
-      final wide = wall != null && hours.length < _wallHours
+      final wide = drawn && wall != null && hours.length < _wallHours
           ? '${stamp}_${time}_wall.png'
           : null;
       List<int>? detail;
@@ -358,7 +455,9 @@ void renderWidgetFiles(
         used.add(wide);
       }
       // El gato de su propio widget: después de dos días se repiten.
-      final pet = hours.length < _petHours ? '${stamp}_${time}_pet.png' : null;
+      final pet = drawn && hours.length < _petHours
+          ? '${stamp}_${time}_pet.png'
+          : null;
       if (pet != null) {
         _save(
           '${folder.path}/$pet',
@@ -399,31 +498,34 @@ void renderWidgetFiles(
     }
   }
   // Con nombre propio: la app y la tarea de fondo pueden estar en ello a la vez.
-  final draft = File('${index.path}.${DateTime.now().microsecondsSinceEpoch}.tmp')
-    ..writeAsStringSync(
-      jsonEncode({
-        'stamp': stamp,
-        'unit': units.temperature.letter,
-        // Los demás textos los pone el widget, en el idioma del móvil.
-        'city': f.place.name,
-        // Imágenes por fila y filas de la lámina del gato.
-        'petGrid': [petFrames, PetMood.values.length],
-        'here': f.place.isHere && f.place.spot == null,
-        'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
-        'hours': hours,
-        'icons': namedBitmaps,
-        // Los números de la aplicación, en cada alto que puede hacer falta.
-        'glyphs': {
-          for (var size = 10; size <= 40; size += size < 20 ? 1 : 2)
-            '$size': {
-              for (final c in '0123456789-°'.split(''))
-                c: temperatureBitmap(c, size, units.temperature.letter),
+  final draft =
+      File('${index.path}.${DateTime.now().microsecondsSinceEpoch}.tmp')
+        ..writeAsStringSync(
+          jsonEncode({
+            'stamp': now == null ? stamp : '$_firstMark$stamp',
+            'unit': units.temperature.letter,
+            // Los demás textos los pone el widget, en el idioma del móvil.
+            'city': f.place.name,
+            // Imágenes por fila y filas de la lámina del gato.
+            'petGrid': [petFrames, PetMood.values.length],
+            'here': f.place.isHere && f.place.spot == null,
+            'staleFrom': f.fetchedAt.add(staleAfter).millisecondsSinceEpoch,
+            'hours': hours,
+            'icons': namedBitmaps,
+            // Los números de la aplicación, en cada alto que puede hacer falta.
+            'glyphs': {
+              for (var size = 10; size <= 40; size += size < 20 ? 1 : 2)
+                '$size': {
+                  for (final c in '0123456789-°'.split(''))
+                    c: temperatureBitmap(c, size, units.temperature.letter),
+                },
             },
-        },
-      }),
-      flush: true,
-    );
+          }),
+          flush: true,
+        );
   draft.renameSync(index.path);
+  // Lo que sobre lo borra la vuelta entera, que viene detrás.
+  if (now != null) return true;
   // Las recientes pueden ser de la otra, que aún no ha puesto su índice: sin ellas, el
   // widget se quedaba sin paisaje. Se borran la próxima vez.
   final old = DateTime.now().subtract(sparedFor);
@@ -436,4 +538,5 @@ void renderWidgetFiles(
       // La próxima vez.
     }
   }
+  return true;
 }

@@ -55,4 +55,12 @@
         <item quantity="many">%s grados</item>
         <item quantity="other">%s grados</item>
     </plurals>
+    <string name="shortcut_search">Buscar ciudad</string>
+    <string name="shortcut_search_long">Buscar ciudad</string>
+    <string name="shortcut_diary">Diario</string>
+    <string name="shortcut_diary_long">Diario</string>
+    <string name="shortcut_widgets">Mis widgets</string>
+    <string name="shortcut_widgets_long">Mis widgets</string>
+    <string name="shortcut_wallpaper">Fondo</string>
+    <string name="shortcut_wallpaper_long">Fondo de pantalla</string>
 </resources>

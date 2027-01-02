@@ -7,6 +7,7 @@ import '../../core/strings.dart';
 import '../../core/weather_failure.dart';
 import '../../data/geocoding_api.dart';
 import '../../domain/place.dart';
+import '../../scene/scene_colors.dart';
 import '../home/home_controller.dart';
 import '../providers.dart';
 import '../tester/test_lab.dart';
@@ -15,15 +16,19 @@ import '../widgets/scene_theme.dart';
 import 'locate_button.dart';
 import 'your_places.dart';
 
-Future<void> showSearchSheet(BuildContext context) {
-  final colors = SceneTheme.notifierOf(context);
+/// Con [colors] si se abre desde encima de los de la escena.
+Future<void> showSearchSheet(
+  BuildContext context, {
+  ValueNotifier<SceneColors>? colors,
+}) {
+  colors ??= SceneTheme.notifierOf(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     shape: const RoundedRectangleBorder(),
-    builder: (_) => SceneTheme(notifier: colors, child: const SearchSheet()),
+    builder: (_) => SceneTheme(notifier: colors!, child: const SearchSheet()),
   );
 }
 

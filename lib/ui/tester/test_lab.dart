@@ -4,21 +4,21 @@ import 'package:flutter/services.dart' show appFlavor;
 
 import '../../core/units.dart';
 import '../../core/weather_failure.dart';
+import '../../data/app_link.dart';
 import '../../data/diary_store.dart';
 import '../../data/festive_store.dart';
+import '../../data/geocoding_api.dart';
 import '../../data/landscape_store.dart';
 import '../../data/lcd_store.dart';
-import '../../data/towns_store.dart';
-import '../../data/geocoding_api.dart';
 import '../../data/location_service.dart';
 import '../../data/notice_picture.dart';
 import '../../data/place_store.dart';
-import '../../data/weather_alerts.dart';
-import '../../domain/weather_news.dart';
 import '../../data/share_store.dart';
 import '../../data/sound_store.dart';
+import '../../data/towns_store.dart';
 import '../../data/units_store.dart';
 import '../../data/updater.dart';
+import '../../data/weather_alerts.dart';
 import '../../data/weather_notice.dart';
 import '../../data/weather_repository.dart';
 import '../../data/widget_cities.dart';
@@ -32,6 +32,7 @@ import '../../domain/forecast.dart';
 import '../../domain/landscape.dart';
 import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
+import '../../domain/weather_news.dart';
 
 /// `@TEST` en el buscador abre el modo tester. La versión de Play nunca lo lleva; en las
 /// demás se quita al compilar, con `--dart-define=TESTER=false`.
@@ -410,9 +411,9 @@ class TestDiaryStore implements DiaryStore {
   Future<void> clear() async => _days = [];
 }
 
-class TestDiaryLink implements DiaryLink {
+class TestAppLink implements AppLink {
   @override
-  Future<bool> take() async => false;
+  Future<AppScreen?> take() async => null;
 }
 
 class TestWeatherNotice implements WeatherNotice {
@@ -512,6 +513,14 @@ class TestUpdater implements Updater {
 
 class TestPublisher implements WidgetPublisher {
   @override
+  Future<void> preview(
+    Forecast forecast,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+    required String city,
+  }) async {}
+  @override
   Future<void> publish(
     Forecast forecast,
     Units units, {
@@ -522,6 +531,13 @@ class TestPublisher implements WidgetPublisher {
 }
 
 class TestWidgetCities implements WidgetCities {
+  @override
+  Future<void> preview(
+    List<Place> places,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+  }) async {}
   @override
   Future<bool> isPinned(Place place) async => false;
   @override

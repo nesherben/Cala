@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +15,7 @@ import '../widgets/pixel_card.dart';
 import '../widgets/scene_page.dart';
 import '../widgets/scene_theme.dart';
 
-/// Solo sale si la pantalla de inicio deja añadirlos desde una aplicación.
+/// Solo sale si la pantalla de inicio deja añadirlos desde una aplicación o ya hay alguno.
 class WidgetsButton extends ConsumerWidget {
   const WidgetsButton({super.key});
 
@@ -41,13 +43,68 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
   /// El que no se ha podido añadir.
   HomeWidget? _failed;
 
+  /// Se ha ido a elegir la ciudad de uno.
+  bool _choosing = false;
+  Timer? _later;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_choosing) {
+          unawaited(ref.read(homeProvider.notifier).widgetsChanged());
+        }
+        _choosing = false;
+        ref.invalidate(placedWidgetsProvider);
+        // El recién añadido puede tardar un poco en constar.
+        _later?.cancel();
+        _later = Timer(
+          const Duration(seconds: 1),
+          () => ref.invalidate(placedWidgetsProvider),
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _later?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _choose(PlacedWidget w) {
+    _choosing = true;
+    unawaited(ref.read(widgetPinnerProvider).chooseCity(w.id));
+  }
+
   Future<void> _add(HomeWidget widget) async {
     final asked = await ref.read(widgetPinnerProvider).add(widget);
     if (mounted) setState(() => _failed = asked ? null : widget);
   }
 
+  Widget _placed(PlacedWidget w) {
+    final (icon, name) = switch (w.widget) {
+      HomeWidget.weather => (thermometerBitmap, tr.weatherWidget),
+      HomeWidget.clock => (clockBitmap, tr.clockWidget),
+      HomeWidget.cat => (catBitmap, tr.catWidget),
+      HomeWidget.diary => (diaryBitmap, tr.diaryWidget),
+    };
+    final label = '$name: ${w.city ?? tr.widgetFollows}';
+    return PixelButton(
+      label,
+      icon: icon,
+      framed: true,
+      semanticsLabel: '$label. ${tr.changeWidgetCity}',
+      onPressed: () => _choose(w),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final placed = ref.watch(placedWidgetsProvider).value ?? const [];
     return ScenePage(
       title: tr.widgets,
       scene: ref.watch(sceneProvider),
@@ -55,7 +112,14 @@ class _WidgetsScreenState extends ConsumerState<WidgetsScreen> {
         PixelCard(
           icon: pinBitmap,
           title: tr.widgetCity,
-          text: tr.widgetCityText,
+          text: tr.widgetCityText(placed: placed.isNotEmpty),
+          child: placed.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [for (final w in placed) _placed(w)],
+                ),
         ),
         const FollowCard(),
         for (final (widget, icon, title, text, image) in [

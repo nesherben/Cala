@@ -8,14 +8,14 @@ import '../../data/weather_repository.dart';
 import '../../data/widget_cities.dart';
 import '../../domain/forecast.dart';
 import '../../domain/place.dart';
-import '../providers.dart';
 import '../dates.dart';
+import '../providers.dart';
 import '../units/units_controller.dart';
 import 'feast_controller.dart';
+import 'home_state.dart';
 import 'landscape_controller.dart';
 import 'lcd_controller.dart';
 import 'towns_controller.dart';
-import 'home_state.dart';
 
 final homeProvider = NotifierProvider<HomeController, HomeState>(
   HomeController.new,
@@ -106,6 +106,18 @@ class HomeController extends Notifier<HomeState> {
         landscape: landscape,
       ),
     );
+  }
+
+  /// Un widget tiene otra ciudad: sus imágenes, sin esperar a que se cierre la aplicación.
+  Future<void> widgetsChanged() async {
+    await _widgets.preview(
+      state.places,
+      ref.read(unitsProvider),
+      festive: ref.read(festiveProvider),
+      landscape: ref.read(landscapeChoiceProvider),
+    );
+    if (!ref.mounted) return;
+    if (state.forecast case final f?) _publish(f);
   }
 
   Future<void> _start() async {

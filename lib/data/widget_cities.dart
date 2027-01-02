@@ -55,6 +55,36 @@ class WidgetCities {
     _clean(root, places);
   });
 
+  /// Lo de ahora de las ciudades recién fijadas, con lo guardado: sin red ni esperar turno.
+  Future<void> preview(
+    List<Place> places,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+  }) async {
+    try {
+      final pinned = _pinned((await _folder()).path);
+      for (final place in places) {
+        final id = idOf(place);
+        if (!pinned.contains(id)) continue;
+        final forecast = await _repository.saved(place);
+        if (forecast == null ||
+            DateTime.now().difference(forecast.fetchedAt) > staleAfter) {
+          continue;
+        }
+        await _publisher.preview(
+          forecast,
+          units,
+          festive: festive,
+          landscape: landscape,
+          city: id,
+        );
+      }
+    } catch (e) {
+      debugPrint('Ciudades de los widgets sin adelantar: $e');
+    }
+  }
+
   /// Prepara las imágenes de las ciudades fijadas. [current] es la previsión que ya se
   /// tiene; las demás se piden, o salen de lo guardado si no han caducado.
   Future<void> update(

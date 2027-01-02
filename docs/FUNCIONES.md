@@ -357,6 +357,7 @@ Elegidos por el usuario el 24-12-2026.
 - **Cómo:** `WidgetCityActivity.kt` apunta la elección en `widget_pins.json`; `widget_cities.dart` deja la lista de ciudades en `widget_cities.json` y prepara una carpeta de imágenes por ciudad fijada, con la app abierta y con el trabajo de cada hora. Al elegir una nueva se pide un trabajo suelto, en cuanto haya red. Lo de las ciudades que ya no se usan se borra.
 - **Privacidad:** no hay datos nuevos, pero con la app cerrada se pregunta por más de una ciudad: está dicho en la app y en la política.
 - **Comprobado:** en el emulador, Madrid, Merzouga y Valencia a la vez, y abrir la app en la ciudad tocada.
+- **Lista de los puestos** (petición del usuario, 2-1-2027): la pantalla de inicio de ColorOS 17 no trae el botón de ajustes, así que «Widgets» enseña los que hay y abre la misma pantalla de elegir. El diario no sale: no tiene ciudad.
 
 ### ☑ F24. Fondo de pantalla
 - **Origen:** gente que usa la app pidió el paisaje de su ciudad como fondo; el usuario pidió además poder elegir hora, tiempo y escena en el fijo, y que ni la fila de iconos ni el reloj del móvil tapen nada (25-12-2026).
@@ -452,6 +453,11 @@ Pedido por el usuario el 28-12-2026. Las 25 primeras, aprobadas el 29-12-2026 y 
 - **Se evitan por derechos:** la Ópera de Sídney, el Burj Khalifa, la Skytree, el Cristo de Río y las luces nocturnas de la Torre Eiffel; de noche, solo unas pocas luces nuestras.
 
 ## Propuestas
+
+### ☑ F35. Accesos rápidos en el icono
+- **Origen:** petición del usuario, 2-1-2027.
+- **Se ve:** como en la fila «Accesos rápidos» de `ESPECIFICACIONES.md`.
+- **Por dentro:** `res/xml/shortcuts.xml`, puesto en cada alias del icono: al cambiar de color, Android lo lee del nuevo. Los dibujos los hace `tool/make_icon.dart`. Pasan por `IconActivity.kt`, como el icono, y la app pregunta qué pantalla abrir (`app_link.dart`).
 
 ### ☐ F26. Color por estación (aplazado por el usuario el 27-12-2026)
 - Se programó y se quitó entera antes de publicarla: los colores no convencieron. La app sigue como en la 1.17.1.

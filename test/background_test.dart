@@ -68,13 +68,14 @@ HourPoint hour(
 Forecast forecast(
   List<HourPoint> hours, {
   Place? place,
+  DateTime? fetched,
   double tomorrow = 15,
   SkySign next = SkySign.partly,
   SkySign today = SkySign.partly,
 }) => Forecast(
   place: place ?? valencia,
   source: WeatherSource.openMeteo,
-  fetchedAt: noon,
+  fetchedAt: fetched ?? noon,
   expiresAt: noon.add(const Duration(minutes: 30)),
   hours: hours,
   days: [
@@ -158,12 +159,22 @@ class _Repository implements WeatherRepository {
   }
 
   @override
-  Future<Forecast?> saved(Place place) async => null;
+  Future<Forecast?> saved(Place place) async => old;
+  Forecast? old;
   @override
   Future<void> keepOnly(List<Place> places) async {}
 }
 
 class _Publisher implements WidgetPublisher {
+  final first = <String>[];
+  @override
+  Future<void> preview(
+    Forecast forecast,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+    required String city,
+  }) async => first.add(city);
   final done = <bool>[];
   final cities = <String?>[];
   @override
@@ -487,6 +498,8 @@ void main() {
       Directory('${folder.path}/widget').createSync();
       await run();
       expect(publisher.cities, [null, id]);
+      // Sin nada guardado, no hay qué adelantar.
+      expect(publisher.first, isEmpty);
       // Lo de una ciudad que ya no está se borra; lo de la aplicación, no.
       expect(old.existsSync(), isFalse);
       expect(File('${old.path}_sizes.json').existsSync(), isFalse);
@@ -514,6 +527,31 @@ void main() {
       ) as List;
       expect(list.map((c) => (c as Map)['id']), ['39.47_-0.38', 'here']);
       expect((list.first as Map)['name'], 'Valencia');
+    });
+
+    test('adelanta la ciudad recién elegida con lo guardado de hoy', () async {
+      final id = WidgetCities.idOf(valencia);
+      File('${folder.path}/widget_pins.json').writeAsStringSync('{"7":"$id"}');
+      Future<void> preview(Duration age) => WidgetCities(
+        () async => folder,
+        _Repository((
+          forecast: forecast([hour(0, dry)]),
+          failure: null,
+          downloaded: true,
+        ))..old = forecast([
+          hour(0, dry),
+        ], fetched: DateTime.now().subtract(age)),
+        publisher,
+      ).preview(
+        [valencia],
+        const Units(),
+        festive: true,
+        landscape: LandscapeChoice.auto,
+      );
+      await preview(const Duration(days: 2));
+      expect(publisher.first, isEmpty);
+      await preview(const Duration(hours: 3));
+      expect(publisher.first, [id]);
     });
 
     test('deja el tiempo de cada hora para el widget del diario', () async {

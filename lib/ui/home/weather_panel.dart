@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
@@ -10,20 +11,20 @@ import '../../domain/forecast.dart';
 import '../../scene/bitmaps.dart';
 import '../../support/coffee.dart';
 import '../about/about_button.dart';
+import '../dates.dart';
 import '../diary/diary_screen.dart';
 import '../moon/moon_row.dart';
 import '../onboarding/first_tip.dart';
+import '../pin/widgets_screen.dart';
 import '../providers.dart';
 import '../settings/settings_screen.dart';
 import '../share/share_button.dart';
-import '../dates.dart';
-import '../widgets/scene_theme.dart';
 import '../units/units_controller.dart';
 import '../wallpaper/wallpaper_screen.dart';
-import '../pin/widgets_screen.dart';
 import '../widgets/measure_text.dart';
 import '../widgets/motion.dart';
 import '../widgets/open_link.dart';
+import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 import 'feast_controller.dart';
 import 'home_controller.dart';
@@ -397,13 +398,21 @@ class _Days extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final width = math.max(need, box.maxWidth / 5.5);
-        return _DayRow(
+        final row = _DayRow(
           // Con otro ancho, o al llegar los días pasados, se coloca de nuevo.
           key: ValueKey((width, view.todayIndex)),
           view,
           units,
           width: width,
+          room: box.maxWidth,
           onSelect: onSelect,
+        );
+        // Hasta los bordes de la pantalla, por encima de los márgenes del panel.
+        return OverflowBox(
+          fit: OverflowBoxFit.deferToChild,
+          minWidth: box.maxWidth + _DayRow.margin * 2,
+          maxWidth: box.maxWidth + _DayRow.margin * 2,
+          child: row,
         );
       },
     );
@@ -411,19 +420,26 @@ class _Days extends StatelessWidget {
 }
 
 /// Empieza con ayer y hoy enteros, y asoma un día más por cada lado: así se ve que hay
-/// días pasados y que se desliza.
+/// días pasados y que se desliza. Mientras quede algo por ver, ese extremo lleva una trama
+/// de puntos.
 class _DayRow extends StatefulWidget {
   const _DayRow(
     this.view,
     this.units, {
     super.key,
     required this.width,
+    required this.room,
     required this.onSelect,
   });
 
   final ForecastView view;
   final Units units;
-  final double width;
+
+  /// El del panel, a cada lado.
+  static const margin = 18.0;
+
+  /// Lo que mide un día y lo que mide el panel sin sus márgenes.
+  final double width, room;
   final ValueChanged<int> onSelect;
 
   @override
@@ -437,6 +453,9 @@ class _DayRowState extends State<_DayRow> {
   );
   late final _scroll = ScrollController(initialScrollOffset: _home);
 
+  double get _end =>
+      math.max(0, widget.view.days.length * widget.width - widget.room);
+
   @override
   void didUpdateWidget(_DayRow old) {
     super.didUpdateWidget(old);
@@ -448,11 +467,8 @@ class _DayRowState extends State<_DayRow> {
     final to = view.isNow
         ? _home
         : at.pixels.clamp(
-            left + widget.width + margin - at.viewportDimension,
-            math.max(
-              left - margin,
-              left + widget.width + margin - at.viewportDimension,
-            ),
+            left + widget.width + margin - widget.room,
+            math.max(left - margin, left + widget.width + margin - widget.room),
           );
     final end = to.clamp(0.0, at.maxScrollExtent).toDouble();
     final time = motion(context);
@@ -472,9 +488,10 @@ class _DayRowState extends State<_DayRow> {
   @override
   Widget build(BuildContext context) {
     final _DayRow(:view, :width) = widget;
-    return SingleChildScrollView(
+    final row = SingleChildScrollView(
       controller: _scroll,
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: _DayRow.margin),
       // El recuadro se desliza de un día a otro.
       child: TweenAnimationBuilder(
         tween: Tween(end: view.dayIndex.toDouble()),
@@ -501,6 +518,37 @@ class _DayRowState extends State<_DayRow> {
           ],
         ),
       ),
+    );
+    return ListenableBuilder(
+      listenable: _scroll,
+      child: row,
+      builder: (context, row) {
+        final at = _scroll.hasClients ? _scroll.offset : _home;
+        return Stack(
+          children: [
+            ?row,
+            for (final (way, more) in [(-1, at > 4), (1, at < _end - 4)])
+              if (more)
+                Positioned(
+                  left: way < 0 ? 0 : null,
+                  right: way > 0 ? 0 : null,
+                  top: 0,
+                  bottom: 0,
+                  width: _DayRow.margin + 14,
+                  // Sin estorbar: el día de debajo se sigue tocando.
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _EdgeShade(
+                        SceneTheme.of(context).dim,
+                        way,
+                        MediaQuery.devicePixelRatioOf(context),
+                      ),
+                    ),
+                  ),
+                ),
+          ],
+        );
+      },
     );
   }
 
@@ -584,7 +632,8 @@ class PanelFooter extends ConsumerWidget {
     final view = state.view;
     final tiles = [
       if (view != null) ...[
-        if (ref.watch(canAddWidgetsProvider).value == true)
+        if (ref.watch(canAddWidgetsProvider).value == true ||
+            (ref.watch(placedWidgetsProvider).value ?? const []).isNotEmpty)
           const WidgetsButton(),
         if (ref.watch(wallpaperInfoProvider).value != null)
           const WallpaperButton(),
@@ -685,4 +734,40 @@ class FailureNotice extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Trama de un tono más claro que el fondo, pegada al borde de la pantalla: los puntos se aclaran hacia
+/// dentro, y también arriba y abajo para no acabar en seco. [way] es −1 a la izquierda y 1 a la
+/// derecha.
+class _EdgeShade extends CustomPainter {
+  const _EdgeShade(this.color, this.way, this.density);
+
+  final Color color;
+  final int way;
+  final double density;
+
+  static const _bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..isAntiAlias = false;
+    // Un número entero de píxeles de la pantalla: así todos los puntos miden igual.
+    final dot = (2 * density).round() / density;
+    final columns = size.width ~/ dot, rows = size.height ~/ dot;
+    for (var i = 0; i < columns; i++) {
+      final x = way < 0 ? i * dot : size.width - (i + 1) * dot;
+      for (var j = 0; j < rows; j++) {
+        final ends = math.min(1.0, (math.min(j, rows - 1 - j) + 1) / 9);
+        final full = .75 * (1 - i / columns) * ends;
+        if (full <= (_bayer[j % 4 * 4 + i % 4] + .5) / 16) continue;
+        canvas.drawRect(Rect.fromLTWH(x, j * dot, dot, dot), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EdgeShade old) =>
+      old.color != color || old.way != way || old.density != density;
 }

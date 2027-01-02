@@ -42,7 +42,75 @@ const cat = [
 /// máscara circular, de radio 18.
 const catX = 16, catY = 26, towerX = 37, towerY = 20;
 
+/// Lupa de los accesos rápidos; los demás llevan el dibujo que tienen en la aplicación.
+const _search = [
+  '..####...',
+  '.#....#..',
+  '#......#.',
+  '#......#.',
+  '#......#.',
+  '.#....#..',
+  '..####.#.',
+  '........#',
+  '.........',
+];
+
+/// Lo que sale al mantener pulsado el icono: el dibujo claro sobre el color del arranque.
+void _shortcuts() {
+  const open = '<?xml version="1.0" encoding="utf-8"?>\n';
+  const space = 'xmlns:android="http://schemas.android.com/apk/res/android"';
+  Directory('$res/drawable-anydpi-v26').createSync(recursive: true);
+  final ink = (ScenePalette.dusk.argb(4) & 0xFFFFFF)
+      .toRadixString(16)
+      .padLeft(6, '0');
+  for (final (name, rows) in [
+    ('search', _search),
+    ('diary', diaryBitmap),
+    ('widgets', widgetsBitmap),
+    ('wallpaper', phoneBitmap),
+  ]) {
+    // Cada punto, 4 dp: el dibujo queda en los 36 dp del centro.
+    final path = StringBuffer();
+    for (final (y, row) in rows.indexed) {
+      for (final run in RegExp('#+').allMatches(row)) {
+        final w = (run.end - run.start) * 4;
+        path.write('M${36 + run.start * 4},${36 + y * 4}h${w}v4h-${w}z');
+      }
+    }
+    File('$res/drawable/shortcut_${name}_front.xml').writeAsStringSync('''
+$open<vector $space
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#$ink"
+        android:pathData="$path" />
+</vector>
+''');
+    File('$res/drawable-anydpi-v26/shortcut_$name.xml').writeAsStringSync('''
+$open<adaptive-icon $space>
+    <background android:drawable="@color/launch" />
+    <foreground android:drawable="@drawable/shortcut_${name}_front" />
+</adaptive-icon>
+''');
+    // Android 7.1 no sabe recortarlos: ya redondo.
+    File('$res/drawable/shortcut_$name.xml').writeAsStringSync('''
+$open<layer-list $space>
+    <item>
+        <shape android:shape="oval">
+            <size android:width="72dp" android:height="72dp" />
+            <solid android:color="@color/launch" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/shortcut_${name}_front" />
+</layer-list>
+''');
+  }
+}
+
 void main() {
+  _shortcuts();
   final back = ToneBuffer(n, n),
       front = ToneBuffer(n, n),
       all = ToneBuffer(n, n);

@@ -22,10 +22,12 @@ from googleapiclient.http import MediaFileUpload
 PACKAGE = "io.github.nesherben.cala"
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 NOTES = {
-    "es-ES": "Paisajes repasados: las casas ya pisan bien la ladera, sin esquinas en el aire.\n"
-    "La muralla de las ciudades medianas ya no tapa las casas: sube la colina en escalera y cambia con el paisaje, de piedra, troncos, barro, sillares o tejadillo.",
-    "en-US": "Landscapes polished: houses now sit properly on the hillside, with no corners in the air.\n"
-    "The wall around mid-sized towns no longer hides the houses: it climbs the hill in steps and changes with the scenery: stone, logs, mud, large blocks or a tiled top.",
+    "es-ES": "En «Widgets», la lista de los que tienes puestos: toca uno para cambiarle la ciudad, y se actualiza en un par de segundos.\n"
+    "Mantén pulsado el icono de Cala: buscar ciudad, diario, tus widgets y fondo de pantalla.\n"
+    "La fila de los días lleva puntos en los extremos mientras queden días por ver.",
+    "en-US": "“Widgets” now lists the ones on your home screen: tap one to change its city, and it updates in a couple of seconds.\n"
+    "Touch and hold the Cala icon: search for a city, diary, your widgets and wallpaper.\n"
+    "The row of days has dots at its ends while there are more days to see.",
 }
 
 

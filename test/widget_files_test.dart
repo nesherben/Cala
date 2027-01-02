@@ -6,6 +6,7 @@ import 'package:cala/scene/pet_strip.dart';
 import 'package:cala/scene/scene_engine.dart';
 import 'package:cala/domain/landscape.dart';
 import 'package:cala/domain/feast.dart';
+import 'package:cala/domain/forecast.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/widget_publisher.dart';
@@ -112,6 +113,56 @@ void main() {
       (n, f) => n + f.lengthSync(),
     );
     expect(total, lessThan(4 * 1024 * 1024));
+  });
+
+  test('primero se prepara lo que se ve ahora', () {
+    final root = Directory.systemTemp.createTempSync('cala');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final folder = Directory('${root.path}/widget_x');
+    File('${folder.path}_sizes.json').writeAsStringSync('[[236,122]]');
+    final now = DateTime.utc(2026, 12, 23, 17, 30);
+    Forecast at(String name, DateTime fetched) => OpenMeteoApi.parse(
+      File('test/data/open_meteo_madrid.json').readAsStringSync(),
+      Place(name: name, lat: 40.42, lon: -3.7, timezone: 'Europe/Madrid'),
+      fetched,
+    );
+    bool first(Forecast f, [DateTime? at]) => renderWidgetFiles(
+      f,
+      folder,
+      const Units(),
+      true,
+      LandscapeChoice.auto,
+      at ?? now,
+    );
+    Map<String, dynamic> index() => jsonDecode(
+      File('${folder.path}/index.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final f = at('Madrid', now.subtract(const Duration(minutes: 20)));
+    expect(first(f), isTrue);
+    final hours = (index()['hours'] as List).cast<Map<String, dynamic>>();
+    // Con los datos de todas las horas, pero solo las imágenes de dos.
+    expect(hours.length, greaterThan(100));
+    final drawn = [for (final h in hours) if ((h['images'] as Map).isNotEmpty) h];
+    expect(drawn, hasLength(2));
+    expect(
+      drawn.every(
+        (h) => File(
+          '${folder.path}/${(h['images'] as Map)['236x122']}',
+        ).existsSync(),
+      ),
+      isTrue,
+    );
+    // Ya se ve: no se repite. La vuelta entera sí se hace.
+    expect(first(f), isFalse);
+    expect(renderWidgetFiles(f, folder), isTrue);
+    expect(renderWidgetFiles(f, folder), isFalse);
+    // Otra previsión de lo mismo no estropea lo que hay; otra ciudad, sí.
+    expect(first(at('Madrid', now)), isFalse);
+    expect(index()['stamp'], isNot(startsWith('ahora_')));
+    expect(first(at('Lugo', now)), isTrue);
+    expect(index()['city'], 'Lugo');
+    // Tampoco vale un índice que ya no llega a esta hora.
+    expect(first(at('Lugo', now), now.add(const Duration(hours: 3))), isTrue);
   });
 
   test('la mascota estrena lo que le regalan', () {
@@ -241,7 +292,13 @@ void main() {
     // La misma previsión no se vuelve a dibujar.
     await tester.runAsync(() => publisher.publish(f, const Units()));
     // Si la app se cierra entre la primera y la última, lo acaba el lado nativo.
-    const once = ['publishing true', 'updateWidget', 'publishing false'];
+    const once = [
+      'publishing true',
+      // Lo de ahora, y al acabar el resto.
+      'updateWidget',
+      'updateWidget',
+      'publishing false',
+    ];
     expect(calls, once);
     // En otra unidad, sí.
     List<dynamic> hours() =>

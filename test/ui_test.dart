@@ -1,58 +1,58 @@
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cala/app.dart';
 import 'package:cala/core/strings.dart';
 import 'package:cala/core/units.dart';
 import 'package:cala/core/weather_failure.dart';
-import 'package:cala/domain/air.dart';
-import 'package:cala/domain/alert_plan.dart';
+import 'package:cala/data/app_link.dart';
+import 'package:cala/data/backup_store.dart';
+import 'package:cala/data/battery.dart';
 import 'package:cala/data/diary_file.dart';
 import 'package:cala/data/diary_store.dart';
+import 'package:cala/data/drive_backup.dart';
 import 'package:cala/data/festive_store.dart';
-import 'package:cala/data/landscape_store.dart';
-import 'package:cala/data/lcd_store.dart';
-import 'package:cala/data/towns_store.dart';
-import 'package:cala/scene/lcd.dart';
-import 'package:cala/domain/landscape.dart';
-import 'package:cala/data/battery.dart';
-import 'package:cala/data/notice_picture.dart';
-import 'package:cala/data/weather_alerts.dart';
-import 'package:cala/domain/weather_news.dart';
-import 'package:cala/domain/diary.dart';
 import 'package:cala/data/geocoding_api.dart';
 import 'package:cala/data/image_sharer.dart';
+import 'package:cala/data/landscape_store.dart';
+import 'package:cala/data/lcd_store.dart';
 import 'package:cala/data/location_service.dart';
 import 'package:cala/data/met_norway_api.dart';
+import 'package:cala/data/notice_picture.dart';
 import 'package:cala/data/open_meteo_api.dart';
 import 'package:cala/data/place_store.dart';
-import 'package:cala/data/sound_player.dart';
 import 'package:cala/data/share_store.dart';
+import 'package:cala/data/sound_player.dart';
 import 'package:cala/data/sound_store.dart';
+import 'package:cala/data/towns_store.dart';
 import 'package:cala/data/units_store.dart';
-import 'package:cala/data/backup_store.dart';
-import 'package:cala/data/drive_backup.dart';
-import 'package:cala/domain/backup.dart';
+import 'package:cala/data/updater.dart';
 import 'package:cala/data/wallpaper.dart';
 import 'package:cala/data/wallpaper_look.dart';
-import 'package:cala/domain/wallpaper_spot.dart';
-import 'package:cala/data/updater.dart';
+import 'package:cala/data/weather_alerts.dart';
 import 'package:cala/data/weather_cache.dart';
 import 'package:cala/data/weather_notice.dart';
 import 'package:cala/data/weather_repository.dart';
 import 'package:cala/data/widget_cities.dart';
 import 'package:cala/data/widget_pinner.dart';
 import 'package:cala/data/widget_publisher.dart';
+import 'package:cala/domain/air.dart';
+import 'package:cala/domain/alert_plan.dart';
+import 'package:cala/domain/backup.dart';
+import 'package:cala/domain/diary.dart';
 import 'package:cala/domain/forecast.dart';
+import 'package:cala/domain/landscape.dart';
 import 'package:cala/domain/place.dart';
 import 'package:cala/domain/sea.dart';
-import 'package:cala/domain/sound_mix.dart';
-import 'package:cala/scene/pixel_scene.dart';
-import 'package:cala/scene/bitmaps.dart';
-import 'package:cala/scene/scene_params.dart';
 import 'package:cala/domain/sky_kind.dart';
-import 'package:cala/ui/widgets/scene_theme.dart';
+import 'package:cala/domain/sound_mix.dart';
+import 'package:cala/domain/wallpaper_spot.dart';
+import 'package:cala/domain/weather_news.dart';
+import 'package:cala/scene/bitmaps.dart';
+import 'package:cala/scene/lcd.dart';
+import 'package:cala/scene/pixel_scene.dart';
+import 'package:cala/scene/scene_params.dart';
 import 'package:cala/ui/diary/diary_card.dart';
 import 'package:cala/ui/home/home_controller.dart';
 import 'package:cala/ui/home/hour_bars.dart';
@@ -62,14 +62,15 @@ import 'package:cala/ui/sound/sound_button.dart';
 import 'package:cala/ui/tester/test_lab.dart';
 import 'package:cala/ui/tester/tester_screen.dart';
 import 'package:cala/ui/update/cat_progress.dart';
+import 'package:cala/ui/widgets/scene_theme.dart';
 import 'package:cala/ui/widgets/sky_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 final madrid = Place(
   name: 'Madrid',
@@ -178,6 +179,15 @@ class FakeLocation implements LocationService {
 }
 
 class FakePublisher implements WidgetPublisher {
+  @override
+  Future<void> preview(
+    Forecast forecast,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+    required String city,
+  }) async {}
+
   /// Lo que tarda en dibujar, si se quiere ver la espera.
   Completer<void>? wait;
   final published = <Forecast>[];
@@ -203,6 +213,14 @@ class FakePublisher implements WidgetPublisher {
 class FakeWidgetCities extends TestWidgetCities {
   String? touch;
   List<Place>? saved;
+  int previews = 0;
+  @override
+  Future<void> preview(
+    List<Place> places,
+    Units units, {
+    required bool festive,
+    required LandscapeChoice landscape,
+  }) async => previews++;
   @override
   Future<void> save(List<Place> places) async => saved = places;
   @override
@@ -244,6 +262,12 @@ class FakeUpdater implements Updater {
 class FakePinner implements WidgetPinner {
   bool can = true, works = true;
   final added = <HomeWidget>[];
+  List<PlacedWidget> there = const [];
+  final choosing = <int>[];
+  @override
+  Future<List<PlacedWidget>> placed() async => there;
+  @override
+  Future<void> chooseCity(int id) async => choosing.add(id);
   @override
   Future<bool> canAdd() async => can;
   @override
@@ -421,12 +445,12 @@ class FakeDrive implements DriveBackup {
   Future<void> delete(String id) async => days = null;
 }
 
-class FakeLink implements DiaryLink {
-  bool touched = false;
+class FakeLink implements AppLink {
+  AppScreen? touched;
   @override
-  Future<bool> take() async {
+  Future<AppScreen?> take() async {
     final t = touched;
-    touched = false;
+    touched = null;
     return t;
   }
 }
@@ -588,7 +612,7 @@ class World {
       diaryFileProvider.overrideWithValue(file),
       driveBackupProvider.overrideWithValue(drive),
       backupStoreProvider.overrideWithValue(backups),
-      diaryLinkProvider.overrideWithValue(link),
+      appLinkProvider.overrideWithValue(link),
       weatherNoticeProvider.overrideWithValue(notice),
       weatherAlertsProvider.overrideWithValue(alerts),
       batteryProvider.overrideWithValue(battery),
@@ -2419,7 +2443,7 @@ void main() {
   testWidgets('el paisaje del widget del diario lo abre sin marcar nada', (
     tester,
   ) async {
-    final w = World(place: madrid)..link.touched = true;
+    final w = World(place: madrid)..link.touched = AppScreen.diary;
     await open(tester, w);
     await settle(tester);
     expect(w.diary.days, isEmpty);
@@ -2503,8 +2527,7 @@ void main() {
     addTearDown(() => tr = const Strings('es'));
     for (final (code, scale) in const [('es', 1.0), ('es', 2.0), ('en', 2.0)]) {
       await tester.pumpWidget(const SizedBox());
-      final w = World(place: madrid)
-        ..alerts.on = true;
+      final w = World(place: madrid)..alerts.on = true;
       await open(
         tester,
         w,
@@ -2675,6 +2698,25 @@ void main() {
     }
   });
 
+  testWidgets('la fila de días lleva puntos donde queda algo por ver', (
+    tester,
+  ) async {
+    await open(tester, World(place: madrid));
+    final at = Scrollable.of(tester.element(find.textContaining('Hoy ')))
+        .position;
+    final shade = find.byWidgetPredicate(
+      (w) => w is CustomPaint && '${w.painter}'.contains('_EdgeShade'),
+    );
+    // Sin días pasados, al abrir solo queda por la derecha.
+    expect(tester.getTopLeft(shade).dx, greaterThan(300));
+    at.jumpTo(at.maxScrollExtent / 2);
+    await settle(tester);
+    expect(shade, findsNWidgets(2));
+    at.jumpTo(at.maxScrollExtent);
+    await settle(tester);
+    expect(tester.getTopLeft(shade).dx, lessThan(100));
+  });
+
   testWidgets('los días pasados se ven, dicen cuál son y no predicen', (
     tester,
   ) async {
@@ -2839,6 +2881,66 @@ void main() {
     await settle(tester);
     expect(find.textContaining('No he podido'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la ciudad de un widget puesto se cambia desde la app', (
+    tester,
+  ) async {
+    final w = World(place: madrid)
+      // Aunque la pantalla de inicio no deje añadirlos.
+      ..pinner.can = false
+      ..pinner.there = const [
+        (id: 7, widget: HomeWidget.clock, city: 'Altea'),
+        (id: 9, widget: HomeWidget.cat, city: null),
+      ];
+    await open(tester, w, textScale: 2);
+    await tapText(tester, 'Widgets');
+    expect(find.text('Cala, el gato: la de la app'), findsOneWidget);
+    expectNoCuts(tester);
+    await tapText(tester, 'Con reloj: Altea');
+    expect(w.pinner.choosing, [7]);
+    final before = w.publisher.published.length;
+    w.pinner.there = const [(id: 7, widget: HomeWidget.clock, city: 'Lugo')];
+    for (final s in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(tester);
+    expect(find.text('Con reloj: Lugo'), findsOneWidget);
+    expect(w.publisher.published.length, greaterThan(before));
+    expect(w.widgetCities.previews, 1);
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (screen, text) in const [
+    (AppScreen.search, 'Cerrar'),
+    (AppScreen.widgets, 'Cada uno, su ciudad'),
+    (AppScreen.wallpaper, 'Que cambie solo'),
+  ]) {
+    testWidgets('el acceso rápido «${screen.name}» abre lo suyo', (
+      tester,
+    ) async {
+      final w = World(place: madrid)..link.touched = screen;
+      w.wallpaper.can = (width: 1080, height: 2400, cell: 5, live: true);
+      await open(tester, w);
+      await settle(tester);
+      expect(find.text(text), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('sin ciudad, el acceso al fondo se queda en la portada', (
+    tester,
+  ) async {
+    final w = World()..link.touched = AppScreen.wallpaper;
+    await open(tester, w);
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+    expect(find.text('El tiempo de tu ciudad'), findsOneWidget);
+    expect(find.text('Que cambie solo'), findsNothing);
   });
 
   testWidgets('sin permiso de la pantalla de inicio no hay botón', (

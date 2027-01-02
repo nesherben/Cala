@@ -139,7 +139,14 @@ class WidgetCityActivity : Activity() {
         val app = applicationContext
         val old = WidgetPins.chosen(this, id)
         WidgetPins.choose(app, id, city)
-        if (city != null && city != old) Background.refreshNow(app)
+        if (city != null && city != old) {
+            // Abierta desde la aplicación, lo hace ella: la tarea queda por si se cierra antes.
+            if (intent.getBooleanExtra(FROM_APP, false)) Background.finishLater(app) else Background.refreshNow(app)
+        }
         finish()
+    }
+
+    companion object {
+        const val FROM_APP = "fromApp"
     }
 }

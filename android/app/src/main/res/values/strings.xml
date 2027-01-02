@@ -56,4 +56,12 @@
         <item quantity="one">%s degree</item>
         <item quantity="other">%s degrees</item>
     </plurals>
+    <string name="shortcut_search">Search city</string>
+    <string name="shortcut_search_long">Search for a city</string>
+    <string name="shortcut_diary">Diary</string>
+    <string name="shortcut_diary_long">Diary</string>
+    <string name="shortcut_widgets">My widgets</string>
+    <string name="shortcut_widgets_long">My widgets</string>
+    <string name="shortcut_wallpaper">Wallpaper</string>
+    <string name="shortcut_wallpaper_long">Wallpaper</string>
 </resources>

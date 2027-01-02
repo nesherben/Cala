@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../rain/rain_alerts_controller.dart';
 import '../../core/strings.dart';
+import '../../data/app_link.dart';
 import '../../domain/landscape.dart';
 import '../../domain/place.dart';
 import '../../domain/sky_kind.dart';
@@ -16,26 +16,29 @@ import '../../scene/palettes.dart';
 import '../../scene/pixel_scene.dart';
 import '../../scene/scene_colors.dart';
 import '../../scene/scene_params.dart';
+import '../backup/backup_controller.dart';
 import '../diary/diary_controller.dart';
 import '../diary/diary_screen.dart';
+import '../launch_curtain.dart';
 import '../onboarding/first_tip.dart';
 import '../onboarding/onboarding_panel.dart';
-import '../launch_curtain.dart';
+import '../pin/widgets_screen.dart';
 import '../providers.dart';
+import '../rain/rain_alerts_controller.dart';
 import '../search/search_sheet.dart';
 import '../sound/sound_button.dart';
 import '../sound/sound_controller.dart';
-import '../backup/backup_controller.dart';
 import '../update/update_controller.dart';
 import '../update/update_notice.dart';
+import '../wallpaper/wallpaper_screen.dart';
 import '../widgets/motion.dart';
 import '../widgets/scene_theme.dart';
 import '../widgets/sky_icon.dart';
 import 'feast_controller.dart';
 import 'home_controller.dart';
+import 'home_state.dart';
 import 'lcd_controller.dart';
 import 'refresh_strip.dart';
-import 'home_state.dart';
 import 'weather_panel.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -116,18 +119,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (mounted) await ref.read(backupProvider.notifier).catchUp();
   }
 
-  /// Si se ha tocado el widget del diario, lo abre.
-  Future<void> _openDiary() async {
-    if (!await ref.read(diaryLinkProvider).take() || !mounted) return;
+  /// Espera a que la portada esté como dice [ok]. `false` si no llega pronto.
+  Future<bool> _until(bool Function(HomeState) ok) async {
+    final done = Completer<bool>();
+    final sub = ref.listenManual(homeProvider, (_, state) {
+      if (!done.isCompleted && ok(state)) done.complete(true);
+    }, fireImmediately: true);
+    final limit = Timer(const Duration(seconds: 5), () {
+      if (!done.isCompleted) done.complete(false);
+    });
+    final ready = await done.future;
+    limit.cancel();
+    sub.close();
+    return ready && mounted;
+  }
+
+  /// Abre lo que pida un acceso rápido del icono o el widget del diario.
+  Future<void> _openLink() async {
+    final screen = await ref.read(appLinkProvider).take();
+    if (screen == null || !mounted) return;
+    switch (screen) {
+      case AppScreen.diary:
+        break;
+      case AppScreen.search || AppScreen.widgets:
+        if (!await _until((s) => !s.starting)) return;
+      case AppScreen.wallpaper:
+        // Sin escena no hay nada que poner de fondo.
+        if (!await _until((s) => s.view != null)) return;
+        if (await ref.read(wallpaperInfoProvider.future) == null) return;
+    }
+    if (!mounted) return;
     _takeColors();
+    ref.read(homeProvider.notifier).pause();
     Navigator.of(context).popUntil((r) => r.isFirst);
+    final page = switch (screen) {
+      AppScreen.search => null,
+      AppScreen.diary => const DiaryScreen(),
+      AppScreen.widgets => const WidgetsScreen(),
+      AppScreen.wallpaper => const WallpaperScreen(),
+    };
     unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              SceneTheme(notifier: _colors, child: const DiaryScreen()),
-        ),
-      ),
+      page == null
+          ? showSearchSheet(context, colors: _colors)
+          : Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SceneTheme(notifier: _colors, child: page),
+              ),
+            ),
     );
     // Tapa la escena, que ya no avisará.
     LaunchCurtain.open();
@@ -137,14 +175,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_openDiary());
+      unawaited(_openLink());
       // Lo que no se pudo copiar la última vez. Desde aquí sigue atento al diario.
       unawaited(ref.read(backupProvider.notifier).catchUp());
     });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.read(homeProvider.notifier).resume();
-        unawaited(_openDiary());
+        unawaited(_openLink());
+        ref.invalidate(placedWidgetsProvider);
         // El permiso se puede haber quitado en los ajustes del móvil.
         unawaited(ref.read(weatherNoticeOnProvider.notifier).refresh());
         unawaited(ref.read(weatherAlertsOnProvider.notifier).refresh());

@@ -15,7 +15,17 @@ class IconActivity : Activity() {
         // Recién actualizada, en su tarea puede quedar solo el instalador, que al cerrarse
         // llevaría a la pantalla de inicio: se empieza de cero.
         if (!CalaActivity.alive) open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        // Desde un acceso rápido: a la aplicación que ya hay, quitando lo que tenga encima.
+        intent.getStringExtra(EXTRA)?.let {
+            open.putExtra(EXTRA, it)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
         startActivity(open)
         finish()
+    }
+
+    companion object {
+        /** La pantalla que abre un acceso rápido. El nombre también está en `shortcuts.xml`. */
+        const val EXTRA = "io.github.nesherben.cala.OPEN"
     }
 }

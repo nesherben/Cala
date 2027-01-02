@@ -129,7 +129,11 @@ Hasta saber cómo es el sitio, la cala. En «Ajustes» puedes dejar fijo el que 
 | <img src="docs/imagenes/widgets/gato.png" width="200" alt="Widget del gato"> | Cala, el gato | Una mascota que vive en tu inicio, con la hora y el tiempo: te pide comer, jugar o mimos | 2×2 | la de la app o una fija |
 | <img src="docs/imagenes/widgets/diario.png" width="200" alt="Widget del diario"> | Diario | Tu mes en píxeles y las cinco caras para marcar hoy sin abrir la app. En pequeño, los últimos siete días o solo hoy | 3×3, ajustable desde 2×2 | la de la app |
 
-Para fijar otra ciudad, mantén pulsado el widget y toca su botón de ajustes. Todos llevan el paisaje de su ciudad; así se ve el del gato en cada uno:
+Para fijar otra ciudad, toca el widget en la lista de «Widgets», dentro de la app. En algunos móviles también se puede con el botón de ajustes que sale al mantenerlo pulsado.
+
+Y al mantener pulsado el icono de la app salen accesos rápidos: buscar ciudad, diario, widgets y fondo de pantalla.
+
+Todos los widgets llevan el paisaje de su ciudad; así se ve el del gato en cada uno:
 
 ![El widget del gato en los diecisiete paisajes, de día, al atardecer y de noche](docs/imagenes/widgets/paisajes.png)
 
@@ -278,7 +282,9 @@ Until Cala knows what the place is like, it shows the cove. In “Settings” yo
 | <img src="docs/imagenes/widgets/gato.png" width="200" alt="Cat widget"> | Cala the cat | A pet that lives on your home screen, with the time and the weather: it asks for food, play or strokes | 2×2 | the one in the app or a fixed one |
 | <img src="docs/imagenes/widgets/diario.png" width="200" alt="Diary widget"> | Diary | Your month in pixels and the five faces to mark today without opening the app. When small, the last seven days or just today | 3×3, resizable from 2×2 | the one in the app |
 
-To set another city, touch and hold the widget and tap its settings button.
+To set another city, tap the widget in the list under “Widgets”, inside the app. On some phones you can also use the settings button that appears when you touch and hold it.
+
+Touch and hold the app icon for shortcuts: search for a city, diary, widgets and wallpaper.
 
 ![Cala's widget: it asks for a fish, eats it, plays with yarn and gets strokes](docs/imagenes/widgets/mascota.gif)
 

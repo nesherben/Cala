@@ -14,9 +14,9 @@ import '../../scene/lcd.dart';
 import '../../scene/palettes.dart';
 import '../../scene/scene_colors.dart';
 import '../home/feast_controller.dart';
-import '../home/landscape_controller.dart';
 import '../home/home_controller.dart';
 import '../home/home_screen.dart';
+import '../home/landscape_controller.dart';
 import '../providers.dart';
 import '../sound/sound_controller.dart';
 import '../units/units_controller.dart';
@@ -67,7 +67,9 @@ class _TesterScreenState extends ConsumerState<TesterScreen> {
       landscapeStoreProvider.overrideWithValue(TestLandscapeStore()),
       forcedLandscapeProvider.overrideWith((_) => _lab.landscape),
       diaryStoreProvider.overrideWithValue(TestDiaryStore(_lab)),
-      diaryLinkProvider.overrideWithValue(TestDiaryLink()),
+      appLinkProvider.overrideWithValue(TestAppLink()),
+      // Los de verdad no se tocan desde las pruebas.
+      placedWidgetsProvider.overrideWith((_) async => const []),
       weatherAlertsProvider.overrideWithValue(TestWeatherAlerts()),
       weatherNoticeProvider.overrideWithValue(TestWeatherNotice()),
       forcedFeastProvider.overrideWith(

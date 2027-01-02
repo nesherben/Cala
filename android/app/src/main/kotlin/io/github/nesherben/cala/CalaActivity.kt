@@ -46,8 +46,8 @@ class CalaActivity : FlutterActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
     }
 
-    /** Si se ha tocado el widget del diario, hasta que la aplicación lo pregunte. */
-    private var diaryTouch = false
+    /** La pantalla que pide el widget del diario o un acceso rápido, hasta que se pregunte. */
+    private var screenTouch: String? = null
 
     /** Igual, la ciudad del widget tocado. */
     private var cityTouch: String? = null
@@ -55,7 +55,8 @@ class CalaActivity : FlutterActivity() {
     private fun noteTouch(intent: Intent) {
         // Al volver desde «Recientes», Android repite el último toque: no cuenta.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        if (intent.getBooleanExtra(JournalWidget.EXTRA, false)) diaryTouch = true
+        if (intent.getBooleanExtra(JournalWidget.EXTRA, false)) screenTouch = "diary"
+        intent.getStringExtra(IconActivity.EXTRA)?.let { screenTouch = it }
         intent.getStringExtra(WidgetPins.EXTRA)?.let { cityTouch = it }
     }
 
@@ -101,9 +102,9 @@ class CalaActivity : FlutterActivity() {
                         publishing = call.arguments == true
                         result.success(null)
                     }
-                    "diaryTouch" -> {
-                        result.success(diaryTouch)
-                        diaryTouch = false
+                    "screenTouch" -> {
+                        result.success(screenTouch)
+                        screenTouch = null
                     }
                     "cityTouch" -> {
                         result.success(cityTouch)
@@ -115,6 +116,15 @@ class CalaActivity : FlutterActivity() {
                     }
                     "canAddWidget" -> result.success(canAddWidget())
                     "addWidget" -> result.success(addWidget(call.arguments as String))
+                    "placedWidgets" -> result.success(placedWidgets())
+                    "chooseWidgetCity" -> {
+                        startActivity(
+                            Intent(this, WidgetCityActivity::class.java)
+                                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, call.arguments as Int)
+                                .putExtra(WidgetCityActivity.FROM_APP, true),
+                        )
+                        result.success(null)
+                    }
                     "wallpaper" -> result.success(CalaWallpaper.describe(this))
                     "prepareWallpaper" -> {
                         CalaWallpaper.saveSize(applicationContext)
@@ -281,6 +291,21 @@ class CalaActivity : FlutterActivity() {
         }
         return getSystemService(AppWidgetManager::class.java)
             .requestPinAppWidget(ComponentName(this, widget), null, null)
+    }
+
+    /** Los que tienen ciudad: cuál es cada uno y el nombre de la suya, si no sigue a la aplicación. */
+    private fun placedWidgets(): List<Map<String, Any?>> {
+        val manager = AppWidgetManager.getInstance(this) ?: return emptyList()
+        val cities = WidgetPins.cities(this).associate { it.id to it.name }
+        return listOf(
+            "weather" to CalaWidget::class.java,
+            "clock" to ClockWidget::class.java,
+            "cat" to PetWidget::class.java,
+        ).flatMap { (kind, widget) ->
+            manager.getAppWidgetIds(ComponentName(this, widget)).map { id ->
+                mapOf("id" to id, "kind" to kind, "city" to cities[WidgetPins.chosen(this, id)])
+            }
+        }
     }
 
     private fun shareImage(name: String) {
